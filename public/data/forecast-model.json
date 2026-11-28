@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-11-28T16:53:18.493Z",
+  "trainedAt": "2026-11-28T23:41:07.064Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -8,10 +8,10 @@
     "weekday": 1
   },
   "masses": [
-    0.598,
+    0.597,
     0.517,
     0.548,
-    0.6
+    0.602
   ],
   "listings": {
     "apple:1050023752": {
@@ -182,6 +182,11 @@
       }
     },
     "apple:323229106": {
+      "params": {
+        "halfLife": 8,
+        "bandwidth": 0.3,
+        "weekday": 1
+      },
       "live": {
         "forecasts": 4,
         "hits": 4,
@@ -1124,16 +1129,16 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 8,
-        "hits": 6,
-        "medianErrorDays": 2.16
+        "forecasts": 9,
+        "hits": 7,
+        "medianErrorDays": 2.5
       }
     },
     "google:com.squareup.cash": {
       "live": {
-        "forecasts": 3,
+        "forecasts": 4,
         "hits": 1,
-        "medianErrorDays": 0.4
+        "medianErrorDays": 2.9
       }
     },
     "google:com.strava": {
@@ -1156,11 +1161,6 @@
       }
     },
     "google:com.ubercab": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.2,
-        "weekday": 1
-      },
       "live": {
         "forecasts": 4,
         "hits": 3,
@@ -1664,9 +1664,9 @@
     },
     "mac:homebrew:telegram": {
       "live": {
-        "forecasts": 1,
-        "hits": 1,
-        "medianErrorDays": 15.65
+        "forecasts": 2,
+        "hits": 2,
+        "medianErrorDays": 8.2
       }
     },
     "mac:homebrew:tor-browser": {
@@ -2278,13 +2278,13 @@
     }
   },
   "replay": {
-    "tests": 3416,
-    "hits": 2166,
-    "medianErrorDays": 2.02
+    "tests": 3418,
+    "hits": 2159,
+    "medianErrorDays": 2.01
   },
   "live": {
-    "forecasts": 848,
-    "hits": 615,
+    "forecasts": 851,
+    "hits": 617,
     "medianErrorDays": 1.02
   }
 }

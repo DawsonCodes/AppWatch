@@ -1210,6 +1210,12 @@
     ],
     "google:com.anthropic.claude": [
       {
+        "version": "1.261127.19",
+        "releaseDate": "2026-11-28T04:52:23.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-11-28T23:41:07.064Z"
+      },
+      {
         "version": "1.261126.19",
         "releaseDate": "2026-11-28T04:52:23.000Z",
         "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
@@ -8742,6 +8748,12 @@
     ],
     "mac:homebrew:telegram": [
       {
+        "version": "13.3.0",
+        "releaseDate": "2026-11-28T22:37:17.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-11-28T23:41:07.064Z"
+      },
+      {
         "version": "13.2.0",
         "releaseDate": "2026-11-05T17:02:10.000Z",
         "releaseNotes": null,
@@ -10606,6 +10618,12 @@
       }
     ],
     "google:com.spotify.music": [
+      {
+        "version": null,
+        "releaseDate": "2026-11-27T13:09:57.000Z",
+        "releaseNotes": "We’re always making changes and improvements to Spotify. To make sure you don’t miss a thing, just keep your Updates turned on.",
+        "detectedAt": "2026-11-28T23:41:07.064Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-11-24T13:53:28.000Z",
@@ -44666,6 +44684,12 @@
       }
     ],
     "google:com.squareup.cash": [
+      {
+        "version": null,
+        "releaseDate": "2026-11-27T22:01:04.000Z",
+        "releaseNotes": "Various bug fixes and improvements.",
+        "detectedAt": "2026-11-28T23:41:07.064Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-11-15T02:48:09.000Z",
