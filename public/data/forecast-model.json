@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-11-28T23:41:07.064Z",
+  "trainedAt": "2026-11-29T07:26:14.396Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -8,7 +8,7 @@
     "weekday": 1
   },
   "masses": [
-    0.597,
+    0.598,
     0.517,
     0.548,
     0.602
@@ -740,9 +740,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 11,
+        "forecasts": 12,
         "hits": 8,
-        "medianErrorDays": 1.51
+        "medianErrorDays": 1.37
       }
     },
     "google:com.android.chrome": {
@@ -2278,12 +2278,12 @@
     }
   },
   "replay": {
-    "tests": 3418,
-    "hits": 2159,
+    "tests": 3419,
+    "hits": 2168,
     "medianErrorDays": 2.01
   },
   "live": {
-    "forecasts": 851,
+    "forecasts": 852,
     "hits": 617,
     "medianErrorDays": 1.02
   }
