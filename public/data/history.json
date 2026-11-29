@@ -44163,6 +44163,12 @@
     ],
     "apple:719972451": [
       {
+        "version": "8.47.0",
+        "releaseDate": "2026-11-28T23:19:32.000Z",
+        "releaseNotes": "Minor updates and performance improvements",
+        "detectedAt": "2026-11-29T16:56:53.129Z"
+      },
+      {
         "version": "8.46.0",
         "releaseDate": "2026-11-23T06:00:18.000Z",
         "releaseNotes": "Minor updates and performance improvements",
@@ -44230,6 +44236,12 @@
       }
     ],
     "google:com.dd.doordash": [
+      {
+        "version": "15.303.6",
+        "releaseDate": "2026-11-23T23:27:18.000Z",
+        "releaseNotes": "Our mission is to deliver good by connecting people and possibility. If we can play a small role in helping you spend more time with your friends and family or get ahead on your favorite projects, then we have delivered good.\n\nWe’re launching a new set of initiatives to deliver good within our communities, and you’ll see a new visual identity that reflects our spirit. Thank you for making DoorDash a success — we wouldn’t be here without you.\n\nUpward and onward!\nTony Xu, CEO and Co-Founder",
+        "detectedAt": "2026-11-29T16:56:53.129Z"
+      },
       {
         "version": "15.302.6",
         "releaseDate": "2026-11-16T20:31:37.000Z",

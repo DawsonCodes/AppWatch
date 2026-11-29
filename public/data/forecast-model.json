@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-11-29T07:26:14.396Z",
+  "trainedAt": "2026-11-29T16:56:53.129Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -8,7 +8,7 @@
     "weekday": 1
   },
   "masses": [
-    0.598,
+    0.597,
     0.517,
     0.548,
     0.602
@@ -580,9 +580,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 5,
-        "hits": 4,
-        "medianErrorDays": 0.45
+        "forecasts": 6,
+        "hits": 5,
+        "medianErrorDays": 0.56
       }
     },
     "apple:835599320": {
@@ -812,9 +812,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 3,
-        "hits": 3,
-        "medianErrorDays": 1.15
+        "forecasts": 4,
+        "hits": 4,
+        "medianErrorDays": 0.96
       }
     },
     "google:com.deepseek.chat": {
@@ -2278,13 +2278,13 @@
     }
   },
   "replay": {
-    "tests": 3419,
-    "hits": 2168,
+    "tests": 3421,
+    "hits": 2161,
     "medianErrorDays": 2.01
   },
   "live": {
-    "forecasts": 852,
-    "hits": 617,
+    "forecasts": 854,
+    "hits": 619,
     "medianErrorDays": 1.02
   }
 }
