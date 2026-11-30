@@ -83,6 +83,12 @@
     ],
     "google:com.openai.chatgpt": [
       {
+        "version": "1.2026.328",
+        "releaseDate": "2026-11-27T17:53:22.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
+      {
         "version": "1.2026.321",
         "releaseDate": "2026-11-21T20:18:46.000Z",
         "releaseNotes": "Minor fixes and improvements",
@@ -3815,6 +3821,12 @@
     ],
     "google:com.microsoft.office.officehubrow": [
       {
+        "version": "16.0.20722.20014",
+        "releaseDate": "2026-11-26T14:03:52.000Z",
+        "releaseNotes": "Thank you for using Microsoft Copilot.\n\nWe regularly release updates to the app, which include great new features, as well as improvements for speed and reliability.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
+      {
         "version": "16.0.20715.20024",
         "releaseDate": "2026-11-23T04:51:48.000Z",
         "releaseNotes": "Thank you for using Microsoft Copilot.\n\nWe regularly release updates to the app, which include great new features, as well as improvements for speed and reliability.",
@@ -3970,6 +3982,12 @@
       }
     ],
     "apple:1668000334": [
+      {
+        "version": "26.47.0",
+        "releaseDate": "2026-11-30T20:13:16.000Z",
+        "releaseNotes": "Bug fixes and improvements.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
       {
         "version": "26.46.0",
         "releaseDate": "2026-11-18T20:52:13.000Z",
@@ -4660,6 +4678,12 @@
     ],
     "apple:333903271": [
       {
+        "version": "12.48",
+        "releaseDate": "2026-11-30T17:00:38.000Z",
+        "releaseNotes": "We made improvements and squashed bugs so X is even better for you.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
+      {
         "version": "12.46.1",
         "releaseDate": "2026-11-25T07:38:48.000Z",
         "releaseNotes": "We made improvements and squashed bugs so X is even better for you.",
@@ -4977,6 +5001,12 @@
       }
     ],
     "google:com.instagram.barcelona": [
+      {
+        "version": "457.0.0.57.74",
+        "releaseDate": "2026-11-23T22:41:07.000Z",
+        "releaseNotes": "We’ve fixed bugs and improved performance. To experience the newest features and improvements, download the latest version of the app.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
       {
         "version": "456.0.0.57.80",
         "releaseDate": "2026-11-17T00:27:02.000Z",
@@ -5785,6 +5815,12 @@
     "google:com.pinterest": [
       {
         "version": null,
+        "releaseDate": "2026-11-30T21:27:37.000Z",
+        "releaseNotes": "Every week we polish up the Pinterest app to make it faster and better than ever. Tell us if you like this newest version at https://help.pinterest.com/contact",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-11-17T21:03:01.000Z",
         "releaseNotes": "Every week we polish up the Pinterest app to make it faster and better than ever. Tell us if you like this newest version at https://help.pinterest.com/contact",
         "detectedAt": "2026-11-17T22:23:13.064Z"
@@ -5851,6 +5887,12 @@
       }
     ],
     "apple:288429040": [
+      {
+        "version": "9.1.593",
+        "releaseDate": "2026-11-30T18:08:36.000Z",
+        "releaseNotes": "We want you to have the best possible LinkedIn experience. This update contains bug fixes and improvements to ensure the app’s continued speed and reliability.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
       {
         "version": "9.1.592",
         "releaseDate": "2026-11-20T19:07:03.000Z",
@@ -6267,6 +6309,12 @@
       }
     ],
     "mac:homebrew:whatsapp": [
+      {
+        "version": "26.48.14",
+        "releaseDate": "2026-11-30T14:20:33.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
       {
         "version": "26.48.12",
         "releaseDate": "2026-11-27T15:05:57.000Z",
@@ -8351,6 +8399,12 @@
     ],
     "apple:686449807": [
       {
+        "version": "13.4",
+        "releaseDate": "2026-11-30T10:42:40.000Z",
+        "releaseNotes": "Bug fixes, minor improvements, and more.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
+      {
         "version": "13.3",
         "releaseDate": "2026-11-20T15:03:02.000Z",
         "releaseNotes": "Bug fixes, minor improvements, and more.",
@@ -8406,6 +8460,12 @@
       }
     ],
     "google:org.telegram.messenger": [
+      {
+        "version": null,
+        "releaseDate": "2026-11-27T10:46:11.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-11-21T11:54:39.000Z",
@@ -9052,6 +9112,12 @@
       }
     ],
     "apple:985746746": [
+      {
+        "version": "356.0",
+        "releaseDate": "2026-11-30T18:26:51.000Z",
+        "releaseNotes": "We’ve been hard at work making Discord better for you. This includes bug fixes and performance enhancements. For more detailed information, go to your profile in the app and scroll down to “What’s New”.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
       {
         "version": "355.0",
         "releaseDate": "2026-11-23T19:35:00.000Z",
@@ -10333,6 +10399,12 @@
     ],
     "apple:545519333": [
       {
+        "version": "10.159",
+        "releaseDate": "2026-11-30T09:45:52.000Z",
+        "releaseNotes": "Bug fixes and performance improvements",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
+      {
         "version": "10.158.1",
         "releaseDate": "2026-11-23T11:15:17.000Z",
         "releaseNotes": "Bug fixes and performance improvements",
@@ -10436,6 +10508,12 @@
       }
     ],
     "google:com.amazon.avod.thirdpartyclient": [
+      {
+        "version": null,
+        "releaseDate": "2026-11-30T20:58:15.000Z",
+        "releaseNotes": "Enjoy Amazon Prime Video in over 200 countries and territories around the globe!\nDownload movies and TV shows using Wi-Fi or cellular networks.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-11-28T04:39:38.000Z",
@@ -10547,6 +10625,12 @@
     ],
     "apple:376510438": [
       {
+        "version": "9.41.0",
+        "releaseDate": "2026-11-30T21:15:17.000Z",
+        "releaseNotes": "Beat the heat with our latest release. Take advantage of bug fixes and other behind-the-scenes enhancements by downloading the Hulu app today.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
+      {
         "version": "9.40.0",
         "releaseDate": "2026-11-02T18:24:38.000Z",
         "releaseNotes": "Beat the heat with our latest release. Take advantage of bug fixes and other behind-the-scenes enhancements by downloading the Hulu app today.",
@@ -10586,6 +10670,12 @@
       }
     ],
     "apple:324684580": [
+      {
+        "version": "9.2.4",
+        "releaseDate": "2026-11-30T14:36:01.000Z",
+        "releaseNotes": "We’re always making changes and improvements to Spotify. To make sure you don’t miss a thing, just keep your Updates turned on.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
       {
         "version": "9.2.2",
         "releaseDate": "2026-11-20T07:17:17.000Z",
@@ -10636,6 +10726,12 @@
       }
     ],
     "google:com.spotify.music": [
+      {
+        "version": null,
+        "releaseDate": "2026-11-30T09:39:36.000Z",
+        "releaseNotes": "We’re always making changes and improvements to Spotify. To make sure you don’t miss a thing, just keep your Updates turned on.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-11-27T13:09:57.000Z",
@@ -11557,6 +11653,12 @@
       }
     ],
     "apple:460177396": [
+      {
+        "version": "32.3",
+        "releaseDate": "2026-11-30T17:41:35.000Z",
+        "releaseNotes": "Bug fixes, stability fixes, and app optimizations",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
       {
         "version": "32.2",
         "releaseDate": "2026-11-23T17:24:48.000Z",
@@ -16113,6 +16215,12 @@
       }
     ],
     "mac:homebrew:ea": [
+      {
+        "version": "13.841.0.6354",
+        "releaseDate": "2026-11-30T19:57:31.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
       {
         "version": "13.836.0.6349",
         "releaseDate": "2026-11-23T21:51:56.000Z",
@@ -25797,6 +25905,12 @@
     ],
     "apple:327630330": [
       {
+        "version": "501.2.2",
+        "releaseDate": "2026-11-30T14:00:13.000Z",
+        "releaseNotes": "We release updates regularly and are always looking for ways to make the app better. If you have any feedback or run into issues, come find us in our forums. We’re happy to help!",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
+      {
         "version": "499.2.2",
         "releaseDate": "2026-11-16T14:00:14.000Z",
         "releaseNotes": "We release updates regularly and are always looking for ways to make the app better. If you have any feedback or run into issues, come find us in our forums. We’re happy to help!",
@@ -33958,6 +34072,12 @@
     ],
     "apple:663592361": [
       {
+        "version": "7.248.0",
+        "releaseDate": "2026-11-30T20:08:25.000Z",
+        "releaseNotes": "• This update includes various improvements and bug fixes, including a fix for an issue that caused the share button to overlap with other icons in the address bar.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
+      {
         "version": "7.247.0",
         "releaseDate": "2026-11-23T16:19:27.000Z",
         "releaseNotes": "• This update includes various bug fixes and improvements, including a few usability improvements on iPad.",
@@ -34105,6 +34225,13 @@
       }
     ],
     "windows:winget:DuckDuckGo.DesktopBrowser": [
+      {
+        "version": "0.182.0.0",
+        "releaseDate": "2026-11-26T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-11-30T23:24:09.075Z",
+        "url": null
+      },
       {
         "version": "0.181.4.0",
         "releaseDate": "2026-11-19T12:00:00.000Z",
@@ -34450,6 +34577,12 @@
       }
     ],
     "mac:homebrew:duckduckgo": [
+      {
+        "version": "1.218.0",
+        "releaseDate": "2026-11-30T08:31:27.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
       {
         "version": "1.217.0",
         "releaseDate": "2026-11-23T15:56:43.000Z",
@@ -40735,6 +40868,12 @@
     ],
     "mac:homebrew:arc": [
       {
+        "version": "1.175.0",
+        "releaseDate": "2026-11-30T19:56:53.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
+      {
         "version": "1.174.3",
         "releaseDate": "2026-11-25T06:50:21.000Z",
         "releaseNotes": null,
@@ -43514,6 +43653,12 @@
     ],
     "apple:979659905": [
       {
+        "version": "7.12.10",
+        "releaseDate": "2026-11-30T13:21:07.000Z",
+        "releaseNotes": "Bug fixes and performance improvements",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
+      {
         "version": "7.12.3",
         "releaseDate": "2026-11-24T10:35:46.000Z",
         "releaseNotes": "Bug fixes and performance improvements",
@@ -44336,6 +44481,12 @@
     ],
     "apple:1058959277": [
       {
+        "version": "6.351.10000",
+        "releaseDate": "2026-11-30T18:28:54.000Z",
+        "releaseNotes": "We update the Uber Eats app as often as possible to make it faster and more reliable for you. Here are a couple of the enhancements you'll find in the latest update:\n\n- Performance improvements\n- Localization updates\n\nLove the app? Rate us! Your feedback keeps the Uber Eats engine running.\nHave a question? Tap Help in the Uber Eats app or visit help.uber.com.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
+      {
         "version": "6.350.10001",
         "releaseDate": "2026-11-23T20:22:31.000Z",
         "releaseNotes": "We update the Uber Eats app as often as possible to make it faster and more reliable for you. Here are a couple of the enhancements you'll find in the latest update:\n\n- Performance improvements\n- Localization updates\n\nLove the app? Rate us! Your feedback keeps the Uber Eats engine running.\nHave a question? Tap Help in the Uber Eats app or visit help.uber.com.",
@@ -44391,6 +44542,12 @@
       }
     ],
     "google:com.ubercab.eats": [
+      {
+        "version": null,
+        "releaseDate": "2026-11-30T18:23:40.000Z",
+        "releaseNotes": "We update the Uber Eats app as often as possible to make it faster and more reliable for you.\n\nLove the app? Rate us! Your feedback keeps the Uber Eats running.\n\nHave a question? Tap Help in the Uber Eats app or visit help.uber.com.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-11-23T20:22:00.000Z",
@@ -44672,6 +44829,12 @@
     ],
     "apple:711923939": [
       {
+        "version": "5.80.0",
+        "releaseDate": "2026-11-30T17:00:43.000Z",
+        "releaseNotes": "Bug Fixes and Improvements",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
+      {
         "version": "5.78.0",
         "releaseDate": "2026-11-16T18:15:24.000Z",
         "releaseNotes": "Bug Fixes and Improvements",
@@ -44808,6 +44971,12 @@
     ],
     "apple:886427730": [
       {
+        "version": "14.46.27",
+        "releaseDate": "2026-11-30T17:03:01.000Z",
+        "releaseNotes": "Coinbase is the easiest and most trusted place to buy, sell, and manage your digital currency. This update includes bug fixes and performance improvements.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
+      {
         "version": "14.45.24",
         "releaseDate": "2026-11-23T17:00:20.000Z",
         "releaseNotes": "Coinbase is the easiest and most trusted place to buy, sell, and manage your digital currency. This update includes bug fixes and performance improvements.",
@@ -44913,6 +45082,12 @@
       }
     ],
     "apple:585027354": [
+      {
+        "version": "26.48.0",
+        "releaseDate": "2026-11-30T11:48:38.000Z",
+        "releaseNotes": "Thanks for using Google Maps! This release brings bug fixes that improve our product to help you discover new places and navigate to them.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
       {
         "version": "26.47.1",
         "releaseDate": "2026-11-19T22:10:32.000Z",
@@ -45554,6 +45729,12 @@
     ],
     "apple:401626263": [
       {
+        "version": "26.48",
+        "releaseDate": "2026-11-30T22:07:42.000Z",
+        "releaseNotes": "Get ready to get out there. Plan, book, and travel with the Airbnb app. Now you can also book unique hotels, find a rental car, have groceries delivered when you check in, and grab tickets to exciting attractions on your trip.* Get a day-by-day view of your trip and connect with friends to share travel recommendations. And if you’re a host, there’re new, smarter, more powerful tools to help you manage and optimize your listing. \n *Where available",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
+      {
         "version": "26.47.1",
         "releaseDate": "2026-11-24T11:28:54.000Z",
         "releaseNotes": "Get ready to get out there. Plan, book, and travel with the Airbnb app. Now you can also book unique hotels, find a rental car, have groceries delivered when you check in, and grab tickets to exciting attractions on your trip.* Get a day-by-day view of your trip and connect with friends to share travel recommendations. And if you’re a host, there’re new, smarter, more powerful tools to help you manage and optimize your listing. \n *Where available",
@@ -45615,6 +45796,12 @@
       }
     ],
     "google:com.airbnb.android": [
+      {
+        "version": "26.47.2",
+        "releaseDate": "2026-11-30T18:50:17.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
       {
         "version": "26.46",
         "releaseDate": "2026-11-12T19:15:42.000Z",
@@ -46743,6 +46930,12 @@
     ],
     "apple:570060128": [
       {
+        "version": "7.150.0",
+        "releaseDate": "2026-11-30T17:01:22.000Z",
+        "releaseNotes": "Our mascot owl, Duo, is trading in his usual diet of mice for bugs this week. Yup, we’re squashing those pesky bugs to make the experience better for all of you.\n\nFor more Duolingo news, contests and product releases, follow us on Facebook, Twitter, and Instagram @duolingo.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
+      {
         "version": "7.149.2",
         "releaseDate": "2026-11-23T15:12:33.000Z",
         "releaseNotes": "Our mascot owl, Duo, is trading in his usual diet of mice for bugs this week. Yup, we’re squashing those pesky bugs to make the experience better for all of you.\n\nFor more Duolingo news, contests and product releases, follow us on Facebook, Twitter, and Instagram @duolingo.",
@@ -46888,6 +47081,12 @@
       }
     ],
     "google:com.duolingo": [
+      {
+        "version": null,
+        "releaseDate": "2026-11-30T16:28:47.000Z",
+        "releaseNotes": "Our mascot owl, Duo, is trading in his usual diet of mice for bugs this week. Yup, we’re squashing those pesky bugs to make the experience better for all of you.\n\nFor more Duolingo news, contests and product releases, follow us on Facebook, Twitter, and Instagram @duolingo.",
+        "detectedAt": "2026-11-30T23:24:09.075Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-11-24T03:15:16.000Z",
