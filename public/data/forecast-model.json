@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-11-29T16:56:53.129Z",
+  "trainedAt": "2026-11-30T00:13:52.531Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -8,10 +8,10 @@
     "weekday": 1
   },
   "masses": [
-    0.597,
-    0.517,
-    0.548,
-    0.602
+    0.599,
+    0.518,
+    0.549,
+    0.601
   ],
   "listings": {
     "apple:1050023752": {
@@ -110,11 +110,6 @@
       }
     },
     "apple:282614216": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.2,
-        "weekday": 1
-      },
       "live": {
         "forecasts": 3,
         "hits": 3,
@@ -684,10 +679,15 @@
       }
     },
     "google:ai.perplexity.app.android": {
+      "params": {
+        "halfLife": 8,
+        "bandwidth": 0.45,
+        "weekday": 1
+      },
       "live": {
-        "forecasts": 3,
+        "forecasts": 4,
         "hits": 2,
-        "medianErrorDays": 2.16
+        "medianErrorDays": 2.82
       }
     },
     "google:ai.x.grok": {
@@ -1724,9 +1724,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 3,
+        "forecasts": 4,
         "hits": 2,
-        "medianErrorDays": 0.32
+        "medianErrorDays": 0.76
       }
     },
     "mac:homebrew:zoom": {
@@ -2036,7 +2036,7 @@
     },
     "windows:winget:Google.GoogleDrive": {
       "params": {
-        "halfLife": 16,
+        "halfLife": 8,
         "bandwidth": 0.2,
         "weekday": 1
       },
@@ -2116,7 +2116,7 @@
     "windows:winget:OpenWhisperSystems.Signal": {
       "params": {
         "halfLife": 32,
-        "bandwidth": 0.2,
+        "bandwidth": 0.3,
         "weekday": 1
       },
       "live": {
@@ -2278,13 +2278,13 @@
     }
   },
   "replay": {
-    "tests": 3421,
-    "hits": 2161,
+    "tests": 3422,
+    "hits": 2169,
     "medianErrorDays": 2.01
   },
   "live": {
-    "forecasts": 854,
+    "forecasts": 856,
     "hits": 619,
-    "medianErrorDays": 1.02
+    "medianErrorDays": 1.04
   }
 }
