@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-11-30T00:13:52.531Z",
+  "trainedAt": "2026-11-30T08:24:11.105Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -11,7 +11,7 @@
     0.599,
     0.518,
     0.549,
-    0.601
+    0.603
   ],
   "listings": {
     "apple:1050023752": {
@@ -85,9 +85,9 @@
     },
     "apple:1288723196": {
       "live": {
-        "forecasts": 4,
-        "hits": 3,
-        "medianErrorDays": 0.64
+        "forecasts": 5,
+        "hits": 4,
+        "medianErrorDays": 0.48
       }
     },
     "apple:1446075923": {
@@ -252,9 +252,9 @@
     },
     "apple:368677368": {
       "live": {
-        "forecasts": 5,
-        "hits": 4,
-        "medianErrorDays": 1.72
+        "forecasts": 6,
+        "hits": 5,
+        "medianErrorDays": 0.96
       }
     },
     "apple:389801252": {
@@ -394,15 +394,10 @@
       }
     },
     "apple:541164041": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
       "live": {
-        "forecasts": 4,
-        "hits": 3,
-        "medianErrorDays": 0.71
+        "forecasts": 5,
+        "hits": 4,
+        "medianErrorDays": 0.43
       }
     },
     "apple:544007664": {
@@ -673,9 +668,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 3,
-        "hits": 3,
-        "medianErrorDays": 0.3
+        "forecasts": 4,
+        "hits": 4,
+        "medianErrorDays": 0.28
       }
     },
     "google:ai.perplexity.app.android": {
@@ -1162,7 +1157,7 @@
     },
     "google:com.ubercab": {
       "live": {
-        "forecasts": 4,
+        "forecasts": 5,
         "hits": 3,
         "medianErrorDays": 0.17
       }
@@ -2271,20 +2266,20 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 1,
+        "forecasts": 2,
         "hits": 0,
-        "medianErrorDays": 6.79
+        "medianErrorDays": 5.26
       }
     }
   },
   "replay": {
-    "tests": 3422,
-    "hits": 2169,
-    "medianErrorDays": 2.01
+    "tests": 3427,
+    "hits": 2174,
+    "medianErrorDays": 2
   },
   "live": {
-    "forecasts": 856,
-    "hits": 619,
-    "medianErrorDays": 1.04
+    "forecasts": 862,
+    "hits": 623,
+    "medianErrorDays": 1.02
   }
 }
