@@ -292,6 +292,12 @@
     ],
     "mac:homebrew:chatgpt": [
       {
+        "version": "26.1123.91003",
+        "releaseDate": "2026-12-02T02:39:17.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
         "version": "26.1120.50957",
         "releaseDate": "2026-11-24T21:53:10.000Z",
         "releaseNotes": null,
@@ -1082,6 +1088,12 @@
     ],
     "apple:6473753684": [
       {
+        "version": "1.261130.19",
+        "releaseDate": "2026-12-01T18:42:48.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
         "version": "1.261123.51",
         "releaseDate": "2026-11-25T06:42:10.000Z",
         "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
@@ -1221,6 +1233,12 @@
       }
     ],
     "google:com.anthropic.claude": [
+      {
+        "version": "1.261130.19",
+        "releaseDate": "2026-12-02T04:42:41.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "1.261127.19",
         "releaseDate": "2026-11-28T04:52:23.000Z",
@@ -2249,6 +2267,19 @@
     ],
     "mac:homebrew:claude": [
       {
+        "version": "18.19841.1",
+        "releaseDate": "2026-12-01T23:11:03.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
+        "version": "18.19841.0",
+        "releaseDate": "2026-12-01T20:13:05.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-02T13:53:14.914Z",
+        "url": null
+      },
+      {
         "version": "7.37095.0",
         "releaseDate": "2026-11-24T18:53:59.000Z",
         "releaseNotes": null,
@@ -3184,7 +3215,7 @@
       },
       {
         "version": "1.15.0",
-        "releaseDate": "2026-10-07T12:00:00.000Z",
+        "releaseDate": "2026-10-14T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": "https://gemini.google/release-notes/"
@@ -3630,6 +3661,12 @@
       }
     ],
     "google:ai.x.grok": [
+      {
+        "version": "1.2.61-release.00",
+        "releaseDate": "2026-12-01T13:26:44.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "1.2.60-release.01",
         "releaseDate": "2026-11-27T13:15:46.000Z",
@@ -4566,6 +4603,12 @@
     ],
     "apple:284882215": [
       {
+        "version": "589.0.0",
+        "releaseDate": "2026-12-02T08:18:46.000Z",
+        "releaseNotes": "Our teams have solved many crashes, fixed issues you’ve reported and made the app faster.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
         "version": "588.1",
         "releaseDate": "2026-11-20T07:29:44.000Z",
         "releaseNotes": "Our teams have solved many crashes, fixed issues you’ve reported and made the app faster.",
@@ -4689,6 +4732,12 @@
       }
     ],
     "apple:333903271": [
+      {
+        "version": "12.49",
+        "releaseDate": "2026-12-02T10:10:10.000Z",
+        "releaseNotes": "We made improvements and squashed bugs so X is even better for you.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "12.48",
         "releaseDate": "2026-11-30T17:00:38.000Z",
@@ -4829,6 +4878,12 @@
       }
     ],
     "google:com.twitter.android": [
+      {
+        "version": "12.48.0-prod.01",
+        "releaseDate": "2026-12-01T00:29:10.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "12.46.1-prod.01",
         "releaseDate": "2026-11-24T15:23:31.000Z",
@@ -5566,6 +5621,12 @@
     ],
     "google:com.snapchat.android": [
       {
+        "version": "14.33.2.0",
+        "releaseDate": "2026-11-19T20:27:35.000Z",
+        "releaseNotes": "Just a little tune-up to keep everything running smoothly! 👻",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
         "version": "14.33.1.0",
         "releaseDate": "2026-11-19T03:53:28.000Z",
         "releaseNotes": "Just a little tune-up to keep everything running smoothly! 👻",
@@ -5633,6 +5694,12 @@
       }
     ],
     "apple:1064216828": [
+      {
+        "version": "2026.48.0",
+        "releaseDate": "2026-12-02T01:07:44.000Z",
+        "releaseNotes": "Thanks for updating the Reddit app! We've updated our iOS app with bug fixes and changes to improve your overall experience.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "2026.46.0",
         "releaseDate": "2026-11-16T20:14:52.000Z",
@@ -5707,6 +5774,12 @@
       }
     ],
     "google:com.reddit.frontpage": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-01T22:00:52.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-11-16T19:39:11.000Z",
@@ -6021,6 +6094,12 @@
       }
     ],
     "google:com.linkedin.android": [
+      {
+        "version": "4.1.1278",
+        "releaseDate": "2026-11-30T21:04:15.000Z",
+        "releaseNotes": "Thanks for using LinkedIn! We regularly update our app to fix bugs, improve performance and add new features to help you connect with your professional network and advance your career.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "4.1.1276",
         "releaseDate": "2026-11-19T00:17:54.000Z",
@@ -7122,6 +7201,12 @@
       }
     ],
     "apple:874139669": [
+      {
+        "version": "8.39.1",
+        "releaseDate": "2026-12-02T12:59:45.000Z",
+        "releaseNotes": "• Chat folders let you organize your organizations, group your groups, and individualize your individuals into unique folders that are easy to customize and rearrange. Display unread messages from your favorite people, filter by chat type (1-on-1 and groups), or create separate folders like \"Personal\" and \"Work\" so you can quickly see the messages that are relevant to you.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "8.38.1",
         "releaseDate": "2026-11-25T17:32:05.000Z",
@@ -8498,6 +8583,12 @@
     "google:org.telegram.messenger": [
       {
         "version": null,
+        "releaseDate": "2026-12-01T16:10:40.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-11-30T17:24:43.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-12-01T16:03:53.261Z"
@@ -9228,6 +9319,12 @@
       }
     ],
     "google:com.discord": [
+      {
+        "version": "356.11 - Stable",
+        "releaseDate": "2026-11-27T15:31:58.000Z",
+        "releaseNotes": "We’ve been hard at work making Discord better for you. This includes bug fixes and performance enhancements. For more detailed information, go to your profile in the app and scroll down to “What’s New”.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "355.10 - Stable",
         "releaseDate": "2026-11-20T00:33:05.000Z",
@@ -10106,6 +10203,12 @@
     ],
     "apple:454638411": [
       {
+        "version": "589.0.0",
+        "releaseDate": "2026-12-01T17:02:13.000Z",
+        "releaseNotes": "We update our app regularly to make it even better for you to easily connect to the people that matter. Update to the latest version to get all the new features and improvements. \n\nThis release includes:\n- Fixes for crashes within messaging experiences \n- Performance improvements to remove latency in some of our core experiences\n- iOS 26 support \n\nHave a question? Tap Help in the Messenger app or visit \n[facebook.com/help/messenger-app]",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
         "version": "588.0.0",
         "releaseDate": "2026-11-15T11:07:02.000Z",
         "releaseNotes": "We update our app regularly to make it even better for you to easily connect to the people that matter. Update to the latest version to get all the new features and improvements. \n\nThis release includes:\n- Fixes for crashes within messaging experiences \n- Performance improvements to remove latency in some of our core experiences\n- iOS 26 support \n\nHave a question? Tap Help in the Messenger app or visit \n[facebook.com/help/messenger-app]",
@@ -10224,6 +10327,12 @@
     ],
     "apple:363590051": [
       {
+        "version": "26.7.0",
+        "releaseDate": "2026-12-01T17:17:58.000Z",
+        "releaseNotes": "Keep your app updated to get the latest Netflix experience on your iPhone and iPad.\n\nWe want to help you find your next favorite show. This update’s playback improvements will help make it look even better too.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
         "version": "26.6.0",
         "releaseDate": "2026-11-16T17:15:01.000Z",
         "releaseNotes": "Keep your app updated to get the latest Netflix experience on your iPhone and iPad.\n\nNo matter your mood—we’ve got options. In this version we made player improvements to make watching them even better.",
@@ -10285,6 +10394,12 @@
       }
     ],
     "google:com.netflix.mediaclient": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-01T20:37:45.000Z",
+        "releaseNotes": "Get the best experience for enjoying recent hits and timeless classics with our latest Netflix update for your phone and tablet.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-11-23T20:14:15.000Z",
@@ -11911,6 +12026,12 @@
     ],
     "apple:284993459": [
       {
+        "version": "27.4",
+        "releaseDate": "2026-12-02T11:05:15.000Z",
+        "releaseNotes": "Get more out of every discovery with our new song page. See the release year, genre, and lyrics at first glance, and learn more with detailed credits. An all-new artist bio lets you get closer to the artists you love. \n\nPlus, you can now revisit where you first discovered a song with Discovery Details when location permissions are enabled.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
         "version": "27.3",
         "releaseDate": "2026-11-18T08:58:37.000Z",
         "releaseNotes": "Thanks for using Shazam! We’re always working hard to make the app faster and better than ever. Update to the most recent version to enjoy the latest and greatest Shazam. \n\nDon’t forget to keep your Shazam History safe and in sync between your devices. Simply turn on iCloud sync in Shazam Settings. \n\nLove the app? Rate us! Your feedback is music to our ears, and it helps us make Shazam even better. Got a question? Visit support.shazam.com.",
@@ -12040,7 +12161,7 @@
     "windows:winget:VideoLAN.VLC": [
       {
         "version": "3.0.24",
-        "releaseDate": "2026-10-02T21:19:37.000Z",
+        "releaseDate": "2026-09-21T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
@@ -12289,7 +12410,7 @@
       },
       {
         "version": "0.743",
-        "releaseDate": "2026-10-15T18:28:04.000Z",
+        "releaseDate": "2026-10-12T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
@@ -12527,6 +12648,12 @@
       }
     ],
     "mac:homebrew:roblox": [
+      {
+        "version": "0.749.0.7491426",
+        "releaseDate": "2026-12-01T20:12:51.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "0.748.0.7481526",
         "releaseDate": "2026-11-17T19:43:05.000Z",
@@ -15015,7 +15142,7 @@
       },
       {
         "version": "2.1.8.30",
-        "releaseDate": "2026-08-08T03:55:47.000Z",
+        "releaseDate": "2026-08-06T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T04:33:07.571Z",
         "url": null
@@ -21455,7 +21582,7 @@
       },
       {
         "version": "4.52.162",
-        "releaseDate": "2026-09-09T12:00:00.000Z",
+        "releaseDate": "2026-09-22T16:07:47.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
@@ -22672,28 +22799,28 @@
       },
       {
         "version": "26276.513.5241.9675",
-        "releaseDate": "2026-10-23T12:00:00.000Z",
+        "releaseDate": "2026-10-15T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T04:33:07.571Z",
         "url": null
       },
       {
         "version": "26225.1806.5074.1452",
-        "releaseDate": "2026-10-23T12:00:00.000Z",
+        "releaseDate": "2026-08-31T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T04:33:07.571Z",
         "url": null
       },
       {
         "version": "26198.304.4946.9672",
-        "releaseDate": "2026-08-04T10:47:11.000Z",
+        "releaseDate": "2026-07-24T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T04:33:07.571Z",
         "url": null
       },
       {
         "version": "26183.1903.4892.4448",
-        "releaseDate": "2026-07-22T12:37:55.000Z",
+        "releaseDate": "2026-07-09T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T04:33:07.571Z",
         "url": null
@@ -23531,6 +23658,12 @@
       }
     ],
     "apple:546505307": [
+      {
+        "version": "7.2.6",
+        "releaseDate": "2026-12-01T21:03:47.000Z",
+        "releaseNotes": "-Bug fixes and improvements",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "7.2.5",
         "releaseDate": "2026-11-01T02:03:50.000Z",
@@ -24384,6 +24517,12 @@
       }
     ],
     "apple:1232780281": [
+      {
+        "version": "1.7.357",
+        "releaseDate": "2026-12-01T19:00:05.000Z",
+        "releaseNotes": "Bug fixes and performance improvements.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "1.7.356",
         "releaseDate": "2026-11-20T17:58:35.000Z",
@@ -26086,6 +26225,13 @@
     ],
     "windows:winget:Dropbox.Dropbox": [
       {
+        "version": "281.4.5455",
+        "releaseDate": "2026-12-01T21:16:05.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-02T13:53:14.914Z",
+        "url": null
+      },
+      {
         "version": "280.4.5053",
         "releaseDate": "2026-11-20T01:19:13.000Z",
         "releaseNotes": null,
@@ -26738,6 +26884,12 @@
       }
     ],
     "mac:homebrew:dropbox": [
+      {
+        "version": "281.4.5455",
+        "releaseDate": "2026-12-01T20:13:38.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "280.4.5053",
         "releaseDate": "2026-11-19T19:07:41.000Z",
@@ -28438,7 +28590,7 @@
       },
       {
         "version": "128.0.0.0",
-        "releaseDate": "2026-07-06T12:00:00.000Z",
+        "releaseDate": "2026-07-16T00:55:53.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
@@ -28452,7 +28604,7 @@
       },
       {
         "version": "126.0.5.0",
-        "releaseDate": "2026-05-26T12:00:00.000Z",
+        "releaseDate": "2026-06-03T17:05:17.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
@@ -29546,6 +29698,12 @@
     "google:com.google.android.apps.photos": [
       {
         "version": null,
+        "releaseDate": "2026-12-01T21:59:37.000Z",
+        "releaseNotes": "We are introducing a new storage management tool to help you easily manage the photos that count toward your storage quota. This tool will surface photos or videos you might want to delete — like blurry photos, screenshots and large videos.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-11-26T00:58:43.000Z",
         "releaseNotes": "We are introducing a new storage management tool to help you easily manage the photos that count toward your storage quota. This tool will surface photos or videos you might want to delete — like blurry photos, screenshots and large videos.",
         "detectedAt": "2026-11-26T10:53:19.511Z"
@@ -29694,6 +29852,12 @@
     "google:com.android.chrome": [
       {
         "version": null,
+        "releaseDate": "2026-12-01T20:13:19.000Z",
+        "releaseNotes": "Thanks for choosing Chrome! This release includes stability and performance improvements.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-11-24T17:57:06.000Z",
         "releaseNotes": "Thanks for choosing Chrome! This release includes stability and performance improvements.",
         "detectedAt": "2026-11-25T02:27:34.031Z"
@@ -29826,6 +29990,13 @@
       }
     ],
     "windows:winget:Google.Chrome.EXE": [
+      {
+        "version": "158.0.8127.108",
+        "releaseDate": "2026-12-01T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-02T13:53:14.914Z",
+        "url": null
+      },
       {
         "version": "158.0.8127.89",
         "releaseDate": "2026-11-22T12:00:00.000Z",
@@ -30213,6 +30384,12 @@
       }
     ],
     "mac:homebrew:google-chrome": [
+      {
+        "version": "158.0.8127.108",
+        "releaseDate": "2026-12-01T23:11:17.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "158.0.8127.89",
         "releaseDate": "2026-11-23T22:22:22.000Z",
@@ -33247,7 +33424,7 @@
     "windows:winget:Brave.Brave": [
       {
         "version": "158.1.100.58",
-        "releaseDate": "2026-11-18T12:00:00.000Z",
+        "releaseDate": "2026-11-19T04:13:37.000Z",
         "releaseNotes": "- Added support for on-device WebSpeech API for English (being rolled out in phases using Griffin starting at 25%). (#56487)\n- [Security] Updated various sync \"datatype\" values to \"EncryptableUserTypes\". (#61788)\n- Updated AI Chat models. (#59884)\n- Updated UI polish for various icons, colors, and spacing. (#60161)\n- Updated split view UI for stacked mode. (#59845)\n- Fixed issue where \".onion\" domains could be leaked as reported on HackerOne by newfunction. (#59801)\n- Fixed crash which occurred when the ability to set Brave as default browser was disabled via Admin policy on Linux. (#60038)\n- Fixed an issue where using \"Add Tab to New Split View\" on a tab in a container did not open the split view tab in the same container. (#59951)\n- Fixed an issue where https://play.xbox.com and other sites that require viewport size request headers would fail to load. (#61705)\n- Upgraded Chromium to 158.0.8127.42. (#61954) (Changelog for 158.0.8127.42)",
         "detectedAt": "2026-11-19T10:20:15.202Z",
         "url": "https://brave.com/latest"
@@ -35393,6 +35570,12 @@
       }
     ],
     "apple:1411869974": [
+      {
+        "version": "6.8.4",
+        "releaseDate": "2026-12-02T10:53:59.000Z",
+        "releaseNotes": "- Improvements to Data Saver and Free Data functionality\n- UI improvements and bug fixes",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "6.8.3",
         "releaseDate": "2026-11-26T14:09:52.000Z",
@@ -38074,6 +38257,12 @@
     ],
     "apple:1633234600": [
       {
+        "version": "8.3.4193.26",
+        "releaseDate": "2026-12-02T09:19:11.000Z",
+        "releaseNotes": "Vivaldi 8.3 brings a massive performance boost and better ad blocking. You're gonna want to download this as soon as possible!\n \n- Faster pages, longer battery life: up to 12 times faster than before, with quicker page loading and snappier scrolling. Your battery life will notice the difference!\n- Redesigned Ad and Tracker Blocker: more efficient than ever, with three new levels of blocking that put you in control of how websites are displayed and how much content gets blocked. Choose between Light, Strong or Aggresive, or create custom levels. You can import your own lists too!\n- Copy sanitized link: remove tracking parameters from your links before you share them \n- New tab position: select where you want to open new tabs, whether that's after your active tabs, as last tab, after related tab or stacked with related tabs\n\nLoving Vivaldi? Give us 5 stars, and help us spread the word! Getting someone to make the switch is one of the best ways to fight for a better web.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
         "version": "8.3.4193.19",
         "releaseDate": "2026-11-05T07:37:58.000Z",
         "releaseNotes": "Vivaldi 8.3 brings a massive performance boost and better ad blocking. You're gonna want to download this as soon as possible!\n \n- Faster pages, longer battery life: up to 12 times faster than before, with quicker page loading and snappier scrolling. Your battery life will notice the difference!\n- Redesigned Ad and Tracker Blocker: more efficient than ever, with three new levels of blocking that put you in control of how websites are displayed and how much content gets blocked. Choose between Light, Strong or Aggresive, or create custom levels. You can import your own lists too!\n- Copy sanitized link: remove tracking parameters from your links before you share them \n- New tab position: select where you want to open new tabs, whether that's after your active tabs, as last tab, after related tab or stacked with related tabs\n\nLoving Vivaldi? Give us 5 stars, and help us spread the word! Getting someone to make the switch is one of the best ways to fight for a better web.",
@@ -38125,6 +38314,13 @@
       }
     ],
     "windows:winget:Vivaldi.Vivaldi": [
+      {
+        "version": "8.3.4191.52",
+        "releaseDate": "2026-12-01T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-02T13:53:14.914Z",
+        "url": null
+      },
       {
         "version": "8.3.4191.47",
         "releaseDate": "2026-11-20T12:00:00.000Z",
@@ -38477,6 +38673,12 @@
       }
     ],
     "mac:homebrew:vivaldi": [
+      {
+        "version": "8.3.4191.52",
+        "releaseDate": "2026-12-02T11:20:14.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "8.3.4191.47",
         "releaseDate": "2026-11-20T11:07:22.000Z",
@@ -39222,7 +39424,7 @@
     "windows:winget:TorProject.TorBrowser": [
       {
         "version": "16.0.3",
-        "releaseDate": "2026-11-24T20:59:49.000Z",
+        "releaseDate": "2026-11-24T12:00:00.000Z",
         "releaseNotes": "All Platforms\nUpdated NoScript to 13.6.39.1984\nUpdated Tor to 0.4.9.17\nBug tor-browser#45428: Apply worker patches before static imports\nBug tor-browser#45429: (H1) Track SharedWorker load redirections\nBug tor-browser#45432: (H1) Remote nested worker propagation issue from blob: parent context\nBug tor-browser#45472: Protect against malicious environment tampering beyond xray wrappers\nBug tor-browser#45494: Rebase Tor Browser Stable on 153.8\nBug tor-browser#45499: Backport Security Fixes from Firefox 161\nWindows + macOS + Linux\nUpdated Firefox to 153.8.0esr\nBug tor-browser#45455: Remove console noise on some static imports.\nWindows\nBug tor-browser#45473: Windows paths can bypass local file event-based oracles protection\nAndroid\nUpdated GeckoView to 153.8.0esr\nBuild System\nAll Platforms\nBug tor-browser-build#41910: Update apt for security update (CVE-2026-109518)\nWindows + Linux + Android\nUpdated Go to 1.26.11\nWindows + Android\nBug tor-browser-build#41916: zlib updates should be listed in the relevant platforms in changelogs",
         "detectedAt": "2026-11-25T02:27:34.031Z",
         "url": "https://blog.torproject.org/new-release-tor-browser-1603"
@@ -40259,6 +40461,13 @@
     ],
     "windows:winget:TheBrowserCompany.Arc": [
       {
+        "version": "1.134.0.312",
+        "releaseDate": "2026-12-01T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-02T13:53:14.914Z",
+        "url": "https://arc.net/windows/release-notes"
+      },
+      {
         "version": "1.133.3.2",
         "releaseDate": "2026-11-24T12:00:00.000Z",
         "releaseNotes": null,
@@ -40337,21 +40546,21 @@
       },
       {
         "version": "1.127.0.297",
-        "releaseDate": "2026-10-08T12:00:00.000Z",
+        "releaseDate": "2026-10-15T12:00:00.000Z",
         "releaseNotes": "Thanks for browsing with Arc! Version 1.127.0 moves us up to Chromium 155.0.8059.40, which closes a hefty batch of security gaps (four of them at the highest severity level) to help shield you while you surf. There's nothing else new in this release. Until next week!",
         "detectedAt": "2026-11-02T09:30:01.927Z",
         "url": "https://arc.net/windows/release-notes"
       },
       {
         "version": "1.126.1.2",
-        "releaseDate": "2026-10-08T12:00:00.000Z",
+        "releaseDate": "2026-10-15T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T09:30:01.927Z",
         "url": null
       },
       {
         "version": "1.126.0.382",
-        "releaseDate": "2026-10-08T12:00:00.000Z",
+        "releaseDate": "2026-10-15T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T09:30:01.927Z",
         "url": null
@@ -43746,6 +43955,12 @@
     ],
     "apple:979659905": [
       {
+        "version": "7.12.11",
+        "releaseDate": "2026-12-02T08:14:37.000Z",
+        "releaseNotes": "Bug fixes and performance improvements",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
         "version": "7.12.10",
         "releaseDate": "2026-11-30T13:21:07.000Z",
         "releaseNotes": "Bug fixes and performance improvements",
@@ -43807,6 +44022,12 @@
       }
     ],
     "google:ch.protonmail.android": [
+      {
+        "version": "7.12.11",
+        "releaseDate": "2026-11-30T11:09:58.000Z",
+        "releaseNotes": "Multiple fixes and performance improvements.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "7.12.4",
         "releaseDate": "2026-11-24T06:36:00.000Z",
@@ -43880,7 +44101,7 @@
       },
       {
         "version": "1.13.4",
-        "releaseDate": "2026-07-29T12:00:00.000Z",
+        "releaseDate": "2026-08-05T16:36:14.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
@@ -43894,7 +44115,7 @@
       },
       {
         "version": "1.12.1",
-        "releaseDate": "2026-01-29T12:00:00.000Z",
+        "releaseDate": "2026-02-09T17:27:08.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
@@ -43908,7 +44129,7 @@
       },
       {
         "version": "1.10.1",
-        "releaseDate": "2025-11-07T12:00:00.000Z",
+        "releaseDate": "2025-11-22T13:12:52.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
@@ -43929,7 +44150,7 @@
       },
       {
         "version": "1.8.1",
-        "releaseDate": "2025-07-17T12:00:00.000Z",
+        "releaseDate": "2025-07-28T11:53:44.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
@@ -44320,6 +44541,12 @@
     ],
     "apple:282614216": [
       {
+        "version": "6.284.0",
+        "releaseDate": "2026-12-01T18:06:52.000Z",
+        "releaseNotes": "The eBay app you love, now supporting iPhone Duo!\n\nBug fixes and performance improvements. We are listening! Shake your phone if you experience a problem with the app or want to send us feedback about your experience on eBay.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
         "version": "6.283.0",
         "releaseDate": "2026-11-21T18:04:21.000Z",
         "releaseNotes": "The eBay app you love, now supporting iPhone Duo!\n\nBug fixes and performance improvements. We are listening! Shake your phone if you experience a problem with the app or want to send us feedback about your experience on eBay.",
@@ -44709,6 +44936,12 @@
       }
     ],
     "apple:283646709": [
+      {
+        "version": "10.11.2",
+        "releaseDate": "2026-12-01T17:47:34.000Z",
+        "releaseNotes": "Get the latest update. The new PayPal app that you know and love, now made simpler, faster and easier to use. Continue to shop, pay, earn rewards, and manage your money. All in one place.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "10.11.1",
         "releaseDate": "2026-11-16T18:13:18.000Z",
@@ -45263,6 +45496,12 @@
     "google:com.google.android.apps.maps": [
       {
         "version": null,
+        "releaseDate": "2026-12-01T08:34:51.000Z",
+        "releaseNotes": "Thanks for using Google Maps! This release brings bug fixes that improve our product to help you discover new places and navigate to them.\n\nBecome a beta tester: http://goo.gl/vLUcaJ",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-11-25T10:12:59.000Z",
         "releaseNotes": "Thanks for using Google Maps! This release brings bug fixes that improve our product to help you discover new places and navigate to them.\n\nBecome a beta tester: http://goo.gl/vLUcaJ",
         "detectedAt": "2026-11-25T14:21:11.667Z"
@@ -45420,6 +45659,12 @@
     ],
     "apple:323229106": [
       {
+        "version": "5.29.0.0",
+        "releaseDate": "2026-12-02T10:28:51.000Z",
+        "releaseNotes": "This version includes several bug fixes and performance improvements.\n\nPlease note the newest version of the Waze app includes all the changes made in previous versions. Updating your Waze app to the newest Waze version means that all the changes made in previous versions will be downloaded to your device.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
         "version": "5.28.5.0",
         "releaseDate": "2026-11-25T09:29:14.000Z",
         "releaseNotes": "Saving time & avoiding traffic is even simpler with this update:\n\n\nFixed a bug so it’s easier to view photos of places.\n\n\nPlease note the newest version of the Waze app includes all the changes made in previous versions. Updating your Waze app to the newest Waze version means that all the changes made in previous versions will be downloaded to your device.",
@@ -45481,6 +45726,12 @@
       }
     ],
     "google:com.waze": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-01T10:25:21.000Z",
+        "releaseNotes": "This version includes several bug fixes and performance improvements.\n\nPlease note the newest version of the Waze app includes all the changes made in previous versions. Updating your Waze app to the newest Waze version means that all the changes made in previous versions will be downloaded to your device.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-11-24T10:18:14.000Z",
@@ -45685,6 +45936,12 @@
       }
     ],
     "apple:529379082": [
+      {
+        "version": "2026.46.3",
+        "releaseDate": "2026-12-01T22:33:59.000Z",
+        "releaseNotes": "Thank you for using Lyft! We regularly update our app to make your experience even better. Each update to our app includes reliability and speed improvements, in addition to bug fixes and performance improvements. New features are highlighted in the app.",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "2026.44.3",
         "releaseDate": "2026-11-16T19:10:30.000Z",
@@ -47502,6 +47759,12 @@
     "google:com.google.android.apps.translate": [
       {
         "version": null,
+        "releaseDate": "2026-12-01T10:55:31.000Z",
+        "releaseNotes": "Bug fixes and improvements",
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-11-14T03:31:58.000Z",
         "releaseNotes": "Bug fixes and improvements",
         "detectedAt": "2026-11-14T15:04:36.236Z"
@@ -47803,6 +48066,12 @@
       }
     ],
     "mac:homebrew:robloxstudio": [
+      {
+        "version": "0.749.0.7491426",
+        "releaseDate": "2026-12-01T20:13:15.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-02T13:53:14.914Z"
+      },
       {
         "version": "0.748.0.7481526",
         "releaseDate": "2026-11-17T19:44:12.000Z",
@@ -49445,15 +49714,15 @@
         "url": null
       },
       {
-        "version": "4.5.2",
-        "releaseDate": "2026-03-19T12:00:00.000Z",
+        "version": "4.6.1",
+        "releaseDate": "2026-02-16T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T04:33:07.571Z",
         "url": null
       },
       {
-        "version": "4.6.1",
-        "releaseDate": "2026-02-16T12:00:00.000Z",
+        "version": "4.5.2",
+        "releaseDate": "2026-01-26T17:12:37.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T04:33:07.571Z",
         "url": null
@@ -49467,7 +49736,7 @@
       },
       {
         "version": "4.5.1",
-        "releaseDate": "2025-10-15T12:00:00.000Z",
+        "releaseDate": "2025-10-31T19:08:12.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T04:33:07.571Z",
         "url": null
@@ -49673,7 +49942,7 @@
       },
       {
         "version": "5.2.2",
-        "releaseDate": "2026-09-15T12:00:00.000Z",
+        "releaseDate": "2026-10-02T01:00:31.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T04:33:07.571Z",
         "url": null
