@@ -1267,6 +1267,12 @@
     ],
     "google:com.anthropic.claude": [
       {
+        "version": "1.261203.19",
+        "releaseDate": "2026-12-04T04:17:35.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-05T02:27:08.452Z"
+      },
+      {
         "version": "1.261202.19",
         "releaseDate": "2026-12-03T05:32:47.000Z",
         "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
@@ -2313,6 +2319,12 @@
     ],
     "mac:homebrew:claude": [
       {
+        "version": "18.35363.2",
+        "releaseDate": "2026-12-04T20:29:04.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-05T02:27:08.452Z"
+      },
+      {
         "version": "18.35363.0",
         "releaseDate": "2026-12-03T20:07:36.000Z",
         "releaseNotes": null,
@@ -3243,6 +3255,13 @@
     ],
     "windows:winget:Google.GeminiDesktop": [
       {
+        "version": "1.24.1",
+        "releaseDate": "2026-12-03T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-05T02:27:08.452Z",
+        "url": "https://gemini.google/release-notes/"
+      },
+      {
         "version": "1.21.1",
         "releaseDate": "2026-11-18T12:00:00.000Z",
         "releaseNotes": null,
@@ -3307,6 +3326,13 @@
       }
     ],
     "mac:homebrew:google-gemini": [
+      {
+        "version": "1.153.4.1690",
+        "releaseDate": "2026-12-05T00:28:20.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-05T02:27:08.452Z",
+        "url": null
+      },
       {
         "version": "1.150.3.1601",
         "releaseDate": "2026-11-26T09:17:46.000Z",
@@ -4250,6 +4276,12 @@
       }
     ],
     "mac:homebrew:perplexity": [
+      {
+        "version": "26.48.0",
+        "releaseDate": "2026-12-04T20:29:45.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-05T02:27:08.452Z"
+      },
       {
         "version": "26.46.0",
         "releaseDate": "2026-11-20T13:50:20.000Z",
@@ -5497,6 +5529,12 @@
     "google:com.google.android.youtube": [
       {
         "version": null,
+        "releaseDate": "2026-12-04T20:51:30.000Z",
+        "releaseNotes": "For new features, look for in-product education & notifications sharing the feature and how to use it!",
+        "detectedAt": "2026-12-05T02:27:08.452Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-11-22T04:15:56.000Z",
         "releaseNotes": "For new features, look for in-product education & notifications sharing the feature and how to use it!",
         "detectedAt": "2026-11-22T17:50:33.270Z"
@@ -5752,6 +5790,12 @@
     ],
     "google:com.snapchat.android": [
       {
+        "version": "14.35.1.0",
+        "releaseDate": "2026-12-03T23:15:37.000Z",
+        "releaseNotes": "Just a little tune-up to keep everything running smoothly! 👻",
+        "detectedAt": "2026-12-05T02:27:08.452Z"
+      },
+      {
         "version": "14.35.0.50",
         "releaseDate": "2026-12-03T23:15:37.000Z",
         "releaseNotes": "Just a little tune-up to keep everything running smoothly! 👻",
@@ -5917,6 +5961,12 @@
       }
     ],
     "google:com.reddit.frontpage": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-04T23:17:46.000Z",
+        "releaseNotes": "Thanks for updating the Reddit app! We've updated our Android app with bug fixes and changes to improve your overall experience.",
+        "detectedAt": "2026-12-05T02:27:08.452Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-02T22:52:26.000Z",
@@ -10494,6 +10544,12 @@
     ],
     "google:com.facebook.orca": [
       {
+        "version": "589.0.0.118.98",
+        "releaseDate": "2026-12-01T06:57:33.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-05T02:27:08.452Z"
+      },
+      {
         "version": "588.1.0.66.98",
         "releaseDate": "2026-11-19T00:24:55.000Z",
         "releaseNotes": null,
@@ -12205,6 +12261,12 @@
       }
     ],
     "google:tv.twitch.android.app": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-04T21:18:14.000Z",
+        "releaseNotes": "Bug fixes, stability fixes, and app optimizations",
+        "detectedAt": "2026-12-05T02:27:08.452Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-11-25T20:21:54.000Z",
@@ -21130,6 +21192,12 @@
     ],
     "google:com.microsoft.office.outlook": [
       {
+        "version": "5.2647.1",
+        "releaseDate": "2026-12-03T04:02:27.000Z",
+        "releaseNotes": "Copilot helps you prepare for your meeting in minutes by summarizing key documents, tasks, and past meetings.",
+        "detectedAt": "2026-12-05T02:27:08.452Z"
+      },
+      {
         "version": "5.2645.1",
         "releaseDate": "2026-11-18T21:31:33.000Z",
         "releaseNotes": "Copilot helps you prepare for your meeting in minutes by summarizing key documents, tasks, and past meetings.",
@@ -21803,6 +21871,12 @@
       }
     ],
     "google:com.Slack": [
+      {
+        "version": "26.12.10.0",
+        "releaseDate": "2026-11-30T22:20:30.000Z",
+        "releaseNotes": "Bug Fixes\n• We've heard of wishing upon falling stars, but starred channels falling out of their proper location is something nobody wished for. Write it into the firmament: Starred channels stay starred in Slack.\n• @mentions are back in channel topics. Immortalize your favorite messages, now with proper attribution.\nFor more information about this version (and the others), see https://slack.com/release-notes/android",
+        "detectedAt": "2026-12-05T02:27:08.452Z"
+      },
       {
         "version": "26.11.30.0",
         "releaseDate": "2026-11-18T01:26:24.000Z",
@@ -24980,6 +25054,12 @@
       }
     ],
     "google:notion.id": [
+      {
+        "version": "0.6.4392",
+        "releaseDate": "2026-12-01T20:34:40.000Z",
+        "releaseNotes": "Bug fixes and performance improvements.",
+        "detectedAt": "2026-12-05T02:27:08.452Z"
+      },
       {
         "version": "0.6.4324",
         "releaseDate": "2026-11-18T20:56:16.000Z",
@@ -30099,6 +30179,12 @@
     "google:com.google.android.apps.photos": [
       {
         "version": null,
+        "releaseDate": "2026-12-04T17:52:39.000Z",
+        "releaseNotes": "We are introducing a new storage management tool to help you easily manage the photos that count toward your storage quota. This tool will surface photos or videos you might want to delete — like blurry photos, screenshots and large videos.",
+        "detectedAt": "2026-12-05T02:27:08.452Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-03T00:12:20.000Z",
         "releaseNotes": "We are introducing a new storage management tool to help you easily manage the photos that count toward your storage quota. This tool will surface photos or videos you might want to delete — like blurry photos, screenshots and large videos.",
         "detectedAt": "2026-12-04T09:40:50.578Z"
@@ -33991,14 +34077,14 @@
         "url": null
       },
       {
-        "version": "152.1.94.119",
-        "releaseDate": "2026-09-09T06:52:46.000Z",
+        "version": "152.1.94.117",
+        "releaseDate": "2026-09-14T20:35:22.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
       },
       {
-        "version": "152.1.94.117",
+        "version": "152.1.94.119",
         "releaseDate": "2026-09-09T06:52:46.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
@@ -44977,6 +45063,12 @@
     ],
     "apple:297606951": [
       {
+        "version": "27.21.0",
+        "releaseDate": "2026-12-05T00:55:48.000Z",
+        "releaseNotes": "Our new design provides easier access to the features you use most while on the go. This includes the homepage, account and order information, your cart and the ability to browse and discover Amazon departments, products, programs, and features.",
+        "detectedAt": "2026-12-05T02:27:08.452Z"
+      },
+      {
         "version": "27.20.0",
         "releaseDate": "2026-11-09T17:58:10.000Z",
         "releaseNotes": "Our new design provides easier access to the features you use most while on the go. This includes the homepage, account and order information, your cart and the ability to browse and discover Amazon departments, products, programs, and features.",
@@ -45516,6 +45608,12 @@
       }
     ],
     "google:com.paypal.android.p2pmobile": [
+      {
+        "version": "10.21.2",
+        "releaseDate": "2026-11-25T19:36:29.000Z",
+        "releaseNotes": "Get the latest update, so you can pay, send and save smarter. Unlock cash back offers and more. With PayPal, it really adds up.",
+        "detectedAt": "2026-12-05T02:27:08.452Z"
+      },
       {
         "version": "10.21.1",
         "releaseDate": "2026-11-11T05:45:19.000Z",
