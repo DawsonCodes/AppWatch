@@ -157,6 +157,13 @@
     ],
     "windows:winget:OpenAI.ChatGPT": [
       {
+        "version": "26.1201.5006.0",
+        "releaseDate": "2026-12-05T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-05T13:20:02.751Z",
+        "url": null
+      },
+      {
         "version": "26.1123.13983.0",
         "releaseDate": "2026-12-03T12:00:00.000Z",
         "releaseNotes": null,
@@ -305,6 +312,12 @@
       }
     ],
     "mac:homebrew:chatgpt": [
+      {
+        "version": "26.1201.41126",
+        "releaseDate": "2026-12-05T02:15:25.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-05T13:20:02.751Z"
+      },
       {
         "version": "26.1123.101703",
         "releaseDate": "2026-12-03T06:06:40.000Z",
@@ -1114,6 +1127,12 @@
       }
     ],
     "apple:6473753684": [
+      {
+        "version": "1.261204.19",
+        "releaseDate": "2026-12-05T10:07:09.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-05T13:20:02.751Z"
+      },
       {
         "version": "1.261202.19",
         "releaseDate": "2026-12-03T16:52:09.000Z",
@@ -6515,6 +6534,12 @@
     "google:com.whatsapp": [
       {
         "version": null,
+        "releaseDate": "2026-12-05T03:44:03.000Z",
+        "releaseNotes": "• You can now choose to share recent group history with new members when you add them to a group\n• Group calls now include the ability to transfer calls between mobile and desktop, add a waiting room for call links, and pin a participant to a bigger tile.\n\nThese features will roll out over the coming weeks. Thanks for using WhatsApp!",
+        "detectedAt": "2026-12-05T13:20:02.751Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-02T21:18:12.000Z",
         "releaseNotes": "• You can now choose to share recent group history with new members when you add them to a group\n• Group calls now include the ability to transfer calls between mobile and desktop, add a waiting room for call links, and pin a participant to a bigger tile.\n\nThese features will roll out over the coming weeks. Thanks for using WhatsApp!",
         "detectedAt": "2026-12-04T09:40:50.578Z"
@@ -10865,6 +10890,12 @@
       }
     ],
     "apple:545519333": [
+      {
+        "version": "10.160.1",
+        "releaseDate": "2026-12-05T10:20:13.000Z",
+        "releaseNotes": "Bug fixes and performance improvements",
+        "detectedAt": "2026-12-05T13:20:02.751Z"
+      },
       {
         "version": "10.160",
         "releaseDate": "2026-12-04T13:15:07.000Z",
@@ -25147,6 +25178,13 @@
     ],
     "windows:winget:Notion.Notion": [
       {
+        "version": "7.46.1",
+        "releaseDate": "2026-12-05T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-05T13:20:02.751Z",
+        "url": null
+      },
+      {
         "version": "7.46.0",
         "releaseDate": "2026-11-30T12:00:00.000Z",
         "releaseNotes": null,
@@ -25862,6 +25900,12 @@
       }
     ],
     "mac:homebrew:notion": [
+      {
+        "version": "7.46.1",
+        "releaseDate": "2026-12-05T02:15:51.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-05T13:20:02.751Z"
+      },
       {
         "version": "7.46.0",
         "releaseDate": "2026-11-30T22:49:50.000Z",
@@ -45850,6 +45894,12 @@
       }
     ],
     "google:com.squareup.cash": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-04T22:00:41.000Z",
+        "releaseNotes": "Various bug fixes and improvements.",
+        "detectedAt": "2026-12-05T13:20:02.751Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-11-27T22:01:04.000Z",
