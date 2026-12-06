@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-06T13:29:22.278Z",
+  "trainedAt": "2026-12-06T21:52:49.699Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -431,9 +431,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 4,
+        "forecasts": 5,
         "hits": 4,
-        "medianErrorDays": 0.44
+        "medianErrorDays": 0.59
       }
     },
     "apple:545519333": {
@@ -646,7 +646,7 @@
     },
     "apple:951937596": {
       "params": {
-        "halfLife": 8,
+        "halfLife": 4,
         "bandwidth": 0.45,
         "weekday": 1
       },
@@ -718,9 +718,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 9,
-        "hits": 3,
-        "medianErrorDays": 2
+        "forecasts": 10,
+        "hits": 4,
+        "medianErrorDays": 1.79
       }
     },
     "google:ch.protonmail.android": {
@@ -1762,7 +1762,7 @@
     "mac:homebrew:unity": {
       "params": {
         "halfLife": 16,
-        "bandwidth": 0.2,
+        "bandwidth": 0.3,
         "weekday": 1
       },
       "live": {
@@ -1781,13 +1781,6 @@
         "forecasts": 7,
         "hits": 4,
         "medianErrorDays": 1.64
-      }
-    },
-    "mac:homebrew:vlc": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.3,
-        "weekday": 1
       }
     },
     "mac:homebrew:whatsapp": {
@@ -2375,13 +2368,13 @@
     }
   },
   "replay": {
-    "tests": 3598,
-    "hits": 2410,
+    "tests": 3600,
+    "hits": 2411,
     "medianErrorDays": 2.12
   },
   "live": {
-    "forecasts": 1080,
-    "hits": 715,
+    "forecasts": 1082,
+    "hits": 716,
     "medianErrorDays": 1.23
   }
 }

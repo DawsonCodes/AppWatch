@@ -1286,6 +1286,12 @@
     ],
     "google:com.anthropic.claude": [
       {
+        "version": "1.261205.13",
+        "releaseDate": "2026-12-05T22:32:22.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-06T21:52:49.699Z"
+      },
+      {
         "version": "1.261204.19",
         "releaseDate": "2026-12-05T04:42:23.000Z",
         "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
@@ -3783,6 +3789,12 @@
     ],
     "google:ai.x.grok": [
       {
+        "version": "1.2.62-release.00",
+        "releaseDate": "2026-12-04T20:11:09.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-06T21:52:49.699Z"
+      },
+      {
         "version": "1.2.61-release.00",
         "releaseDate": "2026-12-01T13:26:44.000Z",
         "releaseNotes": null,
@@ -5496,6 +5508,12 @@
       }
     ],
     "apple:544007664": [
+      {
+        "version": "21.49.5",
+        "releaseDate": "2026-12-06T19:22:54.000Z",
+        "releaseNotes": "Fixed bugs, improved performance, took the afternoon off.",
+        "detectedAt": "2026-12-06T21:52:49.699Z"
+      },
       {
         "version": "21.47.6",
         "releaseDate": "2026-11-22T17:10:41.000Z",
