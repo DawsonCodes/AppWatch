@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-06T03:15:40.361Z",
+  "trainedAt": "2026-12-06T13:29:22.278Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -8,9 +8,9 @@
     "weekday": 1
   },
   "masses": [
-    0.631,
-    0.557,
-    0.577,
+    0.632,
+    0.556,
+    0.575,
     0.609
   ],
   "listings": {
@@ -348,7 +348,7 @@
     "apple:447188370": {
       "params": {
         "halfLife": 32,
-        "bandwidth": 0.45,
+        "bandwidth": 0.3,
         "weekday": 1
       },
       "live": {
@@ -833,9 +833,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 4,
+        "forecasts": 5,
         "hits": 4,
-        "medianErrorDays": 0.96
+        "medianErrorDays": 1.15
       }
     },
     "google:com.deepseek.chat": {
@@ -1076,7 +1076,7 @@
     },
     "google:com.openai.chatgpt": {
       "params": {
-        "halfLife": 32,
+        "halfLife": 16,
         "bandwidth": 0.3,
         "weekday": 1
       },
@@ -1179,8 +1179,8 @@
     },
     "google:com.squareup.cash": {
       "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
+        "halfLife": 16,
+        "bandwidth": 0.3,
         "weekday": 1
       },
       "live": {
@@ -1191,7 +1191,7 @@
     },
     "google:com.strava": {
       "params": {
-        "halfLife": 32,
+        "halfLife": 16,
         "bandwidth": 0.3,
         "weekday": 1
       },
@@ -1762,7 +1762,7 @@
     "mac:homebrew:unity": {
       "params": {
         "halfLife": 16,
-        "bandwidth": 0.3,
+        "bandwidth": 0.2,
         "weekday": 1
       },
       "live": {
@@ -1781,6 +1781,13 @@
         "forecasts": 7,
         "hits": 4,
         "medianErrorDays": 1.64
+      }
+    },
+    "mac:homebrew:vlc": {
+      "params": {
+        "halfLife": 16,
+        "bandwidth": 0.3,
+        "weekday": 1
       }
     },
     "mac:homebrew:whatsapp": {
@@ -2168,7 +2175,7 @@
     "windows:winget:Mozilla.Firefox": {
       "params": {
         "halfLife": 32,
-        "bandwidth": 0.45,
+        "bandwidth": 0.3,
         "weekday": 1
       },
       "live": {
@@ -2220,9 +2227,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 5,
-        "hits": 3,
-        "medianErrorDays": 1.24
+        "forecasts": 6,
+        "hits": 4,
+        "medianErrorDays": 1
       }
     },
     "windows:winget:Opera.OperaGX": {
@@ -2368,13 +2375,13 @@
     }
   },
   "replay": {
-    "tests": 3595,
-    "hits": 2404,
+    "tests": 3598,
+    "hits": 2410,
     "medianErrorDays": 2.12
   },
   "live": {
-    "forecasts": 1078,
-    "hits": 714,
+    "forecasts": 1080,
+    "hits": 715,
     "medianErrorDays": 1.23
   }
 }
