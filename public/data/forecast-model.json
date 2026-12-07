@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-06T21:52:49.699Z",
+  "trainedAt": "2026-12-07T03:30:34.958Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -8,10 +8,10 @@
     "weekday": 1
   },
   "masses": [
-    0.632,
-    0.556,
-    0.575,
-    0.609
+    0.633,
+    0.557,
+    0.576,
+    0.613
   ],
   "listings": {
     "apple:1050023752": {
@@ -382,11 +382,6 @@
       }
     },
     "apple:507874739": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
       "live": {
         "forecasts": 4,
         "hits": 2,
@@ -804,14 +799,14 @@
     },
     "google:com.canva.editor": {
       "params": {
-        "halfLife": 8,
+        "halfLife": 4,
         "bandwidth": 0.45,
         "weekday": 1
       },
       "live": {
-        "forecasts": 6,
+        "forecasts": 7,
         "hits": 4,
-        "medianErrorDays": 0.36
+        "medianErrorDays": 0.41
       }
     },
     "google:com.coinbase.android": {
@@ -940,9 +935,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 13,
-        "hits": 7,
-        "medianErrorDays": 0.73
+        "forecasts": 14,
+        "hits": 8,
+        "medianErrorDays": 0.77
       }
     },
     "google:com.google.android.apps.photos": {
@@ -1762,7 +1757,7 @@
     "mac:homebrew:unity": {
       "params": {
         "halfLife": 16,
-        "bandwidth": 0.3,
+        "bandwidth": 0.2,
         "weekday": 1
       },
       "live": {
@@ -2368,13 +2363,13 @@
     }
   },
   "replay": {
-    "tests": 3600,
-    "hits": 2411,
+    "tests": 3602,
+    "hits": 2420,
     "medianErrorDays": 2.12
   },
   "live": {
-    "forecasts": 1082,
-    "hits": 716,
+    "forecasts": 1084,
+    "hits": 717,
     "medianErrorDays": 1.23
   }
 }

@@ -28138,6 +28138,12 @@
     ],
     "google:com.canva.editor": [
       {
+        "version": "2.391.0",
+        "releaseDate": "2026-12-04T09:29:36.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-07T03:30:34.958Z"
+      },
+      {
         "version": "2.390.1",
         "releaseDate": "2026-12-02T03:27:26.000Z",
         "releaseNotes": "We’re working on bigger and better features. Meanwhile, we freshened up the app with new content and minor bug fixes.\n\nGot a question in mind? Let us know at canva.com/help\n\nHappy designing!",
@@ -46266,6 +46272,12 @@
       }
     ],
     "google:com.google.android.apps.maps": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-06T21:21:36.000Z",
+        "releaseNotes": "Thanks for using Google Maps! This release brings bug fixes that improve our product to help you discover new places and navigate to them.\n\nBecome a beta tester: http://goo.gl/vLUcaJ",
+        "detectedAt": "2026-12-07T03:30:34.958Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-02T11:56:49.000Z",
