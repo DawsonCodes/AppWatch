@@ -4009,6 +4009,12 @@
     ],
     "google:com.microsoft.office.officehubrow": [
       {
+        "version": "16.0.20729.20016",
+        "releaseDate": "2026-12-03T12:47:33.000Z",
+        "releaseNotes": "Thank you for using Microsoft Copilot.\n\nWe regularly release updates to the app, which include great new features, as well as improvements for speed and reliability.",
+        "detectedAt": "2026-12-07T15:19:46.729Z"
+      },
+      {
         "version": "16.0.20722.20014",
         "releaseDate": "2026-11-26T14:03:52.000Z",
         "releaseNotes": "Thank you for using Microsoft Copilot.\n\nWe regularly release updates to the app, which include great new features, as well as improvements for speed and reliability.",
@@ -8896,6 +8902,12 @@
       }
     ],
     "google:org.telegram.messenger": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-06T20:35:34.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-07T15:19:46.729Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-03T20:06:29.000Z",
@@ -35521,6 +35533,12 @@
     ],
     "mac:homebrew:duckduckgo": [
       {
+        "version": "1.219.0",
+        "releaseDate": "2026-12-07T08:06:08.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-07T15:19:46.729Z"
+      },
+      {
         "version": "1.218.0",
         "releaseDate": "2026-11-30T08:31:27.000Z",
         "releaseNotes": null,
@@ -36301,6 +36319,13 @@
       }
     ],
     "windows:winget:Opera.Opera": [
+      {
+        "version": "142.0.6098.9",
+        "releaseDate": "2026-12-07T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-07T15:19:46.729Z",
+        "url": null
+      },
       {
         "version": "141.0.6089.55",
         "releaseDate": "2026-12-03T12:00:00.000Z",
@@ -44753,6 +44778,12 @@
     ],
     "google:ch.protonmail.android": [
       {
+        "version": "7.12.12",
+        "releaseDate": "2026-12-07T10:57:12.000Z",
+        "releaseNotes": "Multiple fixes and performance improvements.",
+        "detectedAt": "2026-12-07T15:19:46.729Z"
+      },
+      {
         "version": "7.12.11",
         "releaseDate": "2026-11-30T11:09:58.000Z",
         "releaseNotes": "Multiple fixes and performance improvements.",
@@ -46658,6 +46689,12 @@
       }
     ],
     "google:com.ubercab": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-04T01:11:56.000Z",
+        "releaseNotes": "We update the Uber app as often as possible to help make it faster and more reliable for you. This version includes several bug fixes and performance improvements.\n\nLove the app? Rate us! Your feedback helps us to improve the Uber app.\nHave a question? Tap Help in the Uber app or visit help.uber.com.",
+        "detectedAt": "2026-12-07T15:19:46.729Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-11-26T17:53:46.000Z",

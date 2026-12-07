@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-07T03:30:34.958Z",
+  "trainedAt": "2026-12-07T15:19:46.729Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -720,9 +720,9 @@
     },
     "google:ch.protonmail.android": {
       "live": {
-        "forecasts": 5,
-        "hits": 2,
-        "medianErrorDays": 2.45
+        "forecasts": 6,
+        "hits": 3,
+        "medianErrorDays": 1.98
       }
     },
     "google:com.Slack": {
@@ -1033,9 +1033,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 5,
-        "hits": 3,
-        "medianErrorDays": 2.9
+        "forecasts": 6,
+        "hits": 4,
+        "medianErrorDays": 2.86
       }
     },
     "google:com.microsoft.office.outlook": {
@@ -1215,9 +1215,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 5,
+        "forecasts": 6,
         "hits": 3,
-        "medianErrorDays": 0.17
+        "medianErrorDays": 0.26
       }
     },
     "google:com.ubercab.eats": {
@@ -1325,9 +1325,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 10,
-        "hits": 5,
-        "medianErrorDays": 2.53
+        "forecasts": 11,
+        "hits": 6,
+        "medianErrorDays": 2.2
       }
     },
     "google:org.thoughtcrime.securesms": {
@@ -1481,9 +1481,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 6,
-        "hits": 4,
-        "medianErrorDays": 0.31
+        "forecasts": 7,
+        "hits": 5,
+        "medianErrorDays": 0.22
       }
     },
     "mac:homebrew:ea": {
@@ -1776,6 +1776,13 @@
         "forecasts": 7,
         "hits": 4,
         "medianErrorDays": 1.64
+      }
+    },
+    "mac:homebrew:vlc": {
+      "params": {
+        "halfLife": 16,
+        "bandwidth": 0.3,
+        "weekday": 1
       }
     },
     "mac:homebrew:whatsapp": {
@@ -2215,9 +2222,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 6,
+        "forecasts": 7,
         "hits": 4,
-        "medianErrorDays": 1
+        "medianErrorDays": 1.24
       }
     },
     "windows:winget:Opera.OperaGX": {
@@ -2363,13 +2370,13 @@
     }
   },
   "replay": {
-    "tests": 3602,
-    "hits": 2420,
+    "tests": 3606,
+    "hits": 2425,
     "medianErrorDays": 2.12
   },
   "live": {
-    "forecasts": 1084,
-    "hits": 717,
+    "forecasts": 1090,
+    "hits": 721,
     "medianErrorDays": 1.23
   }
 }
