@@ -3,6 +3,12 @@
   "entries": {
     "apple:6448311069": [
       {
+        "version": "1.2026.335",
+        "releaseDate": "2026-12-08T13:45:52.000Z",
+        "releaseNotes": "Bug fixes and small improvements.",
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
+      {
         "version": "1.2026.328",
         "releaseDate": "2026-12-01T01:58:28.000Z",
         "releaseNotes": "Bug fixes and small improvements.",
@@ -1133,6 +1139,12 @@
       }
     ],
     "apple:6473753684": [
+      {
+        "version": "1.261207.19",
+        "releaseDate": "2026-12-08T13:38:36.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
       {
         "version": "1.261204.19",
         "releaseDate": "2026-12-05T10:07:09.000Z",
@@ -3637,6 +3649,12 @@
     ],
     "apple:6670324846": [
       {
+        "version": "1.4.73",
+        "releaseDate": "2026-12-08T04:45:43.000Z",
+        "releaseNotes": "- Improvements to Chat, Voice and Imagine",
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
+      {
         "version": "1.4.72",
         "releaseDate": "2026-12-03T11:11:41.000Z",
         "releaseNotes": "- Improvements to Chat, Voice and Imagine",
@@ -4730,6 +4748,12 @@
     "google:com.instagram.android": [
       {
         "version": null,
+        "releaseDate": "2026-12-08T14:01:17.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-11-23T22:52:57.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-24T04:48:52.116Z"
@@ -4802,6 +4826,12 @@
       }
     ],
     "apple:284882215": [
+      {
+        "version": "590.0.0",
+        "releaseDate": "2026-12-08T10:58:08.000Z",
+        "releaseNotes": "Our teams have solved many crashes, fixed issues you’ve reported and made the app faster.",
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
       {
         "version": "589.0.0",
         "releaseDate": "2026-12-02T08:18:46.000Z",
@@ -5424,6 +5454,12 @@
     "google:com.zhiliaoapp.musically": [
       {
         "version": null,
+        "releaseDate": "2026-12-08T07:06:15.000Z",
+        "releaseNotes": "We've fixed some bugs and updated features to improve your experience on TikTok.",
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-03T12:44:28.000Z",
         "releaseNotes": "We've fixed some bugs and updated features to improve your experience on TikTok.",
         "detectedAt": "2026-12-04T09:40:50.578Z"
@@ -5612,6 +5648,12 @@
       }
     ],
     "google:com.google.android.youtube": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-08T16:19:17.000Z",
+        "releaseNotes": "For new features, look for in-product education & notifications sharing the feature and how to use it!",
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-04T20:51:30.000Z",
@@ -5961,6 +6003,12 @@
     ],
     "apple:1064216828": [
       {
+        "version": "2026.49.0",
+        "releaseDate": "2026-12-08T14:43:32.000Z",
+        "releaseNotes": "Thanks for updating the Reddit app! We've updated our iOS app with bug fixes and changes to improve your overall experience.",
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
+      {
         "version": "2026.48.1",
         "releaseDate": "2026-12-02T22:47:02.000Z",
         "releaseNotes": "Thanks for updating the Reddit app! We've updated our iOS app with bug fixes and changes to improve your overall experience.",
@@ -6046,6 +6094,12 @@
       }
     ],
     "google:com.reddit.frontpage": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-08T10:59:19.000Z",
+        "releaseNotes": "Thanks for updating the Reddit app! We've updated our Android app with bug fixes and changes to improve your overall experience.",
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-04T23:17:46.000Z",
@@ -6610,6 +6664,12 @@
       }
     ],
     "google:com.whatsapp": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-08T14:40:10.000Z",
+        "releaseNotes": "• You can now choose to share recent group history with new members when you add them to a group\n• Group calls now include the ability to transfer calls between mobile and desktop, add a waiting room for call links, and pin a participant to a bigger tile.\n\nThese features will roll out over the coming weeks. Thanks for using WhatsApp!",
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-05T03:44:03.000Z",
@@ -9782,6 +9842,13 @@
     ],
     "windows:winget:Discord.Discord": [
       {
+        "version": "1.0.9272",
+        "releaseDate": "2026-12-07T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-08T18:23:33.935Z",
+        "url": null
+      },
+      {
         "version": "1.0.9271",
         "releaseDate": "2026-12-01T01:19:09.000Z",
         "releaseNotes": null,
@@ -9916,6 +9983,12 @@
       }
     ],
     "mac:homebrew:discord": [
+      {
+        "version": "0.0.426",
+        "releaseDate": "2026-12-08T12:49:46.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
       {
         "version": "0.0.425",
         "releaseDate": "2026-11-30T22:49:06.000Z",
@@ -10597,6 +10670,12 @@
     ],
     "apple:454638411": [
       {
+        "version": "590.0.0",
+        "releaseDate": "2026-12-08T07:15:30.000Z",
+        "releaseNotes": "We update our app regularly to make it even better for you to easily connect to the people that matter. Update to the latest version to get all the new features and improvements. \n\nThis release includes:\n- Fixes for crashes within messaging experiences \n- Performance improvements to remove latency in some of our core experiences\n- iOS 26 support \n\nHave a question? Tap Help in the Messenger app or visit \n[facebook.com/help/messenger-app]",
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
+      {
         "version": "589.0.0",
         "releaseDate": "2026-12-01T17:02:13.000Z",
         "releaseNotes": "We update our app regularly to make it even better for you to easily connect to the people that matter. Update to the latest version to get all the new features and improvements. \n\nThis release includes:\n- Fixes for crashes within messaging experiences \n- Performance improvements to remove latency in some of our core experiences\n- iOS 26 support \n\nHave a question? Tap Help in the Messenger app or visit \n[facebook.com/help/messenger-app]",
@@ -11122,6 +11201,12 @@
     "google:com.amazon.avod.thirdpartyclient": [
       {
         "version": null,
+        "releaseDate": "2026-12-08T05:47:21.000Z",
+        "releaseNotes": "Enjoy Amazon Prime Video in over 200 countries and territories around the globe!\nDownload movies and TV shows using Wi-Fi or cellular networks.",
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-07T16:24:39.000Z",
         "releaseNotes": "Enjoy Amazon Prime Video in over 200 countries and territories around the globe!\nDownload movies and TV shows using Wi-Fi or cellular networks.",
         "detectedAt": "2026-12-08T05:01:10.198Z"
@@ -11356,6 +11441,12 @@
       }
     ],
     "google:com.spotify.music": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-08T09:31:51.000Z",
+        "releaseNotes": "We’re always making changes and improvements to Spotify. To make sure you don’t miss a thing, just keep your Updates turned on.",
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-01T11:40:43.000Z",
@@ -13860,6 +13951,12 @@
     ],
     "apple:479516143": [
       {
+        "version": "26.70",
+        "releaseDate": "2026-12-08T16:47:24.000Z",
+        "releaseNotes": "Various bug fixes!",
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
+      {
         "version": "26.62",
         "releaseDate": "2026-11-04T20:19:36.000Z",
         "releaseNotes": "Various bug fixes!",
@@ -13873,6 +13970,12 @@
       }
     ],
     "google:com.mojang.minecraftpe": [
+      {
+        "version": "1.26.70.3",
+        "releaseDate": "2026-12-02T17:59:25.000Z",
+        "releaseNotes": "What's new in 26.70: Various bug fixes!",
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
       {
         "version": "1.26.66.1",
         "releaseDate": "2026-11-18T17:29:00.000Z",
@@ -13893,6 +13996,13 @@
       }
     ],
     "windows:minecraft-java": [
+      {
+        "version": "26.4",
+        "releaseDate": "2026-12-08T09:55:40.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-08T18:23:33.935Z",
+        "url": null
+      },
       {
         "version": "26.3",
         "releaseDate": "2026-09-15T11:23:02.000Z",
@@ -14616,6 +14726,13 @@
       }
     ],
     "mac:minecraft-java": [
+      {
+        "version": "26.4",
+        "releaseDate": "2026-12-08T09:55:40.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-08T18:23:33.935Z",
+        "url": null
+      },
       {
         "version": "26.3",
         "releaseDate": "2026-09-15T11:23:02.000Z",
@@ -16912,6 +17029,12 @@
       }
     ],
     "mac:homebrew:ea": [
+      {
+        "version": "13.841.1.6356",
+        "releaseDate": "2026-12-08T13:42:32.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
       {
         "version": "13.841.0.6354",
         "releaseDate": "2026-11-30T19:57:31.000Z",
@@ -19807,6 +19930,13 @@
     "windows:steam:553850": [
       {
         "version": null,
+        "releaseDate": "2026-12-08T10:00:25.000Z",
+        "releaseNotes": "Wings of Annihilation: 8.0.0\n\n🌍 Overview\n\nCalling all Super Destroyers! This is Release Captain Morris - there’s no time to waste! Your latest orders from Super Earth High Command are being broadcast on the emergency band to all corners of the Galactic Map.\n\nThey’re coming! Look to the skies, Helldivers!\n\n*** INCOMING TRANSMISSION FROM SUPER EARTH HIGH COMMAND ***\n\nConstituting a sudden and unprovoked incursion into Super Earth’s interstellar territories, the Automaton armada has materialized at our galactic doorstep, entirely bypassing our forces’ outermost defenses. Super Earth controlled planets along this emerging battlefront are reporting suborbital bombardment of our megacities, colonies, and tertiary population centers. The unfeeling, heartless bots have occupied our skies with their hateful Siege Cruisers to rain terror and also explosive ordnance on the innocent. In our newly widened and expertly landscaped streets, citizens are fleeing from packs of feral, likely rabid Cyborg Hounds when they aren’t pinned down by Autonomous Strafer sorties.\n\nThis will not stand. They will be stopped. This, Helldivers, is war. With immediate effect, Super Earth High Command has unanimously approved expedited bulk shipments of prototype Combat Belts to all Super Destroyers for battlefield deployments.\n\n📍 Patch Highlights\n\nNew Automaton Enemies\nIn their efforts to turn what's good in the galaxy against us, the Automatons have now been seen deploying new forces both in the air and on the ground.\n\n•\nCyborg Hound hunting packs are now roaming contested planets. It's a sad day to see man’s best friend perverted into a force to be used against us.\n[/*]\n•\nThe skies are becoming even more contested as Automaton armadas are now deploying Siege Cruisers into low orbit to bombard the battlefield.\n[/*]\n•\nThe Automaton assault from above continues with Autonomous Strafers launched by Siege Cruisers to harass our brave Helldivers.\n[/*]\n•\nFinally, massive Fleet Carriers will cast an oppressive shadow from above the clouds - it will be your mission to take them down!\n[/*]\n\nNew and Returning Missions and Objectives\nNew orders from Super Earth: take those Automaton crates out of our skies! The new Take Down Fleet Carriers mission is now available on planets facing the bot invasion. Also, the following missions and objectives can now occur in more scenarios.\n\n•\nAt difficulty level 7 or above, a new mission Neutralize Command Site replaces two destruction-themed Automaton missions: Destroy Command Bunker and Neutralize Ground-to-Orbit Defenses.\n[/*]\n•\nThe Void objectives have been added to regular Illuminate operations.\n[/*]\n•\nThe mission Confiscate Assets can now occur in Automaton megafactories.\n[/*]\n•\nThe secondary objective Destroy Bio-Processors can now occur in Automaton megafactories.\n[/*]\n•\nThe mission Emergency Evacuation can now occur against Automatons in megacities.\n[/*]\n•\nThe mission Spread Democracy can now occur against Automatons in megacities.\n[/*]\n•\nThe secondary objective Secondary Extraction Zone can now occur against Automatons in megacities.\n[/*]\n•\nThe secondary objective Destroy Transmission Network can now occur against Automatons in megacities.\n[/*]\n•\nThe secondary objectives SEAF Artillery and SAM Launcher can now occur against all factions in megacities.\n[/*]\n•\nThe secondary objective Destroy Bio-Processors can now occur in megacities.\n[/*]\n\nMegacities Just Got More Mega\nAll Super Earth megacities have undergone major reconstruction at great expense to accommodate the wishes of citizens to live in metropolises with roadways that can fit their new TD-110 Maelstrom Citizen Edition tanks, flanked by landscaping featuring each planet’s local flora.\n\n•\nOverhauled megacity maps to be larger and more varied.\n[/*]\n•\nAdded wide roads to megacities.\n[/*]\n•\nRedressed road markings and crossings in megacities.\n[/*]\n•\nRebuilt city buildings to have new destruction sequences and demolition VFX.\n[/*]\n•\nMade advertising screens more…",
+        "detectedAt": "2026-12-08T18:23:33.935Z",
+        "url": "https://store.steampowered.com/news/app/553850/view/708915602349098093"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-11-11T10:20:10.000Z",
         "releaseNotes": "Devoid of Liberty: 7.2.3\n\nGreetings, Helldivers. Today's hotfix tackles crash and bug fixes as well as restoring function for some cosmetic mods.\n\n🤝 Community Feedback Changes\n\n•\n \\ Fixed an issue preventing certain cosmetic mods from functioning.\n[/*]\n\n🔧 Fixes\n\nCrash Fixes\n\n•\nFixed a crash that could occur when receiving status effects such as poison or gas in Hive World caves.\n[/*]\n•\n\\ Fixed a crash that could occur while exiting the game.\n[/*]\n•\n\\ Fixed a crash that could occur on boot when the game had issues with writing permissions on Windows.\n[/*]\n\nMiscellaneous\n\n•\nFixed issue where fire did not work and couldn’t be spread inside caves.\n[/*]\n•\nFixed a level generation issue on Hive World caves where large assets could spawn outside the cave and block mission progression and stratagem call-in.\n\n[/*]\n\n🧠 Known Issues",
         "detectedAt": "2026-11-11T17:54:22.723Z",
@@ -20504,6 +20634,13 @@
     "windows:steam:1091500": [
       {
         "version": null,
+        "releaseDate": "2026-12-08T11:11:12.000Z",
+        "releaseNotes": "Patch 2.51 hits Cyberpunk 2077!\n\nGotta keep that shiny chrome of yours up-to-date, chooms!\n\nPatch 2.51 for Cyberpunk 2077 is now available and brings a range of fixes and improvements across Night City. These include adjustments to Iconic weapons and dual wielding, improvements to cross-platform mod support and the addition of over 70 new mods, fixes for various quests and open-world activities, visual and UI enhancements, and general stability and performance improvements.\n\nWanna learn more? Use your fancy optics and scan through the list of most important changes below:\n\nGameplay\n\n•\nThe Boar Carver knife is now an Iconic weapon with a unique effect.\n[/*]\n•\nAdjusted Sihil's Iconic effect. All attacks now deal increased damage to enemies crippled by Boar Carver rather than those affected by a quickhack.\n[/*]\n•\nPlayers who previously got rid of the old Boar Carver knife will receive a replacement.\n[/*]\n•\nAdded a dedicated slot for the Boar Carver knife in V's apartment stash.\n[/*]\n•\nFixed an issue where some cyberware bonuses were not applied correctly.\n[/*]\n•\nThe Cellular Adapter Cyberware tooltip now correctly indicates that it requires the Built Different perk.\n[/*]\n•\nFixed an issue where unintended weapons could be equipped in Dual Wielding slots after switching weapons while in a vehicle.\n[/*]\n•\nFixed an issue where the first-time Dual Wield animation wouldn't occur if either of the weapons had already shown their first-time use animations when equipped individually.\n[/*]\n•\nLimited the fire rate of weapons when they are dual-wielded.\n[/*]\n•\nFixed an issue where the weapon sway effect was missing on certain weapons.\n[/*]\n•\nAdded a cooldown to the Heywood Hurricane attack from the Double Trouble perk.\n[/*]\n\nMods\n\n•\nFixed an issue where, under specific circumstances, unmodded saves could be incorrectly marked as modded.\n[/*]\n•\nAdded the Clear Mod Data button (previously only available only on Nintendo Switch 2) to other platforms. You can use it to resolve recurring issues with downloading mods. The option is available under Settings → Gameplay.\n[/*]\n•\nPreviously downloaded mods will now be properly disabled when user-generated content is blocked in the console's settings.\n[/*]\n•\nFixed an issue where uninstalling mods that altered or replaced assets could cause the original game textures to be missing.\n[/*]\n•\nFixed an issue where installing multiple mods in quick succession could cause them to get stuck in the downloading state.\n[/*]\n•\nFixed several minor UI issues in the Mods menu.\n[/*]\n•\nFixed an issue where mod thumbnails in the Mods menu would flicker when inspecting a mod for the first time.\n[/*]\n•\nFixed an issue where accessing the Mods menu after disconnecting from the internet could incorrectly display a \"mod.io is currently experiencing an outage\" error message.\n[/*]\n•\nFixed an issue where error 15023 could appear when opening the Mods menu if a previously hidden mod had been removed from the server.\n[/*]\n•\nFixed an issue where muting an author after selecting the \"more from the author\" button would cause all mods to disappear until the Mods menu was reopened.\n[/*]\n•\nFixed an issue on Nintendo Switch 2 where, in some cases, after installing mods and restarting the game, they would be redownloaded, and trying to install more mods resulted in an error.\n[/*]\n•\nFixed an issue on Xbox Play Anywhere where repeatedly attempting to load a modded save with missing or disabled mods could cause multiple Mod Verification pop-ups to appear and prevent the Mods menu or save files from working correctly.\n[/*]\n\nQuests & Open World\n\n•\nClampdown - Fixed an issue where killing a tower guard before King's briefing would trigger a two-star NCPD wanted level and automatically fail the quest.\n[/*]\n•\nClampdown - Fixed an issue where shooting the camera in Wex's cell shut down the whole camera network.\n[/*]\n•\nClampdown - Fixed an issue where the quest could become stuck without an objective during the call with Meshuga, preventing further…",
+        "detectedAt": "2026-12-08T18:23:33.935Z",
+        "url": "https://store.steampowered.com/news/app/1091500/view/671761540138929447"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-10-22T10:06:54.000Z",
         "releaseNotes": "Cyberpunk 2077's Edgerunners 2 Update (2.5) is out now!\n\nIn the City of (Broken) Dreams, it’s not about how you flatline. What matters most is the impact you make with the time you’re given. \n\nSo how will you seize the new opportunities awaiting for you in Night City? \n\nCheck out the launch trailer celebrating both the second installment in the Cyberpunk: Edgerunners anime series, available now on Netflix, as well as Cyberpunk 2077 and its newly released update, featuring content inspired by the show.\n\nLearn more about the new content and features the Edgerunners 2 Update (2.5) introduces to the game in the official patch notes:\n\n[dynamiclink href=\"https://steamcommunity.com/games/1091500/announcements/detail/671757730685388198\"]",
         "detectedAt": "2026-11-03T03:28:44.883Z",
@@ -21103,6 +21240,12 @@
       }
     ],
     "apple:422689480": [
+      {
+        "version": "6.0.261130",
+        "releaseDate": "2026-12-08T16:08:33.000Z",
+        "releaseNotes": "Bug fixes and performance improvements.",
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
       {
         "version": "6.0.261116",
         "releaseDate": "2026-12-02T18:39:10.000Z",
@@ -22104,6 +22247,13 @@
     ],
     "windows:winget:SlackTechnologies.Slack": [
       {
+        "version": "4.53.304",
+        "releaseDate": "2026-12-03T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-08T18:23:33.935Z",
+        "url": null
+      },
+      {
         "version": "4.53.292",
         "releaseDate": "2026-11-13T12:00:00.000Z",
         "releaseNotes": null,
@@ -22182,7 +22332,7 @@
       },
       {
         "version": "4.51.185",
-        "releaseDate": "2026-07-30T12:00:00.000Z",
+        "releaseDate": "2026-08-11T16:13:13.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
@@ -22700,6 +22850,12 @@
       }
     ],
     "mac:homebrew:slack": [
+      {
+        "version": "4.53.304",
+        "releaseDate": "2026-12-08T13:45:40.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
       {
         "version": "4.53.292",
         "releaseDate": "2026-11-16T16:52:49.000Z",
@@ -35290,6 +35446,13 @@
     ],
     "windows:winget:DuckDuckGo.DesktopBrowser": [
       {
+        "version": "0.183.3.0",
+        "releaseDate": "2026-12-04T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-08T18:23:33.935Z",
+        "url": null
+      },
+      {
         "version": "0.182.0.0",
         "releaseDate": "2026-11-26T12:00:00.000Z",
         "releaseNotes": null,
@@ -36892,6 +37055,12 @@
       }
     ],
     "mac:homebrew:opera": [
+      {
+        "version": "142.0.6098.9",
+        "releaseDate": "2026-12-08T14:15:53.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
       {
         "version": "141.0.6089.55",
         "releaseDate": "2026-12-03T17:09:56.000Z",
@@ -40773,6 +40942,12 @@
       }
     ],
     "mac:homebrew:tor-browser": [
+      {
+        "version": "16.0.4",
+        "releaseDate": "2026-12-08T14:02:59.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
       {
         "version": "16.0.3",
         "releaseDate": "2026-11-24T18:16:05.000Z",
@@ -44818,6 +44993,12 @@
       }
     ],
     "apple:979659905": [
+      {
+        "version": "7.12.12",
+        "releaseDate": "2026-12-08T10:05:04.000Z",
+        "releaseNotes": "Bug fixes and performance improvements",
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
       {
         "version": "7.12.11",
         "releaseDate": "2026-12-02T08:14:37.000Z",
@@ -50997,6 +51178,13 @@
     ],
     "windows:winget:BlenderFoundation.Blender": [
       {
+        "version": "5.3.1",
+        "releaseDate": "2026-12-08T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-08T18:23:33.935Z",
+        "url": null
+      },
+      {
         "version": "5.3.0",
         "releaseDate": "2026-11-10T12:00:00.000Z",
         "releaseNotes": null,
@@ -51236,6 +51424,12 @@
       }
     ],
     "mac:homebrew:blender": [
+      {
+        "version": "5.3.1",
+        "releaseDate": "2026-12-08T13:45:14.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-08T18:23:33.935Z"
+      },
       {
         "version": "4.5.17",
         "releaseDate": "2026-11-24T09:46:48.000Z",
