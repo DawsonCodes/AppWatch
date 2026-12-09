@@ -1304,6 +1304,12 @@
     ],
     "google:com.anthropic.claude": [
       {
+        "version": "1.261207.19",
+        "releaseDate": "2026-12-08T04:12:18.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-09T04:47:40.644Z"
+      },
+      {
         "version": "1.261205.13",
         "releaseDate": "2026-12-05T22:32:22.000Z",
         "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
@@ -2368,6 +2374,13 @@
     ],
     "mac:homebrew:claude": [
       {
+        "version": "18.57950.1",
+        "releaseDate": "2026-12-08T23:28:07.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T04:47:40.644Z",
+        "url": null
+      },
+      {
         "version": "18.35363.2",
         "releaseDate": "2026-12-04T20:29:04.000Z",
         "releaseNotes": null,
@@ -3203,6 +3216,12 @@
       }
     ],
     "apple:6477489729": [
+      {
+        "version": "1.2026.4870302",
+        "releaseDate": "2026-12-08T21:33:33.000Z",
+        "releaseNotes": "Nano Banana 3 is here!\nA redesigned image gallery with ready-to-use styles, templates and a new prompt bar to easily restyle photos, create invites and more.\nA new immersive editor with simple, yet powerful controls to tweak, restyle, resize or erase.\nA new way to create your own style by saving colors, fonts and references to apply a consistent look across creations.\nRicher textures, sharper details, clearer text and transparent backgrounds.\nSmarter image understanding that identifies individual objects and follows instructions more accurately.\nMore consistent edits across turns without dropping details like color and text along the way.",
+        "detectedAt": "2026-12-09T04:47:40.644Z"
+      },
       {
         "version": "1.2026.4770304",
         "releaseDate": "2026-12-03T10:05:02.000Z",
@@ -4969,6 +4988,12 @@
     ],
     "apple:333903271": [
       {
+        "version": "12.50",
+        "releaseDate": "2026-12-08T22:04:51.000Z",
+        "releaseNotes": "We made improvements and squashed bugs so X is even better for you.",
+        "detectedAt": "2026-12-09T04:47:40.644Z"
+      },
+      {
         "version": "12.49",
         "releaseDate": "2026-12-02T10:10:10.000Z",
         "releaseNotes": "We made improvements and squashed bugs so X is even better for you.",
@@ -5114,6 +5139,12 @@
       }
     ],
     "google:com.twitter.android": [
+      {
+        "version": "12.50.0-prod.01",
+        "releaseDate": "2026-12-08T04:52:03.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T04:47:40.644Z"
+      },
       {
         "version": "12.49.0-prod.01",
         "releaseDate": "2026-12-04T17:26:57.000Z",
@@ -6456,6 +6487,12 @@
       }
     ],
     "google:com.linkedin.android": [
+      {
+        "version": "4.1.1282.1",
+        "releaseDate": "2026-12-08T05:46:22.000Z",
+        "releaseNotes": "Thanks for using LinkedIn! We regularly update our app to fix bugs, improve performance and add new features to help you connect with your professional network and advance your career.",
+        "detectedAt": "2026-12-09T04:47:40.644Z"
+      },
       {
         "version": "4.1.1280",
         "releaseDate": "2026-12-02T18:02:04.000Z",
@@ -9395,6 +9432,13 @@
     ],
     "mac:homebrew:telegram": [
       {
+        "version": "13.5.0",
+        "releaseDate": "2026-12-09T00:03:49.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T04:47:40.644Z",
+        "url": null
+      },
+      {
         "version": "13.4.0",
         "releaseDate": "2026-12-02T15:02:20.000Z",
         "releaseNotes": null,
@@ -9773,6 +9817,12 @@
       }
     ],
     "google:com.discord": [
+      {
+        "version": "357.13 - Stable",
+        "releaseDate": "2026-12-05T21:52:50.000Z",
+        "releaseNotes": "We’ve been hard at work making Discord better for you. This includes bug fixes and performance enhancements. For more detailed information, go to your profile in the app and scroll down to “What’s New”.",
+        "detectedAt": "2026-12-09T04:47:40.644Z"
+      },
       {
         "version": "356.11 - Stable",
         "releaseDate": "2026-11-27T15:31:58.000Z",
@@ -13254,6 +13304,13 @@
       }
     ],
     "mac:homebrew:roblox": [
+      {
+        "version": "0.750.0.7502041",
+        "releaseDate": "2026-12-09T00:04:12.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T04:47:40.644Z",
+        "url": null
+      },
       {
         "version": "0.749.0.7491426",
         "releaseDate": "2026-12-01T20:12:51.000Z",
@@ -25265,6 +25322,12 @@
     ],
     "apple:1232780281": [
       {
+        "version": "1.7.359",
+        "releaseDate": "2026-12-08T20:46:35.000Z",
+        "releaseNotes": "Bug fixes and performance improvements.",
+        "detectedAt": "2026-12-09T04:47:40.644Z"
+      },
+      {
         "version": "1.7.358",
         "releaseDate": "2026-12-03T23:45:12.000Z",
         "releaseNotes": "Bug fixes and performance improvements.",
@@ -27669,6 +27732,13 @@
     ],
     "mac:homebrew:dropbox": [
       {
+        "version": "282.4.9012",
+        "releaseDate": "2026-12-08T23:53:16.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T04:47:40.644Z",
+        "url": null
+      },
+      {
         "version": "281.4.5455",
         "releaseDate": "2026-12-01T20:13:38.000Z",
         "releaseNotes": null,
@@ -28316,6 +28386,12 @@
       }
     ],
     "apple:897446215": [
+      {
+        "version": "4.239.0",
+        "releaseDate": "2026-12-08T23:27:56.000Z",
+        "releaseNotes": "We’re working on bigger and better features. Meanwhile, we freshened up the app with new content and minor bug fixes. \n\nGot a question in mind? Let us know at canva.com/help\n\nHappy designing!",
+        "detectedAt": "2026-12-09T04:47:40.644Z"
+      },
       {
         "version": "4.238.0",
         "releaseDate": "2026-12-02T20:20:23.000Z",
@@ -29316,6 +29392,12 @@
       }
     ],
     "google:com.google.android.apps.docs": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-08T17:28:59.000Z",
+        "releaseNotes": "* Bug fixes and performance improvements.",
+        "detectedAt": "2026-12-09T04:47:40.644Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-02T23:14:59.000Z",
@@ -30530,6 +30612,12 @@
     "google:com.google.android.apps.photos": [
       {
         "version": null,
+        "releaseDate": "2026-12-08T21:41:50.000Z",
+        "releaseNotes": "We are introducing a new storage management tool to help you easily manage the photos that count toward your storage quota. This tool will surface photos or videos you might want to delete — like blurry photos, screenshots and large videos.",
+        "detectedAt": "2026-12-09T04:47:40.644Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-04T17:52:39.000Z",
         "releaseNotes": "We are introducing a new storage management tool to help you easily manage the photos that count toward your storage quota. This tool will surface photos or videos you might want to delete — like blurry photos, screenshots and large videos.",
         "detectedAt": "2026-12-05T02:27:08.452Z"
@@ -30702,6 +30790,12 @@
     "google:com.android.chrome": [
       {
         "version": null,
+        "releaseDate": "2026-12-08T21:47:21.000Z",
+        "releaseNotes": "Thanks for choosing Chrome! This release includes stability and performance improvements.",
+        "detectedAt": "2026-12-09T04:47:40.644Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-02T19:41:46.000Z",
         "releaseNotes": "Thanks for choosing Chrome! This release includes stability and performance improvements.",
         "detectedAt": "2026-12-04T09:40:50.578Z"
@@ -30846,6 +30940,13 @@
       }
     ],
     "windows:winget:Google.Chrome.EXE": [
+      {
+        "version": "159.0.8154.59",
+        "releaseDate": "2026-12-02T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T04:47:40.644Z",
+        "url": null
+      },
       {
         "version": "158.0.8127.108",
         "releaseDate": "2026-12-01T12:00:00.000Z",
@@ -31240,6 +31341,13 @@
       }
     ],
     "mac:homebrew:google-chrome": [
+      {
+        "version": "159.0.8154.59",
+        "releaseDate": "2026-12-08T23:34:34.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T04:47:40.644Z",
+        "url": null
+      },
       {
         "version": "158.0.8127.108",
         "releaseDate": "2026-12-01T23:11:17.000Z",
@@ -32325,6 +32433,13 @@
       }
     ],
     "mac:homebrew:firefox": [
+      {
+        "version": "162.0",
+        "releaseDate": "2026-12-08T23:53:22.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T04:47:40.644Z",
+        "url": null
+      },
       {
         "version": "161.0.1",
         "releaseDate": "2026-12-02T17:41:30.000Z",
@@ -45516,6 +45631,12 @@
     ],
     "apple:297606951": [
       {
+        "version": "27.21.2",
+        "releaseDate": "2026-12-08T23:10:01.000Z",
+        "releaseNotes": "Our new design provides easier access to the features you use most while on the go. This includes the homepage, account and order information, your cart and the ability to browse and discover Amazon departments, products, programs, and features.",
+        "detectedAt": "2026-12-09T04:47:40.644Z"
+      },
+      {
         "version": "27.21.0",
         "releaseDate": "2026-12-05T00:55:48.000Z",
         "releaseNotes": "Our new design provides easier access to the features you use most while on the go. This includes the homepage, account and order information, your cart and the ability to browse and discover Amazon departments, products, programs, and features.",
@@ -46629,6 +46750,12 @@
       }
     ],
     "google:com.google.android.apps.maps": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-08T10:11:19.000Z",
+        "releaseNotes": "Thanks for using Google Maps! This release brings bug fixes that improve our product to help you discover new places and navigate to them.\n\nBecome a beta tester: http://goo.gl/vLUcaJ",
+        "detectedAt": "2026-12-09T04:47:40.644Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-06T21:21:36.000Z",
@@ -51847,6 +51974,12 @@
       }
     ],
     "apple:1472965046": [
+      {
+        "version": "v3.1.5",
+        "releaseDate": "2026-12-08T21:07:01.000Z",
+        "releaseNotes": "This update brings photos and documents to Missions. You can now attach them when creating or editing a mission and view them right from the mission details. Air Control has also been adapted for iPhone Duo, so the larger inner display is put to use across the map, LAANC, logs and missions. Incident and maintenance logs now upload their photos and documents more reliably. Items created while offline, including new missions, sync automatically once you're back online. Thanks for flying with Air Control!",
+        "detectedAt": "2026-12-09T04:47:40.644Z"
+      },
       {
         "version": "v3.1.4",
         "releaseDate": "2026-12-02T15:07:10.000Z",
