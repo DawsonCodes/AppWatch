@@ -325,6 +325,12 @@
     ],
     "mac:homebrew:chatgpt": [
       {
+        "version": "26.1204.51411",
+        "releaseDate": "2026-12-09T05:04:18.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
+      {
         "version": "26.1201.41126",
         "releaseDate": "2026-12-05T02:15:25.000Z",
         "releaseNotes": null,
@@ -3323,6 +3329,13 @@
     ],
     "windows:winget:Google.GeminiDesktop": [
       {
+        "version": "1.26.0",
+        "releaseDate": "2026-12-08T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T20:56:32.851Z",
+        "url": "https://gemini.google/release-notes/"
+      },
+      {
         "version": "1.24.1",
         "releaseDate": "2026-12-03T12:00:00.000Z",
         "releaseNotes": null,
@@ -4927,6 +4940,12 @@
     "google:com.facebook.katana": [
       {
         "version": null,
+        "releaseDate": "2026-12-09T12:03:19.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-02T08:26:39.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-12-04T09:40:50.578Z"
@@ -4987,6 +5006,12 @@
       }
     ],
     "apple:333903271": [
+      {
+        "version": "12.51",
+        "releaseDate": "2026-12-09T17:01:42.000Z",
+        "releaseNotes": "We made improvements and squashed bugs so X is even better for you.",
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
       {
         "version": "12.50",
         "releaseDate": "2026-12-08T22:04:51.000Z",
@@ -5485,6 +5510,12 @@
     "google:com.zhiliaoapp.musically": [
       {
         "version": null,
+        "releaseDate": "2026-12-09T03:42:38.000Z",
+        "releaseNotes": "We've fixed some bugs and updated features to improve your experience on TikTok.",
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-08T07:06:15.000Z",
         "releaseNotes": "We've fixed some bugs and updated features to improve your experience on TikTok.",
         "detectedAt": "2026-12-08T18:23:33.935Z"
@@ -5862,6 +5893,12 @@
     ],
     "apple:447188370": [
       {
+        "version": "14.36.0.49",
+        "releaseDate": "2026-12-09T12:02:11.000Z",
+        "releaseNotes": "Just a little tune-up to keep everything running smoothly!",
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
+      {
         "version": "14.35.0.56",
         "releaseDate": "2026-12-03T12:02:16.000Z",
         "releaseNotes": "Just a little tune-up to keep everything running smoothly!",
@@ -6211,6 +6248,12 @@
       }
     ],
     "apple:429047995": [
+      {
+        "version": "14.47",
+        "releaseDate": "2026-12-09T16:13:06.000Z",
+        "releaseNotes": "Every week, we polish up the Pinterest app. This update includes:\n- Bug fixes\n- Performance improvements\n\nTell us if you like this latest version at https://help.pinterest.com/contact",
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
       {
         "version": "14.46",
         "releaseDate": "2026-12-02T16:22:25.000Z",
@@ -6598,6 +6641,12 @@
     ],
     "apple:310633997": [
       {
+        "version": "26.48.74",
+        "releaseDate": "2026-12-09T16:46:21.000Z",
+        "releaseNotes": "We update the app regularly to fix bugs, optimize performance and improve the experience. Thanks for using WhatsApp!",
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
+      {
         "version": "26.47.74",
         "releaseDate": "2026-12-03T16:46:58.000Z",
         "releaseNotes": "We update the app regularly to fix bugs, optimize performance and improve the experience. Thanks for using WhatsApp!",
@@ -6847,6 +6896,12 @@
       }
     ],
     "mac:homebrew:whatsapp": [
+      {
+        "version": "26.49.16",
+        "releaseDate": "2026-12-09T15:13:09.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
       {
         "version": "26.48.23",
         "releaseDate": "2026-12-04T14:15:41.000Z",
@@ -9163,6 +9218,13 @@
       }
     ],
     "windows:winget:Telegram.TelegramDesktop": [
+      {
+        "version": "7.5.2",
+        "releaseDate": "2026-12-08T12:00:00.000Z",
+        "releaseNotes": "- Choose News channels by folders and hide channels from For You.\n- Translate For You posts automatically, set up in News Settings.\n- Open News in a separate window from the main menu.\n- Many crash fixes and other bug fixes.",
+        "detectedAt": "2026-12-09T20:56:32.851Z",
+        "url": "https://github.com/telegramdesktop/tdesktop/releases/tag/v7.5.2"
+      },
       {
         "version": "7.5.1",
         "releaseDate": "2026-12-04T12:00:00.000Z",
@@ -11620,6 +11682,13 @@
     ],
     "windows:winget:Spotify.Spotify": [
       {
+        "version": "1.3.13.2972.g6a2b09afd11e",
+        "releaseDate": "2026-12-09T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T20:56:32.851Z",
+        "url": null
+      },
+      {
         "version": "1.3.12.2781.g1dd5c2566d12",
         "releaseDate": "2026-12-03T12:00:00.000Z",
         "releaseNotes": null,
@@ -11803,6 +11872,12 @@
       }
     ],
     "mac:homebrew:spotify": [
+      {
+        "version": "1.3.13.2972",
+        "releaseDate": "2026-12-09T14:24:36.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
       {
         "version": "1.3.12.2781",
         "releaseDate": "2026-12-03T15:41:41.000Z",
@@ -21255,6 +21330,13 @@
     "windows:steam:230410": [
       {
         "version": null,
+        "releaseDate": "2026-12-09T16:36:48.000Z",
+        "releaseNotes": "Warframe: Tau - Free Update Available Now\n\nJoin us for the start of a brand-new, evolving star system with our most ambitious update yet. Warframe: Tau is your introduction to the next era of Warframe.\n\nAWAKEN TO A NEW SYSTEM\n\n]\nUncharted planets, moons and other celestial bodies orbit Tau's twin suns and comprise Warframe's next Star Chart. With ambitious updates planned for both the Origin and Tau Systems in the years to come, your ongoing journey knows no bounds.\n\n67TH WARFRAME: BRYSKO\n\n]\nA noir-inspired Warframe working with Albrecht Entrati. Though silent while he chases down leads, this world-weary gumshoe's inner monologue belies a deeper ethos… at least until the Hunra's henchmen get in his way.\n\nAbility 1: Deadman’s Hand\nAbility 2: Takedown\nAbility 3: Blood Gambit\nAbility 4: Corecracker\n\nLaika\nBrysko rescued her from the trash heap where Entrati had consigned her; a fellow experiment, discarded and left for dead. Laika knows who saved her, and her Stena-Zix claws will tear through anything to protect him.\n\nFORNAX\n\n]\nA lawless ring city drenched in unending waves of dangerous black rain. Blighted by Bloom trafficked through a vast criminal underworld led by the Hunra, this Sentient hellscape requires quick wits and an even quicker trigger finger.\n\nNEW HUB: THE LASTBLOOM LOUNGE\n\n]\nA luxury casino for the city's high-rollers located in New Caradosi. Test your luck at the tables or catch a show amidst a colorful crowd of Bloom-hazed gamblers. The kingpin and his lieutenants enjoy special privileges and are usually holed up in The Hunra's Nest at the top level.\n\nNEW FACTION: LARYNDE'S DAZZLERS\n\nThe Dazzlers fancy themselves the elite of Sentient society: tasteful, sophisticated and superior successors to their ancestors who failed so spectacularly against the Orokin. They know how to return a favor, as long as you're made of the right stuff.\n\nNEW HUB: MANIFOLD 90-BF\n\n]\nThe interplanetary docks where goods between Tau's worlds come and go, Manifold 90-BF also houses an ancient Hystructor that produces a steady stream of new Hunhulluses. A hearty crew of laborers keep the goods flowing on time.\n\nNEW FACTION: THE HAULERS\n\nThis rough-and-ready family of Sentient dockworkers take great pride in carrying the whole of Fornax on their shoulders. They know how to stick together, whether that means sharing the load or shunning temptations from the Hunra and his cronies.\n\nNEW GAMEPLAY\n\n]\n\nTRAVERSING THE CITY\n\nYou can travel between Fornax's hubs by taking a relaxing Nightwalk, or by hitting the aerial highways in dramatic fashion with a pulse-pumping vehicular chase known as Ringway. Taking on Bounties will also prompt movement between Hubs.\n\nNEW GAME MODES\n\nHunt down Drowner extortionists and redistribute their ill-gotten chips back to the citizens of Fornax in the new Racket game mode. Or harness your rage in Mayhem Missions, racking up as much damage as you can to the Hunra's property and assets in the name of street justice — just watch for blowback from enemy spawns.\n\nNEW DAMAGE TYPES\n\nCombine new Mods that drop throughout Tau with traditional Slash, Puncture and Impact Mods to stack your deck with entirely new Damage Types: Bind, Marrow and Rend.\n\nTHE FORNAX ANTE\n\nComplete challenges in each Hub area to progress through a new skill tree unique to this part of Tau. You'll gain useful buffs to increase your damage output — juicing the odds in your favor against tougher Sentient enemies. Effects do not apply on Perita or in the Origin System.\n\nPORTAU\n\nWarframe's first original card game uses a standard deck with unique suits of Blooms, Cores, Moons and Suns. Slot your cards and score points depending on your moves. Challenge another Tenno or take on the house — the choice is yours.\n\nTHE FORNAX INFORMER\n\nRank 3 with this new Syndicate will reopen unfinished files only a skilled sleuth can solve. Hunt for clues in newspapers found throughout Fornax to collect evidence and build your case. A successful accusation nets special…",
+        "detectedAt": "2026-12-09T20:56:32.851Z",
+        "url": "https://store.steampowered.com/news/app/230410/view/689775938650505402"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-09-23T15:18:40.000Z",
         "releaseNotes": "Iceblade of Narin Available now!\n\nDance through the blizzard in Iceblade of Narin with the 66th Warframe Narin, and return to the Zariman to battle Entropic Eximus!\n\nCheck out the full gameplay trailer, featuring voiceover from Choi Han:\n\nNarin, Sword Dancer Warframe\n\n]\nNarin descends in swirling eddies, her blade keen and deadly as an icy wind. She wields ice to defend as deftly as her swift rapier strikes. The first ice-themed female Warframe becomes an otherworldly flower of frost in battle with her signature Weapons the Nunchasa Bow and Aksondol Dual Pistol.\n\nNarin Warframe Bundle\n\nhttps://store.steampowered.com/app/5126960/Warframe_Narin_Bundle/\nEmbody the spirit of the winter’s storm. Narin’s piercing rapier dances amidst the howling blizzard, flying on swift wings to bring protection and devastation.\n\nAdd the newest Warframe instantly to your Arsenal with the Narin Warframe Bundle.\n\nYuvan Peak\n\n]\nRally with your fellow Tenno in a new Social Hub on Earth! Traverse to the dark side of earth to find a spectacular mountain summit, Yuvan Peak, featuring secrets to unravel.\n\nBanshee Rework and Login Reward\n\n]\nLog in any time before October 7 and you'll receive a FREE base Banshee Warframe, which means you can experience these highly-anticipated enhancements for yourself, regardless of Mastery Rank or experience level. We're even including a free built Forma for extra freedom when testing her new and improved Abilities.\n\nQorvex and Banshee Collections\n\n]]\n\nCustomize your Warframes with the new Banshee Threnodia Collection and Qorvex Basilica Collection!\n\nAdd these imposing Collections featuring Skins and other customizations to your Arsenal from the in-game Market.\n\nGlacial Defiance: Coming Soon\n\n]\nWe have decided to hold back the release of the experimental 6-player Glacial Defiance game mode for a few more weeks following the launch of Iceblade of Narin. The primary reason is to make the co-op side objectives more robust, making opting into them more team-based, and adding overall fixes and polish.\n\nRelease for Glacial Defiance will likely come sometime between September 23 and October 15, and we'll be sure to communicate when you can expect to play soon!",
         "detectedAt": "2026-11-14T06:21:41.793Z",
@@ -21365,6 +21447,12 @@
       }
     ],
     "google:com.google.android.gm": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-09T09:38:35.000Z",
+        "releaseNotes": "Stay on top of the work that matters with Gmail, part of Google Workspace. With secure email as the foundation, you can also chat, collaborate with a group in spaces or make voice or video calls - all in one place.",
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-03T18:53:11.000Z",
@@ -23587,6 +23675,13 @@
       }
     ],
     "windows:winget:Microsoft.Teams": [
+      {
+        "version": "26304.1215.5447.8183",
+        "releaseDate": "2026-12-02T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T20:56:32.851Z",
+        "url": null
+      },
       {
         "version": "26304.1207.5384.858",
         "releaseDate": "2026-11-17T12:00:00.000Z",
@@ -27021,6 +27116,12 @@
       }
     ],
     "google:com.dropbox.android": [
+      {
+        "version": "502.2.2",
+        "releaseDate": "2026-12-08T17:06:14.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
       {
         "version": "501.2.2",
         "releaseDate": "2026-12-03T00:28:33.000Z",
@@ -33409,7 +33510,7 @@
       },
       {
         "version": "150.0.4078.96",
-        "releaseDate": "2026-07-25T03:43:34.000Z",
+        "releaseDate": "2026-07-27T21:21:08.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
@@ -34654,6 +34755,13 @@
       }
     ],
     "mac:homebrew:brave-browser": [
+      {
+        "version": "1.101.63.0",
+        "releaseDate": "2026-12-09T20:38:45.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T20:56:32.851Z",
+        "url": null
+      },
       {
         "version": "1.100.62.0",
         "releaseDate": "2026-12-02T20:34:43.000Z",
@@ -39444,6 +39552,13 @@
     ],
     "windows:winget:Vivaldi.Vivaldi": [
       {
+        "version": "8.3.4191.55",
+        "releaseDate": "2026-12-09T12:00:00.000Z",
+        "releaseNotes": "- [Chromium] Update to 156.0.8078.151 ESR includes security fixes from 159.0.8154.58/59\n- [Crash][Extensions] When deleting profile that has extensions VB-130451\n- [Crash][macOS] Common crash for some users VB-131830\n- [Panels] Add Vivaldi Radio to web-panel VB-134200\n- [UA] Set Chrome spoof version to 159.0.8154.59",
+        "detectedAt": "2026-12-09T20:56:32.851Z",
+        "url": "https://update.vivaldi.com/update/1.0/relnotes/8.3.4191.55.html"
+      },
+      {
         "version": "8.3.4191.52",
         "releaseDate": "2026-12-01T12:00:00.000Z",
         "releaseNotes": null,
@@ -39802,6 +39917,12 @@
       }
     ],
     "mac:homebrew:vivaldi": [
+      {
+        "version": "8.3.4191.55",
+        "releaseDate": "2026-12-09T15:12:17.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
       {
         "version": "8.3.4191.52",
         "releaseDate": "2026-12-02T11:20:14.000Z",
@@ -43937,6 +44058,12 @@
     ],
     "google:com.x8bit.bitwarden": [
       {
+        "version": "2026.11.1",
+        "releaseDate": "2026-11-19T04:25:51.000Z",
+        "releaseNotes": "- Collapse and expand vault sections\n- Refreshed look with a new font and tab icons\n- Fixed failed syncs not showing an error\n- Fixed occasional freezes when returning to the app",
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
+      {
         "version": "2026.10.1",
         "releaseDate": "2026-10-29T11:48:18.000Z",
         "releaseNotes": "- Create a new login from the generator tab\n- Improved keyboard navigation\n- Fixed autofill crashes on Android 10\n- Fixed autofill selection being lost after editing an item",
@@ -45182,6 +45309,12 @@
       }
     ],
     "google:ch.protonmail.android": [
+      {
+        "version": "7.12.13",
+        "releaseDate": "2026-12-07T10:57:12.000Z",
+        "releaseNotes": "Multiple fixes and performance improvements.",
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
       {
         "version": "7.12.12",
         "releaseDate": "2026-12-07T10:57:12.000Z",
@@ -46933,6 +47066,12 @@
     ],
     "apple:323229106": [
       {
+        "version": "5.29.5.0",
+        "releaseDate": "2026-12-09T09:10:54.000Z",
+        "releaseNotes": "This version includes several bug fixes and performance improvements.\n\nPlease note the newest version of the Waze app includes all the changes made in previous versions. Updating your Waze app to the newest Waze version means that all the changes made in previous versions will be downloaded to your device.",
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
+      {
         "version": "5.29.0.0",
         "releaseDate": "2026-12-02T10:28:51.000Z",
         "releaseNotes": "This version includes several bug fixes and performance improvements.\n\nPlease note the newest version of the Waze app includes all the changes made in previous versions. Updating your Waze app to the newest Waze version means that all the changes made in previous versions will be downloaded to your device.",
@@ -47000,6 +47139,12 @@
       }
     ],
     "google:com.waze": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-08T12:38:47.000Z",
+        "releaseNotes": "This version includes several bug fixes and performance improvements.\n\nPlease note the newest version of the Waze app includes all the changes made in previous versions. Updating your Waze app to the newest Waze version means that all the changes made in previous versions will be downloaded to your device.",
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-01T10:25:21.000Z",
@@ -47315,6 +47460,12 @@
     ],
     "google:me.lyft.android": [
       {
+        "version": "2026.47.3.1796196371",
+        "releaseDate": "2026-12-04T19:02:04.000Z",
+        "releaseNotes": "Thanks for choosing Lyft! To make your rides even better, we update the app regularly. It’s like housekeeping: squashing bugs, cleaning up code, and other small-but-mighty improvements.",
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
+      {
         "version": "2026.46.3.1795591425",
         "releaseDate": "2026-11-27T19:05:30.000Z",
         "releaseNotes": "Thanks for choosing Lyft! To make your rides even better, we update the app regularly. It’s like housekeeping: squashing bugs, cleaning up code, and other small-but-mighty improvements.",
@@ -47383,6 +47534,12 @@
     ],
     "apple:401626263": [
       {
+        "version": "26.50",
+        "releaseDate": "2026-12-09T18:59:18.000Z",
+        "releaseNotes": "Get ready to get out there. Plan, book, and travel with the Airbnb app. Now you can also book unique hotels, find a rental car, have groceries delivered when you check in, and grab tickets to exciting attractions on your trip.* Get a day-by-day view of your trip and connect with friends to share travel recommendations. And if you’re a host, there’re new, smarter, more powerful tools to help you manage and optimize your listing. \n *Where available",
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
+      {
         "version": "26.48",
         "releaseDate": "2026-11-30T22:07:42.000Z",
         "releaseNotes": "Get ready to get out there. Plan, book, and travel with the Airbnb app. Now you can also book unique hotels, find a rental car, have groceries delivered when you check in, and grab tickets to exciting attractions on your trip.* Get a day-by-day view of your trip and connect with friends to share travel recommendations. And if you’re a host, there’re new, smarter, more powerful tools to help you manage and optimize your listing. \n *Where available",
@@ -47450,6 +47607,12 @@
       }
     ],
     "google:com.airbnb.android": [
+      {
+        "version": "26.48",
+        "releaseDate": "2026-12-09T17:05:08.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
       {
         "version": "26.47.2",
         "releaseDate": "2026-11-30T18:50:17.000Z",
@@ -48602,6 +48765,12 @@
     ],
     "apple:570060128": [
       {
+        "version": "7.151.1",
+        "releaseDate": "2026-12-09T16:22:12.000Z",
+        "releaseNotes": "Our mascot owl, Duo, is trading in his usual diet of mice for bugs this week. Yup, we’re squashing those pesky bugs to make the experience better for all of you.\n\nFor more Duolingo news, contests and product releases, follow us on Facebook, Twitter, and Instagram @duolingo.",
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
+      {
         "version": "7.151.0",
         "releaseDate": "2026-12-07T17:00:41.000Z",
         "releaseNotes": "Our mascot owl, Duo, is trading in his usual diet of mice for bugs this week. Yup, we’re squashing those pesky bugs to make the experience better for all of you.\n\nFor more Duolingo news, contests and product releases, follow us on Facebook, Twitter, and Instagram @duolingo.",
@@ -49431,6 +49600,12 @@
       }
     ],
     "mac:homebrew:robloxstudio": [
+      {
+        "version": "0.750.0.7502041",
+        "releaseDate": "2026-12-09T17:29:10.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
       {
         "version": "0.749.0.7491426",
         "releaseDate": "2026-12-01T20:13:15.000Z",
@@ -51954,6 +52129,12 @@
       }
     ],
     "google:com.uavforecast": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-09T13:54:23.000Z",
+        "releaseNotes": "Minor bug fixes and improvements.",
+        "detectedAt": "2026-12-09T20:56:32.851Z"
+      },
       {
         "version": "2.19.4",
         "releaseDate": "2026-11-27T10:38:21.000Z",
