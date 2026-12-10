@@ -1146,6 +1146,12 @@
     ],
     "apple:6473753684": [
       {
+        "version": "1.261207.51",
+        "releaseDate": "2026-12-10T07:02:10.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-10T10:23:35.703Z"
+      },
+      {
         "version": "1.261207.19",
         "releaseDate": "2026-12-08T13:38:36.000Z",
         "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
@@ -1551,6 +1557,13 @@
       }
     ],
     "windows:winget:Anthropic.Claude": [
+      {
+        "version": "18.35363.2",
+        "releaseDate": "2026-12-04T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-10T10:23:35.703Z",
+        "url": null
+      },
       {
         "version": "18.19841.1",
         "releaseDate": "2026-12-01T12:00:00.000Z",
@@ -2379,6 +2392,12 @@
       }
     ],
     "mac:homebrew:claude": [
+      {
+        "version": "18.57950.2",
+        "releaseDate": "2026-12-09T22:46:12.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-10T10:23:35.703Z"
+      },
       {
         "version": "18.57950.1",
         "releaseDate": "2026-12-08T23:28:07.000Z",
@@ -5985,6 +6004,12 @@
     ],
     "google:com.snapchat.android": [
       {
+        "version": "14.36.0.53",
+        "releaseDate": "2026-12-08T19:42:03.000Z",
+        "releaseNotes": "Just a little tune-up to keep everything running smoothly! 👻",
+        "detectedAt": "2026-12-10T10:23:35.703Z"
+      },
+      {
         "version": "14.35.1.0",
         "releaseDate": "2026-12-03T23:15:37.000Z",
         "releaseNotes": "Just a little tune-up to keep everything running smoothly! 👻",
@@ -6640,6 +6665,12 @@
       }
     ],
     "apple:310633997": [
+      {
+        "version": "26.48.76",
+        "releaseDate": "2026-12-10T07:30:00.000Z",
+        "releaseNotes": "We update the app regularly to fix bugs, optimize performance and improve the experience. Thanks for using WhatsApp!",
+        "detectedAt": "2026-12-10T10:23:35.703Z"
+      },
       {
         "version": "26.48.74",
         "releaseDate": "2026-12-09T16:46:21.000Z",
@@ -7697,6 +7728,12 @@
       }
     ],
     "apple:874139669": [
+      {
+        "version": "8.40",
+        "releaseDate": "2026-12-09T21:46:22.000Z",
+        "releaseNotes": "• The sticker keyboard has never been better, and now it even includes a new search interface that makes it easy to find the right sticker for any sticky (or sticker-y) situation.\n• This update also unfolds several additional interface improvements for the iPhone Duo.",
+        "detectedAt": "2026-12-10T10:23:35.703Z"
+      },
       {
         "version": "8.39.1",
         "releaseDate": "2026-12-02T12:59:45.000Z",
@@ -9954,6 +9991,13 @@
     ],
     "windows:winget:Discord.Discord": [
       {
+        "version": "1.0.9273",
+        "releaseDate": "2026-12-10T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-10T10:23:35.703Z",
+        "url": null
+      },
+      {
         "version": "1.0.9272",
         "releaseDate": "2026-12-07T12:00:00.000Z",
         "releaseNotes": null,
@@ -10095,6 +10139,13 @@
       }
     ],
     "mac:homebrew:discord": [
+      {
+        "version": "0.0.427",
+        "releaseDate": "2026-12-10T08:08:25.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-10T10:23:35.703Z",
+        "url": null
+      },
       {
         "version": "0.0.426",
         "releaseDate": "2026-12-08T12:49:46.000Z",
@@ -11077,6 +11128,12 @@
       }
     ],
     "apple:1446075923": [
+      {
+        "version": "5.23.5",
+        "releaseDate": "2026-12-09T20:48:39.000Z",
+        "releaseNotes": "Disney+ now has even more content on our never-ending quest to create and share the best stories from Disney, Pixar, Marvel, Star Wars and National Geographic. We will continue to be a place for you to feel something with every story, whatever your mood, wherever you might be.",
+        "detectedAt": "2026-12-10T10:23:35.703Z"
+      },
       {
         "version": "5.23.0",
         "releaseDate": "2026-12-03T22:33:51.000Z",
@@ -12952,6 +13009,12 @@
       }
     ],
     "apple:431946152": [
+      {
+        "version": "2.750.2040",
+        "releaseDate": "2026-12-09T23:29:20.000Z",
+        "releaseNotes": "To make Roblox work better for you, we deliver updates regularly. These updates include bug fixes and improvements for speed and reliability.",
+        "detectedAt": "2026-12-10T10:23:35.703Z"
+      },
       {
         "version": "2.749.1425",
         "releaseDate": "2026-12-02T18:11:17.000Z",
@@ -17162,6 +17225,12 @@
     ],
     "mac:homebrew:ea": [
       {
+        "version": "13.847.1.6361",
+        "releaseDate": "2026-12-10T02:18:59.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-10T10:23:35.703Z"
+      },
+      {
         "version": "13.841.1.6356",
         "releaseDate": "2026-12-08T13:42:32.000Z",
         "releaseNotes": null,
@@ -18186,6 +18255,13 @@
       }
     ],
     "windows:steam:570": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-09T22:08:52.000Z",
+        "releaseNotes": "NEW HERO: BEX & BOGG\n\nHer whole life, everyone's told Bex (junior witch second class) not to summon Bogg Shuggoth (the World Devourer) into our world, even though he always seemed really nice when he whispered to her in the dark to summon him into our world. Well, it turns out Bex was right and everyone else was wrong. All Bogg Shuggoth wanted to devour was her friendship.\n\nIntroducing BEX & BOGG, Dota's newest combined hero of two inseparable best friends — especially on the battlefield, where they enjoy typical best friend stuff like summoning unspeakable cosmic horrors, driving their enemies murderously insane, and merging into a rolling ball of horror devouring everything in its path.\n\nWith Bogg's summoning complete, the Puppet King Cogliacci's true form is also revealed. He waits for you in the new Harlequin and Puppet King difficulty modes available now in the Midway of Madness. If those prove too easy, you can also unlock Insanity mode, where the difficulty of each run rises every time you defeat Cogliacci. That's right. He'll just keep getting stronger and stronger, forever. You'd have to be mad to even try. Which means we've also added Bex & Bogg and a fresh troupe of heroes to call to the stage (along with a batch of new achievements) to help keep your grip on sanity as you battle endlessly trying to find its limits.",
+        "detectedAt": "2026-12-10T10:23:35.703Z",
+        "url": "https://store.steampowered.com/news/app/570/view/689775938650508005"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-07T23:52:43.000Z",
@@ -19300,6 +19376,13 @@
     "windows:steam:1172470": [
       {
         "version": null,
+        "releaseDate": "2026-12-09T21:08:35.000Z",
+        "releaseNotes": "Apex Legends: Latest Update - 12/09/2026\n\n🛠️ADJUSTED:\nC.A.R. SMG\nDev Note: The C.A.R. has been dominating the Cipher close-quarters meta. These changes increase its TTK slightly, reduce its damage output in extended firefights & 1 v 2+ scenarios, and make it less reliable in hipfire (at >10m ranges) to offset its longer-range stability.\n\n•\nDecreased damage to 13 (was 14)\n[/*]\n•\nSlightly increased reload times\n[/*]\n•\nIncreased hipfire spread (min/max/bloom rate)\n[/*]\n•\nFirst draw (time between pick-up and fire) time increased\n[/*]\n\nNemesis Burst AR\nDev Note: The Nemesis remains the most popular and reliable weapon despite recent nerfs. Reducing the bursts in each mag will require greater precision to secure kills. Recoil has been adjusted again to affect its reliability at longer ranges, while still being effective in mid to short range.\n\n•\nHorizontal recoil and vertical randomness increased\n[/*]\n•\nMagazine Capacities reduced\n\n•\nBase magazine decreased to 16 (was 20)\n[/*]\n•\nWhite magazine decreased to 20 (was 24)\n[/*]\n•\nBlue magazine decreased to 24 (was 28)\n[/*]\n•\nPurple and gold magazines decreased to 28 (was 32)\n[/*]\n•\nCorrupted magazine decreased to 32 (was 36)\n[/*]\n[/*]",
+        "detectedAt": "2026-12-10T10:23:35.703Z",
+        "url": "https://store.steampowered.com/news/app/1172470/view/708916870625886401"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-11-26T21:37:42.000Z",
         "releaseNotes": "Competitive Integrity Update: Modified PlayStation 4 Consoles\n\nWe have confirmed the use of modified PlayStation 4 consoles to gain an unfair advantage in Apex Legends. Our Anti-Cheat team has implemented dedicated detection measures to identify players using these modifications and we have been in contact with Sony. Players identified using modified hardware to cheat will receive hardware bans on their consoles. \n\nWe understand the frustration this has caused. Playing on console does not provide an exemption from detection or enforcement.\n\nThank you to everyone who continues to report suspicious behavior and helps keep Apex Legends fair.",
         "detectedAt": "2026-11-27T04:15:13.493Z",
@@ -19736,6 +19819,13 @@
       }
     ],
     "windows:steam:2767030": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-10T10:13:42.000Z",
+        "releaseNotes": "Marvel Rivals Version 20261211 Patch Notes - Season 11.5 Begins!\n\nGreetings, Rivals!\n\nIn Season 11.5, the eternal night descends once more as we witness the return of the Lord of the Vampires himself!\n\nThis update begins on December 11th, 2026, at 09 : 00 : 00 (UTC), with estimated maintenance lasting 2 hours.\n\n \n\nAll-New Content\n\nNew Heroic Villain\n\nDracula joins Marvel Rivals! Vlad Tepes rises from the shadows to reclaim his crimson throne! Command the night, turn your allies into Thralls, and feast upon anyone foolish enough to stand in your way!\n\n \n\nNew Stories\n\n- New Dracula Lore - Long Day’s Journey into Night\n- New Mister Fantastic Lore - 27 Seconds\n- New Emma Frost Lore - Seventh Circle, Second Ring\n\n \n\nNew In Store\n\n- Black Widow - Frostbite Fairy Bundle\n- Rogue - Jingle Belle Bundle\n- Spider-Man - Winter Neighbor Bundle\n\nAvailability: December 11th, 2026, 09 : 00 : 00 to January 8th, 2027, 09 : 00 : 00 (UTC)\n\n- Dracula - Lord of the Damned Bundle\n- Dracula - Crimson Count\n- Black Widow - Frostbite Fairy Chroma Bluebell Blizzard/Lilac Lullaby and Ultimate Ability VFX\n- Jubilee - Snowy Sparkler Chroma Gingerbread Glow/Starlight Spark and Ultimate Ability VFX\n- Dracula - Emoji Bundle\n- Dracula Accessory - Shiklah Plush\n- Take a Seat: New animation for Dracula.\n\nAvailable From: December 11th, 2026, at 09 : 00 : 00 (UTC)\n\n \n\nNew Event - Merry Winter Night\n\nAs a snowy night blankets the city, ring your Bells and wave your Wands to charge the lights on the festive Christmas tree with dazzling energy! Join the event, charge up the tree decorations to collect gifts, and let the tree's warm glow light up this merry winter night! Complete event missions to earn Gorr the God Butcher's Holiday Horror costume for FREE! Other premium rewards include Jubilee's Snowy Sparkler costume, Black Panther's Polar Panther costume, and more! Have you been naughty or nice?\n\nEvent Period: December 11th, 2026, 09 : 00 : 00 to January 28th, 2027, 09 : 00 : 00 (UTC)\n\n \n\nRank Rewards\n\nSeason 11.5 Gold-tier costume reward is Dracula - Immortal Scourge.\n\n \n\nTwitch Drops\n\nAs Season 11.5 kicks off, get ready for a new round of Twitch Drops.\nThis round's drops include the Moon Knight - Will of Galacta costume along with related bundle content.\n\nDrops Period: December 11th, 2026, 12 : 00 : 00 to January 8th, 2027, 09 : 00 : 00 (UTC)\n\n \n\nNew Content\n\n- Smart Preset Chat: To help controller players communicate with teammates more quickly in the heat of battle, we've introduced a new Smart Text Chat system that dynamically generates context-appropriate quick chat messages based on real-time match conditions. This feature will roll out in a small-scale test during Season 11.5 and will open to all controller players as soon as we confirm everything is running smoothly!\n\n \n\nGraphics & Performance\n\nAll Platforms\n\n- Upgraded High-Frequency Flipbook VFX & VRAM Performance: Applied frame interpolation and quality optimizations to optical-flow flipbook interpolation VFX, including fire, smoke, explosions, and capes, eliminating low-frame choppiness up close for smoother, more fluid visual motion while significantly reducing VRAM usage across matches, the Lobby, and MVP animations.\n- Optimized Vector Rendering in the Lobby & Hero Details Screens: Upgraded all Hero Details silhouette backgrounds, Squad Lobby backgrounds, and multiple out-of-match UI animations to pure vector rendering, delivering sharper edges, eliminating color banding, and significantly lowering out-of-match VRAM consumption.\n\n \n\nPC\n\n- Optimized Background Shader Precompilation Scheduling in the Lobby: Intelligently utilizes spare CPU resources while in the Lobby to accelerate background shader precompilation while dynamically maintaining smooth Lobby frame rates, shortening precompilation wait times before entering a match.\n- Optimized RAM & VRAM Reclamation During Extended Multi-Match Sessions: Added memory defragmentation and idle memory reclamation when switching maps, and resolved multiple…",
+        "detectedAt": "2026-12-10T10:23:35.703Z",
+        "url": "https://store.steampowered.com/news/app/2767030/view/703286737531571573"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-03T08:22:58.000Z",
@@ -29495,6 +29585,12 @@
     "google:com.google.android.apps.docs": [
       {
         "version": null,
+        "releaseDate": "2026-12-09T22:24:03.000Z",
+        "releaseNotes": "* Bug fixes and performance improvements.",
+        "detectedAt": "2026-12-10T10:23:35.703Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-08T17:28:59.000Z",
         "releaseNotes": "* Bug fixes and performance improvements.",
         "detectedAt": "2026-12-09T04:47:40.644Z"
@@ -30889,6 +30985,12 @@
       }
     ],
     "google:com.android.chrome": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-09T19:31:02.000Z",
+        "releaseNotes": "Thanks for choosing Chrome! This release includes stability and performance improvements.",
+        "detectedAt": "2026-12-10T10:23:35.703Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-08T21:47:21.000Z",
@@ -32393,6 +32495,13 @@
     ],
     "windows:winget:Mozilla.Firefox": [
       {
+        "version": "162.0",
+        "releaseDate": "2026-12-08T12:00:00.000Z",
+        "releaseNotes": "Version 162.0, first offered to Release channel users on December 8, 2026\n\nNew\n- Firefox Suggest now offers suggestions in the address bar in Canada. They can be controlled in the Firefox Suggest settings. Learn more.\n- Firefox can now import data from the Arc browser, bringing Arc spaces and favorites over as bookmarks.\n- Right-clicking on text on macOS now selects the word or link under the pointer, matching other macOS apps.\n- On macOS, Use Selection for Find (Command+E) is now listed in the Edit menu, as in other macOS apps.\n- Firefox now supports the --start-maximized command-line option, which opens Firefox in a maximized window.\n\nFixed\n- Fixed the page jumping out of view while typing on some sites, such as the New York Times crossword.\n- Fixed context menu items sometimes appearing blank, without their labels, after Firefox was updated.\n- Fixed address bar results covering the address bar in macOS full screen when the menu bar was revealed.\n- Fixed the Copy and Download buttons in the Screenshots overlay not responding to touchscreen taps.\n- Fixed some HDR videos appearing washed out in full screen on Windows when using a non-HDR display.\n- Fixed windows not being restored to their saved positions on GNOME 51 and later when Firefox is set to restore the previous session.\n- Fixed text on tabs and the bookmarks toolbar appearing to glow white with some custom themes.\n- Various security fixes.\n\nChanged\n- The keyboard shortcut for copying the current tab's URL now removes tracking parameters from the copied link. No shortcut is assigned by default, so you'll need to add one yourself in about:keyboard. (Learn more)\n\nEnterprise\n- For Firefox Enterprise updates and fixes, see the Firefox Enterprise Release Notes. For policy changes, see the Firefox admin docs changelog.\n\nDeveloper\n\nWeb Platform\n- Firefox now supports streaming uploads with the Fetch API, allowing web applications to send request bodies incrementally using a ReadableStream without buffering the entire body first.\n- Firefox now accepts declarative push messages. Push messages sent in the declarative format are shown directly as notifications without involving a service worker, and push subscriptions can now be managed through window.pushManager.\n- Firefox now allows web pages to use multiple import maps, fixing loading problems on sites that rely on them.\n- Firefox now supports the border-area value for the CSS background-clip property, which clips a background to the area where the element's border is painted.\n- Firefox now supports the headingoffset and headingreset attributes, which let authors shift the level of headings inside an element, or reset that shift, without changing the heading elements themselves.\n- Firefox now fires mousedown, mouseup, and auxclick events for the back and forward mouse buttons (X1 and X2), with button set to 3 and 4 respectively. Calling preventDefault() on the mouseup event prevents the default action of the button, which is usually to navigate back or forward.\n- Firefox now supports the Regular Expression Buffer Boundaries proposal, adding \\A, \\z, and \\Z character escapes to Unicode-mode regular expressions.\n\nCommunity Contributions\n- With the release of Firefox 162, we are pleased to welcome the developers who contributed their first code change to Firefox in this release, 21 of whom were brand new volunteers! Please join us in thanking each of these diligent and enthusiastic individuals, and take a look at their contributions:\n  - Adolfo Ochagavía: 2091824\n  - Adriaan: 2081651\n  - Andrew Tu: 2089979\n  - Astor Wu: 2089097, 2089099\n  - blablou404: 2089978\n  - Cameron Dawson [:camd]: 2088612\n  - Elisey: 2060385\n  - Espen Hovlandsdal: 1646932\n  - Franz: 2029836\n  - gorg: 2086914\n  - Ignat Remizov: 2053470\n  - joao: 2090091\n  - Matheus Gatti Guedes: 2092040\n  - Melchior: 2089983\n  - Mitar: 2064100, 2090009, 2090734, 2090791\n  - Nikolai Nyegaard: 2085322\n  - Paras Pandey: 2090681\n  - Paul Menzel: 2092225\n  - Raushan Kumar: 209006…",
+        "detectedAt": "2026-12-10T10:23:35.703Z",
+        "url": "https://www.firefox.com/en-US/firefox/162.0/releasenotes/"
+      },
+      {
         "version": "161.0.1",
         "releaseDate": "2026-12-02T12:00:00.000Z",
         "releaseNotes": "Version 161.0.1, first offered to Release channel users on December 2, 2026\n\nFixed\n- Fixed an issue where some updates on macOS that need an administrator password could fail and leave Firefox closed. (Bug 2095678)\n- Fixed WebGL not working on some older Macs, such as the Mac mini (Late 2014) and the 2015 MacBook Pro and MacBook Air, which caused some games and sites to fail to load. (Bug 2092661)\n- Fixed images with a CSS filter not printing, even though they appeared in Print Preview. (Bug 2093782)\n- Fixed insecure requests not being upgraded to HTTPS on some sites that send the upgrade-insecure-requests directive in a separate Content Security Policy. (Bug 2094645)\n- Fixed distorted popup menus and a severe system memory leak on some Linux systems using KDE Plasma on Wayland, particularly with AMD graphics. (Bug 2087615)\n- Fixed the PDF icon being hard to read on some screens. (Bug 2067370)\n- Reference link to 161.0 release notes.",
@@ -33298,6 +33407,12 @@
       }
     ],
     "google:com.microsoft.emmx": [
+      {
+        "version": "158.0.4370.61",
+        "releaseDate": "2026-12-07T01:33:25.000Z",
+        "releaseNotes": "Welcome to Microsoft Edge! Here’s what’s new in this release:\n• Fixed some bugs and improved stability and performance.\nUpgrade now to enjoy a smarter, faster, and more productive Microsoft Edge.",
+        "detectedAt": "2026-12-10T10:23:35.703Z"
+      },
       {
         "version": "158.0.4370.56",
         "releaseDate": "2026-12-01T14:17:48.000Z",
@@ -41717,6 +41832,13 @@
     ],
     "windows:winget:TheBrowserCompany.Arc": [
       {
+        "version": "1.135.0.285",
+        "releaseDate": "2026-12-03T12:00:00.000Z",
+        "releaseNotes": "Hi there, and thanks for sticking with Arc! This update moves Arc to Chromium 158.0.8127.108 and closes a long list of security holes, several of them serious, to help keep your browsing safe. There's nothing else new in this one, so it's a good idea to grab it when you can. A quick reminder: Arc's last day is December 22, 2026. If your spaces, tabs, and settings aren't in Dia yet, now is a great time to make the switch. Until next time!",
+        "detectedAt": "2026-12-10T10:23:35.703Z",
+        "url": "https://arc.net/windows/release-notes"
+      },
+      {
         "version": "1.134.0.312",
         "releaseDate": "2026-12-01T12:00:00.000Z",
         "releaseNotes": null,
@@ -41794,32 +41916,32 @@
         "url": null
       },
       {
-        "version": "1.128.0.436",
-        "releaseDate": "2026-10-15T12:00:00.000Z",
-        "releaseNotes": "Nice to see you again! Version 1.128.0 gets Arc onto Chromium 155.0.8059.80, sealing up a long list of security weak spots, seven of them in the most serious category, so the sites you visit have fewer openings to cause trouble. This one is purely a safety tune-up, so grab it whenever you get a moment. See you on the next one!",
-        "detectedAt": "2026-11-06T06:43:34.140Z",
-        "url": "https://arc.net/windows/release-notes"
-      },
-      {
         "version": "1.127.0.297",
-        "releaseDate": "2026-10-15T12:00:00.000Z",
+        "releaseDate": "2026-10-21T05:18:00.000Z",
         "releaseNotes": "Thanks for browsing with Arc! Version 1.127.0 moves us up to Chromium 155.0.8059.40, which closes a hefty batch of security gaps (four of them at the highest severity level) to help shield you while you surf. There's nothing else new in this release. Until next week!",
         "detectedAt": "2026-11-02T09:30:01.927Z",
         "url": "https://arc.net/windows/release-notes"
       },
       {
         "version": "1.126.1.2",
-        "releaseDate": "2026-10-15T12:00:00.000Z",
+        "releaseDate": "2026-10-21T05:18:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T09:30:01.927Z",
         "url": null
       },
       {
         "version": "1.126.0.382",
-        "releaseDate": "2026-10-15T12:00:00.000Z",
+        "releaseDate": "2026-10-21T01:44:36.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T09:30:01.927Z",
         "url": null
+      },
+      {
+        "version": "1.128.0.436",
+        "releaseDate": "2026-10-15T12:00:00.000Z",
+        "releaseNotes": "Nice to see you again! Version 1.128.0 gets Arc onto Chromium 155.0.8059.80, sealing up a long list of security weak spots, seven of them in the most serious category, so the sites you visit have fewer openings to cause trouble. This one is purely a safety tune-up, so grab it whenever you get a moment. See you on the next one!",
+        "detectedAt": "2026-11-06T06:43:34.140Z",
+        "url": "https://arc.net/windows/release-notes"
       },
       {
         "version": "1.125.0.458",
@@ -46352,6 +46474,12 @@
     ],
     "google:com.paypal.android.p2pmobile": [
       {
+        "version": "10.21.3",
+        "releaseDate": "2026-12-05T00:53:57.000Z",
+        "releaseNotes": "Get the latest update, so you can pay, send and save smarter. Unlock cash back offers and more. With PayPal, it really adds up.",
+        "detectedAt": "2026-12-10T10:23:35.703Z"
+      },
+      {
         "version": "10.21.2",
         "releaseDate": "2026-11-25T19:36:29.000Z",
         "releaseNotes": "Get the latest update, so you can pay, send and save smarter. Unlock cash back offers and more. With PayPal, it really adds up.",
@@ -47676,6 +47804,12 @@
     ],
     "apple:426826309": [
       {
+        "version": "493.0.0",
+        "releaseDate": "2026-12-09T20:11:40.000Z",
+        "releaseNotes": "Switch any activity to Hybrid Racing and give your HYROX training a home on Strava. Tag it as a race, simulation, or training, and your Workout Log will mirror the race format. Follow a guided series built for your goal, like Strength for Runners or Core workout. Available to subscribers.",
+        "detectedAt": "2026-12-10T10:23:35.703Z"
+      },
+      {
         "version": "492.0.0",
         "releaseDate": "2026-12-02T23:56:52.000Z",
         "releaseNotes": "Hi there. We fixed a couple bugs and made some performance improvements, so the app should now be almost as speedy as you. Have fun out there!",
@@ -47749,6 +47883,12 @@
       }
     ],
     "google:com.strava": [
+      {
+        "version": "493.13",
+        "releaseDate": "2026-12-10T01:47:36.000Z",
+        "releaseNotes": "Switch any activity to Hybrid Racing and give your HYROX training a home on Strava. Tag it as a race, simulation, or training, and your Workout Log will mirror the race format. Follow a guided series built for your goal, like Strength for Runners or Core workout. Available to subscribers.",
+        "detectedAt": "2026-12-10T10:23:35.703Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-08T01:52:30.000Z",
@@ -52091,6 +52231,12 @@
       }
     ],
     "apple:1050023752": [
+      {
+        "version": "2.19.5",
+        "releaseDate": "2026-12-09T21:31:34.000Z",
+        "releaseNotes": "Minor bug fixes and improvements.",
+        "detectedAt": "2026-12-10T10:23:35.703Z"
+      },
       {
         "version": "2.19.4",
         "releaseDate": "2026-11-28T02:08:35.000Z",
