@@ -3,6 +3,12 @@
   "entries": {
     "apple:6448311069": [
       {
+        "version": "1.2026.336",
+        "releaseDate": "2026-12-10T15:36:23.000Z",
+        "releaseNotes": "Bug fixes and small improvements.",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
         "version": "1.2026.335",
         "releaseDate": "2026-12-08T13:45:52.000Z",
         "releaseNotes": "Bug fixes and small improvements.",
@@ -324,6 +330,12 @@
       }
     ],
     "mac:homebrew:chatgpt": [
+      {
+        "version": "26.1209.21055",
+        "releaseDate": "2026-12-11T02:55:15.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
       {
         "version": "26.1204.51411",
         "releaseDate": "2026-12-09T05:04:18.000Z",
@@ -1146,6 +1158,12 @@
     ],
     "apple:6473753684": [
       {
+        "version": "1.261209.19",
+        "releaseDate": "2026-12-10T10:23:29.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
         "version": "1.261207.51",
         "releaseDate": "2026-12-10T07:02:10.000Z",
         "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
@@ -1315,6 +1333,12 @@
       }
     ],
     "google:com.anthropic.claude": [
+      {
+        "version": "1.261209.19",
+        "releaseDate": "2026-12-11T04:27:37.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
       {
         "version": "1.261207.19",
         "releaseDate": "2026-12-08T04:12:18.000Z",
@@ -1557,6 +1581,20 @@
       }
     ],
     "windows:winget:Anthropic.Claude": [
+      {
+        "version": "18.57950.2",
+        "releaseDate": "2026-12-09T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z",
+        "url": null
+      },
+      {
+        "version": "18.57950.1",
+        "releaseDate": "2026-12-08T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z",
+        "url": null
+      },
       {
         "version": "18.35363.2",
         "releaseDate": "2026-12-04T12:00:00.000Z",
@@ -2392,6 +2430,19 @@
       }
     ],
     "mac:homebrew:claude": [
+      {
+        "version": "19.9903.1",
+        "releaseDate": "2026-12-11T02:55:31.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
+        "version": "19.9903.0",
+        "releaseDate": "2026-12-10T20:23:37.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z",
+        "url": null
+      },
       {
         "version": "18.57950.2",
         "releaseDate": "2026-12-09T22:46:12.000Z",
@@ -3700,6 +3751,12 @@
     ],
     "apple:6670324846": [
       {
+        "version": "1.4.74",
+        "releaseDate": "2026-12-10T17:15:34.000Z",
+        "releaseNotes": "- Improvements to Chat, Voice and Imagine",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
         "version": "1.4.73",
         "releaseDate": "2026-12-08T04:45:43.000Z",
         "releaseNotes": "- Improvements to Chat, Voice and Imagine",
@@ -3864,6 +3921,12 @@
     ],
     "google:ai.x.grok": [
       {
+        "version": "1.2.63-release.00",
+        "releaseDate": "2026-12-09T22:13:23.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
         "version": "1.2.62-release.00",
         "releaseDate": "2026-12-04T20:11:09.000Z",
         "releaseNotes": null,
@@ -4016,6 +4079,12 @@
     ],
     "apple:541164041": [
       {
+        "version": "2.119",
+        "releaseDate": "2026-12-11T04:13:38.000Z",
+        "releaseNotes": "• General quality and performance enhancements.",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
         "version": "2.118",
         "releaseDate": "2026-12-04T05:27:42.000Z",
         "releaseNotes": "• General quality and performance enhancements.",
@@ -4151,6 +4220,13 @@
       }
     ],
     "windows:winget:Microsoft.Copilot": [
+      {
+        "version": "159.0.4402.55",
+        "releaseDate": "2026-12-11T00:49:43.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z",
+        "url": null
+      },
       {
         "version": "158.0.4370.61",
         "releaseDate": "2026-12-04T00:09:36.000Z",
@@ -4604,6 +4680,12 @@
     ],
     "google:com.deepseek.chat": [
       {
+        "version": "2.10.2",
+        "releaseDate": "2026-12-10T13:48:47.000Z",
+        "releaseNotes": "- Some known issues fixed",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
         "version": "2.10.1",
         "releaseDate": "2026-12-03T13:03:51.000Z",
         "releaseNotes": "- Some known issues fixed",
@@ -4878,6 +4960,12 @@
     ],
     "apple:284882215": [
       {
+        "version": "590.1.0",
+        "releaseDate": "2026-12-10T21:26:11.000Z",
+        "releaseNotes": "Our teams have solved many crashes, fixed issues you’ve reported and made the app faster.",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
         "version": "590.0.0",
         "releaseDate": "2026-12-08T10:58:08.000Z",
         "releaseNotes": "Our teams have solved many crashes, fixed issues you’ve reported and made the app faster.",
@@ -4957,6 +5045,12 @@
       }
     ],
     "google:com.facebook.katana": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-10T22:27:03.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-09T12:03:19.000Z",
@@ -5527,6 +5621,12 @@
       }
     ],
     "google:com.zhiliaoapp.musically": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-10T12:15:56.000Z",
+        "releaseNotes": "We've fixed some bugs and updated features to improve your experience on TikTok.",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-09T03:42:38.000Z",
@@ -6428,6 +6528,12 @@
     ],
     "apple:288429040": [
       {
+        "version": "9.1.596",
+        "releaseDate": "2026-12-11T01:03:50.000Z",
+        "releaseNotes": "We want you to have the best possible LinkedIn experience. This update contains bug fixes and improvements to ensure the app’s continued speed and reliability.",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
         "version": "9.1.595",
         "releaseDate": "2026-12-07T18:05:06.000Z",
         "releaseNotes": "We want you to have the best possible LinkedIn experience. This update contains bug fixes and improvements to ensure the app’s continued speed and reliability.",
@@ -6555,6 +6661,12 @@
       }
     ],
     "google:com.linkedin.android": [
+      {
+        "version": "4.1.1283",
+        "releaseDate": "2026-12-09T18:05:01.000Z",
+        "releaseNotes": "Thanks for using LinkedIn! We regularly update our app to fix bugs, improve performance and add new features to help you connect with your professional network and advance your career.",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
       {
         "version": "4.1.1282.1",
         "releaseDate": "2026-12-08T05:46:22.000Z",
@@ -6783,6 +6895,12 @@
     "google:com.whatsapp": [
       {
         "version": null,
+        "releaseDate": "2026-12-09T22:15:09.000Z",
+        "releaseNotes": "• You can now choose to share recent group history with new members when you add them to a group\n• Group calls now include the ability to transfer calls between mobile and desktop, add a waiting room for call links, and pin a participant to a bigger tile.\n\nThese features will roll out over the coming weeks. Thanks for using WhatsApp!",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-08T14:40:10.000Z",
         "releaseNotes": "• You can now choose to share recent group history with new members when you add them to a group\n• Group calls now include the ability to transfer calls between mobile and desktop, add a waiting room for call links, and pin a participant to a bigger tile.\n\nThese features will roll out over the coming weeks. Thanks for using WhatsApp!",
         "detectedAt": "2026-12-08T18:23:33.935Z"
@@ -6927,6 +7045,12 @@
       }
     ],
     "mac:homebrew:whatsapp": [
+      {
+        "version": "26.49.20",
+        "releaseDate": "2026-12-10T11:23:12.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
       {
         "version": "26.49.16",
         "releaseDate": "2026-12-09T15:13:09.000Z",
@@ -7863,6 +7987,12 @@
     ],
     "google:org.thoughtcrime.securesms": [
       {
+        "version": "8.38.5",
+        "releaseDate": "2026-12-10T04:38:37.000Z",
+        "releaseNotes": "★ Now you can add any sticker to your list of favorites so it’s easy to find.",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
         "version": "8.37.3",
         "releaseDate": "2026-11-23T19:31:14.000Z",
         "releaseNotes": "★ Your top stickers now have a place to remain stuck. Add any sticker to your list of favorites so it's easy to stick with the ones you love.",
@@ -7990,6 +8120,13 @@
       }
     ],
     "windows:winget:OpenWhisperSystems.Signal": [
+      {
+        "version": "8.38.0",
+        "releaseDate": "2026-12-10T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z",
+        "url": null
+      },
       {
         "version": "8.37.0",
         "releaseDate": "2026-12-03T12:00:00.000Z",
@@ -8349,6 +8486,12 @@
       }
     ],
     "mac:homebrew:signal": [
+      {
+        "version": "8.38.0",
+        "releaseDate": "2026-12-11T02:55:31.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
       {
         "version": "8.37.0",
         "releaseDate": "2026-12-03T06:06:28.000Z",
@@ -9837,6 +9980,12 @@
     ],
     "apple:985746746": [
       {
+        "version": "357.1",
+        "releaseDate": "2026-12-10T23:30:34.000Z",
+        "releaseNotes": "We’ve been hard at work making Discord better for you. This includes bug fixes and performance enhancements. For more detailed information, go to your profile in the app and scroll down to “What’s New”.",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
         "version": "357.0",
         "releaseDate": "2026-12-07T19:41:30.000Z",
         "releaseNotes": "We’ve been hard at work making Discord better for you. This includes bug fixes and performance enhancements. For more detailed information, go to your profile in the app and scroll down to “What’s New”.",
@@ -9916,6 +10065,12 @@
       }
     ],
     "google:com.discord": [
+      {
+        "version": "357.17 - Stable",
+        "releaseDate": "2026-12-10T19:49:49.000Z",
+        "releaseNotes": "We’ve been hard at work making Discord better for you. This includes bug fixes and performance enhancements. For more detailed information, go to your profile in the app and scroll down to “What’s New”.",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
       {
         "version": "357.13 - Stable",
         "releaseDate": "2026-12-05T21:52:50.000Z",
@@ -13101,6 +13256,12 @@
       }
     ],
     "google:com.roblox.client": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-09T18:47:14.000Z",
+        "releaseNotes": "To make Roblox work better for you, we deliver updates regularly. These updates include bug fixes and improvements for speed and reliability.",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
       {
         "version": "2.749.1427",
         "releaseDate": "2026-12-04T17:45:58.000Z",
@@ -16516,6 +16677,13 @@
     ],
     "windows:winget:ElectronicArts.EADesktop": [
       {
+        "version": "13.841.1.6356",
+        "releaseDate": "2026-12-07T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z",
+        "url": null
+      },
+      {
         "version": "13.836.0.6349",
         "releaseDate": "2026-11-25T12:00:00.000Z",
         "releaseNotes": null,
@@ -18686,6 +18854,13 @@
     "windows:steam:2399830": [
       {
         "version": null,
+        "releaseDate": "2026-12-11T05:26:21.000Z",
+        "releaseNotes": "ARK: Dragontopia and ARK Galaxy Wars available now!\n\n]\n\nTame the legends and sail across the skies!\n\nAwaken in a cloudbound paradise of fractured floating islands where myths take flight. Guided by echoes of a lost dragonrider order, step off the edge and bond with the true rulers of the sky in ARK: Dragontopia. Build and customize giant airships, befriend powerful dragons, and confront the Stone Army's ruthless dragon-hunting armada. From radiant canopies to volcanic calderas and storm-lit castles spread across a vast fantasy world, fight to restore balance in this new aerial saga!\n\n]\n\n]\n\n]\n\n• Elder Tree Wilds: Ascend beneath glowing blue-veined canopies, where emerald cliffs frame a colossal hollow-tree dragon sanctuary.\n\n• Stormspire Crags: Weave through jagged black-stone crags, crackling golden crystals, and weathered castles rising above amber groves and highland ruins.\n\n• Scarlet Frostlands: Brave freezing snowfields where crimson flora cuts against towering blue ice spires and a deep glacial chasm.\n\n• Ashbloom Peaks: Venture across ash-white wilds split by rivers of molten lava and scarlet crystals converging on a smoldering caldera.\n\n• Elemental Sanctum: Suspended at the skyworld's apex as the corrupted heart of the realm, this volatile island crackles with lethal magickal energy. Watch its beacon for fleeting Energy Shutdowns, and seize these rare breaks to battle the Stone Army over Elemental Veins, gather elusive potion Catalysts, and hunt some of the world's deadliest dragons!\n\n• Ancient Watchtowers & Sky Currents: Rekindle runic Watchtowers to link the islands across the sky, awakening new rushing wind currents and updrafts for breathless aerial runs.\n\n• Dragon Nests, Golden Isles, and Outposts: Explore the open skies for fleeting isles brimming with Gold and perilous Dragon Nests - where stealing a prized egg brings the sky's wrath down on your heels. Discover heavily guarded floating Stone Army outposts and raid them for rare loot!\n\n]\n\n]\nEvery dragon in Dragontopia demands its own trial of courage. Earn your place in the saddle to master thrilling aerial acrobatics and wield primal power, while progressing along unique upgradeable skill trees for the dragons.\n\n• Silvanor: A living guardian of bark, thorns, and ancient wildwoods. Entangle aggressors in creeping roots to siphon their vitality, mend allies in a soothing aura, and rain alchemical potions from above.\n\n• Vitryon: Surging from storm-swept ruins on crystalline wings, this sentinel turns the air itself into a weapon. Shatter crackling orbs to snatch live crystals from midair, then unleash homing lightning salvos that leave enemies stunned.\n\n• Nanuqo: Sovereign of the Scarlet Frostlands, patrolling snowfields on wings rimmed with hoarfrost. Summon freezing rains and icy spikes to lock prey solid, then shatter frozen targets in a single crushing bite.\n\n• Pyraxus: Soaring from volcanic calderas on wings of flame and obsidian, this relentless powerhouse spreads consuming fire across enemy ranks, erupting into volcanic fury to scour weakened foes from the skies.\n\n• Zuffin: Proof that cunning rivals sheer size. Worn on your back or wielded in hand, this spiky drake pilfers wild eggs unseen, shields you from harm, and launches like an explosive quill-bomb before zipping back.\n\n• Umbra: The obsidian terror of the night sky. Strike with blinding speed, rain precision plasma, and slip through the void to ambush unsuspecting prey.\n\n• Lumina: Umbra's sun-sworn counterpart. Hurl returning light arcs, vanish in a flash, and blaze into solar fury - igniting an unstoppable bond beside Umbra.\n\n• Gargantar: A colossal sky-behemoth with an insatiable appetite. Inhale resources, foes, and allies - sheltering companions inside, hurling acid barrages, or anchoring as an aerial bulwark.\n\n• Qilin: A noble, wind-dancing steed that appears in times of great conflict. Gallop across land and cloud at breathtaking speed, deflecting blows mid-dash. Craft on the move from its saddle…",
+        "detectedAt": "2026-12-11T05:52:51.390Z",
+        "url": "https://store.steampowered.com/news/app/2399830/view/712293936786309803"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-11-07T03:53:18.000Z",
         "releaseNotes": "Community Crunch 531: Unreal Engine 5.8, Enigmasaur and Giga TLC out now!\n\n]\n\nWe have a lot to share in this week's Crunch, so let's dive straight in!\n]\n]\n\nExpand your exotic menagerie with the first season of Fantastic Tames for ARK: Survival Ascended! These extraordinary oddities are forged from the ARK’s most mystical anomalies in defiance of nature.\n\nEach Fantastic Tame brings its own wondrous array of abilities to your tribe, with Fantastic Tames Season 1 granting access to three new additions: the Burrowbuck, Cerberax, and Enigmasaur.\n\n]\n]\n\nThe Enigmasaur is no ordinary master of disguise. It doesn't simply imitate other species, it becomes them, blending in so convincingly that even their own kind may be none the wiser.\n\nEvery creature it mimics has something to offer, and the Enigmasaur has a remarkable way of holding on to what it learns. Even after slipping into an entirely different form, some familiar tricks may still be lurking beneath the surface. A Rex with a scorpion's sting? That's just one of the surprises this shapeshifter might have in store.\n\nOf course, convincing something that can become almost anything to join your tribe is its own unusual challenge.\n\nAvailable now!\n\n]\n]\n]\n\nGiganotosaurus is now stepping up for its turn in the TLC spotlight!\n\nThanks to your Extra Life vote, the ground is beginning to shake again.\n\nOnce upon a time, the Giganotosaurus was the undisputed king of the ARKs. Few creatures could stand against it, and hearing its roar in the distance was enough to send even seasoned Survivors scrambling for safety, and taming one was a milestone few ever forgot.\n\nGone are the days of simply finding a safe vantage point and stocking up on tranquilizers. Getting a Giga's attention will mean proving yourself against some of the ARKs' fiercest threats. And once you've caught its eye, you'll have to survive a confrontation where pushing the beast to its limits is just as vital as knowing your own.\n\nThose who manage to overcome that challenge will earn themselves a formidable ally with a force capable of rallying an entire tribe into battle. Just remember that there's a fine line between fighting alongside an enraged Giga and standing in its way.\n\nThank you again to everyone who supported Extra Life and helped bring this TLC to life!\n\n]\n]\n]\n\nWe've already shared a few exciting reveals for ARK: Dragontopia, but there's still plenty more to discover!\n\nThe next two reveals are just around the corner! Tune in to HillbillyWilly's stream tomorrow, November 7, starting at 7 AM Pacific, for a first look at two more additions to Dragontopia.\n\nAnd we're not stopping there! GP will round things out with the final two reveals in a special video coming to his channel on Monday, November 9.\n\nKeep your eyes peeled, Survivors. Dragontopia still has a few secrets left to share!\n\n]\nCrystalline order and venomous ruin, bound in dark balance.\n]\n\n]\nSafe keeping for a fragile spark.\n]\n\n]\nNot everything in the sky has wings.\n]\n\nDownload all images in full resolution\n]\nBuilt to take the blow. Born to detonate.\n]\n]\n]\n\nOver $107,000 raised for Extra Life and counting! Thank you, Survivors, for rallying for the kids. Let’s keep that total climbing!\n\nYear after year, Extra Life shows how much good the ARK community can do together. As we head into our twelfth year, we’ve raised over $1.2 million to help kids in need, thanks to your generosity. It’s a tradition we’re proud to share with you, and we’re ready to build on it once again in support of Children’s Miracle Network Hospitals and the children and families in their care.\n\nThis year, we’re going all-in on that shared goal: raising funds to help kids get the care they need, while unlocking something special for the future of ARK: Survival Ascended along the way.\n\nOur Dino TLC community milestones are back! For every $40,000 raised, you’ll unlock a TLC for a classic creature, up to four in total, with your votes deciding which familiar faces get some extra love. Rally…",
         "detectedAt": "2026-11-14T06:21:41.793Z",
@@ -19374,6 +19549,13 @@
       }
     ],
     "windows:steam:1172470": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-11T00:55:30.000Z",
+        "releaseNotes": "Apex Legends: Latest Update 12/10/2026\n\nFIXED:\n\n•\nAn issue in Diamond Goliath Matches where the Summary > Experience tab displayed an incorrect entry costs\n[/*]\n•\nAn issue where players could attack enemies while temporarily invulnerable after respawning on the train in Winter Express\n[/*]\n\nADJUSTED:\n\n•\nCrypto’s EMP reduced full shield damage to 50\n[/*]",
+        "detectedAt": "2026-12-11T05:52:51.390Z",
+        "url": "https://store.steampowered.com/news/app/1172470/view/737064457493021320"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-09T21:08:35.000Z",
@@ -20150,6 +20332,13 @@
       }
     ],
     "windows:steam:553850": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-10T13:00:43.000Z",
+        "releaseNotes": "Wings of Annihilation: 8.0.1\n\nRelease Captain Morris here to report that Managed Democracy is tenuously restored on Marfark but our megacities on Vernen Wells and Bekvam III still burn! Citizens under siege by the Automaton armada call for the Helldivers, will you answer?\n\n🔧 Fixes\n\nCrash Fixes\n\n•\nFixed a crash that could happen when switching tabs in the Control Center, especially when leaving Past Campaigns before it finished loading.\n[/*]\n\nMissions\n\n•\nFixed an invisible hazard near the cannon in the Take Down Fleet Carriers mission. It could kill Helldivers on approach and stop them from completing the Manually Rearm the Cannon objective.\n[/*]\n\nGeneral Fixes\n\n•\nFixed an issue where the mouse wheel, Z/C keys, and L2/R2 stopped working for scrolling pages after reaching page two of the Chemical Agents Warbond.\n\n[/*]\n\n Known Issues",
+        "detectedAt": "2026-12-11T05:52:51.390Z",
+        "url": "https://store.steampowered.com/news/app/553850/view/668384473988989583"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-08T10:00:25.000Z",
@@ -21537,6 +21726,12 @@
       }
     ],
     "google:com.google.android.gm": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-10T21:29:52.000Z",
+        "releaseNotes": "Stay on top of the work that matters with Gmail, part of Google Workspace. With secure email as the foundation, you can also chat, collaborate with a group in spaces or make voice or video calls - all in one place.",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-09T09:38:35.000Z",
@@ -25622,6 +25817,12 @@
       }
     ],
     "google:notion.id": [
+      {
+        "version": "0.6.4432",
+        "releaseDate": "2026-12-07T19:09:46.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
       {
         "version": "0.6.4392",
         "releaseDate": "2026-12-01T20:34:40.000Z",
@@ -30746,6 +30947,12 @@
     ],
     "apple:962194608": [
       {
+        "version": "8.4.0",
+        "releaseDate": "2026-12-10T15:16:16.000Z",
+        "releaseNotes": "Thanks for using Google Photos. This release includes bug fixes and performance improvements.\n\nWe fixed user-reported issues and added new features to help you do more in Google Photos.",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
         "version": "8.3.0",
         "releaseDate": "2026-12-03T20:44:34.000Z",
         "releaseNotes": "Thanks for using Google Photos. This release includes bug fixes and performance improvements.\n\nWe fixed user-reported issues and added new features to ensure you can relive the moments that matter with Memories.",
@@ -32391,6 +32598,12 @@
     ],
     "google:org.mozilla.firefox": [
       {
+        "version": "162.0",
+        "releaseDate": "2026-12-04T19:47:56.000Z",
+        "releaseNotes": "-Firefox now includes stronger protection against fingerprinting in Standard Enhanced Tracking Protection.\n-Fixed an issue where Firefox was not switching between light and dark theme to match the device if the setting changed while Firefox was still open.\n-Fixed long-pressing an image inside a link not showing the image's description.\n-Links can now be saved straight into a tab group without opening them first. Long-press any link, choose Open in tab group, and pick a group or create a new one.",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
         "version": "161.0.1",
         "releaseDate": "2026-12-03T15:57:18.000Z",
         "releaseNotes": "New\n• Firefox is now on Google Play for cars with Google built-in. Browse while parked; your browsing history is never shared with the car maker.\n• Home screen search widgets with image, private and voice search.\n• Clearer prompts for extension updates needing new permissions.\n\nFixed\n• Landscape pages no longer shrink when printed or saved to PDF.\n• Faster backdrop-filter rendering on some devices.\n• Security fixes.\n\nChanged\n• Unlimited homepage shortcuts, with room for your most-visited sites.",
@@ -33801,6 +34014,12 @@
     ],
     "mac:homebrew:microsoft-edge": [
       {
+        "version": "159.0.4402.55",
+        "releaseDate": "2026-12-10T22:47:55.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
         "version": "158.0.4370.61",
         "releaseDate": "2026-12-03T23:50:48.000Z",
         "releaseNotes": null,
@@ -34665,6 +34884,13 @@
       }
     ],
     "windows:winget:Brave.Brave": [
+      {
+        "version": "159.1.101.63",
+        "releaseDate": "2026-12-08T12:00:00.000Z",
+        "releaseNotes": "- Added an \"Open new tabs in\" setting for Containers under brave://settings/braveContent. (#61651)\n- [Security] Extended support to remove the HTTP origin header for cross-origin requests from an \".onion\" origin as reported on HackerOne by miauuu. (#59913)\n- [Security] Removed \"Only resolve .onion addresses in Tor Windows\" setting from brave://settings/privacy. (#60215)\n- [Security] Added a warning in Brave Wallet when a site requests approval to manage all NFTs (\"setApprovalForAll\") in a collection. (#24268)\n- [Security] Fixed an issue in Leo where shared conversations could include content from attached tabs that hadn't been sent yet as reported on HackerOne by givmeinj. (#61846)\n- Improved privacy by proxying requests for search engine icons. (#59585)\n- Improved \"Focus Mode\" by persisting selection across new windows and browser restart. (#57679)\n- Updated the tab page design for Private and Tor windows. (#37595)\n- Fixed an issue where tracking parameters weren't removed from URLs when a site's service worker handled the navigation. (#23742)\n- Fixed display of text annotation popup buttons in the PDF viewer. (#61956)\n- Fixed an issue where the Chrome Enterprise release notes entry appeared in the app menu when admin policies were set on Linux. (#60324)\n- Upgraded Chromium to 159.0.8154.59. (#62427) (Changelog for 159.0.8154.59)",
+        "detectedAt": "2026-12-11T05:52:51.390Z",
+        "url": "https://brave.com/latest"
+      },
       {
         "version": "158.1.100.62",
         "releaseDate": "2026-12-02T12:00:00.000Z",
@@ -36930,6 +37156,13 @@
     ],
     "windows:winget:Opera.Opera": [
       {
+        "version": "142.0.6098.32",
+        "releaseDate": "2026-12-10T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z",
+        "url": null
+      },
+      {
         "version": "142.0.6098.9",
         "releaseDate": "2026-12-07T12:00:00.000Z",
         "releaseNotes": null,
@@ -37008,7 +37241,7 @@
       },
       {
         "version": "137.0.6036.63",
-        "releaseDate": "2026-10-14T12:00:00.000Z",
+        "releaseDate": "2026-10-20T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T09:30:01.927Z",
         "url": null
@@ -37393,6 +37626,12 @@
       }
     ],
     "mac:homebrew:opera": [
+      {
+        "version": "142.0.6098.32",
+        "releaseDate": "2026-12-10T14:33:32.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
       {
         "version": "142.0.6098.9",
         "releaseDate": "2026-12-08T14:15:53.000Z",
@@ -38163,6 +38402,13 @@
     ],
     "windows:winget:Opera.OperaGX": [
       {
+        "version": "142.0.6098.35",
+        "releaseDate": "2026-12-10T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z",
+        "url": null
+      },
+      {
         "version": "141.0.6089.56",
         "releaseDate": "2026-12-03T12:00:00.000Z",
         "releaseNotes": null,
@@ -38885,6 +39131,12 @@
       }
     ],
     "mac:homebrew:opera-gx": [
+      {
+        "version": "142.0.6098.35",
+        "releaseDate": "2026-12-10T20:23:33.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
       {
         "version": "141.0.6089.56",
         "releaseDate": "2026-12-03T11:45:35.000Z",
@@ -39623,6 +39875,12 @@
     ],
     "google:com.vivaldi.browser": [
       {
+        "version": "8.3.4192.139",
+        "releaseDate": "2026-12-10T10:11:17.000Z",
+        "releaseNotes": "Vivaldi 8.3 marks the start of an era with a new Ad and Tracker Blocker that's more efficient than ever! Choose bettwen Off, Light, Strong or Aggressive, or create your own custom levels.\n\nOther news:\n- Copy sanitized link to remove tracking parameters\n- Open links directly in one of your stacks\n- Better media controls displaying all your tabs with audio, for easier switching\n- Open in app if you visit a site for which you have an app on your phone\n\nLove Vivaldi? Give us 5⭐ and tell others!",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
         "version": "8.3.4192.119",
         "releaseDate": "2026-12-02T14:39:22.000Z",
         "releaseNotes": "Vivaldi 8.3 marks the start of an era with a new Ad and Tracker Blocker that's more efficient than ever! Choose bettwen Off, Light, Strong or Aggressive, or create your own custom levels.\n\nOther news:\n- Copy sanitized link to remove tracking parameters\n- Open links directly in one of your stacks\n- Better media controls displaying all your tabs with audio, for easier switching\n- Open in app if you visit a site for which you have an app on your phone\n\nLove Vivaldi? Give us 5⭐ and tell others!",
@@ -39666,6 +39924,13 @@
       }
     ],
     "windows:winget:Vivaldi.Vivaldi": [
+      {
+        "version": "8.3.4191.57",
+        "releaseDate": "2026-12-10T12:00:00.000Z",
+        "releaseNotes": "- [Speed Dial] Add Vivaldi Radio to the defaults VAB-14322",
+        "detectedAt": "2026-12-11T05:52:51.390Z",
+        "url": "https://update.vivaldi.com/update/1.0/relnotes/8.3.4191.57.html"
+      },
       {
         "version": "8.3.4191.55",
         "releaseDate": "2026-12-09T12:00:00.000Z",
@@ -39745,7 +40010,7 @@
       },
       {
         "version": "8.2.4133.89",
-        "releaseDate": "2026-10-16T12:00:00.000Z",
+        "releaseDate": "2026-10-19T15:55:31.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T09:30:01.927Z",
         "url": null
@@ -40032,6 +40297,12 @@
       }
     ],
     "mac:homebrew:vivaldi": [
+      {
+        "version": "8.3.4191.57",
+        "releaseDate": "2026-12-10T14:33:10.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
       {
         "version": "8.3.4191.55",
         "releaseDate": "2026-12-09T15:12:17.000Z",
@@ -42548,6 +42819,12 @@
     ],
     "mac:homebrew:arc": [
       {
+        "version": "1.177.0",
+        "releaseDate": "2026-12-10T20:23:12.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
         "version": "1.176.1",
         "releaseDate": "2026-12-04T02:58:31.000Z",
         "releaseNotes": null,
@@ -43577,6 +43854,12 @@
       }
     ],
     "mac:homebrew:zen": [
+      {
+        "version": "1.26b",
+        "releaseDate": "2026-12-10T14:33:56.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
       {
         "version": "1.25.1b",
         "releaseDate": "2026-12-05T14:06:02.000Z",
@@ -45358,6 +45641,12 @@
     ],
     "apple:979659905": [
       {
+        "version": "7.12.13",
+        "releaseDate": "2026-12-10T10:02:55.000Z",
+        "releaseNotes": "Bug fixes and performance improvements\nConnect your Gmail from the app: set it up on your phone, then read, reply and send from your Gmail address while you move to encrypted email at your own pace.\nSearch inside your emails: find messages by what they say, not just subject or sender. Search runs on your phone, so Proton never reads your mail.",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
+      {
         "version": "7.12.12",
         "releaseDate": "2026-12-08T10:05:04.000Z",
         "releaseNotes": "Bug fixes and performance improvements",
@@ -46869,6 +47158,12 @@
       }
     ],
     "google:com.coinbase.android": [
+      {
+        "version": "14.47.22",
+        "releaseDate": "2026-12-09T02:48:12.000Z",
+        "releaseNotes": "Coinbase is the easiest and most trusted place to buy, sell, and manage your digital currency.",
+        "detectedAt": "2026-12-11T05:52:51.390Z"
+      },
       {
         "version": "14.46.27",
         "releaseDate": "2026-12-03T22:45:38.000Z",
@@ -51371,6 +51666,13 @@
       }
     ],
     "windows:winget:GodotEngine.GodotEngine": [
+      {
+        "version": "4.8",
+        "releaseDate": "2026-12-10T12:00:00.000Z",
+        "releaseNotes": "Godot 4.8 is a feature release improving upon the previous version in many aspects, such as usability and performance. Feature releases also contain new features, but preserve compatibility with previous releases.",
+        "detectedAt": "2026-12-11T05:52:51.390Z",
+        "url": "https://github.com/godotengine/godot/releases/tag/4.8-stable"
+      },
       {
         "version": "4.7.2",
         "releaseDate": "2026-08-18T12:00:00.000Z",
