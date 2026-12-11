@@ -331,6 +331,19 @@
     ],
     "mac:homebrew:chatgpt": [
       {
+        "version": "26.1209.22210",
+        "releaseDate": "2026-12-11T22:17:28.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
+      {
+        "version": "26.1209.21633",
+        "releaseDate": "2026-12-11T04:52:50.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T23:28:12.572Z",
+        "url": null
+      },
+      {
         "version": "26.1209.21055",
         "releaseDate": "2026-12-11T02:55:15.000Z",
         "releaseNotes": null,
@@ -1334,6 +1347,12 @@
     ],
     "google:com.anthropic.claude": [
       {
+        "version": "1.261210.19",
+        "releaseDate": "2026-12-11T04:27:37.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
+      {
         "version": "1.261209.19",
         "releaseDate": "2026-12-11T04:27:37.000Z",
         "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
@@ -1581,6 +1600,13 @@
       }
     ],
     "windows:winget:Anthropic.Claude": [
+      {
+        "version": "19.9903.1",
+        "releaseDate": "2026-12-10T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T23:28:12.572Z",
+        "url": null
+      },
       {
         "version": "18.57950.2",
         "releaseDate": "2026-12-09T12:00:00.000Z",
@@ -4415,6 +4441,12 @@
     ],
     "google:ai.perplexity.app.android": [
       {
+        "version": "2.108.0",
+        "releaseDate": "2026-12-11T10:48:37.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
+      {
         "version": "2.107.0",
         "releaseDate": "2026-12-03T10:39:08.000Z",
         "releaseNotes": null,
@@ -4599,6 +4631,12 @@
       }
     ],
     "apple:6737597349": [
+      {
+        "version": "2.10.2",
+        "releaseDate": "2026-12-11T12:57:56.000Z",
+        "releaseNotes": "- Fixed some known issues",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
       {
         "version": "2.10.1",
         "releaseDate": "2026-12-04T07:50:03.000Z",
@@ -5831,6 +5869,12 @@
     "google:com.google.android.youtube": [
       {
         "version": null,
+        "releaseDate": "2026-12-11T20:13:58.000Z",
+        "releaseNotes": "For new features, look for in-product education & notifications sharing the feature and how to use it!",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-08T16:19:17.000Z",
         "releaseNotes": "For new features, look for in-product education & notifications sharing the feature and how to use it!",
         "detectedAt": "2026-12-08T18:23:33.935Z"
@@ -6011,6 +6055,12 @@
       }
     ],
     "apple:447188370": [
+      {
+        "version": "14.36.1.0",
+        "releaseDate": "2026-12-11T19:10:18.000Z",
+        "releaseNotes": "Just a little tune-up to keep everything running smoothly!",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
       {
         "version": "14.36.0.49",
         "releaseDate": "2026-12-09T12:02:11.000Z",
@@ -7045,6 +7095,12 @@
       }
     ],
     "mac:homebrew:whatsapp": [
+      {
+        "version": "26.49.22",
+        "releaseDate": "2026-12-11T22:17:38.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
       {
         "version": "26.49.20",
         "releaseDate": "2026-12-10T11:23:12.000Z",
@@ -9399,6 +9455,13 @@
     ],
     "windows:winget:Telegram.TelegramDesktop": [
       {
+        "version": "7.5.3",
+        "releaseDate": "2026-12-10T12:00:00.000Z",
+        "releaseNotes": "- Craft a gift bought on-chain straight from the craft list.\n- Record voice messages without a muted start and fades.\n- Many crash fixes and other bug fixes.",
+        "detectedAt": "2026-12-11T23:28:12.572Z",
+        "url": "https://github.com/telegramdesktop/tdesktop/releases/tag/v7.5.3"
+      },
+      {
         "version": "7.5.2",
         "releaseDate": "2026-12-08T12:00:00.000Z",
         "releaseNotes": "- Choose News channels by folders and hide channels from For You.\n- Translate For You posts automatically, set up in News Settings.\n- Open News in a separate window from the main menu.\n- Many crash fixes and other bug fixes.",
@@ -11396,6 +11459,12 @@
     ],
     "apple:545519333": [
       {
+        "version": "10.161",
+        "releaseDate": "2026-12-11T13:39:16.000Z",
+        "releaseNotes": "Bug fixes and performance improvements",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
+      {
         "version": "10.160.1",
         "releaseDate": "2026-12-05T10:20:13.000Z",
         "releaseNotes": "Bug fixes and performance improvements",
@@ -11703,6 +11772,12 @@
       }
     ],
     "apple:324684580": [
+      {
+        "version": "9.2.8",
+        "releaseDate": "2026-12-11T19:08:15.000Z",
+        "releaseNotes": "We’re always making changes and improvements to Spotify. To make sure you don’t miss a thing, just keep your Updates turned on.",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
       {
         "version": "9.2.6",
         "releaseDate": "2026-12-03T06:57:04.000Z",
@@ -12834,6 +12909,12 @@
       }
     ],
     "google:tv.twitch.android.app": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-11T22:17:11.000Z",
+        "releaseNotes": "Bug fixes, stability fixes, and app optimizations",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-04T21:18:14.000Z",
@@ -21728,6 +21809,12 @@
     "google:com.google.android.gm": [
       {
         "version": null,
+        "releaseDate": "2026-12-11T02:35:45.000Z",
+        "releaseNotes": "Stay on top of the work that matters with Gmail, part of Google Workspace. With secure email as the foundation, you can also chat, collaborate with a group in spaces or make voice or video calls - all in one place.",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-10T21:29:52.000Z",
         "releaseNotes": "Stay on top of the work that matters with Gmail, part of Google Workspace. With secure email as the foundation, you can also chat, collaborate with a group in spaces or make voice or video calls - all in one place.",
         "detectedAt": "2026-12-11T05:52:51.390Z"
@@ -21928,6 +22015,12 @@
       }
     ],
     "google:com.microsoft.office.outlook": [
+      {
+        "version": "5.2648.2",
+        "releaseDate": "2026-12-10T02:40:19.000Z",
+        "releaseNotes": "Copilot helps you prepare for your meeting in minutes by summarizing key documents, tasks, and past meetings.",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
       {
         "version": "5.2647.1",
         "releaseDate": "2026-12-03T04:02:27.000Z",
@@ -22608,6 +22701,12 @@
       }
     ],
     "google:com.Slack": [
+      {
+        "version": "26.12.20.0",
+        "releaseDate": "2026-12-08T01:29:29.000Z",
+        "releaseNotes": "Bug Fixes\n• Pasting a Google link while Drive previews were turned off could crash the app. We've since thrown it in reverse, pulled it out of the ditch, and parked it somewhere safer.",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
       {
         "version": "26.12.10.0",
         "releaseDate": "2026-11-30T22:20:30.000Z",
@@ -33830,14 +33929,14 @@
         "url": null
       },
       {
-        "version": "150.0.4078.105",
-        "releaseDate": "2026-07-27T21:21:08.000Z",
+        "version": "150.0.4078.96",
+        "releaseDate": "2026-07-31T06:00:14.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
       },
       {
-        "version": "150.0.4078.96",
+        "version": "150.0.4078.105",
         "releaseDate": "2026-07-27T21:21:08.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
@@ -35924,6 +36023,12 @@
     ],
     "google:com.duckduckgo.mobile.android": [
       {
+        "version": "5.307.0",
+        "releaseDate": "2026-12-07T10:27:26.000Z",
+        "releaseNotes": "What's new:\nBug fixes and other improvements",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
+      {
         "version": "5.306.0",
         "releaseDate": "2026-11-30T10:14:34.000Z",
         "releaseNotes": "What's new:\nNew Duck.ai chats now start with your default model, instead of the model you used last. You can change your default model in Duck.ai settings. We fixed a bug that could cause App Tracking Protection to turn itself off. We fixed sign-in issues that could occur in some apps when DuckDuckGo is your default browser. Bug fixes and other improvements.",
@@ -37123,6 +37228,12 @@
       }
     ],
     "google:com.opera.browser": [
+      {
+        "version": "104.4.5262.91890",
+        "releaseDate": "2026-12-10T13:45:35.000Z",
+        "releaseNotes": "Thanks for choosing Opera! This version introduces a visual refresh of the product, rolling out in stages to ensure the design works well before reaching everyone. If you’re seeing the new look, we’d love to hear your thoughts!\n\nMore changes/additions:\n- Chromium 156\n- Appearance settings: New font setting allowing custom system fonts\n- Live score improvements\n- Latest Chromium security updates (2026-12-10)",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
       {
         "version": "104.3.5262.91672",
         "releaseDate": "2026-12-02T14:51:39.000Z",
@@ -38402,6 +38513,13 @@
     ],
     "windows:winget:Opera.OperaGX": [
       {
+        "version": "142.0.6098.36",
+        "releaseDate": "2026-12-11T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T23:28:12.572Z",
+        "url": null
+      },
+      {
         "version": "142.0.6098.35",
         "releaseDate": "2026-12-10T12:00:00.000Z",
         "releaseNotes": null,
@@ -39132,6 +39250,13 @@
     ],
     "mac:homebrew:opera-gx": [
       {
+        "version": "142.0.6098.36",
+        "releaseDate": "2026-12-11T22:17:36.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T23:28:12.572Z",
+        "url": null
+      },
+      {
         "version": "142.0.6098.35",
         "releaseDate": "2026-12-10T20:23:33.000Z",
         "releaseNotes": null,
@@ -39854,6 +39979,12 @@
       }
     ],
     "apple:1633234600": [
+      {
+        "version": "8.3.4193.28",
+        "releaseDate": "2026-12-11T08:27:29.000Z",
+        "releaseNotes": "Vivaldi 8.3 brings a massive performance boost and better ad blocking. You're gonna want to download this as soon as possible!\n \n- Faster pages, longer battery life: up to 12 times faster than before, with quicker page loading and snappier scrolling. Your battery life will notice the difference!\n- Redesigned Ad and Tracker Blocker: more efficient than ever, with three new levels of blocking that put you in control of how websites are displayed and how much content gets blocked. Choose between Light, Strong or Aggresive, or create custom levels. You can import your own lists too!\n- Copy sanitized link: remove tracking parameters from your links before you share them \n- New tab position: select where you want to open new tabs, whether that's after your active tabs, as last tab, after related tab or stacked with related tabs\n\nLoving Vivaldi? Give us 5 stars, and help us spread the word! Getting someone to make the switch is one of the best ways to fight for a better web.",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
       {
         "version": "8.3.4193.26",
         "releaseDate": "2026-12-02T09:19:11.000Z",
@@ -44431,6 +44562,12 @@
     ],
     "apple:1137397744": [
       {
+        "version": "2026.12.0",
+        "releaseDate": "2026-12-11T14:38:23.000Z",
+        "releaseNotes": "- New font and refreshed buttons\n- Improved autofill suggestions above the keyboard\n- Improved account security\n- Fixed a duplicate save prompt after saving a generated password",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
+      {
         "version": "2026.11.0",
         "releaseDate": "2026-11-19T19:34:27.000Z",
         "releaseNotes": "- Create a new login from the Generator tab\n- View your new item after saving it\n- Refreshed look with new tab icons\n- Better VoiceOver support across the app\n- Fixed autofilled text in Safari not showing until the field is tapped",
@@ -45085,6 +45222,12 @@
     ],
     "mac:homebrew:bitwarden": [
       {
+        "version": "2026.11.1",
+        "releaseDate": "2026-12-11T02:55:55.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
+      {
         "version": "2026.11.0",
         "releaseDate": "2026-11-20T13:54:12.000Z",
         "releaseNotes": null,
@@ -45721,6 +45864,12 @@
     ],
     "google:ch.protonmail.android": [
       {
+        "version": "7.12.14",
+        "releaseDate": "2026-12-09T08:10:42.000Z",
+        "releaseNotes": "Multiple fixes and performance improvements.",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
+      {
         "version": "7.12.13",
         "releaseDate": "2026-12-07T10:57:12.000Z",
         "releaseNotes": "Multiple fixes and performance improvements.",
@@ -46236,6 +46385,12 @@
       }
     ],
     "google:com.amazon.mShop.android.shopping": [
+      {
+        "version": "32.21.0.100",
+        "releaseDate": "2026-12-05T20:45:37.000Z",
+        "releaseNotes": "Access popular pages quickly with our new shortcuts. Tap and hold the Amazon app icon to access your Orders, Daily Deals, Shopping Cart, and Search.\nEnjoy our latest update where we have fixed some bugs and improved our app to provide you a seamless shopping experience",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
       {
         "version": "32.20.2.100",
         "releaseDate": "2026-10-27T22:12:44.000Z",
@@ -47220,6 +47375,12 @@
       }
     ],
     "apple:585027354": [
+      {
+        "version": "26.50.1",
+        "releaseDate": "2026-12-11T20:24:07.000Z",
+        "releaseNotes": "Thanks for using Google Maps! This release brings bug fixes that improve our product to help you discover new places and navigate to them.",
+        "detectedAt": "2026-12-11T23:28:12.572Z"
+      },
       {
         "version": "26.49.0",
         "releaseDate": "2026-12-04T14:39:12.000Z",
