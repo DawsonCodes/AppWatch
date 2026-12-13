@@ -101,6 +101,12 @@
     ],
     "google:com.openai.chatgpt": [
       {
+        "version": "1.2026.342",
+        "releaseDate": "2026-12-13T02:16:28.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-13T23:47:24.439Z"
+      },
+      {
         "version": "1.2026.335",
         "releaseDate": "2026-12-05T00:28:46.000Z",
         "releaseNotes": null,
@@ -4393,6 +4399,12 @@
     ],
     "apple:1668000334": [
       {
+        "version": "26.49.0",
+        "releaseDate": "2026-12-13T07:53:42.000Z",
+        "releaseNotes": "Bug fixes and improvements.",
+        "detectedAt": "2026-12-13T23:47:24.439Z"
+      },
+      {
         "version": "26.48.0",
         "releaseDate": "2026-12-05T15:46:12.000Z",
         "releaseNotes": "Bug fixes and improvements.",
@@ -5831,6 +5843,12 @@
       }
     ],
     "apple:544007664": [
+      {
+        "version": "21.50.4",
+        "releaseDate": "2026-12-13T17:27:36.000Z",
+        "releaseNotes": "Fixed bugs, improved performance, drank way too much coffee.",
+        "detectedAt": "2026-12-13T23:47:24.439Z"
+      },
       {
         "version": "21.49.5",
         "releaseDate": "2026-12-06T19:22:54.000Z",
@@ -11644,6 +11662,12 @@
     "google:com.amazon.avod.thirdpartyclient": [
       {
         "version": null,
+        "releaseDate": "2026-12-13T04:46:41.000Z",
+        "releaseNotes": "Enjoy Amazon Prime Video in over 200 countries and territories around the globe!\nDownload movies and TV shows using Wi-Fi or cellular networks.",
+        "detectedAt": "2026-12-13T23:47:24.439Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-12T22:10:42.000Z",
         "releaseNotes": "Enjoy Amazon Prime Video in over 200 countries and territories around the globe!\nDownload movies and TV shows using Wi-Fi or cellular networks.",
         "detectedAt": "2026-12-13T06:26:00.497Z"
@@ -13399,6 +13423,12 @@
       }
     ],
     "google:com.roblox.client": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-12T16:48:44.000Z",
+        "releaseNotes": "To make Roblox work better for you, we deliver updates regularly. These updates include bug fixes and improvements for speed and reliability.",
+        "detectedAt": "2026-12-13T23:47:24.439Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-09T18:47:14.000Z",
@@ -52817,6 +52847,12 @@
       }
     ],
     "apple:1050023752": [
+      {
+        "version": "2.19.6",
+        "releaseDate": "2026-12-13T16:58:37.000Z",
+        "releaseNotes": "Minor bug fixes and improvements.",
+        "detectedAt": "2026-12-13T23:47:24.439Z"
+      },
       {
         "version": "2.19.5",
         "releaseDate": "2026-12-09T21:31:34.000Z",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-13T06:26:00.497Z",
+  "trainedAt": "2026-12-13T23:47:24.439Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -16,14 +16,14 @@
   "listings": {
     "apple:1050023752": {
       "params": {
-        "halfLife": 16,
+        "halfLife": 8,
         "bandwidth": 0.6,
         "weekday": 1
       },
       "live": {
-        "forecasts": 3,
-        "hits": 1,
-        "medianErrorDays": 5.05
+        "forecasts": 4,
+        "hits": 2,
+        "medianErrorDays": 4.19
       }
     },
     "apple:1052879175": {
@@ -124,9 +124,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 5,
+        "forecasts": 6,
         "hits": 4,
-        "medianErrorDays": 0.8
+        "medianErrorDays": 1.12
       }
     },
     "apple:282614216": {
@@ -466,9 +466,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 5,
-        "hits": 4,
-        "medianErrorDays": 0.59
+        "forecasts": 6,
+        "hits": 5,
+        "medianErrorDays": 0.44
       }
     },
     "apple:545519333": {
@@ -791,14 +791,14 @@
     },
     "google:com.amazon.avod.thirdpartyclient": {
       "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
+        "halfLife": 16,
+        "bandwidth": 0.6,
         "weekday": 1
       },
       "live": {
-        "forecasts": 17,
+        "forecasts": 18,
         "hits": 12,
-        "medianErrorDays": 1.51
+        "medianErrorDays": 1.74
       }
     },
     "google:com.android.chrome": {
@@ -1126,9 +1126,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 5,
-        "hits": 4,
-        "medianErrorDays": 1.23
+        "forecasts": 6,
+        "hits": 5,
+        "medianErrorDays": 1.21
       }
     },
     "google:com.opera.browser": {
@@ -1186,9 +1186,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 6,
+        "forecasts": 7,
         "hits": 4,
-        "medianErrorDays": 0.41
+        "medianErrorDays": 0.51
       }
     },
     "google:com.shazam.android": {
@@ -2444,13 +2444,13 @@
     }
   },
   "replay": {
-    "tests": 3755,
-    "hits": 2511,
+    "tests": 3761,
+    "hits": 2515,
     "medianErrorDays": 2.02
   },
   "live": {
-    "forecasts": 1302,
-    "hits": 866,
+    "forecasts": 1308,
+    "hits": 869,
     "medianErrorDays": 1.2
   }
 }
