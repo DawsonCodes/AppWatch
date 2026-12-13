@@ -338,6 +338,12 @@
     ],
     "mac:homebrew:chatgpt": [
       {
+        "version": "26.1209.41427",
+        "releaseDate": "2026-12-13T02:24:38.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-13T06:26:00.497Z"
+      },
+      {
         "version": "26.1209.32027",
         "releaseDate": "2026-12-12T10:48:15.000Z",
         "releaseNotes": null,
@@ -1359,6 +1365,12 @@
       }
     ],
     "google:com.anthropic.claude": [
+      {
+        "version": "1.261211.19",
+        "releaseDate": "2026-12-12T04:57:43.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-13T06:26:00.497Z"
+      },
       {
         "version": "1.261210.19",
         "releaseDate": "2026-12-11T04:27:37.000Z",
@@ -6180,6 +6192,12 @@
     ],
     "google:com.snapchat.android": [
       {
+        "version": "14.36.1.0",
+        "releaseDate": "2026-12-10T23:30:56.000Z",
+        "releaseNotes": "Just a little tune-up to keep everything running smoothly! 👻",
+        "detectedAt": "2026-12-13T06:26:00.497Z"
+      },
+      {
         "version": "14.36.0.53",
         "releaseDate": "2026-12-08T19:42:03.000Z",
         "releaseNotes": "Just a little tune-up to keep everything running smoothly! 👻",
@@ -6969,6 +6987,12 @@
       }
     ],
     "google:com.whatsapp": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-12T04:06:20.000Z",
+        "releaseNotes": "• You can now choose to share recent group history with new members when you add them to a group\n• Group calls now include the ability to transfer calls between mobile and desktop, add a waiting room for call links, and pin a participant to a bigger tile.\n\nThese features will roll out over the coming weeks. Thanks for using WhatsApp!",
+        "detectedAt": "2026-12-13T06:26:00.497Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-09T22:15:09.000Z",
@@ -11618,6 +11642,12 @@
       }
     ],
     "google:com.amazon.avod.thirdpartyclient": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-12T22:10:42.000Z",
+        "releaseNotes": "Enjoy Amazon Prime Video in over 200 countries and territories around the globe!\nDownload movies and TV shows using Wi-Fi or cellular networks.",
+        "detectedAt": "2026-12-13T06:26:00.497Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-11T20:20:22.000Z",
@@ -28910,6 +28940,12 @@
     ],
     "apple:897446215": [
       {
+        "version": "4.239.1",
+        "releaseDate": "2026-12-12T02:33:43.000Z",
+        "releaseNotes": "Meet Cora, your new creative AI assistant in Canva. Describe what you need in your own words, and your Cora can help you research, write, design and build your best ideas, from pitch presentations and social posts to interactive websites, apps and prototypes. Cora writes the code, so you can turn an idea into something people can click, tap and use, with no coding experience needed.\n\nYour Cora knows your Canva designs and your Brand Kit, so your work looks like you from the very first draft. Every detail stays editable, so you're in control of everything you create. Bring your team in to build on ideas together, and take every project all the way to the finish line, right here in Canva.",
+        "detectedAt": "2026-12-13T06:26:00.497Z"
+      },
+      {
         "version": "4.239.0",
         "releaseDate": "2026-12-08T23:27:56.000Z",
         "releaseNotes": "We’re working on bigger and better features. Meanwhile, we freshened up the app with new content and minor bug fixes. \n\nGot a question in mind? Let us know at canva.com/help\n\nHappy designing!",
@@ -34923,6 +34959,12 @@
       }
     ],
     "google:com.brave.browser": [
+      {
+        "version": "1.101.63",
+        "releaseDate": "2026-12-09T19:26:21.000Z",
+        "releaseNotes": "In this release we:\n- Simplified the UX to add a website as an Android homescreen shortcut. Initially this will not be available to all users. It will be rolled out in phases.\n- Made improvements to the NTP top sites widget.\n- Fixed issues with the picture-in-picture player.\n- Made several general stability improvements.\n- Upgraded to Chromium 159.\nHave questions, comments, or suggestions for future releases? Visit the Brave Community (https://community.brave.com) to let us know.",
+        "detectedAt": "2026-12-13T06:26:00.497Z"
+      },
       {
         "version": "1.100.62",
         "releaseDate": "2026-12-02T19:20:35.000Z",
@@ -46457,6 +46499,12 @@
     ],
     "apple:282614216": [
       {
+        "version": "6.286.0",
+        "releaseDate": "2026-12-12T18:49:58.000Z",
+        "releaseNotes": "The eBay app you love, now supporting iPhone Duo!\n\nBug fixes and performance improvements. We are listening! Shake your phone if you experience a problem with the app or want to send us feedback about your experience on eBay.",
+        "detectedAt": "2026-12-13T06:26:00.497Z"
+      },
+      {
         "version": "6.285.0",
         "releaseDate": "2026-12-05T18:07:45.000Z",
         "releaseNotes": "The eBay app you love, now supporting iPhone Duo!\n\nBug fixes and performance improvements. We are listening! Shake your phone if you experience a problem with the app or want to send us feedback about your experience on eBay.",
@@ -46530,6 +46578,12 @@
       }
     ],
     "google:com.ebay.mobile": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-11T22:32:27.000Z",
+        "releaseNotes": "Hello eBay customers - please update your app now to make the most of your eBay experience, enjoy the latest features and more!",
+        "detectedAt": "2026-12-13T06:26:00.497Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-03T23:07:23.000Z",
@@ -46678,6 +46732,12 @@
       }
     ],
     "google:com.dd.doordash": [
+      {
+        "version": "15.305.7",
+        "releaseDate": "2026-12-08T17:40:02.000Z",
+        "releaseNotes": "Our mission is to deliver good by connecting people and possibility. If we can play a small role in helping you spend more time with your friends and family or get ahead on your favorite projects, then we have delivered good.\n\nWe’re launching a new set of initiatives to deliver good within our communities, and you’ll see a new visual identity that reflects our spirit. Thank you for making DoorDash a success — we wouldn’t be here without you.\n\nUpward and onward!\nTony Xu, CEO and Co-Founder",
+        "detectedAt": "2026-12-13T06:26:00.497Z"
+      },
       {
         "version": "15.304.5",
         "releaseDate": "2026-12-04T20:03:32.000Z",
@@ -47212,6 +47272,12 @@
     "google:com.squareup.cash": [
       {
         "version": null,
+        "releaseDate": "2026-12-11T22:00:53.000Z",
+        "releaseNotes": "Various bug fixes and improvements.",
+        "detectedAt": "2026-12-13T06:26:00.497Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-04T22:00:41.000Z",
         "releaseNotes": "Various bug fixes and improvements.",
         "detectedAt": "2026-12-05T13:20:02.751Z"
@@ -47506,6 +47572,12 @@
       }
     ],
     "google:com.google.android.apps.maps": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-11T10:19:09.000Z",
+        "releaseNotes": "Thanks for using Google Maps! This release brings bug fixes that improve our product to help you discover new places and navigate to them.\n\nBecome a beta tester: http://goo.gl/vLUcaJ",
+        "detectedAt": "2026-12-13T06:26:00.497Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-08T10:11:19.000Z",
@@ -48298,6 +48370,12 @@
       }
     ],
     "apple:426826309": [
+      {
+        "version": "493.0.1",
+        "releaseDate": "2026-12-11T19:33:04.000Z",
+        "releaseNotes": "Switch any activity to Hybrid Racing and give your HYROX training a home on Strava. Tag it as a race, simulation, or training, and your Workout Log will mirror the race format. Follow a guided series built for your goal, like Strength for Runners or Core workout. Available to subscribers.",
+        "detectedAt": "2026-12-13T06:26:00.497Z"
+      },
       {
         "version": "493.0.0",
         "releaseDate": "2026-12-09T20:11:40.000Z",
