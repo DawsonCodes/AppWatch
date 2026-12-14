@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-13T23:47:24.439Z",
+  "trainedAt": "2026-12-14T14:02:35.903Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -8,10 +8,10 @@
     "weekday": 1
   },
   "masses": [
-    0.631,
-    0.554,
-    0.573,
-    0.606
+    0.633,
+    0.556,
+    0.575,
+    0.602
   ],
   "listings": {
     "apple:1050023752": {
@@ -21,9 +21,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 4,
-        "hits": 2,
-        "medianErrorDays": 4.19
+        "forecasts": 5,
+        "hits": 3,
+        "medianErrorDays": 5.05
       }
     },
     "apple:1052879175": {
@@ -69,9 +69,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 6,
+        "forecasts": 7,
         "hits": 4,
-        "medianErrorDays": 2.58
+        "medianErrorDays": 3.19
       }
     },
     "apple:1137397744": {
@@ -100,9 +100,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 6,
-        "hits": 5,
-        "medianErrorDays": 0.43
+        "forecasts": 7,
+        "hits": 6,
+        "medianErrorDays": 0.38
       }
     },
     "apple:1446075923": {
@@ -289,8 +289,8 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
-        "hits": 6,
+        "forecasts": 8,
+        "hits": 7,
         "medianErrorDays": 0.2
       }
     },
@@ -547,9 +547,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 15,
+        "forecasts": 16,
         "hits": 9,
-        "medianErrorDays": 0.34
+        "medianErrorDays": 0.43
       }
     },
     "apple:6477489729": {
@@ -583,9 +583,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 12,
-        "hits": 9,
-        "medianErrorDays": 0.46
+        "forecasts": 13,
+        "hits": 10,
+        "medianErrorDays": 0.53
       }
     },
     "apple:6737597349": {
@@ -607,9 +607,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 6,
+        "forecasts": 7,
         "hits": 4,
-        "medianErrorDays": 3.3
+        "medianErrorDays": 3.96
       }
     },
     "apple:711923939": {
@@ -626,9 +626,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
-        "hits": 6,
-        "medianErrorDays": 0.47
+        "forecasts": 8,
+        "hits": 7,
+        "medianErrorDays": 0.46
       }
     },
     "apple:835599320": {
@@ -729,9 +729,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 5,
-        "hits": 5,
-        "medianErrorDays": 0.26
+        "forecasts": 6,
+        "hits": 6,
+        "medianErrorDays": 0.27
       }
     },
     "google:ai.perplexity.app.android": {
@@ -821,8 +821,8 @@
       },
       "live": {
         "forecasts": 20,
-        "hits": 14,
-        "medianErrorDays": 0.62
+        "hits": 13,
+        "medianErrorDays": 0.72
       }
     },
     "google:com.brave.browser": {
@@ -875,9 +875,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
+        "forecasts": 8,
         "hits": 5,
-        "medianErrorDays": 1.49
+        "medianErrorDays": 1.53
       }
     },
     "google:com.discord": {
@@ -961,6 +961,13 @@
         "medianErrorDays": 2.53
       }
     },
+    "google:com.google.android.apps.bard": {
+      "live": {
+        "forecasts": 1,
+        "hits": 1,
+        "medianErrorDays": 13.93
+      }
+    },
     "google:com.google.android.apps.docs": {
       "params": {
         "halfLife": 16,
@@ -1024,7 +1031,7 @@
     "google:com.google.android.youtube": {
       "params": {
         "halfLife": 32,
-        "bandwidth": 0.45,
+        "bandwidth": 0.6,
         "weekday": 1
       },
       "live": {
@@ -1046,10 +1053,15 @@
       }
     },
     "google:com.instagram.barcelona": {
+      "params": {
+        "halfLife": 32,
+        "bandwidth": 0.45,
+        "weekday": 1
+      },
       "live": {
-        "forecasts": 4,
+        "forecasts": 5,
         "hits": 4,
-        "medianErrorDays": 3.12
+        "medianErrorDays": 3.29
       }
     },
     "google:com.linkedin.android": {
@@ -1078,9 +1090,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 6,
-        "hits": 4,
-        "medianErrorDays": 2.86
+        "forecasts": 7,
+        "hits": 5,
+        "medianErrorDays": 2.81
       }
     },
     "google:com.microsoft.office.outlook": {
@@ -1222,9 +1234,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 12,
+        "forecasts": 13,
         "hits": 9,
-        "medianErrorDays": 2
+        "medianErrorDays": 2.19
       }
     },
     "google:com.squareup.cash": {
@@ -1270,9 +1282,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 6,
+        "forecasts": 7,
         "hits": 3,
-        "medianErrorDays": 0.26
+        "medianErrorDays": 0.35
       }
     },
     "google:com.ubercab.eats": {
@@ -1339,14 +1351,14 @@
     },
     "google:com.zhiliaoapp.musically": {
       "params": {
-        "halfLife": 16,
+        "halfLife": 8,
         "bandwidth": 0.3,
         "weekday": 1
       },
       "live": {
-        "forecasts": 15,
+        "forecasts": 16,
         "hits": 12,
-        "medianErrorDays": 0.58
+        "medianErrorDays": 0.64
       }
     },
     "google:me.lyft.android": {
@@ -1629,9 +1641,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
+        "forecasts": 8,
         "hits": 4,
-        "medianErrorDays": 2.94
+        "medianErrorDays": 3.17
       }
     },
     "mac:homebrew:microsoft-edge": {
@@ -1850,7 +1862,7 @@
     "mac:homebrew:whatsapp": {
       "params": {
         "halfLife": 8,
-        "bandwidth": 0.2,
+        "bandwidth": 0.3,
         "weekday": 1
       },
       "live": {
@@ -2158,9 +2170,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 9,
+        "forecasts": 10,
         "hits": 4,
-        "medianErrorDays": 2.98
+        "medianErrorDays": 2.26
       }
     },
     "windows:winget:ElectronicArts.EADesktop": {
@@ -2444,13 +2456,13 @@
     }
   },
   "replay": {
-    "tests": 3761,
-    "hits": 2515,
+    "tests": 3777,
+    "hits": 2540,
     "medianErrorDays": 2.02
   },
   "live": {
-    "forecasts": 1308,
-    "hits": 869,
-    "medianErrorDays": 1.2
+    "forecasts": 1326,
+    "hits": 876,
+    "medianErrorDays": 1.21
   }
 }

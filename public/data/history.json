@@ -1196,6 +1196,12 @@
     ],
     "apple:6473753684": [
       {
+        "version": "1.261211.19",
+        "releaseDate": "2026-12-14T11:02:13.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
+      {
         "version": "1.261209.19",
         "releaseDate": "2026-12-10T10:23:29.000Z",
         "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
@@ -1371,6 +1377,12 @@
       }
     ],
     "google:com.anthropic.claude": [
+      {
+        "version": "1.261211.51",
+        "releaseDate": "2026-12-13T02:42:28.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
       {
         "version": "1.261211.19",
         "releaseDate": "2026-12-12T04:57:43.000Z",
@@ -3430,6 +3442,12 @@
     ],
     "google:com.google.android.apps.bard": [
       {
+        "version": null,
+        "releaseDate": "2026-12-14T12:53:03.000Z",
+        "releaseNotes": "Keep your process. Multiply your progress.\nEvery unforgettable image starts in a human mind. Gemini clears the path between your instinct and the canvas.\n\nNever draw a blank again.\nBrowse a gallery of curated templates and ready-to-use styles to generate stunning visuals without complex prompting.",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
+      {
         "version": "1.0.1029085851",
         "releaseDate": "2026-11-27T15:16:05.000Z",
         "releaseNotes": "Meet Gemini 4 — our newest, most capable frontier model!\n\n⚡ Tackle Harder Problems: Solve complex, multi-step workflows end-to-end with deep, advanced reasoning.\n\n💻 Advanced Coding & Analysis: Seamlessly write, debug, and execute code or analyze complex data in seconds.\n\n🎨 Turn Ideas into Projects: Move beyond simple chats. Go from a rough concept to a polished, ready-to-use project instantly.",
@@ -3541,6 +3559,12 @@
       }
     ],
     "mac:homebrew:google-gemini": [
+      {
+        "version": "1.156.8.1774",
+        "releaseDate": "2026-12-14T04:32:32.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
       {
         "version": "1.153.4.1690",
         "releaseDate": "2026-12-05T00:28:20.000Z",
@@ -3814,6 +3838,12 @@
       }
     ],
     "apple:6670324846": [
+      {
+        "version": "1.4.76",
+        "releaseDate": "2026-12-14T10:02:26.000Z",
+        "releaseNotes": "- Improvements to Chat, Voice and Imagine",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
       {
         "version": "1.4.74",
         "releaseDate": "2026-12-10T17:15:34.000Z",
@@ -4216,6 +4246,12 @@
       }
     ],
     "google:com.microsoft.office.officehubrow": [
+      {
+        "version": "16.0.20806.20024",
+        "releaseDate": "2026-12-10T15:32:35.000Z",
+        "releaseNotes": "Thank you for using Microsoft Copilot.\n\nWe regularly release updates to the app, which include great new features, as well as improvements for speed and reliability.",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
       {
         "version": "16.0.20729.20016",
         "releaseDate": "2026-12-03T12:47:33.000Z",
@@ -4761,6 +4797,12 @@
       }
     ],
     "google:com.deepseek.chat": [
+      {
+        "version": "2.10.3",
+        "releaseDate": "2026-12-11T16:31:35.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
       {
         "version": "2.10.2",
         "releaseDate": "2026-12-10T13:48:47.000Z",
@@ -5580,6 +5622,12 @@
     ],
     "google:com.instagram.barcelona": [
       {
+        "version": "458.0.0.54.164",
+        "releaseDate": "2026-12-07T20:17:11.000Z",
+        "releaseNotes": "We’ve fixed bugs and improved performance. To experience the newest features and improvements, download the latest version of the app.",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
+      {
         "version": "457.0.0.57.74",
         "releaseDate": "2026-11-23T22:41:07.000Z",
         "releaseNotes": "We’ve fixed bugs and improved performance. To experience the newest features and improvements, download the latest version of the app.",
@@ -5709,6 +5757,12 @@
       }
     ],
     "google:com.zhiliaoapp.musically": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-13T02:45:24.000Z",
+        "releaseNotes": "We've fixed some bugs and updated features to improve your experience on TikTok.",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-10T12:15:56.000Z",
@@ -9327,6 +9381,12 @@
     ],
     "apple:686449807": [
       {
+        "version": "13.5.1",
+        "releaseDate": "2026-12-14T12:45:34.000Z",
+        "releaseNotes": "Bug fixes, minor improvements, and more.",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
+      {
         "version": "13.5",
         "releaseDate": "2026-12-01T13:15:13.000Z",
         "releaseNotes": "Bug fixes, minor improvements, and more.",
@@ -11926,6 +11986,12 @@
       }
     ],
     "google:com.spotify.music": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-14T08:53:50.000Z",
+        "releaseNotes": "We’re always making changes and improvements to Spotify. To make sure you don’t miss a thing, just keep your Updates turned on.",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-08T09:31:51.000Z",
@@ -24022,6 +24088,12 @@
     ],
     "apple:1113153706": [
       {
+        "version": "8.22.0",
+        "releaseDate": "2026-12-14T12:52:15.000Z",
+        "releaseNotes": "A refreshed Teams experience on iOS\nBug fixes and performance improvements",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
+      {
         "version": "8.21.2",
         "releaseDate": "2026-12-02T16:57:23.000Z",
         "releaseNotes": "Bug fixes and performance improvements",
@@ -32679,6 +32751,12 @@
     ],
     "apple:989804926": [
       {
+        "version": "162.1",
+        "releaseDate": "2026-12-14T04:05:29.000Z",
+        "releaseNotes": "Behind-the-scenes updates to keep your browsing steady, smooth, and responsive.\n\nEnjoying Firefox? Leave a review. Got ideas or feedback? Join the conversation at https://connect.mozilla.org. Need help? Our volunteer support community has your back at https://mzl.la/iOSSupport.",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
+      {
         "version": "162.0",
         "releaseDate": "2026-12-07T04:06:43.000Z",
         "releaseNotes": "Behind-the-scenes updates to keep your browsing steady, smooth, and responsive.\n\nEnjoying Firefox? Leave a review. Got ideas or feedback? Join the conversation at https://connect.mozilla.org. Need help? Our volunteer support community has your back at https://mzl.la/iOSSupport.",
@@ -33755,6 +33833,12 @@
       }
     ],
     "apple:1288723196": [
+      {
+        "version": "159.4402.56",
+        "releaseDate": "2026-12-14T02:06:16.000Z",
+        "releaseNotes": "Welcome to Microsoft Edge! Check out what's new in this release.\n• Bug fixes, stability and performance improvements.\nUpgrade to the latest version and enjoy a smarter and more efficient Microsoft Edge!",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
       {
         "version": "158.4370.61",
         "releaseDate": "2026-12-07T01:56:14.000Z",
@@ -36218,6 +36302,13 @@
       }
     ],
     "windows:winget:DuckDuckGo.DesktopBrowser": [
+      {
+        "version": "0.184.3.0",
+        "releaseDate": "2026-12-11T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-14T14:02:35.903Z",
+        "url": null
+      },
       {
         "version": "0.183.3.0",
         "releaseDate": "2026-12-04T12:00:00.000Z",
@@ -42324,6 +42415,12 @@
     ],
     "apple:6472513080": [
       {
+        "version": "1.51.0",
+        "releaseDate": "2026-12-14T13:54:42.000Z",
+        "releaseNotes": "This update contains bug fixes and security improvements. Happy browsing!",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
+      {
         "version": "1.50.0",
         "releaseDate": "2026-11-23T15:50:33.000Z",
         "releaseNotes": "This update contains bug fixes and security improvements. Happy browsing!",
@@ -46683,6 +46780,12 @@
     ],
     "apple:719972451": [
       {
+        "version": "8.49.0",
+        "releaseDate": "2026-12-14T06:00:41.000Z",
+        "releaseNotes": "Minor updates and performance improvements",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
+      {
         "version": "8.48.0",
         "releaseDate": "2026-12-07T06:00:47.000Z",
         "releaseNotes": "Minor updates and performance improvements",
@@ -47939,6 +48042,12 @@
     ],
     "apple:368677368": [
       {
+        "version": "3.752.10002",
+        "releaseDate": "2026-12-14T05:05:20.000Z",
+        "releaseNotes": "We update the Uber app as often as possible to make it faster and more reliable for you. Here are a couple of the enhancements you'll find in the latest update:\n\n- Updates to improve localization across the app\n- Various bug fixes & improvements\n  \nLove the app? Rate us! Your feedback keeps the Uber engine running.\nHave a question? Tap Help in the Uber app or visit help.uber.com.",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
+      {
         "version": "3.751.10002",
         "releaseDate": "2026-12-07T05:20:56.000Z",
         "releaseNotes": "We update the Uber app as often as possible to make it faster and more reliable for you. Here are a couple of the enhancements you'll find in the latest update:\n\n- Updates to improve localization across the app\n- Various bug fixes & improvements\n  \nLove the app? Rate us! Your feedback keeps the Uber engine running.\nHave a question? Tap Help in the Uber app or visit help.uber.com.",
@@ -48018,6 +48127,12 @@
       }
     ],
     "google:com.ubercab": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-12T00:20:14.000Z",
+        "releaseNotes": "We update the Uber app as often as possible to help make it faster and more reliable for you. This version includes several bug fixes and performance improvements.\n\nLove the app? Rate us! Your feedback helps us to improve the Uber app.\nHave a question? Tap Help in the Uber app or visit help.uber.com.",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-04T01:11:56.000Z",
@@ -52847,6 +52962,12 @@
       }
     ],
     "apple:1050023752": [
+      {
+        "version": "2.19.7",
+        "releaseDate": "2026-12-14T04:57:02.000Z",
+        "releaseNotes": "Minor bug fixes and improvements.",
+        "detectedAt": "2026-12-14T14:02:35.903Z"
+      },
       {
         "version": "2.19.6",
         "releaseDate": "2026-12-13T16:58:37.000Z",
