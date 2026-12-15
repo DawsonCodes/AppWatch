@@ -181,6 +181,13 @@
     ],
     "windows:winget:OpenAI.ChatGPT": [
       {
+        "version": "26.1212.2500.0",
+        "releaseDate": "2026-12-14T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-15T11:27:08.792Z",
+        "url": null
+      },
+      {
         "version": "26.1209.2770.0",
         "releaseDate": "2026-12-11T12:00:00.000Z",
         "releaseNotes": null,
@@ -343,6 +350,12 @@
       }
     ],
     "mac:homebrew:chatgpt": [
+      {
+        "version": "26.1212.21740",
+        "releaseDate": "2026-12-14T20:14:13.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": "26.1209.41427",
         "releaseDate": "2026-12-13T02:24:38.000Z",
@@ -1643,6 +1656,13 @@
       }
     ],
     "windows:winget:Anthropic.Claude": [
+      {
+        "version": "19.9903.0",
+        "releaseDate": "2026-12-10T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-15T11:27:08.792Z",
+        "url": null
+      },
       {
         "version": "19.9903.1",
         "releaseDate": "2026-12-10T12:00:00.000Z",
@@ -3443,6 +3463,12 @@
     "google:com.google.android.apps.bard": [
       {
         "version": null,
+        "releaseDate": "2026-12-14T13:59:04.000Z",
+        "releaseNotes": "Keep your process. Multiply your progress.\nEvery unforgettable image starts in a human mind. Gemini clears the path between your instinct and the canvas.\n\nNever draw a blank again.\nBrowse a gallery of curated templates and ready-to-use styles to generate stunning visuals without complex prompting.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-14T12:53:03.000Z",
         "releaseNotes": "Keep your process. Multiply your progress.\nEvery unforgettable image starts in a human mind. Gemini clears the path between your instinct and the canvas.\n\nNever draw a blank again.\nBrowse a gallery of curated templates and ready-to-use styles to generate stunning visuals without complex prompting.",
         "detectedAt": "2026-12-14T14:02:35.903Z"
@@ -4014,6 +4040,12 @@
       }
     ],
     "google:ai.x.grok": [
+      {
+        "version": "1.2.63-release.01",
+        "releaseDate": "2026-12-14T23:38:38.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": "1.2.63-release.00",
         "releaseDate": "2026-12-09T22:13:23.000Z",
@@ -4918,6 +4950,12 @@
     ],
     "apple:389801252": [
       {
+        "version": "459.0.0",
+        "releaseDate": "2026-12-14T16:26:30.000Z",
+        "releaseNotes": "Performance optimizations and stability improvements for a smoother, more reliable experience.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
+      {
         "version": "458.0.0",
         "releaseDate": "2026-12-07T13:47:15.000Z",
         "releaseNotes": "Performance optimizations and stability improvements for a smoother, more reliable experience.",
@@ -5003,6 +5041,12 @@
       }
     ],
     "google:com.instagram.android": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-14T14:00:01.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-08T14:01:17.000Z",
@@ -5243,6 +5287,12 @@
       }
     ],
     "apple:333903271": [
+      {
+        "version": "12.52",
+        "releaseDate": "2026-12-14T15:48:41.000Z",
+        "releaseNotes": "We made improvements and squashed bugs so X is even better for you.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": "12.51",
         "releaseDate": "2026-12-09T17:01:42.000Z",
@@ -5548,6 +5598,12 @@
     ],
     "apple:6446901002": [
       {
+        "version": "459.0",
+        "releaseDate": "2026-12-14T16:59:04.000Z",
+        "releaseNotes": "We’re working fast to regularly update our app. To experience the newest features and improvements, download the latest version of the app.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
+      {
         "version": "458.0",
         "releaseDate": "2026-12-07T13:36:12.000Z",
         "releaseNotes": "We’re working fast to regularly update our app. To experience the newest features and improvements, download the latest version of the app.",
@@ -5695,6 +5751,12 @@
       }
     ],
     "apple:835599320": [
+      {
+        "version": "48.2.0",
+        "releaseDate": "2026-12-15T00:43:55.000Z",
+        "releaseNotes": "Easily post videos and photos on TikTok with bug fixes and performance improvements.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": "48.1.0",
         "releaseDate": "2026-12-07T23:08:53.000Z",
@@ -6362,6 +6424,12 @@
     ],
     "apple:1064216828": [
       {
+        "version": "2026.50.0",
+        "releaseDate": "2026-12-14T21:35:50.000Z",
+        "releaseNotes": "Thanks for updating the Reddit app! We've updated our iOS app with bug fixes and changes to improve your overall experience.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
+      {
         "version": "2026.49.0",
         "releaseDate": "2026-12-08T14:43:32.000Z",
         "releaseNotes": "Thanks for updating the Reddit app! We've updated our iOS app with bug fixes and changes to improve your overall experience.",
@@ -6453,6 +6521,12 @@
       }
     ],
     "google:com.reddit.frontpage": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-14T22:04:53.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-08T10:59:19.000Z",
@@ -6944,6 +7018,12 @@
     ],
     "apple:310633997": [
       {
+        "version": "26.49.74",
+        "releaseDate": "2026-12-14T18:15:23.000Z",
+        "releaseNotes": "We update the app regularly to fix bugs, optimize performance and improve the experience. Thanks for using WhatsApp!",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
+      {
         "version": "26.48.76",
         "releaseDate": "2026-12-10T07:30:00.000Z",
         "releaseNotes": "We update the app regularly to fix bugs, optimize performance and improve the experience. Thanks for using WhatsApp!",
@@ -7217,6 +7297,12 @@
       }
     ],
     "mac:homebrew:whatsapp": [
+      {
+        "version": "27.1.14",
+        "releaseDate": "2026-12-14T15:56:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": "26.49.22",
         "releaseDate": "2026-12-11T22:17:38.000Z",
@@ -10171,6 +10257,12 @@
     ],
     "apple:985746746": [
       {
+        "version": "358.0",
+        "releaseDate": "2026-12-14T19:09:44.000Z",
+        "releaseNotes": "We’ve been hard at work making Discord better for you. This includes bug fixes and performance enhancements. For more detailed information, go to your profile in the app and scroll down to “What’s New”.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
+      {
         "version": "357.1",
         "releaseDate": "2026-12-10T23:30:34.000Z",
         "releaseNotes": "We’ve been hard at work making Discord better for you. This includes bug fixes and performance enhancements. For more detailed information, go to your profile in the app and scroll down to “What’s New”.",
@@ -10337,6 +10429,13 @@
     ],
     "windows:winget:Discord.Discord": [
       {
+        "version": "1.0.9274",
+        "releaseDate": "2026-12-14T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-15T11:27:08.792Z",
+        "url": null
+      },
+      {
         "version": "1.0.9273",
         "releaseDate": "2026-12-10T12:00:00.000Z",
         "releaseNotes": null,
@@ -10485,6 +10584,12 @@
       }
     ],
     "mac:homebrew:discord": [
+      {
+        "version": "0.0.428",
+        "releaseDate": "2026-12-14T23:22:47.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": "0.0.427",
         "releaseDate": "2026-12-10T08:08:25.000Z",
@@ -11247,6 +11352,12 @@
     ],
     "google:com.facebook.orca": [
       {
+        "version": "590.0.0.61.199",
+        "releaseDate": "2026-12-14T23:39:57.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
+      {
         "version": "589.0.0.118.98",
         "releaseDate": "2026-12-01T06:57:33.000Z",
         "releaseNotes": null,
@@ -11314,6 +11425,12 @@
       }
     ],
     "apple:363590051": [
+      {
+        "version": "26.10.0",
+        "releaseDate": "2026-12-14T13:40:24.000Z",
+        "releaseNotes": "Get the best experience for enjoying recent hits and timeless classics with our latest Netflix update for your iPhone and iPad.\n\nWe know you have choices. In this release, we made gallery improvements so it’s easier to find the perfect thing to watch.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": "26.9.0",
         "releaseDate": "2026-12-07T15:54:45.000Z",
@@ -11388,6 +11505,12 @@
       }
     ],
     "google:com.netflix.mediaclient": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-15T01:37:43.000Z",
+        "releaseNotes": "Get the best experience for enjoying recent hits and timeless classics with our latest Netflix update for your phone and tablet.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-08T02:11:35.000Z",
@@ -12958,6 +13081,12 @@
     ],
     "apple:460177396": [
       {
+        "version": "32.5",
+        "releaseDate": "2026-12-14T18:10:01.000Z",
+        "releaseNotes": "Bug fixes, stability fixes, and app optimizations",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
+      {
         "version": "32.4",
         "releaseDate": "2026-12-07T18:47:30.000Z",
         "releaseNotes": "Bug fixes, stability fixes, and app optimizations",
@@ -13490,7 +13619,7 @@
     ],
     "google:com.roblox.client": [
       {
-        "version": null,
+        "version": "2.750.2046",
         "releaseDate": "2026-12-12T16:48:44.000Z",
         "releaseNotes": "To make Roblox work better for you, we deliver updates regularly. These updates include bug fixes and improvements for speed and reliability.",
         "detectedAt": "2026-12-13T23:47:24.439Z"
@@ -19790,6 +19919,13 @@
     "windows:steam:1172470": [
       {
         "version": null,
+        "releaseDate": "2026-12-14T19:24:05.000Z",
+        "releaseNotes": "Apex Legends: Latest Update 12/14/2026\n\nINVESTIGATING:\n\nWe are investigating an active issue impacting network connectivity for some players. Currently, the reach and impact of these issues is believed to be minimal.",
+        "detectedAt": "2026-12-15T11:27:08.792Z",
+        "url": "https://store.steampowered.com/news/app/1172470/view/737064457493022649"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-11T00:55:30.000Z",
         "releaseNotes": "Apex Legends: Latest Update 12/10/2026\n\nFIXED:\n\n•\nAn issue in Diamond Goliath Matches where the Summary > Experience tab displayed an incorrect entry costs\n[/*]\n•\nAn issue where players could attack enemies while temporarily invulnerable after respawning on the train in Winter Express\n[/*]\n\nADJUSTED:\n\n•\nCrypto’s EMP reduced full shield damage to 50\n[/*]",
         "detectedAt": "2026-12-11T05:52:51.390Z",
@@ -21566,6 +21702,13 @@
     "windows:steam:1623730": [
       {
         "version": null,
+        "releaseDate": "2026-12-15T03:04:24.000Z",
+        "releaseNotes": "Palworld: Side by Side Is Out Now\n\nPal Tamers!\n\nToday, we are excited to release Palworld v1.1: SIDE BY SIDE, our first major update since the full release of Palworld!\n\nWe are not raising the level cap in this update. Instead, we’ve focused on adding things you’ve been asking us for and improving some of the things you do every day in Palworld. We wanted these changes to make Palworld better to play now and give us a stronger foundation for what comes next.\n\nIn this update, you’ll be able to recruit every Tower Boss as a companion, as well as find a mysterious egg which hatches into a certain special Pal…\n\nWe’re also introducing a new extremely difficult mode above hard mode for certain bosses, Pal skins, new furniture, and a variety of quality-of-life improvements to base management, Pal training, and exploration based on your feedback.\n\nGet ready for new adventures across the Palpagos Islands, side by side with your new companions!\n\n▼ Fight Side by Side with the Tower Bosses!\n\nZoe is no longer the only Tower Boss who seeks to befriend our Pal Tamers…!\n\nEvery Tower Boss who once stood in your way can finally join you on your adventures!\n\nUpon completing the main mission associated with defeating each Tower Boss, you will automatically receive a chain of side missions. At the conclusion of each mission chain, you will have the opportunity to recruit the Tower Boss as a companion!\n\nLearn more about the Tower Bosses of Palpagos throughout these missions, with each chain expanding on the lore of each Tower Boss!\n\nOnce you’ve reached the World Tree, you’ll also be able to undertake a new set of missions which will allow you to recruit even more powerful versions of the Tower Bosses!\n\nAdventure throughout the Palpagos Islands together with your favourite Tower Boss!\n\n…and for those of you who were always jealous of Zoe’s fit…\n\nDefeat the respective Tower Bosses to obtain their outfits, and use the Antique Dresser to customise your appearance without changing the stats of your equipped armour.\n\n▼ Forgotten Memories…\n\nAfter defeating the World Tree Boss, Pal Tamers will automatically receive a new mission. A certain fallen foe will appear at the beach behind the starting area.\n\nHelp this former foe retrace their steps and recover their memories…and together come to terms with the past.\n\nThe reward for this mission will be a one-of-a-kind Pal…\n\n▼ A New Challenge Awaits! Extreme Difficulty!\n\nFor those of you who have already overcome Palworld’s toughest challenges, we have something new for you!\n\nA new, even higher difficulty, Extreme, has been added to both Panthalus and the World Tree Boss!\n\nTrain your strongest Pals, prepare your best equipment, and put your skills to the test!\n\nThe new Batch Change Base Pals feature and the ability to use items directly on Pals stored in your Palbox may also come in handy when preparing for these battles!\n\nPlease check the full patch notes below for more info about how to unlock Extreme Difficulty.\n\n▼ Looking Good, Pal!\n\nMany new skins have been added for a wide variety of Pals!\n\nHere are just a few of the 22 new skins!\n\n・Power Fusion Dualith\n・Punk Rock Tarantriss\n・Dancer Sekhmet\n・Fly! Fly! Dynamoff\n・Rescue Squad Herbil\nSee the detailed patch notes for the full list of new skins.\n\nYou can change your Pals’ skins using the Pal Dressing Facility, which can be unlocked at Technology Level 2.\n\nWe’ve also added a new side mission introducing the Pal Dressing Facility at the Small Settlement.\n\nIf you haven’t tried dressing up your Pals yet, speak to the NPC at the Small Settlement to get started!\n\nGive your favourite Pals a new look!\n\n▼ New Furniture to Decorate Your Base!\n\nWe’ve added a variety of new furniture to give you more ways to decorate your base!\n\nWe’ve also added Weapon Mounts, allowing you to display your favourite weapons at your base!\n\nWith both flat and wall-mounted options available, you can showcase your weapon collection and create your very own display room!\nAnd finally, something…",
+        "detectedAt": "2026-12-15T11:27:08.792Z",
+        "url": "https://store.steampowered.com/news/app/1623730/view/674013973523203753"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-09-15T03:03:47.000Z",
         "releaseNotes": "v1.0.5: Bug fixes\n\n▼Bug Fixes\n\n・Fixed an issue where terrain, building, and other textures could load at significantly reduced resolution for some players\n\n・Fixed an issue where some map icon filters could unintentionally be turned off after the player respawned",
         "detectedAt": "2026-11-02T04:33:07.571Z",
@@ -21898,6 +22041,12 @@
     ],
     "apple:422689480": [
       {
+        "version": "6.0.261207",
+        "releaseDate": "2026-12-14T18:17:06.000Z",
+        "releaseNotes": "Bug fixes and performance improvements.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
+      {
         "version": "6.0.261130",
         "releaseDate": "2026-12-08T16:08:33.000Z",
         "releaseNotes": "Bug fixes and performance improvements.",
@@ -21965,6 +22114,12 @@
       }
     ],
     "google:com.google.android.gm": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-15T06:03:20.000Z",
+        "releaseNotes": "Stay on top of the work that matters with Gmail, part of Google Workspace. With secure email as the foundation, you can also chat, collaborate with a group in spaces or make voice or video calls - all in one place.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-11T02:35:45.000Z",
@@ -22093,6 +22248,12 @@
       }
     ],
     "apple:951937596": [
+      {
+        "version": "5.2649.0",
+        "releaseDate": "2026-12-14T18:26:35.000Z",
+        "releaseNotes": "This update includes performance improvements and bug fixes to make Outlook better for you.\n\nFeel free to send us any comments or questions by going to Settings > Help & Feedback – we’d love to hear from you.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": "5.2648.0",
         "releaseDate": "2026-12-08T00:02:05.000Z",
@@ -24180,6 +24341,12 @@
     ],
     "google:com.microsoft.teams": [
       {
+        "version": "1416/1.0.0.2026223202",
+        "releaseDate": "2026-12-08T05:00:14.000Z",
+        "releaseNotes": "Use Copilot to summarize channel meetings",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
+      {
         "version": "1416/1.0.0.2026213106",
         "releaseDate": "2026-11-20T14:36:02.000Z",
         "releaseNotes": "Use Copilot to summarize channel meetings",
@@ -25965,6 +26132,12 @@
     ],
     "apple:1232780281": [
       {
+        "version": "1.7.360",
+        "releaseDate": "2026-12-15T01:06:59.000Z",
+        "releaseNotes": "Bug fixes and performance improvements.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
+      {
         "version": "1.7.359",
         "releaseDate": "2026-12-08T20:46:35.000Z",
         "releaseNotes": "Bug fixes and performance improvements.",
@@ -26178,6 +26351,13 @@
       }
     ],
     "windows:winget:Notion.Notion": [
+      {
+        "version": "7.48.0",
+        "releaseDate": "2026-12-14T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-15T11:27:08.792Z",
+        "url": null
+      },
       {
         "version": "7.46.1",
         "releaseDate": "2026-12-05T12:00:00.000Z",
@@ -26901,6 +27081,12 @@
       }
     ],
     "mac:homebrew:notion": [
+      {
+        "version": "7.48.0",
+        "releaseDate": "2026-12-15T02:46:11.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": "7.46.1",
         "releaseDate": "2026-12-05T02:15:51.000Z",
@@ -29531,6 +29717,12 @@
     ],
     "mac:homebrew:canva": [
       {
+        "version": "1.130.0",
+        "releaseDate": "2026-12-15T02:45:17.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
+      {
         "version": "1.129.0",
         "releaseDate": "2026-11-13T06:45:23.000Z",
         "releaseNotes": null,
@@ -29985,6 +30177,12 @@
       }
     ],
     "apple:507874739": [
+      {
+        "version": "4.2650.41400",
+        "releaseDate": "2026-12-14T15:30:29.000Z",
+        "releaseNotes": "* Bug fixes and performance improvements",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": "4.2649.31401",
         "releaseDate": "2026-12-07T16:47:09.000Z",
@@ -35036,6 +35234,12 @@
     ],
     "apple:1052879175": [
       {
+        "version": "1.101",
+        "releaseDate": "2026-12-14T18:28:45.000Z",
+        "releaseNotes": "In this release:\n- Duo improvements\n- Added setting to disable bottom toolbar gestures\n- Other enhancements, stability improvements, and security updates\n\nHave questions, comments, or suggestions for future releases? Visit the Brave Community (https://community.brave.com) to let us know. And, as ever, thanks for using Brave!",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
+      {
         "version": "1.100",
         "releaseDate": "2026-12-01T15:37:44.000Z",
         "releaseNotes": "In this release:\n- Other enhancements, stability improvements, and security updates\n\nHave questions, comments, or suggestions for future releases? Visit the Brave Community (https://community.brave.com) to let us know. And, as ever, thanks for using Brave!",
@@ -36125,6 +36329,12 @@
     ],
     "apple:663592361": [
       {
+        "version": "7.250.0",
+        "releaseDate": "2026-12-14T14:59:54.000Z",
+        "releaseNotes": "• Tabs you open in the background now show a preview in the tab switcher before you visit them.\n• We've added the Fire Button to Duck.ai's chat history view, so it's easier to delete individual chats.\n• We fixed a bug that sometimes made a tab jump back to its old position after you moved it in the tab switcher.\n• Bug fixes and other improvements.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
+      {
         "version": "7.249.0",
         "releaseDate": "2026-12-07T17:29:01.000Z",
         "releaseNotes": "• Bug fixes and other improvements.",
@@ -36668,6 +36878,12 @@
       }
     ],
     "mac:homebrew:duckduckgo": [
+      {
+        "version": "1.220.0",
+        "releaseDate": "2026-12-14T15:55:26.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": "1.219.0",
         "releaseDate": "2026-12-07T08:06:08.000Z",
@@ -41358,6 +41574,12 @@
       }
     ],
     "google:org.torproject.torbrowser": [
+      {
+        "version": "16.0.4 (153.9.0esr)",
+        "releaseDate": "2026-12-08T14:21:23.000Z",
+        "releaseNotes": "Tor Browser is always improving with each new release. This release includes critical security improvements. Please read the release notes for more information about what changed in this version. https://blog.torproject.org/new-release-tor-browser-1604/",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": "16.0.3 (153.8.0esr)",
         "releaseDate": "2026-11-24T16:06:44.000Z",
@@ -46940,6 +47162,12 @@
     ],
     "apple:1058959277": [
       {
+        "version": "6.353.10002",
+        "releaseDate": "2026-12-14T17:30:51.000Z",
+        "releaseNotes": "We update the Uber Eats app as often as possible to make it faster and more reliable for you. Here are a couple of the enhancements you'll find in the latest update:\n\n- Performance improvements\n- Localization updates\n\nLove the app? Rate us! Your feedback keeps the Uber Eats engine running.\nHave a question? Tap Help in the Uber Eats app or visit help.uber.com.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
+      {
         "version": "6.352.10000",
         "releaseDate": "2026-12-07T20:38:52.000Z",
         "releaseNotes": "We update the Uber Eats app as often as possible to make it faster and more reliable for you. Here are a couple of the enhancements you'll find in the latest update:\n\n- Performance improvements\n- Localization updates\n\nLove the app? Rate us! Your feedback keeps the Uber Eats engine running.\nHave a question? Tap Help in the Uber Eats app or visit help.uber.com.",
@@ -47007,6 +47235,12 @@
       }
     ],
     "google:com.ubercab.eats": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-14T17:45:11.000Z",
+        "releaseNotes": "We update the Uber Eats app as often as possible to make it faster and more reliable for you.\n\nLove the app? Rate us! Your feedback keeps the Uber Eats running.\n\nHave a question? Tap Help in the Uber Eats app or visit help.uber.com.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-07T20:45:51.000Z",
@@ -47081,6 +47315,12 @@
       }
     ],
     "apple:283646709": [
+      {
+        "version": "10.11.4",
+        "releaseDate": "2026-12-14T18:41:30.000Z",
+        "releaseNotes": "Get the latest update. The new PayPal app that you know and love, now made simpler, faster and easier to use. Continue to shop, pay, earn rewards, and manage your money. All in one place.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": "10.11.3",
         "releaseDate": "2026-12-07T18:49:49.000Z",
@@ -47324,6 +47564,12 @@
     ],
     "apple:711923939": [
       {
+        "version": "5.82.0",
+        "releaseDate": "2026-12-14T17:50:16.000Z",
+        "releaseNotes": "Bug Fixes and Improvements",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
+      {
         "version": "5.81.0",
         "releaseDate": "2026-12-07T17:00:47.000Z",
         "releaseNotes": "Bug Fixes and Improvements",
@@ -47483,6 +47729,12 @@
       }
     ],
     "apple:886427730": [
+      {
+        "version": "14.48.54",
+        "releaseDate": "2026-12-14T17:10:14.000Z",
+        "releaseNotes": "Coinbase is the easiest and most trusted place to buy, sell, and manage your digital currency. This update includes bug fixes and performance improvements.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": "14.47.19",
         "releaseDate": "2026-12-07T17:11:25.000Z",
@@ -48207,6 +48459,12 @@
       }
     ],
     "apple:529379082": [
+      {
+        "version": "2026.48.3",
+        "releaseDate": "2026-12-14T19:42:55.000Z",
+        "releaseNotes": "Thank you for using Lyft! We regularly update our app to make your experience even better. Each update to our app includes reliability and speed improvements, in addition to bug fixes and performance improvements. New features are highlighted in the app.",
+        "detectedAt": "2026-12-15T11:27:08.792Z"
+      },
       {
         "version": "2026.47.3",
         "releaseDate": "2026-12-07T22:32:52.000Z",
@@ -50204,6 +50462,13 @@
       }
     ],
     "windows:roblox-studio": [
+      {
+        "version": "0.751.0.7511587",
+        "releaseDate": "2026-12-14T22:05:52.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-15T11:27:08.792Z",
+        "url": "https://create.roblox.com/docs/release-notes/release-notes-751"
+      },
       {
         "version": "0.750.0.7502041",
         "releaseDate": "2026-12-08T00:17:24.000Z",
