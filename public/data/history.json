@@ -365,6 +365,19 @@
     ],
     "mac:homebrew:chatgpt": [
       {
+        "version": "26.1212.42035",
+        "releaseDate": "2026-12-16T11:10:40.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T17:13:34.799Z"
+      },
+      {
+        "version": "26.1212.41730",
+        "releaseDate": "2026-12-16T04:59:29.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T17:13:34.799Z",
+        "url": null
+      },
+      {
         "version": "26.1212.41233",
         "releaseDate": "2026-12-16T02:58:27.000Z",
         "releaseNotes": null,
@@ -7366,6 +7379,12 @@
       }
     ],
     "mac:homebrew:whatsapp": [
+      {
+        "version": "27.1.19",
+        "releaseDate": "2026-12-16T14:57:44.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T17:13:34.799Z"
+      },
       {
         "version": "27.1.14",
         "releaseDate": "2026-12-14T15:56:00.000Z",
@@ -33227,6 +33246,12 @@
     ],
     "google:org.mozilla.firefox": [
       {
+        "version": "162.0.1",
+        "releaseDate": "2026-12-14T22:07:45.000Z",
+        "releaseNotes": "-Firefox now includes stronger protection against fingerprinting in Standard Enhanced Tracking Protection.\n-Fixed an issue where Firefox was not switching between light and dark theme to match the device if the setting changed while Firefox was still open.\n-Fixed long-pressing an image inside a link not showing the image's description.\n-Links can now be saved straight into a tab group without opening them first. Long-press any link, choose Open in tab group, and pick a group or create a new one.",
+        "detectedAt": "2026-12-16T17:13:34.799Z"
+      },
+      {
         "version": "162.0",
         "releaseDate": "2026-12-04T19:47:56.000Z",
         "releaseNotes": "-Firefox now includes stronger protection against fingerprinting in Standard Enhanced Tracking Protection.\n-Fixed an issue where Firefox was not switching between light and dark theme to match the device if the setting changed while Firefox was still open.\n-Fixed long-pressing an image inside a link not showing the image's description.\n-Links can now be saved straight into a tab group without opening them first. Long-press any link, choose Open in tab group, and pick a group or create a new one.",
@@ -34261,6 +34286,12 @@
       }
     ],
     "google:com.microsoft.emmx": [
+      {
+        "version": "159.0.4402.56",
+        "releaseDate": "2026-12-14T01:43:44.000Z",
+        "releaseNotes": "Welcome to Microsoft Edge! Here’s what’s new in this release:\n• Fixed some bugs and improved stability and performance.\nUpgrade now to enjoy a smarter, faster, and more productive Microsoft Edge.",
+        "detectedAt": "2026-12-16T17:13:34.799Z"
+      },
       {
         "version": "158.0.4370.61",
         "releaseDate": "2026-12-07T01:33:25.000Z",
@@ -37802,6 +37833,12 @@
     ],
     "google:com.opera.browser": [
       {
+        "version": "105.0.5290.91908",
+        "releaseDate": "2026-12-11T13:12:32.000Z",
+        "releaseNotes": "Thanks for choosing Opera! This version introduces pinning support in the tab gallery. Long-press a tab or group and select \"Pin\" to keep it at the top, and use the new jump button to get back to your pinned tabs from anywhere in the gallery.\n\nMore changes/additions:\n- Chromium 158",
+        "detectedAt": "2026-12-16T17:13:34.799Z"
+      },
+      {
         "version": "104.4.5262.91890",
         "releaseDate": "2026-12-10T13:45:35.000Z",
         "releaseNotes": "Thanks for choosing Opera! This version introduces a visual refresh of the product, rolling out in stages to ensure the design works well before reaching everyone. If you’re seeing the new look, we’d love to hear your thoughts!\n\nMore changes/additions:\n- Chromium 156\n- Appearance settings: New font setting allowing custom system fonts\n- Live score improvements\n- Latest Chromium security updates (2026-12-10)",
@@ -38310,6 +38347,12 @@
       }
     ],
     "mac:homebrew:opera": [
+      {
+        "version": "142.0.6098.45",
+        "releaseDate": "2026-12-16T11:10:07.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T17:13:34.799Z"
+      },
       {
         "version": "142.0.6098.32",
         "releaseDate": "2026-12-10T14:33:32.000Z",
@@ -39065,6 +39108,12 @@
       }
     ],
     "google:com.opera.gx": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-16T09:31:56.000Z",
+        "releaseNotes": "Thanks for choosing Opera GX! This version includes latest bug fixes and improvements.",
+        "detectedAt": "2026-12-16T17:13:34.799Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-11-12T14:47:52.000Z",
@@ -45192,6 +45241,12 @@
     ],
     "google:com.x8bit.bitwarden": [
       {
+        "version": "2026.12.0",
+        "releaseDate": "2026-12-10T21:29:22.000Z",
+        "releaseNotes": "- Improved account security\n- Fixed the Use accessibility setting showing as off when turned on",
+        "detectedAt": "2026-12-16T17:13:34.799Z"
+      },
+      {
         "version": "2026.11.1",
         "releaseDate": "2026-11-19T04:25:51.000Z",
         "releaseNotes": "- Collapse and expand vault sections\n- Refreshed look with a new font and tab icons\n- Fixed failed syncs not showing an error\n- Fixed occasional freezes when returning to the app",
@@ -48402,6 +48457,12 @@
     "google:com.waze": [
       {
         "version": null,
+        "releaseDate": "2026-12-15T11:17:30.000Z",
+        "releaseNotes": "This version includes several bug fixes and performance improvements.\n\nPlease note the newest version of the Waze app includes all the changes made in previous versions. Updating your Waze app to the newest Waze version means that all the changes made in previous versions will be downloaded to your device.",
+        "detectedAt": "2026-12-16T17:13:34.799Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-08T12:38:47.000Z",
         "releaseNotes": "This version includes several bug fixes and performance improvements.\n\nPlease note the newest version of the Waze app includes all the changes made in previous versions. Updating your Waze app to the newest Waze version means that all the changes made in previous versions will be downloaded to your device.",
         "detectedAt": "2026-12-09T20:56:32.851Z"
@@ -49046,6 +49107,12 @@
       }
     ],
     "google:com.strava": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-15T20:27:08.000Z",
+        "releaseNotes": "Your 2026 Year in Sport is here! Subscribers can relive their year with a personalized recap featuring new cards and more ways to share their highlights with friends.",
+        "detectedAt": "2026-12-16T17:13:34.799Z"
+      },
       {
         "version": "493.13",
         "releaseDate": "2026-12-10T01:47:36.000Z",
