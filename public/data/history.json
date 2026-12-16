@@ -188,6 +188,20 @@
         "url": null
       },
       {
+        "version": "26.1209.5187.0",
+        "releaseDate": "2026-12-13T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T05:57:02.874Z",
+        "url": null
+      },
+      {
+        "version": "26.1209.4107.0",
+        "releaseDate": "2026-12-12T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T05:57:02.874Z",
+        "url": null
+      },
+      {
         "version": "26.1209.2770.0",
         "releaseDate": "2026-12-11T12:00:00.000Z",
         "releaseNotes": null,
@@ -350,6 +364,19 @@
       }
     ],
     "mac:homebrew:chatgpt": [
+      {
+        "version": "26.1212.41233",
+        "releaseDate": "2026-12-16T02:58:27.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
+      {
+        "version": "26.1212.32238",
+        "releaseDate": "2026-12-15T11:28:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T05:57:02.874Z",
+        "url": null
+      },
       {
         "version": "26.1212.21740",
         "releaseDate": "2026-12-14T20:14:13.000Z",
@@ -1390,6 +1417,12 @@
       }
     ],
     "google:com.anthropic.claude": [
+      {
+        "version": "1.261214.19",
+        "releaseDate": "2026-12-16T04:32:19.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
       {
         "version": "1.261211.51",
         "releaseDate": "2026-12-13T02:42:28.000Z",
@@ -2519,6 +2552,12 @@
       }
     ],
     "mac:homebrew:claude": [
+      {
+        "version": "19.28495.1",
+        "releaseDate": "2026-12-15T17:49:57.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
       {
         "version": "19.9903.1",
         "releaseDate": "2026-12-11T02:55:31.000Z",
@@ -4041,6 +4080,12 @@
     ],
     "google:ai.x.grok": [
       {
+        "version": "1.2.65-release.00",
+        "releaseDate": "2026-12-15T20:25:21.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
+      {
         "version": "1.2.63-release.01",
         "releaseDate": "2026-12-14T23:38:38.000Z",
         "releaseNotes": null,
@@ -4466,6 +4511,12 @@
       }
     ],
     "apple:1668000334": [
+      {
+        "version": "26.49.1",
+        "releaseDate": "2026-12-15T16:46:39.000Z",
+        "releaseNotes": "Bug fixes and improvements.",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
       {
         "version": "26.49.0",
         "releaseDate": "2026-12-13T07:53:42.000Z",
@@ -5451,6 +5502,12 @@
       }
     ],
     "google:com.twitter.android": [
+      {
+        "version": "12.52.0-prod.01",
+        "releaseDate": "2026-12-15T03:36:22.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
       {
         "version": "12.51.0-prod.01",
         "releaseDate": "2026-12-11T02:21:42.000Z",
@@ -6768,6 +6825,12 @@
     ],
     "apple:288429040": [
       {
+        "version": "9.1.597",
+        "releaseDate": "2026-12-15T18:10:37.000Z",
+        "releaseNotes": "We want you to have the best possible LinkedIn experience. This update contains bug fixes and improvements to ensure the app’s continued speed and reliability.",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
+      {
         "version": "9.1.596",
         "releaseDate": "2026-12-11T01:03:50.000Z",
         "releaseNotes": "We want you to have the best possible LinkedIn experience. This update contains bug fixes and improvements to ensure the app’s continued speed and reliability.",
@@ -6901,6 +6964,12 @@
       }
     ],
     "google:com.linkedin.android": [
+      {
+        "version": "4.1.1285",
+        "releaseDate": "2026-12-14T19:36:43.000Z",
+        "releaseNotes": "Thanks for using LinkedIn! We regularly update our app to fix bugs, improve performance and add new features to help you connect with your professional network and advance your career.",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
       {
         "version": "4.1.1283",
         "releaseDate": "2026-12-09T18:05:01.000Z",
@@ -10349,6 +10418,12 @@
     ],
     "google:com.discord": [
       {
+        "version": "358.15 - Stable",
+        "releaseDate": "2026-12-14T18:08:20.000Z",
+        "releaseNotes": "We’ve been hard at work making Discord better for you. This includes bug fixes and performance enhancements. For more detailed information, go to your profile in the app and scroll down to “What’s New”.",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
+      {
         "version": "357.17 - Stable",
         "releaseDate": "2026-12-10T19:49:49.000Z",
         "releaseNotes": "We’ve been hard at work making Discord better for you. This includes bug fixes and performance enhancements. For more detailed information, go to your profile in the app and scroll down to “What’s New”.",
@@ -11843,6 +11918,12 @@
       }
     ],
     "google:com.amazon.avod.thirdpartyclient": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-16T00:35:15.000Z",
+        "releaseNotes": "Enjoy Amazon Prime Video in over 200 countries and territories around the globe!\nDownload movies and TV shows using Wi-Fi or cellular networks.",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-13T04:46:41.000Z",
@@ -13972,6 +14053,12 @@
     ],
     "mac:homebrew:roblox": [
       {
+        "version": "0.751.0.7511587",
+        "releaseDate": "2026-12-15T23:08:22.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
+      {
         "version": "0.750.0.7502041",
         "releaseDate": "2026-12-09T00:04:12.000Z",
         "releaseNotes": null,
@@ -14675,6 +14762,12 @@
     ],
     "apple:479516143": [
       {
+        "version": "26.71",
+        "releaseDate": "2026-12-15T19:06:54.000Z",
+        "releaseNotes": "Various bug fixes!",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
+      {
         "version": "26.70",
         "releaseDate": "2026-12-08T16:47:24.000Z",
         "releaseNotes": "Various bug fixes!",
@@ -14694,6 +14787,12 @@
       }
     ],
     "google:com.mojang.minecraftpe": [
+      {
+        "version": "1.26.71.1",
+        "releaseDate": "2026-12-14T22:20:50.000Z",
+        "releaseNotes": "What's new in 26.71: Various bug fixes!",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
       {
         "version": "1.26.70.3",
         "releaseDate": "2026-12-02T17:59:25.000Z",
@@ -17761,6 +17860,12 @@
     ],
     "mac:homebrew:ea": [
       {
+        "version": "13.847.2.6362",
+        "releaseDate": "2026-12-16T02:59:07.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
+      {
         "version": "13.847.1.6361",
         "releaseDate": "2026-12-10T02:18:59.000Z",
         "releaseNotes": null,
@@ -19917,6 +20022,13 @@
       }
     ],
     "windows:steam:1172470": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-16T04:42:46.000Z",
+        "releaseNotes": "Apex Legends: Latest Update 12/15/2026\n\n✅FIXED:\n- Fixed an issue that caused Ranked matchmaking to be temporarily unavailable.\n- Fixed an issue that blocked players in the New User flow from entering matches.\n- Resolved an issue resulting in players receiving an abandonment penalty at the end of certain Winter Express matches.\n- Fixed an issue causing players’ shop tabs to appear empty.\n\n🛠️ADJUSTED:\n- Made adjustments to Winter Express’ matchmaking to shorten queue times.\n\n💡REMINDER:\n\n- While a new Battle Pass and Split 2 started today, the official mid season update begins on January 5th. As with previous years, these events are decoupled to accommodate the holiday break. Cipher’s Mid Season Patch Notes will be available on January 4th.",
+        "detectedAt": "2026-12-16T05:57:02.874Z",
+        "url": "https://store.steampowered.com/news/app/1172470/view/675140507765047307"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-14T19:24:05.000Z",
@@ -28573,6 +28685,12 @@
     ],
     "mac:homebrew:dropbox": [
       {
+        "version": "283.4.6223",
+        "releaseDate": "2026-12-15T23:08:38.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
+      {
         "version": "282.4.9012",
         "releaseDate": "2026-12-08T23:53:16.000Z",
         "releaseNotes": null,
@@ -29228,6 +29346,12 @@
     ],
     "apple:897446215": [
       {
+        "version": "4.240.0",
+        "releaseDate": "2026-12-16T00:12:14.000Z",
+        "releaseNotes": "Meet Cora, your new creative AI assistant in Canva. Describe what you need in your own words, and your Cora can help you research, write, design and build your best ideas, from pitch presentations and social posts to interactive websites, apps and prototypes. Cora writes the code, so you can turn an idea into something people can click, tap and use, with no coding experience needed.\n\nYour Cora knows your Canva designs and your Brand Kit, so your work looks like you from the very first draft. Every detail stays editable, so you're in control of everything you create. Bring your team in to build on ideas together, and take every project all the way to the finish line, right here in Canva.",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
+      {
         "version": "4.239.1",
         "releaseDate": "2026-12-12T02:33:43.000Z",
         "releaseNotes": "Meet Cora, your new creative AI assistant in Canva. Describe what you need in your own words, and your Cora can help you research, write, design and build your best ideas, from pitch presentations and social posts to interactive websites, apps and prototypes. Cora writes the code, so you can turn an idea into something people can click, tap and use, with no coding experience needed.\n\nYour Cora knows your Canva designs and your Brand Kit, so your work looks like you from the very first draft. Every detail stays editable, so you're in control of everything you create. Bring your team in to build on ideas together, and take every project all the way to the finish line, right here in Canva.",
@@ -29399,6 +29523,13 @@
       }
     ],
     "windows:winget:Canva.Canva": [
+      {
+        "version": "1.130.0",
+        "releaseDate": "2026-12-15T18:00:39.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T05:57:02.874Z",
+        "url": null
+      },
       {
         "version": "1.129.0",
         "releaseDate": "2026-11-13T12:00:00.000Z",
@@ -31586,6 +31717,12 @@
     ],
     "apple:535886823": [
       {
+        "version": "160.0.8195.43",
+        "releaseDate": "2026-12-15T19:38:10.000Z",
+        "releaseNotes": "Thanks for choosing Chrome! This version includes:\n• The background theme you set for your Chrome new tab page can now be synced across iOS devices where you're signed-in.\n• Stability and performance improvements.",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
+      {
         "version": "159.0.8154.57",
         "releaseDate": "2026-12-02T17:38:47.000Z",
         "releaseNotes": "Thanks for choosing Chrome! This version includes:\n• You can now autofill more data types, including information from your passport, driver's license, national ID, or vehicle information.\n• Your new tab page customizations and address bar placement now sync automatically across your signed-in mobile devices.\n• Stability and performance improvements.",
@@ -31659,6 +31796,12 @@
       }
     ],
     "google:com.android.chrome": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-15T19:53:06.000Z",
+        "releaseNotes": "Thanks for choosing Chrome! This release includes stability and performance improvements.",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-09T19:31:02.000Z",
@@ -31817,6 +31960,13 @@
       }
     ],
     "windows:winget:Google.Chrome.EXE": [
+      {
+        "version": "159.0.8154.108",
+        "releaseDate": "2026-12-15T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T05:57:02.874Z",
+        "url": null
+      },
       {
         "version": "159.0.8154.59",
         "releaseDate": "2026-12-02T12:00:00.000Z",
@@ -32218,6 +32368,12 @@
       }
     ],
     "mac:homebrew:google-chrome": [
+      {
+        "version": "159.0.8154.108",
+        "releaseDate": "2026-12-15T23:08:34.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
       {
         "version": "159.0.8154.59",
         "releaseDate": "2026-12-08T23:34:34.000Z",
@@ -33329,6 +33485,12 @@
       }
     ],
     "mac:homebrew:firefox": [
+      {
+        "version": "162.0.1",
+        "releaseDate": "2026-12-15T17:50:09.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
       {
         "version": "162.0",
         "releaseDate": "2026-12-08T23:53:22.000Z",
@@ -42657,6 +42819,13 @@
     ],
     "windows:winget:TheBrowserCompany.Arc": [
       {
+        "version": "1.136.0.599",
+        "releaseDate": "2026-12-10T12:00:00.000Z",
+        "releaseNotes": "Hello again, and thanks for browsing with Arc! This release updates Arc to Chromium 159.0.8154.59, which brings a big batch of security fixes, including a few of the most urgent kind, to keep you better protected online. That's everything in this one, so we recommend installing it soon. Just a heads-up that Arc wraps up on December 22, 2026. If you haven't moved your spaces, tabs, and settings over to Dia yet, it only takes a few minutes. Thanks for being here, and see you soon!",
+        "detectedAt": "2026-12-16T05:57:02.874Z",
+        "url": "https://arc.net/windows/release-notes"
+      },
+      {
         "version": "1.135.0.285",
         "releaseDate": "2026-12-03T12:00:00.000Z",
         "releaseNotes": "Hi there, and thanks for sticking with Arc! This update moves Arc to Chromium 158.0.8127.108 and closes a long list of security holes, several of them serious, to help keep your browsing safe. There's nothing else new in this one, so it's a good idea to grab it when you can. A quick reminder: Arc's last day is December 22, 2026. If your spaces, tabs, and settings aren't in Dia yet, now is a great time to make the switch. Until next time!",
@@ -47452,6 +47621,12 @@
     ],
     "apple:351727428": [
       {
+        "version": "26.27.1",
+        "releaseDate": "2026-12-15T23:05:09.000Z",
+        "releaseNotes": "In an app of great prowess, they say,\nFeatures danced in a grand display.\nBugs, once fierce, now subdued,\nTapping joyfully ensued,\nAs users hailed the fixes that day.",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
+      {
         "version": "26.27.0",
         "releaseDate": "2026-11-12T15:40:27.000Z",
         "releaseNotes": "In an app of great prowess, they say,\nFeatures danced in a grand display.\nBugs, once fierce, now subdued,\nTapping joyfully ensued,\nAs users hailed the fixes that day.",
@@ -47957,6 +48132,12 @@
       }
     ],
     "google:com.google.android.apps.maps": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-15T17:02:05.000Z",
+        "releaseNotes": "Thanks for using Google Maps! This release brings bug fixes that improve our product to help you discover new places and navigate to them.\n\nBecome a beta tester: http://goo.gl/vLUcaJ",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-11T10:19:09.000Z",
@@ -48773,6 +48954,12 @@
       }
     ],
     "apple:426826309": [
+      {
+        "version": "494.0.0",
+        "releaseDate": "2026-12-15T22:32:52.000Z",
+        "releaseNotes": "Your 2026 Year in Sport is here! Subscribers can relive their year with a personalized recap featuring new cards and more ways to share their highlights with friends.",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
       {
         "version": "493.0.1",
         "releaseDate": "2026-12-11T19:33:04.000Z",
@@ -50052,6 +50239,12 @@
     "google:com.duolingo": [
       {
         "version": null,
+        "releaseDate": "2026-12-15T14:47:12.000Z",
+        "releaseNotes": "Our mascot owl, Duo, is trading in his usual diet of mice for bugs this week. Yup, we’re squashing those pesky bugs to make the experience better for all of you.\n\nFor more Duolingo news, contests and product releases, follow us on Facebook, Twitter, and Instagram @duolingo.",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-07T18:27:14.000Z",
         "releaseNotes": "Our mascot owl, Duo, is trading in his usual diet of mice for bugs this week. Yup, we’re squashing those pesky bugs to make the experience better for all of you.\n\nFor more Duolingo news, contests and product releases, follow us on Facebook, Twitter, and Instagram @duolingo.",
         "detectedAt": "2026-12-08T05:01:10.198Z"
@@ -50167,6 +50360,12 @@
     ],
     "apple:324715238": [
       {
+        "version": "2026.12.15",
+        "releaseDate": "2026-12-15T22:32:33.000Z",
+        "releaseNotes": "Beta testing Semantic Search in Arabic, French and Japanese",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
+      {
         "version": "2026.12.02",
         "releaseDate": "2026-12-03T18:58:40.000Z",
         "releaseNotes": "We fixed an issue that delayed the availability of Year in Review for some readers. Open the Activity tab to see yours.",
@@ -50246,6 +50445,12 @@
       }
     ],
     "google:org.wikipedia": [
+      {
+        "version": "50625-r-2026-12-14",
+        "releaseDate": "2026-12-15T21:50:53.000Z",
+        "releaseNotes": "- General bug fixes and enhancements.\n- Beta testing Semantic Search in Arabic, French and Japanese",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
       {
         "version": "50622-r-2026-12-02",
         "releaseDate": "2026-12-02T21:01:07.000Z",
@@ -50394,6 +50599,12 @@
       }
     ],
     "google:com.google.android.apps.translate": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-16T00:04:55.000Z",
+        "releaseNotes": "Introducing Live Translate on intelligent eyewear from Google. Stay in the moment while you translate speech from the world around you, whether you’re listening to a tour guide, having a conversation, or watching a TV program. Get real-time translations routed directly to your ear through your glasses. Start a session hands-free by asking Gemini, or in the Translate App. Available in select countries.",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-07T17:09:09.000Z",
@@ -50723,6 +50934,12 @@
       }
     ],
     "mac:homebrew:robloxstudio": [
+      {
+        "version": "0.751.0.7511587",
+        "releaseDate": "2026-12-15T23:08:23.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
       {
         "version": "0.750.0.7502041",
         "releaseDate": "2026-12-09T17:29:10.000Z",
@@ -52863,6 +53080,13 @@
     ],
     "mac:homebrew:blender": [
       {
+        "version": "4.5.18",
+        "releaseDate": "2026-12-15T11:28:05.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-16T05:57:02.874Z",
+        "url": null
+      },
+      {
         "version": "5.3.1",
         "releaseDate": "2026-12-08T13:45:14.000Z",
         "releaseNotes": null,
@@ -53283,6 +53507,12 @@
       }
     ],
     "google:com.uavforecast": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-13T19:12:34.000Z",
+        "releaseNotes": "Minor bug fixes and improvements.",
+        "detectedAt": "2026-12-16T05:57:02.874Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-09T13:54:23.000Z",
