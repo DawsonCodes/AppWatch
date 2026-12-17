@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-17T13:01:57.246Z",
+  "trainedAt": "2026-12-17T19:00:36.549Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -9,9 +9,9 @@
   },
   "masses": [
     0.63,
-    0.552,
+    0.551,
     0.571,
-    0.606
+    0.608
   ],
   "listings": {
     "apple:1050023752": {
@@ -791,8 +791,8 @@
     },
     "google:com.amazon.avod.thirdpartyclient": {
       "params": {
-        "halfLife": 16,
-        "bandwidth": 0.6,
+        "halfLife": 32,
+        "bandwidth": 0.45,
         "weekday": 1
       },
       "live": {
@@ -918,9 +918,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
-        "hits": 6,
-        "medianErrorDays": 0.23
+        "forecasts": 8,
+        "hits": 7,
+        "medianErrorDays": 0.2
       }
     },
     "google:com.duolingo": {
@@ -936,15 +936,10 @@
       }
     },
     "google:com.ebay.mobile": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
       "live": {
-        "forecasts": 6,
-        "hits": 4,
-        "medianErrorDays": 2.48
+        "forecasts": 7,
+        "hits": 5,
+        "medianErrorDays": 1.99
       }
     },
     "google:com.facebook.katana": {
@@ -1409,9 +1404,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 9,
-        "hits": 6,
-        "medianErrorDays": 2.25
+        "forecasts": 10,
+        "hits": 7,
+        "medianErrorDays": 2.08
       }
     },
     "google:org.mozilla.firefox": {
@@ -1749,14 +1744,14 @@
     },
     "mac:homebrew:perplexity": {
       "params": {
-        "halfLife": 16,
+        "halfLife": 8,
         "bandwidth": 0.3,
         "weekday": 1
       },
       "live": {
-        "forecasts": 3,
-        "hits": 1,
-        "medianErrorDays": 3.78
+        "forecasts": 4,
+        "hits": 2,
+        "medianErrorDays": 3.87
       }
     },
     "mac:homebrew:proton-mail": {
@@ -1926,9 +1921,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 1,
-        "hits": 1,
-        "medianErrorDays": 2.72
+        "forecasts": 2,
+        "hits": 2,
+        "medianErrorDays": 21.46
       }
     },
     "mac:respondus-lockdown-browser": {
@@ -1950,9 +1945,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 1,
-        "hits": 1,
-        "medianErrorDays": 2.72
+        "forecasts": 2,
+        "hits": 2,
+        "medianErrorDays": 21.46
       }
     },
     "windows:respondus-lockdown-browser": {
@@ -2336,13 +2331,13 @@
     "windows:winget:OpenAI.ChatGPT": {
       "params": {
         "halfLife": 32,
-        "bandwidth": 0.3,
+        "bandwidth": 0.2,
         "weekday": 1
       },
       "live": {
-        "forecasts": 17,
+        "forecasts": 18,
         "hits": 10,
-        "medianErrorDays": 0.68
+        "medianErrorDays": 0.7
       }
     },
     "windows:winget:OpenWhisperSystems.Signal": {
@@ -2495,13 +2490,13 @@
     }
   },
   "replay": {
-    "tests": 3868,
-    "hits": 2586,
-    "medianErrorDays": 1.97
+    "tests": 3873,
+    "hits": 2593,
+    "medianErrorDays": 1.98
   },
   "live": {
-    "forecasts": 1448,
-    "hits": 962,
+    "forecasts": 1455,
+    "hits": 968,
     "medianErrorDays": 1.19
   }
 }

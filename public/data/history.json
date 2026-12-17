@@ -181,6 +181,13 @@
     ],
     "windows:winget:OpenAI.ChatGPT": [
       {
+        "version": "26.1212.5555.0",
+        "releaseDate": "2026-12-16T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-17T19:00:36.549Z",
+        "url": null
+      },
+      {
         "version": "26.1212.4238.0",
         "releaseDate": "2026-12-15T12:00:00.000Z",
         "releaseNotes": null,
@@ -4710,6 +4717,12 @@
       }
     ],
     "mac:homebrew:perplexity": [
+      {
+        "version": "26.50.0",
+        "releaseDate": "2026-12-17T17:38:04.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-17T19:00:36.549Z"
+      },
       {
         "version": "26.48.0",
         "releaseDate": "2026-12-04T20:29:45.000Z",
@@ -14956,6 +14969,13 @@
     ],
     "windows:minecraft-java": [
       {
+        "version": "26.4.1",
+        "releaseDate": "2026-12-17T14:36:40.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-17T19:00:36.549Z",
+        "url": null
+      },
+      {
         "version": "26.4",
         "releaseDate": "2026-12-08T09:55:40.000Z",
         "releaseNotes": null,
@@ -15685,6 +15705,13 @@
       }
     ],
     "mac:minecraft-java": [
+      {
+        "version": "26.4.1",
+        "releaseDate": "2026-12-17T14:36:40.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-17T19:00:36.549Z",
+        "url": null
+      },
       {
         "version": "26.4",
         "releaseDate": "2026-12-08T09:55:40.000Z",
@@ -26554,6 +26581,12 @@
     ],
     "google:notion.id": [
       {
+        "version": "0.6.4499",
+        "releaseDate": "2026-12-14T16:00:50.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-17T19:00:36.549Z"
+      },
+      {
         "version": "0.6.4432",
         "releaseDate": "2026-12-07T19:09:46.000Z",
         "releaseNotes": null,
@@ -36821,6 +36854,12 @@
       }
     ],
     "google:com.duckduckgo.mobile.android": [
+      {
+        "version": "5.308.0",
+        "releaseDate": "2026-12-14T14:18:56.000Z",
+        "releaseNotes": "What's new:\n* We added a feature that lets you skip sponsored segments in YouTube videos automatically. You can enable it from Settings > Ad Blocking.\n* We fixed a bug that rotated portrait photos to landscape when you attached them to a Duck.ai chat.\n* Bug fixes and other improvements.",
+        "detectedAt": "2026-12-17T19:00:36.549Z"
+      },
       {
         "version": "5.307.0",
         "releaseDate": "2026-12-07T10:27:26.000Z",
@@ -47393,6 +47432,12 @@
     "google:com.ebay.mobile": [
       {
         "version": null,
+        "releaseDate": "2026-12-17T01:13:35.000Z",
+        "releaseNotes": "Hello eBay customers - please update your app now to make the most of your eBay experience, enjoy the latest features and more!",
+        "detectedAt": "2026-12-17T19:00:36.549Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-11T22:32:27.000Z",
         "releaseNotes": "Hello eBay customers - please update your app now to make the most of your eBay experience, enjoy the latest features and more!",
         "detectedAt": "2026-12-13T06:26:00.497Z"
@@ -53795,6 +53840,12 @@
       }
     ],
     "google:com.aryuthere.visionplus": [
+      {
+        "version": "5.1.0-g",
+        "releaseDate": "2026-12-17T13:10:42.000Z",
+        "releaseNotes": "New: Faster log in: pick your saved password and AutoFill logs you in\nNew: Flights for newer drones greyed out (can be hidden)\nNew: App icon and logo\nImproved: Flight library syncs up to 3x faster and shows notes\nImproved: Phone permission no longer needed\nImproved: Sounds now play in Silent mode, and louder\nFixed: False Recover offer after a finished waypoint flight\nFixed: In-app update closing the app on Android 5 and 6 (on CrystalSky, update to this version on flylitchi.com)",
+        "detectedAt": "2026-12-17T19:00:36.549Z"
+      },
       {
         "version": "5.0.2-g",
         "releaseDate": "2026-04-07T13:18:13.000Z",
