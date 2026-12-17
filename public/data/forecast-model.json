@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-17T00:04:17.068Z",
+  "trainedAt": "2026-12-17T05:50:49.782Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -8,10 +8,10 @@
     "weekday": 1
   },
   "masses": [
-    0.631,
-    0.553,
-    0.572,
-    0.607
+    0.632,
+    0.552,
+    0.573,
+    0.609
   ],
   "listings": {
     "apple:1050023752": {
@@ -492,9 +492,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 12,
+        "forecasts": 13,
         "hits": 10,
-        "medianErrorDays": 1.99
+        "medianErrorDays": 2.07
       }
     },
     "apple:585027354": {
@@ -839,14 +839,14 @@
     },
     "google:com.canva.editor": {
       "params": {
-        "halfLife": 4,
+        "halfLife": 8,
         "bandwidth": 0.45,
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
+        "forecasts": 8,
         "hits": 4,
-        "medianErrorDays": 0.41
+        "medianErrorDays": 1.38
       }
     },
     "google:com.coinbase.android": {
@@ -1440,9 +1440,9 @@
     },
     "google:org.thoughtcrime.securesms": {
       "live": {
-        "forecasts": 6,
-        "hits": 3,
-        "medianErrorDays": 3.43
+        "forecasts": 7,
+        "hits": 4,
+        "medianErrorDays": 2.92
       }
     },
     "google:org.wikipedia": {
@@ -2221,9 +2221,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 5,
-        "hits": 3,
-        "medianErrorDays": 1.09
+        "forecasts": 6,
+        "hits": 4,
+        "medianErrorDays": 1.07
       }
     },
     "windows:winget:EpicGames.EpicGamesLauncher": {
@@ -2316,9 +2316,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 4,
-        "hits": 3,
-        "medianErrorDays": 0.16
+        "forecasts": 5,
+        "hits": 4,
+        "medianErrorDays": 0.09
       }
     },
     "windows:winget:Notion.Notion": {
@@ -2495,13 +2495,13 @@
     }
   },
   "replay": {
-    "tests": 3852,
-    "hits": 2577,
+    "tests": 3856,
+    "hits": 2582,
     "medianErrorDays": 1.99
   },
   "live": {
-    "forecasts": 1425,
-    "hits": 945,
+    "forecasts": 1430,
+    "hits": 948,
     "medianErrorDays": 1.19
   }
 }
