@@ -3,6 +3,12 @@
   "entries": {
     "apple:6448311069": [
       {
+        "version": "1.2026.342",
+        "releaseDate": "2026-12-17T23:20:54.000Z",
+        "releaseNotes": "Bug fixes and small improvements.",
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
+      {
         "version": "1.2026.336",
         "releaseDate": "2026-12-10T15:36:23.000Z",
         "releaseNotes": "Bug fixes and small improvements.",
@@ -385,6 +391,12 @@
       }
     ],
     "mac:homebrew:chatgpt": [
+      {
+        "version": "26.1215.22330",
+        "releaseDate": "2026-12-17T20:37:10.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
       {
         "version": "26.1212.42035",
         "releaseDate": "2026-12-16T11:10:40.000Z",
@@ -1451,6 +1463,12 @@
       }
     ],
     "google:com.anthropic.claude": [
+      {
+        "version": "1.261216.19",
+        "releaseDate": "2026-12-17T04:37:19.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
       {
         "version": "1.261215.19",
         "releaseDate": "2026-12-16T04:32:19.000Z",
@@ -2592,6 +2610,12 @@
       }
     ],
     "mac:homebrew:claude": [
+      {
+        "version": "19.39161.1",
+        "releaseDate": "2026-12-17T20:37:03.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
       {
         "version": "19.28495.1",
         "releaseDate": "2026-12-15T17:49:57.000Z",
@@ -3950,6 +3974,12 @@
     ],
     "apple:6670324846": [
       {
+        "version": "1.4.77",
+        "releaseDate": "2026-12-17T13:08:31.000Z",
+        "releaseNotes": "- Improvements to Chat, Voice and Imagine",
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
+      {
         "version": "1.4.76",
         "releaseDate": "2026-12-14T10:02:26.000Z",
         "releaseNotes": "- Improvements to Chat, Voice and Imagine",
@@ -5059,6 +5089,12 @@
     ],
     "apple:389801252": [
       {
+        "version": "459.1",
+        "releaseDate": "2026-12-17T16:40:20.000Z",
+        "releaseNotes": "Performance optimizations and stability improvements for a smoother, more reliable experience.",
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
+      {
         "version": "459.0.0",
         "releaseDate": "2026-12-14T16:26:30.000Z",
         "releaseNotes": "Performance optimizations and stability improvements for a smoother, more reliable experience.",
@@ -5414,6 +5450,12 @@
       }
     ],
     "apple:333903271": [
+      {
+        "version": "12.53",
+        "releaseDate": "2026-12-17T13:46:30.000Z",
+        "releaseNotes": "We made improvements and squashed bugs so X is even better for you.",
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
       {
         "version": "12.52",
         "releaseDate": "2026-12-14T15:48:41.000Z",
@@ -6180,6 +6222,12 @@
     "google:com.google.android.youtube": [
       {
         "version": null,
+        "releaseDate": "2026-12-17T17:36:56.000Z",
+        "releaseNotes": "For new features, look for in-product education & notifications sharing the feature and how to use it!",
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-11T20:13:58.000Z",
         "releaseNotes": "For new features, look for in-product education & notifications sharing the feature and how to use it!",
         "detectedAt": "2026-12-11T23:28:12.572Z"
@@ -6919,6 +6967,12 @@
     ],
     "apple:288429040": [
       {
+        "version": "9.1.598",
+        "releaseDate": "2026-12-17T19:05:52.000Z",
+        "releaseNotes": "We want you to have the best possible LinkedIn experience. This update contains bug fixes and improvements to ensure the app’s continued speed and reliability.",
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
+      {
         "version": "9.1.597",
         "releaseDate": "2026-12-15T18:10:37.000Z",
         "releaseNotes": "We want you to have the best possible LinkedIn experience. This update contains bug fixes and improvements to ensure the app’s continued speed and reliability.",
@@ -7180,6 +7234,12 @@
       }
     ],
     "apple:310633997": [
+      {
+        "version": "26.49.75",
+        "releaseDate": "2026-12-17T17:50:41.000Z",
+        "releaseNotes": "We update the app regularly to fix bugs, optimize performance and improve the experience. Thanks for using WhatsApp!",
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
       {
         "version": "26.49.74",
         "releaseDate": "2026-12-14T18:15:23.000Z",
@@ -8292,6 +8352,12 @@
     ],
     "apple:874139669": [
       {
+        "version": "8.41",
+        "releaseDate": "2026-12-17T16:12:20.000Z",
+        "releaseNotes": "• The sticker keyboard has never been better, and now it even includes a new search interface that makes it easy to find the right sticker for any sticky (or sticker-y) situation.\n• This update also unfolds several additional interface improvements for the iPhone Duo.",
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
+      {
         "version": "8.40",
         "releaseDate": "2026-12-09T21:46:22.000Z",
         "releaseNotes": "• The sticker keyboard has never been better, and now it even includes a new search interface that makes it easy to find the right sticker for any sticky (or sticker-y) situation.\n• This update also unfolds several additional interface improvements for the iPhone Duo.",
@@ -8931,6 +8997,12 @@
       }
     ],
     "mac:homebrew:signal": [
+      {
+        "version": "8.39.0",
+        "releaseDate": "2026-12-17T20:36:57.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
       {
         "version": "8.38.0",
         "releaseDate": "2026-12-11T02:55:31.000Z",
@@ -9851,7 +9923,7 @@
     "windows:winget:Telegram.TelegramDesktop": [
       {
         "version": "7.5.3",
-        "releaseDate": "2026-12-10T12:00:00.000Z",
+        "releaseDate": "2026-12-15T12:00:00.000Z",
         "releaseNotes": "- Craft a gift bought on-chain straight from the craft list.\n- Record voice messages without a muted start and fades.\n- Many crash fixes and other bug fixes.",
         "detectedAt": "2026-12-11T23:28:12.572Z",
         "url": "https://github.com/telegramdesktop/tdesktop/releases/tag/v7.5.3"
@@ -10437,6 +10509,12 @@
       }
     ],
     "apple:985746746": [
+      {
+        "version": "359.0",
+        "releaseDate": "2026-12-17T17:15:38.000Z",
+        "releaseNotes": "We’ve been hard at work making Discord better for you. This includes bug fixes and performance enhancements. For more detailed information, go to your profile in the app and scroll down to “What’s New”.",
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
       {
         "version": "358.0",
         "releaseDate": "2026-12-14T19:09:44.000Z",
@@ -22631,6 +22709,12 @@
     ],
     "google:com.microsoft.office.outlook": [
       {
+        "version": "5.2649.0",
+        "releaseDate": "2026-12-12T06:42:43.000Z",
+        "releaseNotes": "Copilot helps you prepare for your meeting in minutes by summarizing key documents, tasks, and past meetings.",
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
+      {
         "version": "5.2648.2",
         "releaseDate": "2026-12-10T02:40:19.000Z",
         "releaseNotes": "Copilot helps you prepare for your meeting in minutes by summarizing key documents, tasks, and past meetings.",
@@ -32030,6 +32114,12 @@
       }
     ],
     "google:com.android.chrome": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-17T21:23:39.000Z",
+        "releaseNotes": "Thanks for choosing Chrome! This release includes stability and performance improvements.",
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-16T19:06:43.000Z",
@@ -43864,6 +43954,12 @@
     ],
     "mac:homebrew:arc": [
       {
+        "version": "1.178.1",
+        "releaseDate": "2026-12-17T20:36:47.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
+      {
         "version": "1.177.0",
         "releaseDate": "2026-12-10T20:23:12.000Z",
         "releaseNotes": null,
@@ -53820,6 +53916,12 @@
       }
     ],
     "apple:1059218666": [
+      {
+        "version": "3.0.0",
+        "releaseDate": "2026-12-17T14:24:35.000Z",
+        "releaseNotes": "Litchi for iOS is now free to download, with new plans (see below)\n\nAlready bought Litchi? Nothing changes for you: everything you paid for stays unlocked. You also get a lower owner price on Litchi Fly, the plan with advanced features that works across all the Litchi apps\n\nNew: Plan mapping flights\nPlan Area Mapping and Linear Mapping flights right from the app, then fly them with Litchi. In Waypoint mode, tap the plan button, then Plan New Flight\n\nNew: Preview in 3D - powered by Litchi Hub\nWatch your waypoint flight in photorealistic 3D, from the drone's view, before you fly it. See what the camera will record along the way, check your altitudes and framing, then fly with confidence. In Waypoint mode, tap the plan button, then Preview in 3D. Your first 3 previews are free, then it's included in Litchi Plus\n\nNew plans\n• Free: connect your drone, fly manually, take photos and record video\n• Litchi Essentials (one-time purchase): every flight mode on your iPhone and iPad: Waypoint, Orbit, Follow, Track, Focus and Panorama\n• Litchi Fly (one-time purchase): all the Litchi apps, with advanced features such as Area Mapping, Follow Terrain, VR head tracking, custom panoramas, high-quality stitching, RTMP live streaming and altitudes above ground\n• Litchi Plus and Litchi Pro (yearly): unlock more advanced flight planning tools including a full 3D planner\nFind them in Settings > Your Plan, where you can also restore purchases\n\nWaypoint flights\n• Resume after a battery swap: Litchi remembers where each of your flights stopped, even after restarting the app or flying other flights in between, and asks to resume from that waypoint\n• Resume from up to 5 km away (was 500 m), with a warning if the flight was changed since\n• Organize your flights in folders, synced with Litchi Hub\n• The waypoint flight library now shows its sync status\n\nAccount and settings\n• A new Account section at the top of Settings, with your plan\n• Faster log in: pick your saved password and AutoFill logs you in\n• New Maximum Distance setting\n\nAlso new\n• A new app icon and logo\n• Drones this app can't fly (Mini 3 and later) now say so, and point to the Litchi apps that can\n\nFixes\n• Drone warnings show their text instead of a code\n• No Bluetooth permission request at first launch\n• A clear message when a panorama photo is damaged",
+        "detectedAt": "2026-12-17T23:38:38.586Z"
+      },
       {
         "version": "2.17.0",
         "releaseDate": "2026-11-19T05:25:07.000Z",
