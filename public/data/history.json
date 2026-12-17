@@ -181,6 +181,13 @@
     ],
     "windows:winget:OpenAI.ChatGPT": [
       {
+        "version": "26.1212.4238.0",
+        "releaseDate": "2026-12-15T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-17T00:04:17.068Z",
+        "url": null
+      },
+      {
         "version": "26.1212.2500.0",
         "releaseDate": "2026-12-14T12:00:00.000Z",
         "releaseNotes": null,
@@ -199,6 +206,13 @@
         "releaseDate": "2026-12-12T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-12-16T05:57:02.874Z",
+        "url": null
+      },
+      {
+        "version": "26.1209.2433.0",
+        "releaseDate": "2026-12-11T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-17T00:04:17.068Z",
         "url": null
       },
       {
@@ -1430,6 +1444,12 @@
       }
     ],
     "google:com.anthropic.claude": [
+      {
+        "version": "1.261215.19",
+        "releaseDate": "2026-12-16T04:32:19.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
       {
         "version": "1.261214.19",
         "releaseDate": "2026-12-16T04:32:19.000Z",
@@ -3433,6 +3453,12 @@
       }
     ],
     "apple:6477489729": [
+      {
+        "version": "1.2026.4970303",
+        "releaseDate": "2026-12-16T08:57:38.000Z",
+        "releaseNotes": "Introducing the new Gemini agent. Personal, proactive, and built to help you stay steps ahead in one ongoing conversation, whether typing or talking Live:\n• Keep it in one chat: Ask quick questions, pick up where you left off, and track background tasks.\n• Proactive help: Get tailored morning briefs and timely nudges on loose ends.\n• Multitask with ease: Delegate multiple tasks at once across Gmail and Calendar with 1-tap approval.\n• Dedicated chats & Notebooks remain right where you left them.",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
       {
         "version": "1.2026.4870302",
         "releaseDate": "2026-12-08T21:33:33.000Z",
@@ -6298,6 +6324,12 @@
     ],
     "apple:447188370": [
       {
+        "version": "14.37.0.55",
+        "releaseDate": "2026-12-16T12:02:54.000Z",
+        "releaseNotes": "Just a little tune-up to keep everything running smoothly!",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
+      {
         "version": "14.36.1.0",
         "releaseDate": "2026-12-11T19:10:18.000Z",
         "releaseNotes": "Just a little tune-up to keep everything running smoothly!",
@@ -6395,6 +6427,12 @@
       }
     ],
     "google:com.snapchat.android": [
+      {
+        "version": "14.37.0.56",
+        "releaseDate": "2026-12-15T21:13:24.000Z",
+        "releaseNotes": "Just a little tune-up to keep everything running smoothly! 👻",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
       {
         "version": "14.36.1.0",
         "releaseDate": "2026-12-10T23:30:56.000Z",
@@ -11804,6 +11842,12 @@
     ],
     "apple:545519333": [
       {
+        "version": "10.161.1",
+        "releaseDate": "2026-12-16T09:36:40.000Z",
+        "releaseNotes": "Bug fixes and performance improvements",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
+      {
         "version": "10.161",
         "releaseDate": "2026-12-11T13:39:16.000Z",
         "releaseNotes": "Bug fixes and performance improvements",
@@ -12209,6 +12253,12 @@
       }
     ],
     "google:com.spotify.music": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-15T14:07:42.000Z",
+        "releaseNotes": "We’re always making changes and improvements to Spotify. To make sure you don’t miss a thing, just keep your Updates turned on.",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-14T08:53:50.000Z",
@@ -13626,6 +13676,12 @@
       }
     ],
     "apple:431946152": [
+      {
+        "version": "2.751.1587",
+        "releaseDate": "2026-12-16T17:00:11.000Z",
+        "releaseNotes": "To make Roblox work better for you, we deliver updates regularly. These updates include bug fixes and improvements for speed and reliability.",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
       {
         "version": "2.750.2040",
         "releaseDate": "2026-12-09T23:29:20.000Z",
@@ -18593,6 +18649,13 @@
     "windows:steam:730": [
       {
         "version": null,
+        "releaseDate": "2026-12-16T23:09:53.000Z",
+        "releaseNotes": "Counter-Strike 2 Update\n\n\\[ SINGAPORE 2026 MAJOR ]\n\n•\nChampions Autograph Stickers are now available for purchase in the Major Shop, congratulations to FURIA!\n[/*]\n•\nAll stickers in the Major Shop are now on sale.\n[/*]\n\n\\[ MAPS ]\n\nCache\n\n•\nFixed a pixel gap on ammo crates in Bombsite A\n[/*]\n\nMirage:\n\n•\nFixed a pixel gap and bullet penetration in Bombsite A\n[/*]\n\nInferno\n\n•\nAdjusted map visibility to prevent disappearing geometry\n[/*]\n•\nAdded grenade clips underneath manhole cover\n[/*]\n\n\\[ MISC ]\n\n•\nAdded the next collection of service medals that will become available starting January 1, 2027.\n[/*]\n•\nStability improvements.\n[/*]",
+        "detectedAt": "2026-12-17T00:04:17.068Z",
+        "url": "https://store.steampowered.com/news/app/730/view/697658505892463122"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-11-23T23:02:07.000Z",
         "releaseNotes": "Counter-Strike 2 Update\n\n\\[ MAPS ]\n\nCobblestone\n\n•\nFixed a spot in princess tower where the bomb could be thrown out of reach\n[/*]\n•\nFixed some bad wall bang locations\n[/*]\n•\nFixes for smoother player movement throughout the level\n[/*]\n•\nFixed some bad boosts and walkable ledges\n[/*]\n•\nFixed a location at B where grenades could fall through the world\n[/*]\n•\nFixed various gaps in the world\n[/*]\n\n\\[ MISC ]\n\n•\nFixed third-person silent reload animations to play at correct speed\n[/*]\n•\nVarious stability improvements\n[/*]",
         "detectedAt": "2026-11-24T04:48:52.116Z",
@@ -23084,6 +23147,12 @@
     ],
     "apple:618783545": [
       {
+        "version": "26.12.30",
+        "releaseDate": "2026-12-16T17:35:24.000Z",
+        "releaseNotes": "Bug Fixes\n• Ever have those weeks when it feels like nothing’s happening, but then you look back later and realize a lot of things actually were happening? This is one of those weeks for the app.",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
+      {
         "version": "26.12.10",
         "releaseDate": "2026-12-02T21:41:56.000Z",
         "releaseNotes": "Bug Fixes\n• Bugs were squashed, performance was improved, work was done, and the result was good. Please enjoy Slack responsibly.",
@@ -24379,6 +24448,12 @@
       }
     ],
     "apple:1113153706": [
+      {
+        "version": "8.22.1",
+        "releaseDate": "2026-12-16T19:50:05.000Z",
+        "releaseNotes": "A refreshed Teams experience on iOS\nBug fixes and performance improvements",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
       {
         "version": "8.22.0",
         "releaseDate": "2026-12-14T12:52:15.000Z",
@@ -30464,6 +30539,13 @@
     ],
     "windows:winget:Google.GoogleDrive": [
       {
+        "version": "135.0.1.0",
+        "releaseDate": "2026-12-01T12:00:00.000Z",
+        "releaseNotes": "- Bug fixes and performance improvements",
+        "detectedAt": "2026-12-17T00:04:17.068Z",
+        "url": "https://support.google.com/a/answer/7577057?hl=en"
+      },
+      {
         "version": "134.0.1.0",
         "releaseDate": "2026-11-10T12:00:00.000Z",
         "releaseNotes": "- Bug fixes and performance improvements",
@@ -31815,6 +31897,12 @@
       }
     ],
     "google:com.android.chrome": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-16T19:06:43.000Z",
+        "releaseNotes": "Thanks for choosing Chrome! This release includes stability and performance improvements.",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-15T19:53:06.000Z",
@@ -35780,6 +35868,12 @@
       }
     ],
     "mac:homebrew:brave-browser": [
+      {
+        "version": "1.101.66.0",
+        "releaseDate": "2026-12-16T20:22:32.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
       {
         "version": "1.101.63.0",
         "releaseDate": "2026-12-09T20:38:45.000Z",
@@ -40678,6 +40772,13 @@
     ],
     "windows:winget:Vivaldi.Vivaldi": [
       {
+        "version": "8.3.4191.59",
+        "releaseDate": "2026-12-16T12:00:00.000Z",
+        "releaseNotes": "- [Chromium] Update to 156.0.8078.151 ESR (includes security fixes from 159.0.8154.107/108)\n- [Mail] Problems with incorrectly selected mail with multiple windows VB-133065\n- [UA] Set Chrome spoof version to 159.0.8154.108",
+        "detectedAt": "2026-12-17T00:04:17.068Z",
+        "url": "https://update.vivaldi.com/update/1.0/relnotes/8.3.4191.59.html"
+      },
+      {
         "version": "8.3.4191.57",
         "releaseDate": "2026-12-10T12:00:00.000Z",
         "releaseNotes": "- [Speed Dial] Add Vivaldi Radio to the defaults VAB-14322",
@@ -41050,6 +41151,12 @@
       }
     ],
     "mac:homebrew:vivaldi": [
+      {
+        "version": "8.3.4191.59",
+        "releaseDate": "2026-12-16T18:18:17.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
       {
         "version": "8.3.4191.57",
         "releaseDate": "2026-12-10T14:33:10.000Z",
@@ -46438,6 +46545,12 @@
     ],
     "apple:979659905": [
       {
+        "version": "7.12.14",
+        "releaseDate": "2026-12-16T13:31:50.000Z",
+        "releaseNotes": "Bug fixes and performance improvements\nConnect your Gmail from the app: set it up on your phone, then read, reply and send from your Gmail address while you move to encrypted email at your own pace.\nSearch inside your emails: find messages by what they say, not just subject or sender. Search runs on your phone, so Proton never reads your mail.",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
+      {
         "version": "7.12.13",
         "releaseDate": "2026-12-10T10:02:55.000Z",
         "releaseNotes": "Bug fixes and performance improvements\nConnect your Gmail from the app: set it up on your phone, then read, reply and send from your Gmail address while you move to encrypted email at your own pace.\nSearch inside your emails: find messages by what they say, not just subject or sender. Search runs on your phone, so Proton never reads your mail.",
@@ -48034,6 +48147,12 @@
     ],
     "google:com.coinbase.android": [
       {
+        "version": "14.48.54",
+        "releaseDate": "2026-12-11T19:29:59.000Z",
+        "releaseNotes": "Coinbase is the easiest and most trusted place to buy, sell, and manage your digital currency.",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
+      {
         "version": "14.47.22",
         "releaseDate": "2026-12-09T02:48:12.000Z",
         "releaseNotes": "Coinbase is the easiest and most trusted place to buy, sell, and manage your digital currency.",
@@ -48381,6 +48500,12 @@
       }
     ],
     "apple:323229106": [
+      {
+        "version": "5.30.0.0",
+        "releaseDate": "2026-12-16T10:12:44.000Z",
+        "releaseNotes": "This version includes several bug fixes and performance improvements.\n\nPlease note the newest version of the Waze app includes all the changes made in previous versions. Updating your Waze app to the newest Waze version means that all the changes made in previous versions will be downloaded to your device.",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
       {
         "version": "5.29.5.0",
         "releaseDate": "2026-12-09T09:10:54.000Z",
@@ -48800,6 +48925,12 @@
     ],
     "google:me.lyft.android": [
       {
+        "version": "2026.48.31.1797362031",
+        "releaseDate": "2026-12-15T20:27:47.000Z",
+        "releaseNotes": "Thanks for choosing Lyft! To make your rides even better, we update the app regularly. It’s like housekeeping: squashing bugs, cleaning up code, and other small-but-mighty improvements.",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
+      {
         "version": "2026.47.3.1796196371",
         "releaseDate": "2026-12-04T19:02:04.000Z",
         "releaseNotes": "Thanks for choosing Lyft! To make your rides even better, we update the app regularly. It’s like housekeeping: squashing bugs, cleaning up code, and other small-but-mighty improvements.",
@@ -48873,6 +49004,12 @@
       }
     ],
     "apple:401626263": [
+      {
+        "version": "26.51",
+        "releaseDate": "2026-12-16T19:46:13.000Z",
+        "releaseNotes": "Get ready to get out there. Plan, book, and travel with the Airbnb app. Now you can also book unique hotels, find a rental car, have groceries delivered when you check in, and grab tickets to exciting attractions on your trip.* Get a day-by-day view of your trip and connect with friends to share travel recommendations. And if you’re a host, there’re new, smarter, more powerful tools to help you manage and optimize your listing. \n *Where available",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
       {
         "version": "26.50",
         "releaseDate": "2026-12-09T18:59:18.000Z",
@@ -49015,6 +49152,12 @@
       }
     ],
     "apple:426826309": [
+      {
+        "version": "494.0.1",
+        "releaseDate": "2026-12-16T17:51:45.000Z",
+        "releaseNotes": "Your 2026 Year in Sport is here! Subscribers can relive their year with a personalized recap featuring new cards and more ways to share their highlights with friends.",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
       {
         "version": "494.0.0",
         "releaseDate": "2026-12-15T22:32:52.000Z",
@@ -50134,6 +50277,12 @@
       }
     ],
     "apple:570060128": [
+      {
+        "version": "7.152.0",
+        "releaseDate": "2026-12-16T17:18:10.000Z",
+        "releaseNotes": "Our mascot owl, Duo, is trading in his usual diet of mice for bugs this week. Yup, we’re squashing those pesky bugs to make the experience better for all of you.\n\nFor more Duolingo news, contests and product releases, follow us on Facebook, Twitter, and Instagram @duolingo.",
+        "detectedAt": "2026-12-17T00:04:17.068Z"
+      },
       {
         "version": "7.151.1",
         "releaseDate": "2026-12-09T16:22:12.000Z",
