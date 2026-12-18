@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-18T05:21:00.610Z",
+  "trainedAt": "2026-12-18T12:43:42.287Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -8,10 +8,10 @@
     "weekday": 1
   },
   "masses": [
-    0.63,
-    0.551,
-    0.569,
-    0.611
+    0.632,
+    0.55,
+    0.566,
+    0.612
   ],
   "listings": {
     "apple:1050023752": {
@@ -449,9 +449,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
+        "forecasts": 8,
         "hits": 4,
-        "medianErrorDays": 1.12
+        "medianErrorDays": 1.23
       }
     },
     "apple:544007664": {
@@ -542,9 +542,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 16,
+        "forecasts": 17,
         "hits": 9,
-        "medianErrorDays": 0.43
+        "medianErrorDays": 0.51
       }
     },
     "apple:6477489729": {
@@ -1031,7 +1031,7 @@
     "google:com.google.android.youtube": {
       "params": {
         "halfLife": 32,
-        "bandwidth": 0.45,
+        "bandwidth": 0.6,
         "weekday": 1
       },
       "live": {
@@ -1170,6 +1170,18 @@
         "forecasts": 3,
         "hits": 2,
         "medianErrorDays": 3.48
+      }
+    },
+    "google:com.opera.gx": {
+      "params": {
+        "halfLife": 16,
+        "bandwidth": 0.6,
+        "weekday": 1
+      },
+      "live": {
+        "forecasts": 1,
+        "hits": 0,
+        "medianErrorDays": 13.52
       }
     },
     "google:com.paypal.android.p2pmobile": {
@@ -1471,9 +1483,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 11,
+        "forecasts": 12,
         "hits": 6,
-        "medianErrorDays": 1.58
+        "medianErrorDays": 2.17
       }
     },
     "mac:homebrew:bitwarden": {
@@ -1964,7 +1976,7 @@
     },
     "windows:roblox-studio": {
       "params": {
-        "halfLife": 16,
+        "halfLife": 32,
         "bandwidth": 0.3,
         "weekday": 1
       },
@@ -2488,8 +2500,8 @@
     },
     "windows:winget:Zen-Team.Zen-Browser": {
       "params": {
-        "halfLife": 8,
-        "bandwidth": 0.3,
+        "halfLife": 4,
+        "bandwidth": 0.45,
         "weekday": 1
       },
       "live": {
@@ -2500,13 +2512,13 @@
     }
   },
   "replay": {
-    "tests": 3891,
-    "hits": 2602,
+    "tests": 3894,
+    "hits": 2609,
     "medianErrorDays": 1.96
   },
   "live": {
-    "forecasts": 1487,
+    "forecasts": 1491,
     "hits": 989,
-    "medianErrorDays": 1.2
+    "medianErrorDays": 1.21
   }
 }

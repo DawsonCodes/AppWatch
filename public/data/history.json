@@ -1289,6 +1289,12 @@
     ],
     "apple:6473753684": [
       {
+        "version": "1.261216.19",
+        "releaseDate": "2026-12-18T09:02:13.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-18T12:43:42.287Z"
+      },
+      {
         "version": "1.261211.19",
         "releaseDate": "2026-12-14T11:02:13.000Z",
         "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
@@ -4338,6 +4344,12 @@
       }
     ],
     "apple:541164041": [
+      {
+        "version": "2.120",
+        "releaseDate": "2026-12-18T06:20:38.000Z",
+        "releaseNotes": "• General quality and performance enhancements.",
+        "detectedAt": "2026-12-18T12:43:42.287Z"
+      },
       {
         "version": "2.119",
         "releaseDate": "2026-12-11T04:13:38.000Z",
@@ -39549,6 +39561,12 @@
     "google:com.opera.gx": [
       {
         "version": null,
+        "releaseDate": "2026-12-18T11:10:12.000Z",
+        "releaseNotes": "Thanks for choosing Opera GX! This version includes latest bug fixes and improvements.",
+        "detectedAt": "2026-12-18T12:43:42.287Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-16T09:31:56.000Z",
         "releaseNotes": "Thanks for choosing Opera GX! This version includes latest bug fixes and improvements.",
         "detectedAt": "2026-12-16T17:13:34.799Z"
@@ -43313,6 +43331,12 @@
     ],
     "apple:6472513080": [
       {
+        "version": "1.51.2",
+        "releaseDate": "2026-12-18T11:29:42.000Z",
+        "releaseNotes": "This update contains bug fixes and security improvements. Happy browsing!",
+        "detectedAt": "2026-12-18T12:43:42.287Z"
+      },
+      {
         "version": "1.51.0",
         "releaseDate": "2026-12-14T13:54:42.000Z",
         "releaseNotes": "This update contains bug fixes and security improvements. Happy browsing!",
@@ -44055,6 +44079,12 @@
       }
     ],
     "mac:homebrew:arc": [
+      {
+        "version": "1.178.2",
+        "releaseDate": "2026-12-18T08:17:31.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T12:43:42.287Z"
+      },
       {
         "version": "1.178.1",
         "releaseDate": "2026-12-17T20:36:47.000Z",
