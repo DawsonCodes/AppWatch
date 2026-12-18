@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-18T12:43:42.287Z",
+  "trainedAt": "2026-12-18T18:54:31.744Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -832,9 +832,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
+        "forecasts": 8,
         "hits": 5,
-        "medianErrorDays": 1.39
+        "medianErrorDays": 1.5
       }
     },
     "google:com.canva.editor": {
@@ -963,9 +963,9 @@
     },
     "google:com.google.android.apps.bard": {
       "live": {
-        "forecasts": 2,
-        "hits": 1,
-        "medianErrorDays": 18.07
+        "forecasts": 3,
+        "hits": 2,
+        "medianErrorDays": 17.87
       }
     },
     "google:com.google.android.apps.docs": {
@@ -1167,9 +1167,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 3,
-        "hits": 2,
-        "medianErrorDays": 3.48
+        "forecasts": 4,
+        "hits": 3,
+        "medianErrorDays": 2.61
       }
     },
     "google:com.opera.gx": {
@@ -1579,9 +1579,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 5,
+        "forecasts": 6,
         "hits": 5,
-        "medianErrorDays": 4.7
+        "medianErrorDays": 5.5
       }
     },
     "mac:homebrew:duckduckgo": {
@@ -1811,9 +1811,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
+        "forecasts": 8,
         "hits": 2,
-        "medianErrorDays": 0.76
+        "medianErrorDays": 0.86
       }
     },
     "mac:homebrew:slack": {
@@ -1914,9 +1914,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 6,
-        "hits": 4,
-        "medianErrorDays": 0.61
+        "forecasts": 7,
+        "hits": 5,
+        "medianErrorDays": 0.9
       }
     },
     "mac:homebrew:zoom": {
@@ -1981,9 +1981,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
+        "forecasts": 8,
         "hits": 5,
-        "medianErrorDays": 0.38
+        "medianErrorDays": 0.77
       }
     },
     "windows:steam:1086940": {
@@ -2132,9 +2132,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
-        "hits": 1,
-        "medianErrorDays": 6.47
+        "forecasts": 8,
+        "hits": 2,
+        "medianErrorDays": 5.98
       }
     },
     "windows:winget:Bitwarden.Bitwarden": {
@@ -2500,25 +2500,25 @@
     },
     "windows:winget:Zen-Team.Zen-Browser": {
       "params": {
-        "halfLife": 4,
-        "bandwidth": 0.45,
+        "halfLife": 8,
+        "bandwidth": 0.3,
         "weekday": 1
       },
       "live": {
-        "forecasts": 3,
+        "forecasts": 4,
         "hits": 1,
-        "medianErrorDays": 3.72
+        "medianErrorDays": 5.09
       }
     }
   },
   "replay": {
-    "tests": 3894,
-    "hits": 2609,
-    "medianErrorDays": 1.96
+    "tests": 3897,
+    "hits": 2611,
+    "medianErrorDays": 1.97
   },
   "live": {
-    "forecasts": 1491,
-    "hits": 989,
-    "medianErrorDays": 1.21
+    "forecasts": 1500,
+    "hits": 993,
+    "medianErrorDays": 1.23
   }
 }

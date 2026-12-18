@@ -1761,6 +1761,13 @@
     ],
     "windows:winget:Anthropic.Claude": [
       {
+        "version": "19.28495.1",
+        "releaseDate": "2026-12-15T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T18:54:31.744Z",
+        "url": null
+      },
+      {
         "version": "19.9903.0",
         "releaseDate": "2026-12-10T12:00:00.000Z",
         "releaseNotes": null,
@@ -3583,6 +3590,12 @@
       }
     ],
     "google:com.google.android.apps.bard": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-18T13:50:43.000Z",
+        "releaseNotes": "Introducing the new Gemini agent. Personal, proactive, and built to help you stay steps ahead in one ongoing conversation, whether typing or talking Live:\n• Keep it in one chat: Ask quick questions, pick up where you left off, and track background tasks.\n• Proactive help: Get tailored morning briefs and timely nudges on loose ends.\n• Multitask with ease: Delegate multiple tasks at once across Gmail and Calendar with 1-tap approval.\n• Dedicated chats & Notebooks remain right where you left them.",
+        "detectedAt": "2026-12-18T18:54:31.744Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-14T13:59:04.000Z",
@@ -9054,6 +9067,12 @@
       }
     ],
     "mac:homebrew:signal": [
+      {
+        "version": "8.39.2",
+        "releaseDate": "2026-12-18T17:25:35.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T18:54:31.744Z"
+      },
       {
         "version": "8.39.1",
         "releaseDate": "2026-12-17T23:49:06.000Z",
@@ -29065,6 +29084,12 @@
     ],
     "mac:homebrew:dropbox": [
       {
+        "version": "283.4.6250",
+        "releaseDate": "2026-12-18T17:25:14.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T18:54:31.744Z"
+      },
+      {
         "version": "283.4.6223",
         "releaseDate": "2026-12-15T23:08:38.000Z",
         "releaseNotes": null,
@@ -35896,6 +35921,12 @@
     ],
     "google:com.brave.browser": [
       {
+        "version": "1.101.66",
+        "releaseDate": "2026-12-18T18:00:17.000Z",
+        "releaseNotes": "In this release we:\n- Simplified the UX to add a website as an Android homescreen shortcut. Initially this will not be available to all users. It will be rolled out in phases.\n- Made improvements to the NTP top sites widget.\n- Fixed issues with the picture-in-picture player.\n- Made several general stability improvements.\n- Upgraded to Chromium 159.\nHave questions, comments, or suggestions for future releases? Visit the Brave Community (https://community.brave.com) to let us know.",
+        "detectedAt": "2026-12-18T18:54:31.744Z"
+      },
+      {
         "version": "1.101.63",
         "releaseDate": "2026-12-09T19:26:21.000Z",
         "releaseNotes": "In this release we:\n- Simplified the UX to add a website as an Android homescreen shortcut. Initially this will not be available to all users. It will be rolled out in phases.\n- Made improvements to the NTP top sites widget.\n- Fixed issues with the picture-in-picture player.\n- Made several general stability improvements.\n- Upgraded to Chromium 159.\nHave questions, comments, or suggestions for future releases? Visit the Brave Community (https://community.brave.com) to let us know.",
@@ -38276,6 +38307,12 @@
       }
     ],
     "google:com.opera.browser": [
+      {
+        "version": "105.1.5290.92006",
+        "releaseDate": "2026-12-17T16:31:15.000Z",
+        "releaseNotes": "Thanks for choosing Opera! This version introduces pinning support in the tab gallery. Long-press a tab or group and select \"Pin\" to keep it at the top, and use the new jump button to get back to your pinned tabs from anywhere in the gallery.\n\nMore changes/additions:\n- Chromium 158\n- Latest Chromium security updates (2026-12-17)",
+        "detectedAt": "2026-12-18T18:54:31.744Z"
+      },
       {
         "version": "105.0.5290.91908",
         "releaseDate": "2026-12-11T13:12:32.000Z",
@@ -44846,6 +44883,13 @@
     ],
     "windows:winget:Zen-Team.Zen-Browser": [
       {
+        "version": "1.27b",
+        "releaseDate": "2026-12-18T12:00:00.000Z",
+        "releaseNotes": "Zen Stable Release\n\nSecurity\n- https://www.mozilla.org/en-US/security/advisories/mfsa2026-142/\n\nNew Features\n- Updated to Firefox 162.0.1\n- Introducing Integrations! Hover a pinned tab or an Essential to see what's new on it without switching tabs: upcoming events on Google Calendar, unread mail on Gmail, recent pages on Notion and recent files on Figma. You can also create a new event, message, page or file right from the preview.\n  Google Calendar Essentials can show the time until your next meeting, with a button to join it once it starts. Pull requests in a GitHub Live Folder show their status and checks when hovered.\n  Integrations use each tab's own session, so nothing is sent anywhere else. Each one can be turned on or off in Settings > Integrations.\n- Introducing site search! Type the name or address of a site like YouTube, GitHub, Reddit or Wikipedia in the address bar and press Tab to search it directly. It also works with your installed search engines and their keywords.\n- Split views can now be added to Essentials! Add them from the tab context menu or by dragging them into Essentials, and they show up as a single tile with the icons of each pane.\n- Added \"Pin to Folder\" actions to the command bar. Press Ctrl+L (Cmd+L on macOS), type \"pin\" and part of a folder's name to move the current tab straight into that folder, even in another space.\n- Added a \"Rename Tab\" keyboard shortcut. It has no key by default and can be set in Settings.\n\nFixes\n- Fixed a crash when renaming a tab. (#16537)\n- Fixed dragging Little Zen by its address bar opening the address for editing when released. (#17199)\n- Fixed the floating address bar leaving an empty box behind when resizing a new window. (#17212)\n- Fixed the \"Add New Container\" popup being unusable when the window is maximized. (#17229)\n- Fixed the compact mode sidebar staying open while a tooltip is shown. (#16525)\n- Fixed the split preview staying open on the wrong side after quickly dragging a tab out of the sidebar. (#17203)\n- Fixed the Bookmarks sidebar shifting off screen when entering a split view with the sidebar on the right. (#17261)\n- The Library now notices downloaded files that were moved or deleted outside of Zen. (#15913)\n- Fixed RSS 1.0 Live Folders, such as Nature and Slashdot, loading empty. (#13952)\n- Fixed spaces imported from Arc having their pinned tabs in reverse order and their folders at the end. (#17301)\n- Fixed closed windows sometimes staying in memory on macOS. (#17210)\n- Fixed Zen sometimes freezing for up to 30 seconds after starting on Windows, most often after an update.\n- Fixed the screen sharing prompt listing every open tab, making it hard to find a window or screen to share.\n- Fixed MitID chip security keys not being detected on Linux.\n- Fixed the macOS Now Playing widget not showing the playback position and duration after seeking in videos.\n- More bug fixes and improvements.\n\nChanges\n- The \"Move Tab\" context menu has been cleaned up. It now lists your spaces grouped by profile, and each space lets you move tabs to its pinned tabs, today's tabs or any of its folders. The separate \"Move to Folder\" menu has been merged into it.\n- The developer toolbar is no longer shown in Little Zen, which already shows the page address.",
+        "detectedAt": "2026-12-18T18:54:31.744Z",
+        "url": "https://zen-browser.app/release-notes/#1.27b"
+      },
+      {
         "version": "1.25.1b",
         "releaseDate": "2026-12-05T12:00:00.000Z",
         "releaseNotes": "Zen Stable Release\n\nNew Features\n- Updated to Firefox 161.0.1\n- Added a customizable shortcut to open settings on Windows and Linux (Ctrl+, by default).\n- Zen's interface on macOS now appears in your system language in system menus and dialogs.\n\nFixes\n- Fixed Little Zen's hidden helper window on macOS showing up on every space, which broke space switching with tools like yabai and Stage Manager. (#16906)\n- Fixed the Little Zen address bar being clipped on some Linux setups, such as niri on Wayland. (#16878)\n- Fixed Little Zen opening endlessly after clicking an email link in a PDF. (#16999)\n- Inactive spaces are no longer visible to assistive technology. (#16981)\n- Fixed Cmd/Ctrl+T opening a new page instead of the floating URL bar when an extension manages the new tab page. (#16893)\n- Fixed some macOS updates that need an administrator password failing and leaving Zen closed.\n- Fixed WebGL failing on some older Macs, which stopped some games and sites from loading.\n- Fixed insecure requests not being upgraded to HTTPS on some sites.\n- Fixed distorted popup menus and a severe memory leak on some KDE Plasma systems using Wayland, mostly with AMD graphics.\n- More bug fixes and improvements.",
@@ -45127,6 +45171,12 @@
       }
     ],
     "mac:homebrew:zen": [
+      {
+        "version": "1.27b",
+        "releaseDate": "2026-12-18T14:39:36.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T18:54:31.744Z"
+      },
       {
         "version": "1.26b",
         "releaseDate": "2026-12-10T14:33:56.000Z",
@@ -51320,6 +51370,13 @@
       }
     ],
     "windows:roblox-studio": [
+      {
+        "version": "0.751.0.7511598",
+        "releaseDate": "2026-12-18T18:11:52.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T18:54:31.744Z",
+        "url": "https://create.roblox.com/docs/release-notes/release-notes-751"
+      },
       {
         "version": "0.751.0.7511587",
         "releaseDate": "2026-12-14T22:05:52.000Z",
