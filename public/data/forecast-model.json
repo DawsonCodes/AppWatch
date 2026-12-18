@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-17T23:38:38.586Z",
+  "trainedAt": "2026-12-18T05:21:00.610Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -9,9 +9,9 @@
   },
   "masses": [
     0.63,
-    0.548,
-    0.564,
-    0.605
+    0.551,
+    0.569,
+    0.611
   ],
   "listings": {
     "apple:1050023752": {
@@ -725,11 +725,11 @@
     "apple:989804926": {
       "params": {
         "halfLife": 32,
-        "bandwidth": 0.2,
+        "bandwidth": 0.3,
         "weekday": 1
       },
       "live": {
-        "forecasts": 6,
+        "forecasts": 7,
         "hits": 6,
         "medianErrorDays": 0.27
       }
@@ -753,9 +753,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 13,
-        "hits": 5,
-        "medianErrorDays": 1.57
+        "forecasts": 14,
+        "hits": 6,
+        "medianErrorDays": 1.41
       }
     },
     "google:ch.protonmail.android": {
@@ -784,15 +784,15 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 5,
-        "hits": 1,
-        "medianErrorDays": 4.47
+        "forecasts": 6,
+        "hits": 2,
+        "medianErrorDays": 3.67
       }
     },
     "google:com.amazon.avod.thirdpartyclient": {
       "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
+        "halfLife": 16,
+        "bandwidth": 0.6,
         "weekday": 1
       },
       "live": {
@@ -1071,9 +1071,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 10,
-        "hits": 9,
-        "medianErrorDays": 0.87
+        "forecasts": 11,
+        "hits": 10,
+        "medianErrorDays": 0.66
       }
     },
     "google:com.microsoft.emmx": {
@@ -1191,9 +1191,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
+        "forecasts": 8,
         "hits": 4,
-        "medianErrorDays": 2.27
+        "medianErrorDays": 2.9
       }
     },
     "google:com.reddit.frontpage": {
@@ -1361,9 +1361,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 17,
-        "hits": 11,
-        "medianErrorDays": 1.67
+        "forecasts": 18,
+        "hits": 12,
+        "medianErrorDays": 1.71
       }
     },
     "google:com.x8bit.bitwarden": {
@@ -1483,9 +1483,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 4,
-        "hits": 2,
-        "medianErrorDays": 8.82
+        "forecasts": 5,
+        "hits": 3,
+        "medianErrorDays": 7.46
       }
     },
     "mac:homebrew:blender": {
@@ -1636,12 +1636,12 @@
     },
     "mac:homebrew:google-chrome": {
       "params": {
-        "halfLife": 8,
+        "halfLife": 16,
         "bandwidth": 0.2,
         "weekday": 1
       },
       "live": {
-        "forecasts": 8,
+        "forecasts": 9,
         "hits": 7,
         "medianErrorDays": 0.74
       }
@@ -1677,9 +1677,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 8,
-        "hits": 5,
-        "medianErrorDays": 1.39
+        "forecasts": 9,
+        "hits": 6,
+        "medianErrorDays": 1.24
       }
     },
     "mac:homebrew:microsoft-outlook": {
@@ -1689,9 +1689,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 2,
+        "forecasts": 3,
         "hits": 2,
-        "medianErrorDays": 4.9
+        "medianErrorDays": 9.56
       }
     },
     "mac:homebrew:microsoft-teams": {
@@ -1799,7 +1799,7 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 6,
+        "forecasts": 7,
         "hits": 2,
         "medianErrorDays": 0.76
       }
@@ -1823,9 +1823,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 6,
-        "hits": 6,
-        "medianErrorDays": 1.17
+        "forecasts": 7,
+        "hits": 7,
+        "medianErrorDays": 1.14
       }
     },
     "mac:homebrew:telegram": {
@@ -2132,9 +2132,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 4,
-        "hits": 3,
-        "medianErrorDays": 8.64
+        "forecasts": 5,
+        "hits": 4,
+        "medianErrorDays": 7.53
       }
     },
     "windows:winget:BlenderFoundation.Blender": {
@@ -2249,9 +2249,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 8,
-        "hits": 4,
-        "medianErrorDays": 2.95
+        "forecasts": 9,
+        "hits": 5,
+        "medianErrorDays": 2.54
       }
     },
     "windows:winget:Google.GeminiDesktop": {
@@ -2288,8 +2288,13 @@
     "windows:winget:Microsoft.Edge": {
       "params": {
         "halfLife": 32,
-        "bandwidth": 0.3,
+        "bandwidth": 0.45,
         "weekday": 1
+      },
+      "live": {
+        "forecasts": 1,
+        "hits": 0,
+        "medianErrorDays": 42.08
       }
     },
     "windows:winget:Microsoft.Teams": {
@@ -2335,9 +2340,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 18,
+        "forecasts": 19,
         "hits": 10,
-        "medianErrorDays": 0.7
+        "medianErrorDays": 0.72
       }
     },
     "windows:winget:OpenWhisperSystems.Signal": {
@@ -2347,9 +2352,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 5,
-        "hits": 4,
-        "medianErrorDays": 0.66
+        "forecasts": 6,
+        "hits": 5,
+        "medianErrorDays": 0.62
       }
     },
     "windows:winget:Opera.Opera": {
@@ -2359,9 +2364,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 8,
-        "hits": 5,
-        "medianErrorDays": 1.13
+        "forecasts": 9,
+        "hits": 6,
+        "medianErrorDays": 1.01
       }
     },
     "windows:winget:Opera.OperaGX": {
@@ -2451,10 +2456,15 @@
       }
     },
     "windows:winget:Unity.Unity.6000": {
+      "params": {
+        "halfLife": 32,
+        "bandwidth": 0.3,
+        "weekday": 1
+      },
       "live": {
-        "forecasts": 5,
+        "forecasts": 6,
         "hits": 4,
-        "medianErrorDays": 1.3
+        "medianErrorDays": 1.88
       }
     },
     "windows:winget:VideoLAN.VLC": {
@@ -2490,13 +2500,13 @@
     }
   },
   "replay": {
-    "tests": 3884,
-    "hits": 2596,
-    "medianErrorDays": 1.98
+    "tests": 3891,
+    "hits": 2602,
+    "medianErrorDays": 1.96
   },
   "live": {
-    "forecasts": 1468,
-    "hits": 978,
-    "medianErrorDays": 1.19
+    "forecasts": 1487,
+    "hits": 989,
+    "medianErrorDays": 1.2
   }
 }

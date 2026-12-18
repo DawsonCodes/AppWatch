@@ -187,6 +187,13 @@
     ],
     "windows:winget:OpenAI.ChatGPT": [
       {
+        "version": "26.1215.2850.0",
+        "releaseDate": "2026-12-17T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T05:21:00.610Z",
+        "url": null
+      },
+      {
         "version": "26.1212.5555.0",
         "releaseDate": "2026-12-16T12:00:00.000Z",
         "releaseNotes": null,
@@ -4156,6 +4163,12 @@
     ],
     "google:ai.x.grok": [
       {
+        "version": "1.2.66-release.00",
+        "releaseDate": "2026-12-17T19:14:30.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T05:21:00.610Z"
+      },
+      {
         "version": "1.2.65-release.00",
         "releaseDate": "2026-12-15T20:25:21.000Z",
         "releaseNotes": null,
@@ -6888,6 +6901,12 @@
     "google:com.pinterest": [
       {
         "version": null,
+        "releaseDate": "2026-12-18T01:54:46.000Z",
+        "releaseNotes": "Every week we polish up the Pinterest app to make it faster and better than ever. Tell us if you like this newest version at https://help.pinterest.com/contact",
+        "detectedAt": "2026-12-18T05:21:00.610Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-07T20:15:28.000Z",
         "releaseNotes": "Every week we polish up the Pinterest app to make it faster and better than ever. Tell us if you like this newest version at https://help.pinterest.com/contact",
         "detectedAt": "2026-12-08T05:01:10.198Z"
@@ -7112,6 +7131,12 @@
       }
     ],
     "google:com.linkedin.android": [
+      {
+        "version": "4.1.1286",
+        "releaseDate": "2026-12-16T19:28:02.000Z",
+        "releaseNotes": "Thanks for using LinkedIn! We regularly update our app to fix bugs, improve performance and add new features to help you connect with your professional network and advance your career.",
+        "detectedAt": "2026-12-18T05:21:00.610Z"
+      },
       {
         "version": "4.1.1285",
         "releaseDate": "2026-12-14T19:36:43.000Z",
@@ -7362,6 +7387,12 @@
       }
     ],
     "google:com.whatsapp": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-17T22:21:59.000Z",
+        "releaseNotes": "• You can now choose to share recent group history with new members when you add them to a group\n• Group calls now include the ability to transfer calls between mobile and desktop, add a waiting room for call links, and pin a participant to a bigger tile.\n\nThese features will roll out over the coming weeks. Thanks for using WhatsApp!",
+        "detectedAt": "2026-12-18T05:21:00.610Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-17T04:05:19.000Z",
@@ -8632,6 +8663,20 @@
     ],
     "windows:winget:OpenWhisperSystems.Signal": [
       {
+        "version": "8.39.0",
+        "releaseDate": "2026-12-17T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T05:21:00.610Z",
+        "url": null
+      },
+      {
+        "version": "8.39.1",
+        "releaseDate": "2026-12-17T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T05:21:00.610Z",
+        "url": null
+      },
+      {
         "version": "8.38.0",
         "releaseDate": "2026-12-10T12:00:00.000Z",
         "releaseNotes": null,
@@ -8997,6 +9042,12 @@
       }
     ],
     "mac:homebrew:signal": [
+      {
+        "version": "8.39.1",
+        "releaseDate": "2026-12-17T23:49:06.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T05:21:00.610Z"
+      },
       {
         "version": "8.39.0",
         "releaseDate": "2026-12-17T20:36:57.000Z",
@@ -12736,6 +12787,12 @@
       }
     ],
     "mac:homebrew:spotify": [
+      {
+        "version": "1.3.14.3042",
+        "releaseDate": "2026-12-18T00:20:54.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T05:21:00.610Z"
+      },
       {
         "version": "1.3.13.2972",
         "releaseDate": "2026-12-09T14:24:36.000Z",
@@ -22795,6 +22852,12 @@
     ],
     "mac:homebrew:microsoft-outlook": [
       {
+        "version": "16.118.26121439",
+        "releaseDate": "2026-12-17T23:49:05.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T05:21:00.610Z"
+      },
+      {
         "version": "16.115.26110837",
         "releaseDate": "2026-11-10T17:11:43.000Z",
         "releaseNotes": null,
@@ -32291,6 +32354,13 @@
     ],
     "windows:winget:Google.Chrome.EXE": [
       {
+        "version": "159.0.8154.113",
+        "releaseDate": "2026-12-17T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T05:21:00.610Z",
+        "url": null
+      },
+      {
         "version": "159.0.8154.108",
         "releaseDate": "2026-12-15T12:00:00.000Z",
         "releaseNotes": null,
@@ -32698,6 +32768,12 @@
       }
     ],
     "mac:homebrew:google-chrome": [
+      {
+        "version": "159.0.8154.113",
+        "releaseDate": "2026-12-17T23:49:44.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T05:21:00.610Z"
+      },
       {
         "version": "159.0.8154.108",
         "releaseDate": "2026-12-15T23:08:34.000Z",
@@ -33434,6 +33510,12 @@
       }
     ],
     "apple:989804926": [
+      {
+        "version": "162.1.1",
+        "releaseDate": "2026-12-18T00:39:53.000Z",
+        "releaseNotes": "Behind-the-scenes updates to keep your browsing steady, smooth, and responsive.\n\nEnjoying Firefox? Leave a review. Got ideas or feedback? Join the conversation at https://connect.mozilla.org. Need help? Our volunteer support community has your back at https://mzl.la/iOSSupport.",
+        "detectedAt": "2026-12-18T05:21:00.610Z"
+      },
       {
         "version": "162.1",
         "releaseDate": "2026-12-14T04:05:29.000Z",
@@ -34673,6 +34755,13 @@
     ],
     "windows:winget:Microsoft.Edge": [
       {
+        "version": "159.0.4402.70",
+        "releaseDate": "2026-12-18T04:01:50.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T05:21:00.610Z",
+        "url": null
+      },
+      {
         "version": "156.0.4314.58",
         "releaseDate": "2026-10-30T22:48:35.000Z",
         "releaseNotes": null,
@@ -35003,6 +35092,12 @@
       }
     ],
     "mac:homebrew:microsoft-edge": [
+      {
+        "version": "159.0.4402.70",
+        "releaseDate": "2026-12-18T02:12:45.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T05:21:00.610Z"
+      },
       {
         "version": "159.0.4402.55",
         "releaseDate": "2026-12-10T22:47:55.000Z",
@@ -38214,6 +38309,13 @@
     ],
     "windows:winget:Opera.Opera": [
       {
+        "version": "142.0.6098.45",
+        "releaseDate": "2026-12-16T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T05:21:00.610Z",
+        "url": null
+      },
+      {
         "version": "142.0.6098.32",
         "releaseDate": "2026-12-10T12:00:00.000Z",
         "releaseNotes": null,
@@ -38292,14 +38394,14 @@
       },
       {
         "version": "138.0.6044.24",
-        "releaseDate": "2026-10-20T12:00:00.000Z",
+        "releaseDate": "2026-10-27T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T09:30:01.927Z",
         "url": null
       },
       {
         "version": "137.0.6036.63",
-        "releaseDate": "2026-10-20T12:00:00.000Z",
+        "releaseDate": "2026-10-27T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T09:30:01.927Z",
         "url": null
@@ -45648,6 +45750,13 @@
     ],
     "windows:winget:Bitwarden.Bitwarden": [
       {
+        "version": "2026.11.2",
+        "releaseDate": "2026-12-17T12:00:00.000Z",
+        "releaseNotes": "What's Changed\n- Fix Item View bug\n\n🐛 Bug fixes\n- [PM-49156] [PM-48499] Cherry-pick cipher decrypt fixes to hotfix-rc-desktop by @trmartin4 in #25792\n\n⚙️ Maintenance\n- Cherry-pick desktop version bump to 2026.11.2 to hotfix-rc-desktop by @trmartin4 in #25789\n- [BTE-110] Pack the Windows offline installer ZIP in the desktop hotfix by @bwvgrassia in #25779",
+        "detectedAt": "2026-12-18T05:21:00.610Z",
+        "url": "https://github.com/bitwarden/clients/releases/tag/desktop-v2026.11.2"
+      },
+      {
         "version": "2026.11.1",
         "releaseDate": "2026-12-10T12:00:00.000Z",
         "releaseNotes": "What's Changed\n- Improved security of the desktop app\n- Fixed direct import from Chrome 157 on Windows\n- Added Arbalete browser integration on macOS\n- Fixed vault data saving errors on Windows when another app locks the folder\n- Fixed browser integration on Linux when Edge isn't installed\n- Fixed tray icon display on some Linux desktops\n- Improved vault icon loading and Shared Folders filter performance\n- Fixed endless loading spinner and item details not refreshing\n- Turned off auto-start by default for Mac App Store builds\n- Various under-the-hood improvements and minor bug fixes\n\n💙 Community Highlight\n- [PM-46507] fix(generator): prefix digit-leading Fastmail email prefixes with n_ and drop leading www_ by @padelsbach in #24521\n- [PM-44471] Do not await no-password unlock migrations by @colin-rocks in #23636\n- [PM-46804] Add Arbalete browser integration on mac by @amenophis in #24717\n- [PM-46258] [Importer] Preserve displaced values on duplicate KeePass2 XML String keys by @arxhr007 in #24423\n- [PM-46540] fix: Read Sticky Password username from Realname by @Aryan-Techie in #24539\n- [PM-46817] Fix off-screen Firefox passkey and vault popouts by @deltafactory in #24721\n- [PM-47860] Don't let a bad tab block browser extension startup by @patrickpei in #25092\n\nFeature Development\n- (3-B2) UI Foundation: Access requests first in Manage by @abergs in #24589\n- (B1) Vault: gated folder banner in vault-next, filter tile colours by @abergs in #24585\n- [PM-46145] feat: Keep Privileged Controls sales-assisted in the web vault while PAM billing support is off by @cyprain-okeke in #24476\n- [PM-45469] role, groups (or collections) and products filters on table v2 members page by @JaredScar in #24477\n- [PAM-540] (3-B3) Platform: PAM leased-cipher state and lease expiry task by @patriksvensson in #24600\n- [PM-45470] policies filter on table v2 members page by @JaredScar in #24479\n- [PM-45874] Add extension welcome page by @jaasen-livefront in #24366\n- [PAM-527] (3-A2) Bring access requests to their pam/uat state by @Hinton in #24591\n- [PAM] (3-A6) Bring the rotation shell to its pam/uat state by @Hinton in #24614\n- [PAM] (3-A4) Bring the item view banner to its pam/uat state by @Hinton in #24616\n- [PAM] (3-A3) Bring the access audit to its pam/uat state by @Hinton in #24618\n- [PAM] (3-A5) Bring the controlled access filter to its pam/uat state by @Hinton in #24627\n- [PAM] (3-A7) Bring the managed credentials tab to its pam/uat state by @Hinton in #24620\n- [PM-44244] feat: Let Owners remove Privileged Controls on the subscription page by @cyprain-okeke in #24377\n- [PAM] (3-A8) Bring the target systems tab to its pam/uat state by @Hinton in #24630\n- [PM-45092] - Add Invite Reminder Event log by @jrmccannon in #24440\n- [PM-46088] Serve apple-app-site-association from the web vault by @iinuwa in #24606\n- [PM-45265] Add import/export support for httpAuthenticationEnabled by @jprusik in #24508\n- [PAM] (3-A9) Bring the access connectors tab to its pam/uat state by @Hinton in #24632\n- [PM-27100] Autotype Desktop URI Label by @coltonhurst in #24520\n- [PAM] (3-B4) Autofill: route cipher lookups through FillCipherPolicy by @Hinton in #24615\n- [PM-44272] feat: add upgrade-nudge service abstraction and rollout flag by @sbrown-livefront in #24649\n- (B6) Vault: restricted ciphers in the browser popup by @Hinton in #24596\n- [PM-45264] Wire data backing for HTTP auth cipher-level setting by @jprusik in #24507\n- [PAM-574] (3-B5) Vault: CipherService stops messaging the overlay by @patriksvensson in #24659\n- [PAM-575] (3-A10) Browser: PAM in the extension by @patriksvensson in #24667\n- [PAM-577] (3-A11) PAM agent docs and specs: sync with UAT by @patriksvensson in #24675\n- [PM-43274] feat: Add the Privileged Controls purchase to the organization subscription page by @kdenney in #24164\n- [CL-1091] feat: Add a status slot to the avatar by @BryanCunningham in #24602\n- [PM-40544] Default sales and marketing trials to 14 days by @sbrown-livefront in #24430\n- [PM-…",
@@ -46244,6 +46353,12 @@
       }
     ],
     "mac:homebrew:bitwarden": [
+      {
+        "version": "2026.11.2",
+        "releaseDate": "2026-12-17T23:49:39.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T05:21:00.610Z"
+      },
       {
         "version": "2026.11.1",
         "releaseDate": "2026-12-11T02:55:55.000Z",
@@ -49359,6 +49474,12 @@
     ],
     "google:com.airbnb.android": [
       {
+        "version": "26.50",
+        "releaseDate": "2026-12-18T01:35:53.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T05:21:00.610Z"
+      },
+      {
         "version": "26.48",
         "releaseDate": "2026-12-09T17:05:08.000Z",
         "releaseNotes": null,
@@ -52124,6 +52245,13 @@
       }
     ],
     "windows:winget:Unity.Unity.6000": [
+      {
+        "version": "6000.7.1f1",
+        "releaseDate": "2026-12-17T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-18T05:21:00.610Z",
+        "url": "https://unity.com/releases/editor/whats-new/6000.7.1"
+      },
       {
         "version": "6000.7.0f1",
         "releaseDate": "2026-12-09T12:00:00.000Z",
