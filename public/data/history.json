@@ -399,6 +399,12 @@
     ],
     "mac:homebrew:chatgpt": [
       {
+        "version": "26.1215.41732",
+        "releaseDate": "2026-12-19T07:54:42.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-19T12:03:55.164Z"
+      },
+      {
         "version": "26.1215.40051",
         "releaseDate": "2026-12-18T20:20:20.000Z",
         "releaseNotes": null,
