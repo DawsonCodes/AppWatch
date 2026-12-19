@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-18T23:42:32.666Z",
+  "trainedAt": "2026-12-19T05:10:18.435Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -8,15 +8,15 @@
     "weekday": 1
   },
   "masses": [
-    0.634,
-    0.552,
-    0.572,
-    0.614
+    0.633,
+    0.551,
+    0.571,
+    0.612
   ],
   "listings": {
     "apple:1050023752": {
       "params": {
-        "halfLife": 16,
+        "halfLife": 8,
         "bandwidth": 0.6,
         "weekday": 1
       },
@@ -899,9 +899,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 3,
-        "hits": 1,
-        "medianErrorDays": 2.57
+        "forecasts": 4,
+        "hits": 2,
+        "medianErrorDays": 2.5
       }
     },
     "google:com.dropbox.android": {
@@ -1556,8 +1556,8 @@
       },
       "live": {
         "forecasts": 20,
-        "hits": 11,
-        "medianErrorDays": 0.72
+        "hits": 12,
+        "medianErrorDays": 0.71
       }
     },
     "mac:homebrew:discord": {
@@ -1677,9 +1677,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 8,
-        "hits": 4,
-        "medianErrorDays": 3.17
+        "forecasts": 9,
+        "hits": 5,
+        "medianErrorDays": 2.94
       }
     },
     "mac:homebrew:microsoft-edge": {
@@ -1811,12 +1811,17 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 8,
+        "forecasts": 9,
         "hits": 2,
-        "medianErrorDays": 0.86
+        "medianErrorDays": 0.96
       }
     },
     "mac:homebrew:slack": {
+      "params": {
+        "halfLife": 8,
+        "bandwidth": 0.45,
+        "weekday": 1
+      },
       "live": {
         "forecasts": 4,
         "hits": 3,
@@ -2262,10 +2267,15 @@
       }
     },
     "windows:winget:Google.GeminiDesktop": {
+      "params": {
+        "halfLife": 32,
+        "bandwidth": 0.45,
+        "weekday": 1
+      },
       "live": {
-        "forecasts": 6,
-        "hits": 1,
-        "medianErrorDays": 5.98
+        "forecasts": 7,
+        "hits": 2,
+        "medianErrorDays": 5.31
       }
     },
     "windows:winget:Google.GoogleDrive": {
@@ -2507,13 +2517,13 @@
     }
   },
   "replay": {
-    "tests": 3910,
-    "hits": 2632,
+    "tests": 3911,
+    "hits": 2626,
     "medianErrorDays": 1.98
   },
   "live": {
-    "forecasts": 1519,
-    "hits": 1002,
+    "forecasts": 1523,
+    "hits": 1006,
     "medianErrorDays": 1.24
   }
 }

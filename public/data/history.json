@@ -2643,6 +2643,12 @@
     ],
     "mac:homebrew:claude": [
       {
+        "version": "19.39161.4",
+        "releaseDate": "2026-12-19T00:01:23.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-19T05:10:18.435Z"
+      },
+      {
         "version": "19.39161.1",
         "releaseDate": "2026-12-17T20:37:03.000Z",
         "releaseNotes": null,
@@ -3647,6 +3653,13 @@
     ],
     "windows:winget:Google.GeminiDesktop": [
       {
+        "version": "1.29.2",
+        "releaseDate": "2026-12-18T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-19T05:10:18.435Z",
+        "url": "https://gemini.google/release-notes/"
+      },
+      {
         "version": "1.27.4",
         "releaseDate": "2026-12-11T12:00:00.000Z",
         "releaseNotes": null,
@@ -3725,13 +3738,19 @@
       },
       {
         "version": "1.10.4",
-        "releaseDate": "2026-09-10T12:00:00.000Z",
+        "releaseDate": "2026-09-25T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
       }
     ],
     "mac:homebrew:google-gemini": [
+      {
+        "version": "1.159.4.1815",
+        "releaseDate": "2026-12-18T23:22:16.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-19T05:10:18.435Z"
+      },
       {
         "version": "1.156.8.1774",
         "releaseDate": "2026-12-14T04:32:32.000Z",
@@ -8719,6 +8738,13 @@
     ],
     "windows:winget:OpenWhisperSystems.Signal": [
       {
+        "version": "8.39.3",
+        "releaseDate": "2026-12-18T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-19T05:10:18.435Z",
+        "url": null
+      },
+      {
         "version": "8.39.2",
         "releaseDate": "2026-12-18T12:00:00.000Z",
         "releaseNotes": null,
@@ -9105,6 +9131,12 @@
       }
     ],
     "mac:homebrew:signal": [
+      {
+        "version": "8.39.3",
+        "releaseDate": "2026-12-19T02:08:26.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-19T05:10:18.435Z"
+      },
       {
         "version": "8.39.2",
         "releaseDate": "2026-12-18T17:25:35.000Z",
@@ -12075,6 +12107,12 @@
       }
     ],
     "google:com.disney.disneyplus": [
+      {
+        "version": "26.23.1+rc1-2026.12.17",
+        "releaseDate": "2026-12-17T23:29:57.000Z",
+        "releaseNotes": "We've been fixing things up. A bug fix here! An update there! We hope you find your streaming experience even better.",
+        "detectedAt": "2026-12-19T05:10:18.435Z"
+      },
       {
         "version": "26.22.0+rc3-2026.12.02",
         "releaseDate": "2026-12-03T00:15:02.000Z",
