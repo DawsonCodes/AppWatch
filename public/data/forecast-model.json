@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-19T17:03:30.091Z",
+  "trainedAt": "2026-12-19T21:16:54.839Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -69,9 +69,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 8,
-        "hits": 5,
-        "medianErrorDays": 2.66
+        "forecasts": 9,
+        "hits": 6,
+        "medianErrorDays": 2.12
       }
     },
     "apple:1137397744": {
@@ -136,9 +136,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 6,
-        "hits": 4,
-        "medianErrorDays": 0.16
+        "forecasts": 7,
+        "hits": 5,
+        "medianErrorDays": 0.15
       }
     },
     "apple:283646709": {
@@ -947,9 +947,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
-        "hits": 5,
-        "medianErrorDays": 1.99
+        "forecasts": 8,
+        "hits": 6,
+        "medianErrorDays": 2.48
       }
     },
     "google:com.facebook.katana": {
@@ -1045,9 +1045,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 14,
-        "hits": 8,
-        "medianErrorDays": 1.67
+        "forecasts": 15,
+        "hits": 9,
+        "medianErrorDays": 1.06
       }
     },
     "google:com.instagram.android": {
@@ -2522,13 +2522,13 @@
     }
   },
   "replay": {
-    "tests": 3912,
-    "hits": 2628,
-    "medianErrorDays": 1.98
+    "tests": 3916,
+    "hits": 2632,
+    "medianErrorDays": 1.97
   },
   "live": {
-    "forecasts": 1526,
-    "hits": 1008,
+    "forecasts": 1530,
+    "hits": 1012,
     "medianErrorDays": 1.24
   }
 }
