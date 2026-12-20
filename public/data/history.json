@@ -1489,6 +1489,12 @@
     ],
     "google:com.anthropic.claude": [
       {
+        "version": "1.261218.19",
+        "releaseDate": "2026-12-19T04:37:18.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-20T00:56:38.904Z"
+      },
+      {
         "version": "1.261217.19",
         "releaseDate": "2026-12-18T04:32:20.000Z",
         "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
