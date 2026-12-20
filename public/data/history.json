@@ -1301,6 +1301,12 @@
     ],
     "apple:6473753684": [
       {
+        "version": "1.261218.19",
+        "releaseDate": "2026-12-20T15:57:08.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-20T20:04:34.319Z"
+      },
+      {
         "version": "1.261216.19",
         "releaseDate": "2026-12-18T09:02:13.000Z",
         "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
@@ -36075,6 +36081,12 @@
       }
     ],
     "google:com.brave.browser": [
+      {
+        "version": "1.101.67",
+        "releaseDate": "2026-12-18T18:00:17.000Z",
+        "releaseNotes": "In this release we:\n- Simplified the UX to add a website as an Android homescreen shortcut. Initially this will not be available to all users. It will be rolled out in phases.\n- Made improvements to the NTP top sites widget.\n- Fixed issues with the picture-in-picture player.\n- Made several general stability improvements.\n- Upgraded to Chromium 159.\nHave questions, comments, or suggestions for future releases? Visit the Brave Community (https://community.brave.com) to let us know.",
+        "detectedAt": "2026-12-20T20:04:34.319Z"
+      },
       {
         "version": "1.101.66",
         "releaseDate": "2026-12-18T18:00:17.000Z",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-20T00:56:38.904Z",
+  "trainedAt": "2026-12-20T20:04:34.319Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -547,9 +547,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 17,
-        "hits": 9,
-        "medianErrorDays": 0.51
+        "forecasts": 18,
+        "hits": 10,
+        "medianErrorDays": 0.43
       }
     },
     "apple:6477489729": {
@@ -2522,13 +2522,13 @@
     }
   },
   "replay": {
-    "tests": 3916,
-    "hits": 2632,
-    "medianErrorDays": 1.98
+    "tests": 3917,
+    "hits": 2633,
+    "medianErrorDays": 1.97
   },
   "live": {
-    "forecasts": 1530,
-    "hits": 1012,
+    "forecasts": 1531,
+    "hits": 1013,
     "medianErrorDays": 1.24
   }
 }
