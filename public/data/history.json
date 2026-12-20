@@ -10692,6 +10692,12 @@
     ],
     "apple:985746746": [
       {
+        "version": "359.1",
+        "releaseDate": "2026-12-20T22:26:51.000Z",
+        "releaseNotes": "We’ve been hard at work making Discord better for you. This includes bug fixes and performance enhancements. For more detailed information, go to your profile in the app and scroll down to “What’s New”.",
+        "detectedAt": "2026-12-20T23:34:22.653Z"
+      },
+      {
         "version": "359.0",
         "releaseDate": "2026-12-17T17:15:38.000Z",
         "releaseNotes": "We’ve been hard at work making Discord better for you. This includes bug fixes and performance enhancements. For more detailed information, go to your profile in the app and scroll down to “What’s New”.",
@@ -38461,6 +38467,12 @@
       }
     ],
     "apple:1411869974": [
+      {
+        "version": "6.8.5",
+        "releaseDate": "2026-12-20T21:38:17.000Z",
+        "releaseNotes": "- Improvements to Data Saver and Free Data functionality\n- UI improvements and bug fixes",
+        "detectedAt": "2026-12-20T23:34:22.653Z"
+      },
       {
         "version": "6.8.4",
         "releaseDate": "2026-12-02T10:53:59.000Z",

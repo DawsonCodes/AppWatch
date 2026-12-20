@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-20T20:04:34.319Z",
+  "trainedAt": "2026-12-20T23:34:22.653Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -9,7 +9,7 @@
   },
   "masses": [
     0.633,
-    0.55,
+    0.551,
     0.571,
     0.613
   ],
@@ -103,6 +103,18 @@
         "forecasts": 7,
         "hits": 6,
         "medianErrorDays": 0.38
+      }
+    },
+    "apple:1411869974": {
+      "params": {
+        "halfLife": 32,
+        "bandwidth": 0.3,
+        "weekday": 1
+      },
+      "live": {
+        "forecasts": 1,
+        "hits": 0,
+        "medianErrorDays": 11.85
       }
     },
     "apple:1446075923": {
@@ -722,7 +734,7 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 10,
+        "forecasts": 11,
         "hits": 7,
         "medianErrorDays": 0.29
       }
@@ -2522,12 +2534,12 @@
     }
   },
   "replay": {
-    "tests": 3917,
-    "hits": 2633,
+    "tests": 3919,
+    "hits": 2634,
     "medianErrorDays": 1.97
   },
   "live": {
-    "forecasts": 1531,
+    "forecasts": 1533,
     "hits": 1013,
     "medianErrorDays": 1.24
   }
