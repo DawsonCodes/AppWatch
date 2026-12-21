@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-21T05:38:38.929Z",
+  "trainedAt": "2026-12-21T15:16:38.912Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -9,14 +9,14 @@
   },
   "masses": [
     0.633,
-    0.551,
-    0.571,
+    0.553,
+    0.567,
     0.613
   ],
   "listings": {
     "apple:1050023752": {
       "params": {
-        "halfLife": 16,
+        "halfLife": 8,
         "bandwidth": 0.6,
         "weekday": 1
       },
@@ -607,9 +607,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
+        "forecasts": 8,
         "hits": 6,
-        "medianErrorDays": 1.14
+        "medianErrorDays": 2.13
       }
     },
     "apple:686449807": {
@@ -638,9 +638,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 8,
-        "hits": 7,
-        "medianErrorDays": 0.46
+        "forecasts": 9,
+        "hits": 8,
+        "medianErrorDays": 0.45
       }
     },
     "apple:835599320": {
@@ -984,10 +984,15 @@
       }
     },
     "google:com.google.android.apps.bard": {
+      "params": {
+        "halfLife": 8,
+        "bandwidth": 0.45,
+        "weekday": 1
+      },
       "live": {
-        "forecasts": 3,
-        "hits": 2,
-        "medianErrorDays": 17.87
+        "forecasts": 4,
+        "hits": 3,
+        "medianErrorDays": 15.9
       }
     },
     "google:com.google.android.apps.docs": {
@@ -1081,9 +1086,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 5,
-        "hits": 4,
-        "medianErrorDays": 3.29
+        "forecasts": 6,
+        "hits": 5,
+        "medianErrorDays": 3.12
       }
     },
     "google:com.linkedin.android": {
@@ -1112,14 +1117,14 @@
     },
     "google:com.microsoft.office.officehubrow": {
       "params": {
-        "halfLife": 16,
+        "halfLife": 32,
         "bandwidth": 0.3,
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
+        "forecasts": 8,
         "hits": 5,
-        "medianErrorDays": 2.81
+        "medianErrorDays": 1.96
       }
     },
     "google:com.microsoft.office.outlook": {
@@ -1177,9 +1182,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 6,
+        "forecasts": 7,
         "hits": 5,
-        "medianErrorDays": 1.21
+        "medianErrorDays": 1.23
       }
     },
     "google:com.opera.browser": {
@@ -1321,9 +1326,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 13,
-        "hits": 11,
-        "medianErrorDays": 0.44
+        "forecasts": 14,
+        "hits": 12,
+        "medianErrorDays": 0.43
       }
     },
     "google:com.uavforecast": {
@@ -1778,7 +1783,7 @@
     },
     "mac:homebrew:perplexity": {
       "params": {
-        "halfLife": 16,
+        "halfLife": 8,
         "bandwidth": 0.3,
         "weekday": 1
       },
@@ -1839,6 +1844,11 @@
       }
     },
     "mac:homebrew:slack": {
+      "params": {
+        "halfLife": 8,
+        "bandwidth": 0.45,
+        "weekday": 1
+      },
       "live": {
         "forecasts": 4,
         "hits": 3,
@@ -2041,9 +2051,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 2,
-        "hits": 0,
-        "medianErrorDays": 47.77
+        "forecasts": 3,
+        "hits": 1,
+        "medianErrorDays": 19.93
       }
     },
     "windows:steam:230410": {
@@ -2416,10 +2426,15 @@
       }
     },
     "windows:winget:Proton.ProtonMail": {
+      "params": {
+        "halfLife": 8,
+        "bandwidth": 0.45,
+        "weekday": 1
+      },
       "live": {
-        "forecasts": 2,
-        "hits": 0,
-        "medianErrorDays": 38.73
+        "forecasts": 3,
+        "hits": 1,
+        "medianErrorDays": 30.77
       }
     },
     "windows:winget:Roblox.Roblox": {
@@ -2534,13 +2549,13 @@
     }
   },
   "replay": {
-    "tests": 3920,
-    "hits": 2635,
+    "tests": 3928,
+    "hits": 2638,
     "medianErrorDays": 1.97
   },
   "live": {
-    "forecasts": 1534,
-    "hits": 1014,
+    "forecasts": 1543,
+    "hits": 1020,
     "medianErrorDays": 1.24
   }
 }

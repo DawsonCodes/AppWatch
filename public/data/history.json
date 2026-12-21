@@ -107,6 +107,12 @@
     ],
     "google:com.openai.chatgpt": [
       {
+        "version": "1.2026.349",
+        "releaseDate": "2026-12-21T06:11:42.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-21T15:16:38.912Z"
+      },
+      {
         "version": "1.2026.342",
         "releaseDate": "2026-12-13T02:16:28.000Z",
         "releaseNotes": null,
@@ -3628,6 +3634,12 @@
     "google:com.google.android.apps.bard": [
       {
         "version": null,
+        "releaseDate": "2026-12-21T10:11:42.000Z",
+        "releaseNotes": "Introducing the new Gemini agent. Personal, proactive, and built to help you stay steps ahead in one ongoing conversation, whether typing or talking Live:\n• Keep it in one chat: Ask quick questions, pick up where you left off, and track background tasks.\n• Proactive help: Get tailored morning briefs and timely nudges on loose ends.\n• Multitask with ease: Delegate multiple tasks at once across Gmail and Calendar with 1-tap approval.\n• Dedicated chats & Notebooks remain right where you left them.",
+        "detectedAt": "2026-12-21T15:16:38.912Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-18T13:50:43.000Z",
         "releaseNotes": "Introducing the new Gemini agent. Personal, proactive, and built to help you stay steps ahead in one ongoing conversation, whether typing or talking Live:\n• Keep it in one chat: Ask quick questions, pick up where you left off, and track background tasks.\n• Proactive help: Get tailored morning briefs and timely nudges on loose ends.\n• Multitask with ease: Delegate multiple tasks at once across Gmail and Calendar with 1-tap approval.\n• Dedicated chats & Notebooks remain right where you left them.",
         "detectedAt": "2026-12-18T18:54:31.744Z"
@@ -4487,6 +4499,12 @@
     ],
     "google:com.microsoft.office.officehubrow": [
       {
+        "version": "16.0.20813.20018",
+        "releaseDate": "2026-12-18T15:52:41.000Z",
+        "releaseNotes": "Thank you for using Microsoft Copilot.\n\nWe regularly release updates to the app, which include great new features, as well as improvements for speed and reliability.",
+        "detectedAt": "2026-12-21T15:16:38.912Z"
+      },
+      {
         "version": "16.0.20806.20024",
         "releaseDate": "2026-12-10T15:32:35.000Z",
         "releaseNotes": "Thank you for using Microsoft Copilot.\n\nWe regularly release updates to the app, which include great new features, as well as improvements for speed and reliability.",
@@ -4976,6 +4994,12 @@
       }
     ],
     "apple:6737597349": [
+      {
+        "version": "2.10.3",
+        "releaseDate": "2026-12-21T05:52:11.000Z",
+        "releaseNotes": "- Fixed some known issues",
+        "detectedAt": "2026-12-21T15:16:38.912Z"
+      },
       {
         "version": "2.10.2",
         "releaseDate": "2026-12-11T12:57:56.000Z",
@@ -5721,6 +5745,12 @@
     ],
     "google:com.twitter.android": [
       {
+        "version": "12.53.0-prod.01",
+        "releaseDate": "2026-12-18T12:28:50.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-21T15:16:38.912Z"
+      },
+      {
         "version": "12.52.0-prod.01",
         "releaseDate": "2026-12-15T03:36:22.000Z",
         "releaseNotes": null,
@@ -5952,6 +5982,12 @@
       }
     ],
     "google:com.instagram.barcelona": [
+      {
+        "version": "459.0.0.50.69",
+        "releaseDate": "2026-12-14T19:16:16.000Z",
+        "releaseNotes": "We’ve fixed bugs and improved performance. To experience the newest features and improvements, download the latest version of the app.",
+        "detectedAt": "2026-12-21T15:16:38.912Z"
+      },
       {
         "version": "458.0.0.54.164",
         "releaseDate": "2026-12-07T20:17:11.000Z",
@@ -22305,6 +22341,13 @@
       }
     ],
     "windows:steam:1623730": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-21T06:05:45.000Z",
+        "releaseNotes": "v1.1.1: Bug fixes\n\nPalworld version v1.1.1 has been released!\n\n＝＝＝\n\n▼Bug Fixes\n\n・Fixed an issue where ceilings, floors, and walls were missing in some dungeons on Sakurajima.\n\n・Fixed an issue where players could not place Fake Gold Bars, Schematics, or various Sphere Models on tables while standing on the ground.\n\n・Fixed an issue where the Ancient Workbench, Ancient Material Synthesizer, and Ancient Furnace, which require electricity, could be built outside the base area.\n\n・Fixed an issue that could cause the game to crash during battles against certain Raid Bosses.\n\n＝＝＝\n\nThank you for your continued support of Palworld.",
+        "detectedAt": "2026-12-21T15:16:38.912Z",
+        "url": "https://store.steampowered.com/news/app/1623730/view/385784326414927033"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-15T03:04:24.000Z",
@@ -47379,6 +47422,13 @@
     ],
     "windows:winget:Proton.ProtonMail": [
       {
+        "version": "1.17.0",
+        "releaseDate": "2026-12-14T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-21T15:16:38.912Z",
+        "url": null
+      },
+      {
         "version": "1.16.1",
         "releaseDate": "2026-11-02T12:00:00.000Z",
         "releaseNotes": null,
@@ -48030,6 +48080,12 @@
       }
     ],
     "apple:719972451": [
+      {
+        "version": "8.50.0",
+        "releaseDate": "2026-12-21T06:00:57.000Z",
+        "releaseNotes": "Minor updates and performance improvements",
+        "detectedAt": "2026-12-21T15:16:38.912Z"
+      },
       {
         "version": "8.49.0",
         "releaseDate": "2026-12-14T06:00:41.000Z",
