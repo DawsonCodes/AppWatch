@@ -34817,6 +34817,12 @@
     ],
     "apple:1288723196": [
       {
+        "version": "159.4402.70",
+        "releaseDate": "2026-12-21T02:24:35.000Z",
+        "releaseNotes": "Welcome to Microsoft Edge! Check out what's new in this release.\n• Bug fixes, stability and performance improvements.\nUpgrade to the latest version and enjoy a smarter and more efficient Microsoft Edge!",
+        "detectedAt": "2026-12-21T05:38:38.929Z"
+      },
+      {
         "version": "159.4402.56",
         "releaseDate": "2026-12-14T02:06:16.000Z",
         "releaseNotes": "Welcome to Microsoft Edge! Check out what's new in this release.\n• Bug fixes, stability and performance improvements.\nUpgrade to the latest version and enjoy a smarter and more efficient Microsoft Edge!",
