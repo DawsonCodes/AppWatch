@@ -1797,6 +1797,20 @@
     ],
     "windows:winget:Anthropic.Claude": [
       {
+        "version": "19.39161.4",
+        "releaseDate": "2026-12-18T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-21T23:01:02.942Z",
+        "url": null
+      },
+      {
+        "version": "19.39161.1",
+        "releaseDate": "2026-12-17T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-21T23:01:02.942Z",
+        "url": null
+      },
+      {
         "version": "19.28495.1",
         "releaseDate": "2026-12-15T12:00:00.000Z",
         "releaseNotes": null,
@@ -2666,6 +2680,12 @@
       }
     ],
     "mac:homebrew:claude": [
+      {
+        "version": "19.39161.7",
+        "releaseDate": "2026-12-21T21:56:44.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-21T23:01:02.942Z"
+      },
       {
         "version": "19.39161.4",
         "releaseDate": "2026-12-19T00:01:23.000Z",
@@ -5312,6 +5332,12 @@
     "google:com.instagram.android": [
       {
         "version": null,
+        "releaseDate": "2026-12-21T14:10:58.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-21T23:01:02.942Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-17T08:45:20.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-12-17T13:01:57.246Z"
@@ -5903,6 +5929,12 @@
     ],
     "apple:6446901002": [
       {
+        "version": "460.0",
+        "releaseDate": "2026-12-21T16:09:47.000Z",
+        "releaseNotes": "We’re working fast to regularly update our app. To experience the newest features and improvements, download the latest version of the app.",
+        "detectedAt": "2026-12-21T23:01:02.942Z"
+      },
+      {
         "version": "459.0",
         "releaseDate": "2026-12-14T16:59:04.000Z",
         "releaseNotes": "We’re working fast to regularly update our app. To experience the newest features and improvements, download the latest version of the app.",
@@ -6282,6 +6314,12 @@
       }
     ],
     "apple:544007664": [
+      {
+        "version": "21.51.1",
+        "releaseDate": "2026-12-21T16:14:01.000Z",
+        "releaseNotes": "Fixed bugs, improved performance, explored the edges of the known universe.",
+        "detectedAt": "2026-12-21T23:01:02.942Z"
+      },
       {
         "version": "21.50.4",
         "releaseDate": "2026-12-13T17:27:36.000Z",
@@ -10831,6 +10869,12 @@
       }
     ],
     "google:com.discord": [
+      {
+        "version": "359.24 - Stable",
+        "releaseDate": "2026-12-19T19:45:48.000Z",
+        "releaseNotes": "We’ve been hard at work making Discord better for you. This includes bug fixes and performance enhancements. For more detailed information, go to your profile in the app and scroll down to “What’s New”.",
+        "detectedAt": "2026-12-21T23:01:02.942Z"
+      },
       {
         "version": "359.20 - Stable",
         "releaseDate": "2026-12-17T03:09:40.000Z",
@@ -22983,6 +23027,12 @@
     ],
     "google:com.microsoft.office.outlook": [
       {
+        "version": "5.2649.2",
+        "releaseDate": "2026-12-19T01:18:01.000Z",
+        "releaseNotes": "Copilot helps you prepare for your meeting in minutes by summarizing key documents, tasks, and past meetings.",
+        "detectedAt": "2026-12-21T23:01:02.942Z"
+      },
+      {
         "version": "5.2649.1",
         "releaseDate": "2026-12-17T22:43:03.000Z",
         "releaseNotes": "Copilot helps you prepare for your meeting in minutes by summarizing key documents, tasks, and past meetings.",
@@ -33996,6 +34046,13 @@
     ],
     "windows:winget:Mozilla.Firefox": [
       {
+        "version": "162.0.2",
+        "releaseDate": "2026-12-21T12:00:00.000Z",
+        "releaseNotes": "Version 162.0.2, first offered to Release channel users on December 21, 2026\n\nFixed\n- Fixed some right-to-left text, such as Hebrew and Arabic, appearing with its letters reversed on sites such as X and YouTube. (Bug 2104849)\n- Fixed incoming WebRTC calls failing to connect in some web-based phone systems. (Bug 2106541)\n- Fixed tabs crashing on some websites that use certain SVG text effects. (Bug 2103866)\n- Fixed Firefox crashing when deleting a large number of history entries in the Library window. (Bug 1851430)\n- Fixed some websites showing a blank page after a link was followed. (Bug 2104051)\n\nChanged\n- Streaming uploads with the Fetch API are temporarily disabled because some uploads could arrive empty. (Bug 2106544)\n\nUnresolved\n- Firefox may use excessive memory and then freeze or crash at startup when the Grammarly extension (version 8.941.0) is installed and a very large number of tabs are open. As a workaround until Grammarly releases a fix, start Firefox in Troubleshoot Mode and disable Grammarly from the Add-ons Manager.\n- Reference link to 162.0.1 release notes.",
+        "detectedAt": "2026-12-21T23:01:02.942Z",
+        "url": "https://www.firefox.com/en-US/firefox/162.0.2/releasenotes/"
+      },
+      {
         "version": "162.0.1",
         "releaseDate": "2026-12-15T12:00:00.000Z",
         "releaseNotes": "Version 162.0.1, first offered to Release channel users on December 15, 2026\n\nFixed\n- Fixed Firefox sometimes freezing for up to 30 seconds after starting on Windows, most often on the first start after an update. (Bug 2095840)\n- Fixed the screen sharing prompt listing every open tab, making it hard to find and choose a window or screen to share. (Bug 2081915)\n- Fixed MitID chip security keys, used for Denmark's national digital ID, not being detected on Linux. (Bug 2093140)\n- Fixed the macOS Now Playing widget showing \"--:--\" instead of the playback position and duration after seeking in videos on sites such as YouTube. (Bug 2099154)\n- Various security fixes.\n- Reference link to 162.0 release notes.",
@@ -34151,6 +34208,12 @@
       }
     ],
     "mac:homebrew:firefox": [
+      {
+        "version": "162.0.2",
+        "releaseDate": "2026-12-21T21:56:47.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-21T23:01:02.942Z"
+      },
       {
         "version": "162.0.1",
         "releaseDate": "2026-12-15T17:50:09.000Z",
@@ -41426,6 +41489,13 @@
     ],
     "windows:winget:Vivaldi.Vivaldi": [
       {
+        "version": "8.3.4191.64",
+        "releaseDate": "2026-12-18T12:00:00.000Z",
+        "releaseNotes": "- [Address bar] Typed URL list in address field drop down not updated VB-132617\n- [Chromium] Update to 156.0.8078.161 ESR (includes security fixes from 159.0.8154.112/113)\n- [Linux][Deb] Store both signing keys in one keyring VB-134523\n- [Panels] Webpages in side panel can not upload files VB-133405\n- [UA] Disable Chrome version Spoofing due to various site compatibility issues",
+        "detectedAt": "2026-12-21T23:01:02.942Z",
+        "url": "https://update.vivaldi.com/update/1.0/relnotes/8.3.4191.64.html"
+      },
+      {
         "version": "8.3.4191.59",
         "releaseDate": "2026-12-16T12:00:00.000Z",
         "releaseNotes": "- [Chromium] Update to 156.0.8078.151 ESR (includes security fixes from 159.0.8154.107/108)\n- [Mail] Problems with incorrectly selected mail with multiple windows VB-133065\n- [UA] Set Chrome spoof version to 159.0.8154.108",
@@ -43640,6 +43710,13 @@
       }
     ],
     "windows:winget:TheBrowserCompany.Arc": [
+      {
+        "version": "1.137.0.971",
+        "releaseDate": "2026-12-17T12:00:00.000Z",
+        "releaseNotes": "Hey there, and thank you for spending your time online with Arc! With this version, Arc now runs on Chromium 159.0.8154.108, which seals up a large number of security gaps, many of them high priority, so your browser stays a safer place to be. This is the only change in this release, so we'd encourage you to install it right away. And one last reminder: Arc shuts down on December 22, 2026, which is less than a week away. If you still need to bring your spaces, tabs, and settings to Dia, today is the perfect day to do it. Thanks for everything, Arc fam!",
+        "detectedAt": "2026-12-21T23:01:02.942Z",
+        "url": "https://arc.net/windows/release-notes"
+      },
       {
         "version": "1.136.0.599",
         "releaseDate": "2026-12-10T12:00:00.000Z",
