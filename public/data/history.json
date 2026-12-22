@@ -3802,6 +3802,12 @@
     ],
     "mac:homebrew:google-gemini": [
       {
+        "version": "1.159.5.1849",
+        "releaseDate": "2026-12-22T04:33:45.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-22T15:52:46.205Z"
+      },
+      {
         "version": "1.159.4.1815",
         "releaseDate": "2026-12-18T23:22:16.000Z",
         "releaseNotes": null,
@@ -4831,6 +4837,12 @@
     ],
     "google:ai.perplexity.app.android": [
       {
+        "version": "2.109.0",
+        "releaseDate": "2026-12-21T17:53:31.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-22T15:52:46.205Z"
+      },
+      {
         "version": "2.108.0",
         "releaseDate": "2026-12-11T10:48:37.000Z",
         "releaseNotes": null,
@@ -5613,6 +5625,12 @@
       }
     ],
     "apple:333903271": [
+      {
+        "version": "12.54.1",
+        "releaseDate": "2026-12-22T05:36:22.000Z",
+        "releaseNotes": "We made improvements and squashed bugs so X is even better for you.",
+        "detectedAt": "2026-12-22T15:52:46.205Z"
+      },
       {
         "version": "12.53",
         "releaseDate": "2026-12-17T13:46:30.000Z",
@@ -11854,6 +11872,12 @@
       }
     ],
     "apple:454638411": [
+      {
+        "version": "592.0.0",
+        "releaseDate": "2026-12-22T13:11:48.000Z",
+        "releaseNotes": "We update our app regularly to make it even better for you to easily connect to the people that matter. Update to the latest version to get all the new features and improvements. \n\nThis release includes:\n- Fixes for crashes within messaging experiences \n- Performance improvements to remove latency in some of our core experiences\n- iOS 26 support \n\nHave a question? Tap Help in the Messenger app or visit \n[facebook.com/help/messenger-app]",
+        "detectedAt": "2026-12-22T15:52:46.205Z"
+      },
       {
         "version": "591.0.0",
         "releaseDate": "2026-12-17T11:07:42.000Z",
@@ -25150,6 +25174,13 @@
     ],
     "windows:winget:Microsoft.Teams": [
       {
+        "version": "26334.1708.5530.6563",
+        "releaseDate": "2026-12-18T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-22T15:52:46.205Z",
+        "url": null
+      },
+      {
         "version": "26334.1703.5459.7547",
         "releaseDate": "2026-12-04T12:00:00.000Z",
         "releaseNotes": null,
@@ -26096,6 +26127,13 @@
       }
     ],
     "windows:winget:Zoom.Zoom": [
+      {
+        "version": "7.3.55563",
+        "releaseDate": "2026-12-22T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-22T15:52:46.205Z",
+        "url": null
+      },
       {
         "version": "7.2.51704",
         "releaseDate": "2026-10-31T12:00:00.000Z",
@@ -37505,6 +37543,13 @@
     ],
     "windows:winget:DuckDuckGo.DesktopBrowser": [
       {
+        "version": "0.185.2.0",
+        "releaseDate": "2026-12-17T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-22T15:52:46.205Z",
+        "url": null
+      },
+      {
         "version": "0.184.3.0",
         "releaseDate": "2026-12-11T12:00:00.000Z",
         "releaseNotes": null,
@@ -38688,6 +38733,13 @@
     ],
     "windows:winget:Opera.Opera": [
       {
+        "version": "142.0.6098.63",
+        "releaseDate": "2026-12-22T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-22T15:52:46.205Z",
+        "url": null
+      },
+      {
         "version": "142.0.6098.45",
         "releaseDate": "2026-12-16T12:00:00.000Z",
         "releaseNotes": null,
@@ -38766,21 +38818,21 @@
       },
       {
         "version": "139.0.6053.15",
-        "releaseDate": "2026-10-27T12:00:00.000Z",
+        "releaseDate": "2026-10-29T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T09:30:01.927Z",
         "url": null
       },
       {
         "version": "138.0.6044.24",
-        "releaseDate": "2026-10-27T12:00:00.000Z",
+        "releaseDate": "2026-10-29T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T09:30:01.927Z",
         "url": null
       },
       {
         "version": "137.0.6036.63",
-        "releaseDate": "2026-10-27T12:00:00.000Z",
+        "releaseDate": "2026-10-29T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T09:30:01.927Z",
         "url": null
@@ -39165,6 +39217,12 @@
       }
     ],
     "mac:homebrew:opera": [
+      {
+        "version": "142.0.6098.63",
+        "releaseDate": "2026-12-22T12:00:48.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-22T15:52:46.205Z"
+      },
       {
         "version": "142.0.6098.45",
         "releaseDate": "2026-12-16T11:10:07.000Z",
@@ -39959,6 +40017,13 @@
     ],
     "windows:winget:Opera.OperaGX": [
       {
+        "version": "142.0.6098.68",
+        "releaseDate": "2026-12-22T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-22T15:52:46.205Z",
+        "url": null
+      },
+      {
         "version": "142.0.6098.52",
         "releaseDate": "2026-12-17T12:00:00.000Z",
         "releaseNotes": null,
@@ -40702,6 +40767,12 @@
       }
     ],
     "mac:homebrew:opera-gx": [
+      {
+        "version": "142.0.6098.68",
+        "releaseDate": "2026-12-22T14:46:38.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-22T15:52:46.205Z"
+      },
       {
         "version": "142.0.6098.52",
         "releaseDate": "2026-12-17T11:52:05.000Z",
@@ -49376,6 +49447,12 @@
     ],
     "apple:323229106": [
       {
+        "version": "5.30.5.0",
+        "releaseDate": "2026-12-22T13:38:33.000Z",
+        "releaseNotes": "This version includes several bug fixes and performance improvements.\n\nPlease note the newest version of the Waze app includes all the changes made in previous versions. Updating your Waze app to the newest Waze version means that all the changes made in previous versions will be downloaded to your device.",
+        "detectedAt": "2026-12-22T15:52:46.205Z"
+      },
+      {
         "version": "5.30.0.0",
         "releaseDate": "2026-12-16T10:12:44.000Z",
         "releaseNotes": "This version includes several bug fixes and performance improvements.\n\nPlease note the newest version of the Waze app includes all the changes made in previous versions. Updating your Waze app to the newest Waze version means that all the changes made in previous versions will be downloaded to your device.",
@@ -49455,6 +49532,12 @@
       }
     ],
     "google:com.waze": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-22T06:04:52.000Z",
+        "releaseNotes": "This version includes several bug fixes and performance improvements.\n\nPlease note the newest version of the Waze app includes all the changes made in previous versions. Updating your Waze app to the newest Waze version means that all the changes made in previous versions will be downloaded to your device.",
+        "detectedAt": "2026-12-22T15:52:46.205Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-15T11:17:30.000Z",
