@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-21T23:01:02.942Z",
+  "trainedAt": "2026-12-22T06:43:44.655Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -9,8 +9,8 @@
   },
   "masses": [
     0.632,
-    0.552,
-    0.566,
+    0.55,
+    0.565,
     0.612
   ],
   "listings": {
@@ -442,7 +442,7 @@
     },
     "apple:529379082": {
       "params": {
-        "halfLife": 4,
+        "halfLife": 8,
         "bandwidth": 0.45,
         "weekday": 1
       },
@@ -650,9 +650,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
-        "hits": 7,
-        "medianErrorDays": 0.54
+        "forecasts": 8,
+        "hits": 8,
+        "medianErrorDays": 0.36
       }
     },
     "apple:874139669": {
@@ -959,9 +959,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 8,
-        "hits": 6,
-        "medianErrorDays": 2.48
+        "forecasts": 9,
+        "hits": 7,
+        "medianErrorDays": 2.97
       }
     },
     "google:com.facebook.katana": {
@@ -1558,9 +1558,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 2,
-        "hits": 1,
-        "medianErrorDays": 10.4
+        "forecasts": 3,
+        "hits": 2,
+        "medianErrorDays": 8.15
       }
     },
     "mac:homebrew:chatgpt": {
@@ -1795,9 +1795,9 @@
     },
     "mac:homebrew:proton-mail": {
       "live": {
-        "forecasts": 2,
+        "forecasts": 3,
         "hits": 2,
-        "medianErrorDays": 26.04
+        "medianErrorDays": 22.91
       }
     },
     "mac:homebrew:qgroundcontrol": {
@@ -2318,15 +2318,10 @@
       }
     },
     "windows:winget:Microsoft.Copilot": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
       "live": {
-        "forecasts": 8,
-        "hits": 2,
-        "medianErrorDays": 2.25
+        "forecasts": 9,
+        "hits": 3,
+        "medianErrorDays": 2.37
       }
     },
     "windows:winget:Microsoft.Edge": {
@@ -2549,13 +2544,13 @@
     }
   },
   "replay": {
-    "tests": 3934,
-    "hits": 2641,
+    "tests": 3938,
+    "hits": 2642,
     "medianErrorDays": 1.97
   },
   "live": {
-    "forecasts": 1553,
-    "hits": 1028,
+    "forecasts": 1558,
+    "hits": 1032,
     "medianErrorDays": 1.24
   }
 }
