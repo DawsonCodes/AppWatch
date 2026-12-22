@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-22T15:52:46.205Z",
+  "trainedAt": "2026-12-22T21:28:13.579Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -8,10 +8,10 @@
     "weekday": 1
   },
   "masses": [
-    0.632,
-    0.552,
-    0.565,
-    0.612
+    0.633,
+    0.553,
+    0.566,
+    0.613
   ],
   "listings": {
     "apple:1050023752": {
@@ -130,11 +130,6 @@
       }
     },
     "apple:1668000334": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
       "live": {
         "forecasts": 8,
         "hits": 5,
@@ -808,14 +803,14 @@
     },
     "google:com.amazon.avod.thirdpartyclient": {
       "params": {
-        "halfLife": 16,
+        "halfLife": 32,
         "bandwidth": 0.6,
         "weekday": 1
       },
       "live": {
-        "forecasts": 19,
+        "forecasts": 20,
         "hits": 13,
-        "medianErrorDays": 1.51
+        "medianErrorDays": 1.74
       }
     },
     "google:com.android.chrome": {
@@ -1444,15 +1439,10 @@
       }
     },
     "google:org.mozilla.firefox": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
       "live": {
-        "forecasts": 6,
-        "hits": 4,
-        "medianErrorDays": 6.41
+        "forecasts": 7,
+        "hits": 5,
+        "medianErrorDays": 6.2
       }
     },
     "google:org.telegram.messenger": {
@@ -1541,9 +1531,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 9,
+        "forecasts": 10,
         "hits": 4,
-        "medianErrorDays": 0.95
+        "medianErrorDays": 1.11
       }
     },
     "mac:homebrew:canva": {
@@ -1579,7 +1569,7 @@
       "live": {
         "forecasts": 20,
         "hits": 13,
-        "medianErrorDays": 0.56
+        "medianErrorDays": 0.53
       }
     },
     "mac:homebrew:discord": {
@@ -1946,6 +1936,11 @@
         "halfLife": 8,
         "bandwidth": 0.45,
         "weekday": 1
+      },
+      "live": {
+        "forecasts": 1,
+        "hits": 0,
+        "medianErrorDays": 33.24
       }
     },
     "mac:minecraft-java": {
@@ -2149,14 +2144,14 @@
     },
     "windows:winget:Anthropic.Claude": {
       "params": {
-        "halfLife": 4,
+        "halfLife": 8,
         "bandwidth": 0.45,
         "weekday": 1
       },
       "live": {
-        "forecasts": 9,
+        "forecasts": 10,
         "hits": 2,
-        "medianErrorDays": 5.49
+        "medianErrorDays": 5.29
       }
     },
     "windows:winget:Bitwarden.Bitwarden": {
@@ -2190,9 +2185,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
+        "forecasts": 8,
         "hits": 5,
-        "medianErrorDays": 1.76
+        "medianErrorDays": 1.67
       }
     },
     "windows:winget:Canva.Canva": {
@@ -2464,10 +2459,15 @@
       }
     },
     "windows:winget:Telegram.TelegramDesktop": {
+      "params": {
+        "halfLife": 16,
+        "bandwidth": 0.3,
+        "weekday": 1
+      },
       "live": {
-        "forecasts": 11,
-        "hits": 9,
-        "medianErrorDays": 2.05
+        "forecasts": 12,
+        "hits": 10,
+        "medianErrorDays": 1.8
       }
     },
     "windows:winget:TheBrowserCompany.Arc": {
@@ -2551,13 +2551,13 @@
     }
   },
   "replay": {
-    "tests": 3943,
-    "hits": 2643,
-    "medianErrorDays": 1.97
+    "tests": 3946,
+    "hits": 2648,
+    "medianErrorDays": 1.96
   },
   "live": {
-    "forecasts": 1571,
-    "hits": 1040,
-    "medianErrorDays": 1.24
+    "forecasts": 1578,
+    "hits": 1042,
+    "medianErrorDays": 1.25
   }
 }

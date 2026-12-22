@@ -405,6 +405,12 @@
     ],
     "mac:homebrew:chatgpt": [
       {
+        "version": "26.1218.42203",
+        "releaseDate": "2026-12-22T20:17:33.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-22T21:28:13.579Z"
+      },
+      {
         "version": "26.1215.61830",
         "releaseDate": "2026-12-22T00:12:17.000Z",
         "releaseNotes": null,
@@ -1803,6 +1809,13 @@
     ],
     "windows:winget:Anthropic.Claude": [
       {
+        "version": "19.39161.7",
+        "releaseDate": "2026-12-21T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-22T21:28:13.579Z",
+        "url": null
+      },
+      {
         "version": "19.39161.4",
         "releaseDate": "2026-12-18T12:00:00.000Z",
         "releaseNotes": null,
@@ -2686,6 +2699,12 @@
       }
     ],
     "mac:homebrew:claude": [
+      {
+        "version": "19.56994.1",
+        "releaseDate": "2026-12-22T20:17:39.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-22T21:28:13.579Z"
+      },
       {
         "version": "19.39161.7",
         "releaseDate": "2026-12-21T21:56:44.000Z",
@@ -10215,6 +10234,13 @@
     ],
     "windows:winget:Telegram.TelegramDesktop": [
       {
+        "version": "7.5.4",
+        "releaseDate": "2026-12-22T12:00:00.000Z",
+        "releaseNotes": "- Select several chats in the list to archive, mute or delete together.\n- Export chat history of a whole forum or a topic from its menu.\n- Pause animated profile pictures in chats in Power Usage settings.\n- Ask for confirmation before making a public channel private.\n- Reconnect faster after sleep or a network change.\n- Fix missing messages that arrive while the chats list is loading.\n- Many crash fixes and other bug fixes.",
+        "detectedAt": "2026-12-22T21:28:13.579Z",
+        "url": "https://github.com/telegramdesktop/tdesktop/releases/tag/v7.5.4"
+      },
+      {
         "version": "7.5.3",
         "releaseDate": "2026-12-15T12:00:00.000Z",
         "releaseNotes": "- Craft a gift bought on-chain straight from the craft list.\n- Record voice messages without a muted start and fades.\n- Many crash fixes and other bug fixes.",
@@ -12462,6 +12488,12 @@
       }
     ],
     "google:com.amazon.avod.thirdpartyclient": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-22T16:28:06.000Z",
+        "releaseNotes": "Enjoy Amazon Prime Video in over 200 countries and territories around the globe!\nDownload movies and TV shows using Wi-Fi or cellular networks.",
+        "detectedAt": "2026-12-22T21:28:13.579Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-16T00:35:15.000Z",
@@ -26417,6 +26449,12 @@
     ],
     "mac:homebrew:zoom": [
       {
+        "version": "7.3.0.93366",
+        "releaseDate": "2026-12-22T17:06:53.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-22T21:28:13.579Z"
+      },
+      {
         "version": "7.2.5.90525",
         "releaseDate": "2026-10-31T07:45:47.000Z",
         "releaseNotes": null,
@@ -33994,6 +34032,12 @@
     ],
     "google:org.mozilla.firefox": [
       {
+        "version": "162.0.2",
+        "releaseDate": "2026-12-18T19:07:52.000Z",
+        "releaseNotes": "- Fixed frequent crashes on some Android 12 devices, especially Xiaomi phones.\n- Fixed a brief flash when moving between pages on websites that use animated page transitions.",
+        "detectedAt": "2026-12-22T21:28:13.579Z"
+      },
+      {
         "version": "162.0.1",
         "releaseDate": "2026-12-14T22:07:45.000Z",
         "releaseNotes": "-Firefox now includes stronger protection against fingerprinting in Standard Enhanced Tracking Protection.\n-Fixed an issue where Firefox was not switching between light and dark theme to match the device if the setting changed while Firefox was still open.\n-Fixed long-pressing an image inside a link not showing the image's description.\n-Links can now be saved straight into a tab group without opening them first. Long-press any link, choose Open in tab group, and pick a group or create a new one.",
@@ -36374,6 +36418,13 @@
     ],
     "windows:winget:Brave.Brave": [
       {
+        "version": "159.1.101.68",
+        "releaseDate": "2026-12-22T12:00:00.000Z",
+        "releaseNotes": "- [Security] Reject JavaScript rules from element picker as reported on HackerOne by gdnight. (#63008). (#63008)\n- [Security] Fixed issue where Speedreader could display content from the wrong origin when a service worker redirected the page as reported on HackerOne by gravelbridge. (#62924)\n- Reverted the automatic closing of tabs on browser startup when \"Forget me when I close this site\" is enabled. (#63000)",
+        "detectedAt": "2026-12-22T21:28:13.579Z",
+        "url": "https://brave.com/latest"
+      },
+      {
         "version": "159.1.101.67",
         "releaseDate": "2026-12-18T12:00:00.000Z",
         "releaseNotes": "- Upgraded Chromium to 159.0.8154.113. (#62952) (Changelog for 159.0.8154.113)",
@@ -36599,6 +36650,12 @@
       }
     ],
     "mac:homebrew:brave-browser": [
+      {
+        "version": "1.101.68.0",
+        "releaseDate": "2026-12-22T20:18:04.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-22T21:28:13.579Z"
+      },
       {
         "version": "1.101.67.0",
         "releaseDate": "2026-12-18T20:19:42.000Z",
