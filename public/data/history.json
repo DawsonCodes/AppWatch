@@ -405,6 +405,12 @@
     ],
     "mac:homebrew:chatgpt": [
       {
+        "version": "26.1218.51550",
+        "releaseDate": "2026-12-23T04:48:52.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-23T11:28:32.831Z"
+      },
+      {
         "version": "26.1218.42203",
         "releaseDate": "2026-12-22T20:17:33.000Z",
         "releaseNotes": null,
@@ -3746,6 +3752,13 @@
     ],
     "windows:winget:Google.GeminiDesktop": [
       {
+        "version": "1.29.3",
+        "releaseDate": "2026-12-22T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-23T11:28:32.831Z",
+        "url": "https://gemini.google/release-notes/"
+      },
+      {
         "version": "1.29.2",
         "releaseDate": "2026-12-18T12:00:00.000Z",
         "releaseNotes": null,
@@ -3824,14 +3837,14 @@
       },
       {
         "version": "1.13.1",
-        "releaseDate": "2026-09-25T12:00:00.000Z",
+        "releaseDate": "2026-10-01T07:27:19.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
       },
       {
         "version": "1.10.4",
-        "releaseDate": "2026-09-25T12:00:00.000Z",
+        "releaseDate": "2026-09-30T22:06:43.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
@@ -41636,6 +41649,12 @@
     ],
     "google:com.vivaldi.browser": [
       {
+        "version": "8.3.4192.165",
+        "releaseDate": "2026-12-22T15:46:12.000Z",
+        "releaseNotes": "Vivaldi 8.3 marks the start of an era with a new Ad and Tracker Blocker that's more efficient than ever! Choose bettwen Off, Light, Strong or Aggressive, or create your own custom levels.\n\nOther news:\n- Copy sanitized link to remove tracking parameters\n- Open links directly in one of your stacks\n- Better media controls displaying all your tabs with audio, for easier switching\n- Open in app if you visit a site for which you have an app on your phone\n\nLove Vivaldi? Give us 5⭐ and tell others!",
+        "detectedAt": "2026-12-23T11:28:32.831Z"
+      },
+      {
         "version": "8.3.4192.139",
         "releaseDate": "2026-12-10T10:11:17.000Z",
         "releaseNotes": "Vivaldi 8.3 marks the start of an era with a new Ad and Tracker Blocker that's more efficient than ever! Choose bettwen Off, Light, Strong or Aggressive, or create your own custom levels.\n\nOther news:\n- Copy sanitized link to remove tracking parameters\n- Open links directly in one of your stacks\n- Better media controls displaying all your tabs with audio, for easier switching\n- Open in app if you visit a site for which you have an app on your phone\n\nLove Vivaldi? Give us 5⭐ and tell others!",
@@ -42851,6 +42870,13 @@
       }
     ],
     "windows:winget:TorProject.TorBrowser": [
+      {
+        "version": "16.0.4",
+        "releaseDate": "2026-12-08T12:00:00.000Z",
+        "releaseNotes": "This version includes important security updates to Firefox.\n\n- All Platforms\n  - Updated Tor to 0.4.9.18\n  - Updated NoScript to 13.6.40.1984\n  - Updated OpenSSL to 3.5.10\n  - Bug tor-browser#45542: Rebase stable onto 153.9.0esr\n  - Bug tor-browser#45549: Backport Security Fixes from Firefox 162\n  - Bug tor-browser#45550: Use URI_CAN_LOAD_IN_PRIVILEGEDABOUT_PROCESS in about:torconnect\n- Windows + macOS + Linux\n  - Updated Firefox to 153.9.0esr\n- Android\n  - Updated GeckoView to 153.9.0esr\n  - Updated Zstandard to 1.6.0\n- Build System\n  - All Platforms\n    - Bug tor-browser-build#41957: Remove Henry from authorized tag signers\n  - Linux\n    - Bug tor-browser-build#41951: We need autoconf 2.70 to build tor",
+        "detectedAt": "2026-12-23T11:28:32.831Z",
+        "url": "https://blog.torproject.org/new-release-tor-browser-1604"
+      },
       {
         "version": "16.0.3",
         "releaseDate": "2026-11-24T12:00:00.000Z",
@@ -45416,6 +45442,13 @@
         "releaseNotes": "Zen Stable Release\n\nSecurity\n- https://www.mozilla.org/en-US/security/advisories/mfsa2026-142/\n\nNew Features\n- Updated to Firefox 162.0.1\n- Introducing Integrations! Hover a pinned tab or an Essential to see what's new on it without switching tabs: upcoming events on Google Calendar, unread mail on Gmail, recent pages on Notion and recent files on Figma. You can also create a new event, message, page or file right from the preview.\n  Google Calendar Essentials can show the time until your next meeting, with a button to join it once it starts. Pull requests in a GitHub Live Folder show their status and checks when hovered.\n  Integrations use each tab's own session, so nothing is sent anywhere else. Each one can be turned on or off in Settings > Integrations.\n- Introducing site search! Type the name or address of a site like YouTube, GitHub, Reddit or Wikipedia in the address bar and press Tab to search it directly. It also works with your installed search engines and their keywords.\n- Split views can now be added to Essentials! Add them from the tab context menu or by dragging them into Essentials, and they show up as a single tile with the icons of each pane.\n- Added \"Pin to Folder\" actions to the command bar. Press Ctrl+L (Cmd+L on macOS), type \"pin\" and part of a folder's name to move the current tab straight into that folder, even in another space.\n- Added a \"Rename Tab\" keyboard shortcut. It has no key by default and can be set in Settings.\n\nFixes\n- Fixed a crash when renaming a tab. (#16537)\n- Fixed dragging Little Zen by its address bar opening the address for editing when released. (#17199)\n- Fixed the floating address bar leaving an empty box behind when resizing a new window. (#17212)\n- Fixed the \"Add New Container\" popup being unusable when the window is maximized. (#17229)\n- Fixed the compact mode sidebar staying open while a tooltip is shown. (#16525)\n- Fixed the split preview staying open on the wrong side after quickly dragging a tab out of the sidebar. (#17203)\n- Fixed the Bookmarks sidebar shifting off screen when entering a split view with the sidebar on the right. (#17261)\n- The Library now notices downloaded files that were moved or deleted outside of Zen. (#15913)\n- Fixed RSS 1.0 Live Folders, such as Nature and Slashdot, loading empty. (#13952)\n- Fixed spaces imported from Arc having their pinned tabs in reverse order and their folders at the end. (#17301)\n- Fixed closed windows sometimes staying in memory on macOS. (#17210)\n- Fixed Zen sometimes freezing for up to 30 seconds after starting on Windows, most often after an update.\n- Fixed the screen sharing prompt listing every open tab, making it hard to find a window or screen to share.\n- Fixed MitID chip security keys not being detected on Linux.\n- Fixed the macOS Now Playing widget not showing the playback position and duration after seeking in videos.\n- More bug fixes and improvements.\n\nChanges\n- The \"Move Tab\" context menu has been cleaned up. It now lists your spaces grouped by profile, and each space lets you move tabs to its pinned tabs, today's tabs or any of its folders. The separate \"Move to Folder\" menu has been merged into it.\n- The developer toolbar is no longer shown in Little Zen, which already shows the page address.",
         "detectedAt": "2026-12-18T18:54:31.744Z",
         "url": "https://zen-browser.app/release-notes/#1.27b"
+      },
+      {
+        "version": "1.26b",
+        "releaseDate": "2026-12-09T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-23T11:28:32.831Z",
+        "url": null
       },
       {
         "version": "1.25.1b",

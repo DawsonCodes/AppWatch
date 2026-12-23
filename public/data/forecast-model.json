@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-23T02:19:19.535Z",
+  "trainedAt": "2026-12-23T11:28:32.831Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -8,7 +8,7 @@
     "weekday": 1
   },
   "masses": [
-    0.633,
+    0.634,
     0.553,
     0.566,
     0.613
@@ -473,7 +473,7 @@
     },
     "apple:544007664": {
       "params": {
-        "halfLife": 16,
+        "halfLife": 8,
         "bandwidth": 0.3,
         "weekday": 1
       },
@@ -736,7 +736,7 @@
     },
     "apple:989804926": {
       "params": {
-        "halfLife": 32,
+        "halfLife": 16,
         "bandwidth": 0.3,
         "weekday": 1
       },
@@ -1107,7 +1107,7 @@
     },
     "google:com.microsoft.office.officehubrow": {
       "params": {
-        "halfLife": 32,
+        "halfLife": 16,
         "bandwidth": 0.3,
         "weekday": 1
       },
@@ -1360,15 +1360,10 @@
       }
     },
     "google:com.vivaldi.browser": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
       "live": {
-        "forecasts": 4,
+        "forecasts": 5,
         "hits": 1,
-        "medianErrorDays": 1.51
+        "medianErrorDays": 2.15
       }
     },
     "google:com.waze": {
@@ -2285,14 +2280,14 @@
     },
     "windows:winget:Google.GeminiDesktop": {
       "params": {
-        "halfLife": 32,
+        "halfLife": 4,
         "bandwidth": 0.45,
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
-        "hits": 2,
-        "medianErrorDays": 5.31
+        "forecasts": 8,
+        "hits": 3,
+        "medianErrorDays": 4.89
       }
     },
     "windows:winget:Google.GoogleDrive": {
@@ -2308,6 +2303,11 @@
       }
     },
     "windows:winget:Microsoft.Copilot": {
+      "params": {
+        "halfLife": 8,
+        "bandwidth": 0.45,
+        "weekday": 1
+      },
       "live": {
         "forecasts": 9,
         "hits": 3,
@@ -2489,9 +2489,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 2,
-        "hits": 2,
-        "medianErrorDays": 2.29
+        "forecasts": 3,
+        "hits": 3,
+        "medianErrorDays": 0.14
       }
     },
     "windows:winget:Unity.Unity.6000": {
@@ -2551,13 +2551,13 @@
     }
   },
   "replay": {
-    "tests": 3951,
-    "hits": 2651,
-    "medianErrorDays": 1.96
+    "tests": 3954,
+    "hits": 2658,
+    "medianErrorDays": 1.97
   },
   "live": {
-    "forecasts": 1583,
-    "hits": 1046,
+    "forecasts": 1586,
+    "hits": 1048,
     "medianErrorDays": 1.24
   }
 }
