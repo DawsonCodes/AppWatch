@@ -232,13 +232,24 @@ function storedVersionStillCurrent(
   return current <= recorded;
 }
 
+/**
+ * A store entry's "last changed" date only dates a release when the version
+ * changed with it; otherwise the date recorded for that version stands.
+ */
+function withRecordedDate(previous: AppRecord | undefined, snapshot: AppSnapshot): AppSnapshot {
+  if (!snapshot.releaseDateIsListingDate || !previous?.releaseDate) return snapshot;
+  if (previous.currentVersion !== snapshot.version) return snapshot;
+  return { ...snapshot, releaseDate: previous.releaseDate };
+}
+
 /** Merge a successful store fetch with the previous record (if any). */
 export function mergeSnapshot(
   previous: AppRecord | undefined,
   previousHistory: VersionHistoryEntry[],
-  snapshot: AppSnapshot,
+  fetched: AppSnapshot,
   now: string,
 ): MergeResult {
+  const snapshot = withRecordedDate(previous, fetched);
   const id = appId(snapshot.platform, snapshot.storeId);
 
   if (!previous) {

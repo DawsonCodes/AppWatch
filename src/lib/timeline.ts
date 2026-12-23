@@ -4,7 +4,7 @@
  * history — nothing is inferred or invented.
  */
 
-import type { HistoryFile } from '../shared/types.ts';
+import type { HistoryFile, Platform } from '../shared/types.ts';
 import { historyEntryKey } from '../shared/types.ts';
 import type { AppGroup, Listing } from './groups.ts';
 
@@ -12,6 +12,8 @@ export interface TimelineEvent {
   id: string;
   group: AppGroup;
   listing: Listing;
+  /** Other platforms the very same release came out on (one Steam post for Windows and Mac). */
+  alsoOn: Platform[];
   /** Null for listings that publish no version number. */
   version: string | null;
   /** The previously recorded version of the same listing, when known. */
@@ -31,6 +33,10 @@ export interface TimelineDay {
   events: TimelineEvent[];
 }
 
+function isDesktop(platform: Platform): boolean {
+  return platform === 'windows' || platform === 'mac';
+}
+
 function parse(iso: string | null): number | null {
   if (!iso) return null;
   const time = Date.parse(iso);
@@ -40,6 +46,8 @@ function parse(iso: string | null): number | null {
 export function buildTimeline(groups: readonly AppGroup[], history: HistoryFile): TimelineEvent[] {
   const events: TimelineEvent[] = [];
   for (const group of groups) {
+    // Desktop releases announced once for both Windows and Mac are one event.
+    const announced = new Map<string, TimelineEvent>();
     for (const listing of group.listings) {
       if (listing.source !== 'tracked') continue;
       const entries = history.entries[listing.id] ?? [];
@@ -47,10 +55,19 @@ export function buildTimeline(groups: readonly AppGroup[], history: HistoryFile)
         const time = parse(entry.releaseDate) ?? parse(entry.detectedAt);
         if (time === null) return;
         const older = entries[index + 1];
-        events.push({
+        const shared = isDesktop(listing.platform)
+          ? `${historyEntryKey(entry)}|${entry.releaseDate}`
+          : null;
+        const twin = shared && entry.releaseDate ? announced.get(shared) : undefined;
+        if (twin) {
+          if (!twin.alsoOn.includes(listing.platform)) twin.alsoOn.push(listing.platform);
+          return;
+        }
+        const event: TimelineEvent = {
           id: `${listing.id}|${historyEntryKey(entry) ?? entry.detectedAt}`,
           group,
           listing,
+          alsoOn: [],
           version: entry.version,
           previousVersion: older?.version ?? null,
           releaseDate: entry.releaseDate,
@@ -58,7 +75,9 @@ export function buildTimeline(groups: readonly AppGroup[], history: HistoryFile)
           releaseNotes: entry.releaseNotes,
           time,
           firstRecorded: index === entries.length - 1,
-        });
+        };
+        if (shared) announced.set(shared, event);
+        events.push(event);
       });
     }
   }

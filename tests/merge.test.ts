@@ -658,3 +658,36 @@ describe('release feeds (desktop listings)', () => {
     expect('url' in (result.history[0] ?? {})).toBe(false);
   });
 });
+
+describe('store entries dated by their last change (Microsoft Store)', () => {
+  const store: AppSnapshot = {
+    ...snapshot,
+    platform: 'windows',
+    storeId: 'msstore:9NKSQGP7F2NH',
+    version: '2.2648.101.0',
+    releaseDate: '2026-12-18T18:26:21.281Z',
+    releaseDateIsListingDate: true,
+  };
+
+  it('keeps the recorded date when only the store page changed', () => {
+    const first = mergeSnapshot(undefined, [], store, NOW);
+    const edited = mergeSnapshot(
+      first.record,
+      first.history,
+      { ...store, releaseDate: '2026-12-22T09:00:00.000Z' },
+      NOW,
+    );
+    expect(edited.outcome).toBe('unchanged');
+    expect(edited.record.releaseDate).toBe(store.releaseDate);
+    expect(edited.history).toEqual(first.history);
+  });
+
+  it('takes the new date along with a new version', () => {
+    const first = mergeSnapshot(undefined, [], store, NOW);
+    const next = { ...store, version: '2.2650.1.0', releaseDate: '2026-12-29T09:00:00.000Z' };
+    const updated = mergeSnapshot(first.record, first.history, next, NOW);
+    expect(updated.outcome).toBe('updated');
+    expect(updated.record.releaseDate).toBe(next.releaseDate);
+    expect(updated.history.map((entry) => entry.version)).toEqual(['2.2650.1.0', '2.2648.101.0']);
+  });
+});

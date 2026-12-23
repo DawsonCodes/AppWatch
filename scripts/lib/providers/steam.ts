@@ -160,7 +160,8 @@ export function steamToPlainText(contents: string): string {
     .replace(/\{STEAM_CLAN_IMAGE\}[^\s\]]*/g, '')
     .replace(/\[img[^\]]*\][\s\S]*?\[\/img\]/gi, '')
     .replace(/\[(previewyoutube|video)[^\]]*\][\s\S]*?\[\/\1\]/gi, '')
-    .replace(/\[\*\]\s*/g, '\n• ')
+    .replace(/\[\*\](?:\s|\[p\b[^\]]*\])*/gi, '\n• ')
+    .replace(/\[\/\*\]/g, '')
     .replace(/\[\/?(h[1-6]|p|list|olist|quote|table|tr)\b[^\]]*\]/gi, '\n')
     .replace(/\[\/?(td|th)\b[^\]]*\]/gi, ' ')
     .replace(/\[url=[^\]]*\]([\s\S]*?)\[\/url\]/gi, '$1')
@@ -227,6 +228,12 @@ export function steamReleases(
   return releases;
 }
 
+/** The Steam app itself: the news page Valve posts client updates on. */
+export const STEAM_CLIENT_FEED_ID = 'steam-client';
+const STEAM_CLIENT_APP = '593110';
+/** That page also carries sales and store news; client updates are always titled like this. */
+const STEAM_CLIENT_TITLE = /^steam client update\b/i;
+
 interface StoreDetails {
   name: string | null;
   developer: string | null;
@@ -234,6 +241,8 @@ interface StoreDetails {
   category: string | null;
   contentRating: string | null;
   website: string | null;
+  /** Whether the store sells a Mac version; null when it doesn't say. */
+  mac: boolean | null;
 }
 
 export function parseStoreDetails(payload: unknown, appId: string): StoreDetails | null {
@@ -249,6 +258,7 @@ export function parseStoreDetails(payload: unknown, appId: string): StoreDetails
   const genres = Array.isArray(data.genres) ? (data.genres as Record<string, unknown>[]) : [];
   const age = Number(data.required_age);
   const website = asNonEmptyString(data.website);
+  const platforms = data.platforms as Record<string, unknown> | undefined;
   return {
     name: asNonEmptyString(data.name),
     developer: first(data.developers) ?? first(data.publishers),
@@ -257,6 +267,7 @@ export function parseStoreDetails(payload: unknown, appId: string): StoreDetails
     category: asNonEmptyString(genres[0]?.description),
     contentRating: Number.isFinite(age) && age > 0 ? `${age}+` : null,
     website: website && /^https?:\/\//.test(website) ? website : null,
+    mac: typeof platforms?.mac === 'boolean' ? platforms.mac : null,
   };
 }
 
@@ -351,12 +362,16 @@ export function createSteamProvider(options: SteamProviderOptions = {}): Provide
     return null;
   }
 
-  return async (target: TrackTarget): Promise<AppSnapshot> => {
-    const source = desktopSourceFor(target.platform, target.storeId);
-    if (source?.kind !== 'steam') {
-      throw new ProviderError(`Not a Steam listing: "${target.storeId}"`);
-    }
-    const { appId } = source;
+  /** Everything Steam says about one app; its patch notes, art and store details. */
+  interface SteamApp {
+    releases: OfficialRelease[];
+    iconUrl: string | null;
+    details: StoreDetails | null;
+  }
+  // A game's Windows and Mac listings share one read per run.
+  const apps = new Map<string, Promise<SteamApp>>();
+
+  async function readReleases(appId: string, title?: RegExp): Promise<OfficialRelease[]> {
     // Events carry the developer's own "this is an update" marking; the news
     // API is the fallback when the events feed can't be read.
     let items: SteamNewsItem[] | null = null;
@@ -392,61 +407,125 @@ export function createSteamProvider(options: SteamProviderOptions = {}): Provide
         .map(toNewsItem)
         .filter((item): item is SteamNewsItem => item !== null);
     }
-    const releases = steamReleases(items);
-    const latest = releases[0];
-    if (!latest) throw new ProviderError(`No patch notes on Steam for app ${appId}`);
+    const releases = steamReleases(title ? items.filter((item) => title.test(item.title)) : items);
+    if (releases.length === 0) throw new ProviderError(`No patch notes on Steam for app ${appId}`);
+    return releases;
+  }
 
-    let iconUrl: string | null = null;
+  async function readIcon(appId: string, country: string): Promise<string | null> {
     try {
       const storeItems = await get(
         `${ITEMS_API}?${new URLSearchParams({
           input_json: JSON.stringify({
             ids: [{ appid: Number(appId) }],
-            context: { language: 'english', country_code: target.country.toUpperCase() },
+            context: { language: 'english', country_code: country.toUpperCase() },
             data_request: { include_assets: true },
           }),
         })}`,
         `steam:items:${appId}`,
       );
-      iconUrl = await firstImage(steamIconCandidates(storeItems, appId));
+      return await firstImage(steamIconCandidates(storeItems, appId));
     } catch (error) {
       log?.(`warning: Steam icon for ${appId} unavailable (${errorMessage(error)})`);
+      return null;
     }
+  }
 
-    let details: StoreDetails | null = null;
+  async function readDetails(appId: string, country: string): Promise<StoreDetails | null> {
     try {
-      details = parseStoreDetails(
+      return parseStoreDetails(
         await get(
-          `${STORE_API}?${new URLSearchParams({ appids: appId, cc: target.country, l: 'english' })}`,
+          `${STORE_API}?${new URLSearchParams({ appids: appId, cc: country, l: 'english' })}`,
           `steam:store:${appId}`,
         ),
         appId,
       );
     } catch (error) {
       log?.(`warning: Steam store details for ${appId} unavailable (${errorMessage(error)})`);
+      return null;
     }
+  }
 
-    return {
-      platform: 'windows',
-      storeId: target.storeId,
+  function readOnce(key: string, read: () => Promise<SteamApp>): Promise<SteamApp> {
+    let app = apps.get(key);
+    if (!app) {
+      app = read();
+      apps.set(key, app);
+      app.catch(() => apps.delete(key));
+    }
+    return app;
+  }
+
+  return async (target: TrackTarget): Promise<AppSnapshot> => {
+    const source = desktopSourceFor(target.platform, target.storeId);
+    if (source?.kind === 'feed' && source.feed.id === STEAM_CLIENT_FEED_ID) {
+      // Steam itself has no store page; its feed entry names it.
+      const { feed } = source;
+      const { releases } = await readOnce(STEAM_CLIENT_APP, async () => ({
+        releases: await readReleases(STEAM_CLIENT_APP, STEAM_CLIENT_TITLE),
+        iconUrl: null,
+        details: null,
+      }));
+      return snapshotOf(target, releases, {
+        name: feed.product,
+        developer: feed.developer,
+        storeUrl: feed.productUrl,
+        category: 'Games',
+        price: 'Free',
+        developerWebsite: feed.productUrl,
+      });
+    }
+    if (source?.kind !== 'steam') {
+      throw new ProviderError(`Not a Steam listing: "${target.storeId}"`);
+    }
+    const { appId } = source;
+    const { releases, iconUrl, details } = await readOnce(
+      `${appId}:${target.country}`,
+      async () => ({
+        releases: await readReleases(appId),
+        iconUrl: await readIcon(appId, target.country),
+        details: await readDetails(appId, target.country),
+      }),
+    );
+    if (target.platform === 'mac' && details?.mac === false) {
+      throw new ProviderError(`Steam lists no Mac version of ${details.name ?? appId}`);
+    }
+    return snapshotOf(target, releases, {
       name: details?.name ?? `Steam app ${appId}`,
       developer: details?.developer ?? null,
       iconUrl,
       storeUrl: source.storeUrl,
-      version: null,
-      releaseDate: latest.releaseDate,
-      releaseNotes: latest.releaseNotes,
       category: details?.category ?? 'Games',
-      bundleId: null,
       price: details?.price ?? null,
       contentRating: details?.contentRating ?? null,
-      requiresOs: null,
-      sizeBytes: null,
-      rating: null,
-      ratingCount: null,
       developerWebsite: details?.website ?? null,
-      releaseUrl: latest.url,
-      releases,
-    };
+    });
+  };
+}
+
+function snapshotOf(
+  target: TrackTarget,
+  releases: readonly OfficialRelease[],
+  app: Pick<AppSnapshot, 'name' | 'developer' | 'storeUrl' | 'category' | 'price'> &
+    Partial<AppSnapshot>,
+): AppSnapshot {
+  const latest = releases[0]!;
+  return {
+    iconUrl: null,
+    contentRating: null,
+    developerWebsite: null,
+    ...app,
+    platform: target.platform,
+    storeId: target.storeId,
+    version: null,
+    releaseDate: latest.releaseDate,
+    releaseNotes: latest.releaseNotes,
+    bundleId: null,
+    requiresOs: null,
+    sizeBytes: null,
+    rating: null,
+    ratingCount: null,
+    releaseUrl: latest.url,
+    releases,
   };
 }

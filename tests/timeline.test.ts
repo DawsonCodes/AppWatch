@@ -67,6 +67,46 @@ const history: HistoryFile = {
   },
 };
 
+describe('one release on two desktop platforms', () => {
+  const entry = (releaseDate: string, version: string | null = null) => ({
+    version,
+    releaseDate,
+    releaseNotes: 'Patch',
+    detectedAt: '2026-12-01T00:00:00.000Z',
+  });
+  const both: AppGroup = {
+    ...group,
+    listings: [
+      { ...listing('apple:1'), platform: 'windows', id: 'windows:steam:570' },
+      { ...listing('apple:2'), platform: 'mac', id: 'mac:steam:570' },
+    ],
+  };
+
+  it('is listed once, naming both', () => {
+    const at = '2026-11-20T10:00:00.000Z';
+    const events = buildTimeline([both], {
+      schemaVersion: 1,
+      entries: { 'windows:steam:570': [entry(at)], 'mac:steam:570': [entry(at)] },
+    });
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ listing: { platform: 'windows' }, alsoOn: ['mac'] });
+  });
+
+  it('stays separate when the version or the time differs', () => {
+    const events = buildTimeline([both], {
+      schemaVersion: 1,
+      entries: {
+        'windows:steam:570': [entry('2026-11-20T10:00:00.000Z', '1.0')],
+        'mac:steam:570': [
+          entry('2026-11-21T10:00:00.000Z', '1.0'),
+          entry('2026-11-20T10:00:00.000Z', '0.9'),
+        ],
+      },
+    });
+    expect(events).toHaveLength(3);
+  });
+});
+
 describe('buildTimeline', () => {
   const events = buildTimeline([group], history);
 

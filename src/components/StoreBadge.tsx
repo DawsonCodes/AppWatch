@@ -12,11 +12,20 @@ export function storeLabel(platform: Platform): string {
   return LABELS[platform];
 }
 
+interface ListingRef {
+  platform: Platform;
+  storeId: string;
+}
+
 /** The name for one listing: games read from Steam say "Steam", not "Windows". */
-export function listingLabel(listing: { platform: Platform; storeId: string }): string {
-  return listing.platform === 'windows' && listing.storeId.startsWith(STEAM_PREFIX)
-    ? 'Steam'
-    : LABELS[listing.platform];
+export function listingLabel(listing: ListingRef): string {
+  if (!listing.storeId.startsWith(STEAM_PREFIX)) return LABELS[listing.platform];
+  return listing.platform === 'mac' ? 'Steam (Mac)' : 'Steam';
+}
+
+/** Whether a listing's updates have titles instead of version numbers (Steam posts). */
+export function namesUpdates(listing: ListingRef): boolean {
+  return listing.storeId.startsWith(STEAM_PREFIX) || listing.storeId === 'steam-client';
 }
 
 /**
@@ -37,11 +46,6 @@ export function splitUpdateTitle(notes: string | null): {
 }
 
 /**
- * Platform identity: a colored dot plus the platform's name, so it is never
- * conveyed by color alone (App Store blue, Google Play green, Windows cyan,
- * Mac orange).
- */
-/**
  * An update title without the game's own name in front, for tight spaces:
  * "Counter-Strike 2 Update" on Counter-Strike 2's card reads "Update",
  * "Apex Legends: Latest Update 11/12" reads "Latest Update 11/12".
@@ -59,10 +63,19 @@ export function shortUpdateTitle(title: string, appName: string): string {
   }
   // The name must end at a word break ("Cyberpunk 2077's …" keeps its name).
   if (!/^[\s™®©:|–—-]/.test(title.slice(cut))) return title;
-  const rest = title.slice(cut).replace(/^[\s™®©:|–—-]+/, '');
+  const rest = title
+    .slice(cut)
+    .replace(/^[\s™®©:|–—-]+/, '')
+    // "Steam Client Update - December 22nd" on Steam's card: the date is the news.
+    .replace(/^client update\s*[–—-]\s*/i, '');
   return rest.length >= 3 ? rest.charAt(0).toUpperCase() + rest.slice(1) : title;
 }
 
+/**
+ * Platform identity: a colored dot plus the platform's name, so it is never
+ * conveyed by color alone (App Store blue, Google Play green, Windows cyan,
+ * Mac orange).
+ */
 export function StoreBadge({
   platform,
   compact = false,

@@ -1,9 +1,9 @@
 import type { StatusFile } from '../shared/types.ts';
-import { formatDateTime, relativeTime } from '../lib/format.ts';
+import { compactAgo, formatDateTime, relativeTime } from '../lib/format.ts';
 import type { ThemeId } from '../lib/theme.ts';
 import { THEMES } from '../lib/theme.ts';
 import { Dropdown } from './Dropdown.tsx';
-import { GitHubIcon, LogoIcon, PaletteIcon } from './Icons.tsx';
+import { GitHubIcon, LogoIcon, PaletteIcon, SnowflakeIcon } from './Icons.tsx';
 
 interface HeaderProps {
   status: StatusFile | null;
@@ -11,6 +11,9 @@ interface HeaderProps {
   onThemeChange: (theme: ThemeId, origin: HTMLElement | null) => void;
   shortVersions: boolean;
   onShortVersionsChange: (on: boolean) => void;
+  /** Whether it's snowing, or null outside snow season (no button then). */
+  snow: boolean | null;
+  onSnowChange: (on: boolean) => void;
 }
 
 /** An on/off row for the theme menu. */
@@ -67,8 +70,10 @@ function HealthChip({ status }: { status: StatusFile | null }) {
     <span class="health health--ok" title={`All ${status.totalApps} checks passing · ${exact}`}>
       <span class="health__dot" aria-hidden="true" />
       <span class="health__text">
-        <span class="health__long">Checked </span>
-        {when}
+        <span class="health__long">Checked {when}</span>
+        <span class="health__short">
+          {(compactAgo(status.lastRunAt) ?? when).replace(/ ago$/, '')}
+        </span>
       </span>
     </span>
   );
@@ -80,6 +85,8 @@ export function Header({
   onThemeChange,
   shortVersions,
   onShortVersionsChange,
+  snow,
+  onSnowChange,
 }: HeaderProps) {
   const current = THEMES.find((option) => option.id === theme);
   return (
@@ -96,6 +103,18 @@ export function Header({
         <HealthChip status={status} />
 
         <div class="site-header__actions">
+          {snow !== null ? (
+            <button
+              type="button"
+              class={`icon-button snow-toggle${snow ? ' is-on' : ''}`}
+              aria-pressed={snow}
+              aria-label="Snow"
+              title={snow ? 'Turn snow off' : 'Turn snow on'}
+              onClick={() => onSnowChange(!snow)}
+            >
+              <SnowflakeIcon size={17} />
+            </button>
+          ) : null}
           <Dropdown
             label="Theme"
             options={THEMES.map(({ id, label, description }) => ({

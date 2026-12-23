@@ -53,6 +53,15 @@ export function ArrowLeftIcon({ size, class: c }: IconProps) {
   );
 }
 
+export function SnowflakeIcon({ size, class: c }: IconProps) {
+  return (
+    <svg {...base(size, c)}>
+      <path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17" />
+      <path d="m9 3.5 3 3 3-3M9 20.5l3-3 3 3M2.6 11l4.1-1.1L5.6 5.8M21.4 13l-4.1 1.1 1.1 4.1M5.6 18.2l1.1-4.1L2.6 13M18.4 5.8l-1.1 4.1 4.1 1.1" />
+    </svg>
+  );
+}
+
 export function PaletteIcon({ size, class: c }: IconProps) {
   return (
     <svg {...base(size, c)}>

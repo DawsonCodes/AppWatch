@@ -2,8 +2,8 @@
  * AppWatch update checker CLI.
  *
  * Reads apps.config.json, queries the App Store and Google Play for each
- * tracked app (and winget, Homebrew, Steam or a release feed for Windows and
- * Mac software), and refreshes public/data/*.json when anything meaningful
+ * tracked app (and winget, the Microsoft Store, Homebrew, Steam or a release
+ * feed for Windows and Mac software), and refreshes public/data/*.json when anything meaningful
  * changed. Designed to run in GitHub Actions on a schedule, but works locally:
  *
  *   npm run check:updates
@@ -28,8 +28,11 @@ import { createGooglePlayProvider } from './lib/providers/googleplay.ts';
 import { createGitHubClient } from './lib/github.ts';
 import { createDesktopRouter } from './lib/providers/desktop.ts';
 import { createHomebrewProvider } from './lib/providers/homebrew.ts';
+import { createMicrosoftStoreProvider } from './lib/providers/msstore.ts';
 import { createMinecraftProvider } from './lib/providers/minecraft.ts';
+import { createQGroundControlProvider } from './lib/providers/qgroundcontrol.ts';
 import { createRespondusProvider } from './lib/providers/respondus.ts';
+import { createRobloxPlayerProvider } from './lib/providers/robloxPlayer.ts';
 import { createRobloxStudioProvider } from './lib/providers/robloxStudio.ts';
 import { createSteamProvider } from './lib/providers/steam.ts';
 import { createWingetProvider } from './lib/providers/winget.ts';
@@ -101,25 +104,36 @@ async function main(): Promise<void> {
   const configuredDelay = Number(process.env.APPWATCH_DELAY_MS ?? 1500);
   const playIntervalMs = Number.isFinite(configuredDelay) ? configuredDelay : 1500;
   const github = createGitHubClient({ token: process.env.GITHUB_TOKEN || undefined, log });
+  // One Steam reader for Windows, Mac and Steam itself, so each game is read once.
+  const steam = createSteamProvider({ log });
   // Release feeds by id (src/shared/feeds.ts).
   const feeds = {
     'respondus-lockdown-browser': createRespondusProvider({ log }),
+    'roblox-player': createRobloxPlayerProvider({ log }),
     'roblox-studio': createRobloxStudioProvider({ github }),
     'minecraft-java': createMinecraftProvider({ log }),
+    'steam-client': steam,
+    qgroundcontrol: createQGroundControlProvider({ github }),
   };
   const result = await runCheck({
     config,
     providers: {
       apple: createAppleProvider({ log }),
       google: createGooglePlayProvider({ log, minIntervalMs: playIntervalMs }),
-      // Desktop versions come from winget, Homebrew, Steam or a release feed
+      // Desktop versions come from winget, the Microsoft Store, Homebrew,
+      // Steam or a release feed
       // (src/shared/desktop.ts).
       windows: createDesktopRouter({
         winget: createWingetProvider({ github, log }),
-        steam: createSteamProvider({ log }),
+        msstore: createMicrosoftStoreProvider({ log }),
+        steam,
         feeds,
       }),
-      mac: createDesktopRouter({ homebrew: createHomebrewProvider({ github, log }), feeds }),
+      mac: createDesktopRouter({
+        homebrew: createHomebrewProvider({ github, log }),
+        steam,
+        feeds,
+      }),
     },
     dataDir: join(root, 'public', 'data'),
     log,

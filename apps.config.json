@@ -42,6 +42,7 @@
           "name": "Perplexity",
           "appStore": "https://apps.apple.com/us/app/perplexity-ask-anything/id1668000334",
           "googlePlay": "https://play.google.com/store/apps/details?id=ai.perplexity.app.android",
+          "windows": "msstore:9P9XG917PWCJ",
           "mac": "homebrew:perplexity"
         },
         {
@@ -120,6 +121,7 @@
           "name": "WhatsApp",
           "appStore": "https://apps.apple.com/us/app/whatsapp-messenger/id310633997",
           "googlePlay": "https://play.google.com/store/apps/details?id=com.whatsapp",
+          "windows": "msstore:9NKSQGP7F2NH",
           "mac": "homebrew:whatsapp"
         },
         {
@@ -208,7 +210,7 @@
           "name": "Roblox",
           "appStore": "https://apps.apple.com/us/app/roblox/id431946152",
           "googlePlay": "https://play.google.com/store/apps/details?id=com.roblox.client",
-          "windows": "winget:Roblox.Roblox",
+          "windows": "roblox-player",
           "mac": "homebrew:roblox"
         },
         {
@@ -221,7 +223,9 @@
         {
           "name": "Steam",
           "appStore": "https://apps.apple.com/us/app/steam-mobile/id495369748",
-          "googlePlay": "https://play.google.com/store/apps/details?id=com.valvesoftware.android.steam.community"
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.valvesoftware.android.steam.community",
+          "windows": "steam-client",
+          "mac": "steam-client"
         },
         {
           "name": "Epic Games Launcher",
@@ -247,7 +251,8 @@
         },
         {
           "name": "Dota 2",
-          "windows": "steam:570"
+          "windows": "steam:570",
+          "mac": "steam:570"
         },
         {
           "name": "ARK: Survival Ascended",
@@ -255,7 +260,8 @@
         },
         {
           "name": "Rust",
-          "windows": "steam:252490"
+          "windows": "steam:252490",
+          "mac": "steam:252490"
         },
         {
           "name": "Apex Legends",
@@ -275,11 +281,13 @@
         },
         {
           "name": "Baldur's Gate 3",
-          "windows": "steam:1086940"
+          "windows": "steam:1086940",
+          "mac": "steam:1086940"
         },
         {
           "name": "Cyberpunk 2077",
-          "windows": "steam:1091500"
+          "windows": "steam:1091500",
+          "mac": "steam:1091500"
         },
         {
           "name": "Palworld",
@@ -287,6 +295,8 @@
         },
         {
           "name": "Warframe",
+          "appStore": "https://apps.apple.com/us/app/warframe/id1520001008",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.digitalextremes.warframemobile",
           "windows": "steam:230410"
         }
       ]
@@ -304,6 +314,7 @@
           "name": "Microsoft Outlook",
           "appStore": "https://apps.apple.com/us/app/microsoft-outlook/id951937596",
           "googlePlay": "https://play.google.com/store/apps/details?id=com.microsoft.office.outlook",
+          "windows": "msstore:9NRX63209R7B",
           "mac": "homebrew:microsoft-outlook"
         },
         {
@@ -432,8 +443,7 @@
         {
           "name": "Arc",
           "appStore": "https://apps.apple.com/us/app/arc-search-find-it-faster/id6472513080",
-          "windows": "winget:TheBrowserCompany.Arc",
-          "mac": "homebrew:arc"
+          "windows": "winget:TheBrowserCompany.Arc"
         },
         {
           "name": "Zen Browser",
@@ -505,7 +515,7 @@
     },
     {
       "id": "travel",
-      "label": "Travel & Outdoors",
+      "label": "Travel",
       "apps": [
         {
           "name": "Google Maps",
@@ -541,7 +551,7 @@
     },
     {
       "id": "school",
-      "label": "School & Learning",
+      "label": "School",
       "apps": [
         {
           "name": "LockDown Browser",
@@ -584,6 +594,7 @@
         },
         {
           "name": "Godot",
+          "googlePlay": "https://play.google.com/store/apps/details?id=org.godotengine.editor.v4",
           "windows": "winget:GodotEngine.GodotEngine",
           "mac": "homebrew:godot",
           "icon": "github:godotengine/6318500"
@@ -615,7 +626,8 @@
         },
         {
           "name": "DroneDeploy",
-          "appStore": "https://apps.apple.com/us/app/dronedeploy-flight-app/id971358101"
+          "appStore": "https://apps.apple.com/us/app/dronedeploy-flight-app/id971358101",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.dronedeploy.beta"
         },
         {
           "name": "FreeFlight 7",
@@ -628,10 +640,12 @@
         },
         {
           "name": "Aloft Air Control",
-          "appStore": "https://apps.apple.com/us/app/aloft-air-control/id1472965046"
+          "appStore": "https://apps.apple.com/us/app/aloft-air-control/id1472965046",
+          "googlePlay": "https://play.google.com/store/apps/details?id=ai.aloft.aircontrol"
         },
         {
           "name": "QGroundControl",
+          "windows": "qgroundcontrol",
           "mac": "homebrew:qgroundcontrol",
           "icon": "github:mavlink/961247"
         }

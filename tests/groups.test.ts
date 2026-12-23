@@ -74,7 +74,7 @@ const tracked: Listing[] = [
     currentVersion: null,
     lastCheckedAt: null,
   }),
-  // Tracked but not in the catalog (e.g. data from before a config edit).
+  // Tracked but not in the catalog (removed from the config, still in the data).
   listing('apple:999999', { name: 'Leftover' }),
 ];
 
@@ -97,9 +97,14 @@ describe('buildGroups', () => {
     expect(groups.some((g) => g.key === 'pending')).toBe(false);
   });
 
-  it('keeps uncatalogued tracked listings visible under Other', () => {
-    const leftover = groups.find((g) => g.name === 'Leftover')!;
-    expect(leftover.collection).toBe('other');
+  it('skips listings the catalog no longer mentions', () => {
+    expect(groups.some((g) => g.name === 'Leftover')).toBe(false);
+  });
+
+  it('shows every tracked listing under Other when there is no catalog', () => {
+    const all = buildGroups({ collections: [], apps: [] } as unknown as typeof catalog, tracked);
+    expect(all.map((g) => g.name)).toContain('Leftover');
+    expect(all.every((g) => g.collection === 'other')).toBe(true);
   });
 
   it('adds browser-local apps as their own group in "Your watches"', () => {
@@ -114,7 +119,6 @@ describe('buildGroups', () => {
     expect(visibleCollections(catalog, groups)).toEqual([
       { id: 'ai', label: 'AI', count: 2 },
       { id: 'social', label: 'Social', count: 1 },
-      { id: 'other', label: 'Other', count: 1 },
     ]);
   });
 });
@@ -187,18 +191,8 @@ describe('filterGroups', () => {
 
   it('sorts by newest release, name, or collection order', () => {
     expect(run({}).map((g) => g.name)[0]).toBe('Grok');
-    expect(run({ sort: 'name' }).map((g) => g.name)).toEqual([
-      'ChatGPT',
-      'Grok',
-      'Leftover',
-      'Snapchat',
-    ]);
-    expect(run({ sort: 'collection' }).map((g) => g.collection)).toEqual([
-      'ai',
-      'ai',
-      'social',
-      'other',
-    ]);
+    expect(run({ sort: 'name' }).map((g) => g.name)).toEqual(['ChatGPT', 'Grok', 'Snapchat']);
+    expect(run({ sort: 'collection' }).map((g) => g.collection)).toEqual(['ai', 'ai', 'social']);
   });
 });
 

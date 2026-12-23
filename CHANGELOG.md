@@ -7,7 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Snow in December: white dots drift behind the page in all three themes, from
+  December 1 to midnight on January 1 in the visitor's own time zone. A
+  snowflake button in the header turns it on and off, and only shows in season.
+- Windows listings for WhatsApp, Perplexity and Outlook (Microsoft Store),
+  Steam (Valve's client update posts) and QGroundControl (its GitHub releases).
+- Mac listings for Steam, Dota 2, Rust, Baldur's Gate 3 and Cyberpunk 2077.
+- Warframe on the App Store and Google Play, and Godot, DroneDeploy and Aloft
+  Air Control on Google Play.
+
+### Removed
+
+- Arc for Mac: Homebrew discontinued its package, so every check of it failed.
+  Arc on Windows and iPhone is still tracked.
+
 ### Fixed
+
+- Roblox for Windows was stuck on 0.747 from November, because winget stopped
+  following it. It now reads Roblox's own version endpoint and deploy log.
+- "Expected soon" ignored the category, platform, search and watchlist filters
+  of the Updates view.
+- An update released for Windows and Mac at once is one row in the Updates
+  timeline, and game updates there show their title instead of "Update".
+- The app page told visitors to get the installer from their school for
+  Minecraft and Roblox Studio; that text is only for LockDown Browser.
+- Bullets in some Steam patch notes were on a line of their own.
+- The "last checked" chip was cut off on phones.
+- An app or listing removed from the config stayed on the site under "Other"
+  until the next check. It now disappears right away.
+- Development tools with known vulnerabilities (including Vite) are updated.
+  None of them were part of the published site.
 
 - Games missed real updates and kept a few non-updates: titles alone can't
   tell (Rust's monthly updates are named, not titled "update", so its last
@@ -30,6 +61,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The "Travel & Outdoors" and "School & Learning" categories are now "Travel"
+  and "School", so the category chips fit on one row.
 - Game cards and pages name updates instead of showing "Windows —": the row
   reads "Steam · PRINTED AND POLISHED", the history is an "Update history"
   with each update's title, and the game's own name is trimmed from titles

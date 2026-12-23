@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { listingLabel, shortUpdateTitle, splitUpdateTitle } from '../src/components/StoreBadge.tsx';
+import {
+  listingLabel,
+  namesUpdates,
+  shortUpdateTitle,
+  splitUpdateTitle,
+} from '../src/components/StoreBadge.tsx';
 
 describe('listingLabel', () => {
   it('names Steam games "Steam" and everything else by platform', () => {
     expect(listingLabel({ platform: 'windows', storeId: 'steam:730' })).toBe('Steam');
     expect(listingLabel({ platform: 'windows', storeId: 'winget:Valve.Steam' })).toBe('Windows');
     expect(listingLabel({ platform: 'google', storeId: 'com.x' })).toBe('Google Play');
+    expect(listingLabel({ platform: 'mac', storeId: 'steam:570' })).toBe('Steam (Mac)');
+  });
+
+  it('knows which listings title their updates', () => {
+    expect(namesUpdates({ platform: 'mac', storeId: 'steam:570' })).toBe(true);
+    expect(namesUpdates({ platform: 'windows', storeId: 'steam-client' })).toBe(true);
+    expect(namesUpdates({ platform: 'windows', storeId: 'minecraft-java' })).toBe(false);
   });
 });
 

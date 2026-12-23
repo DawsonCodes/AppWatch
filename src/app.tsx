@@ -19,7 +19,8 @@ import { Header } from './components/Header.tsx';
 import { CheckIcon, GridIcon, PulseIcon } from './components/Icons.tsx';
 import { InsightsPanel } from './components/InsightsPanel.tsx';
 import { SearchBar } from './components/SearchBar.tsx';
-import { storeLabel } from './components/StoreBadge.tsx';
+import { Snow } from './components/Snow.tsx';
+import { listingLabel, storeLabel } from './components/StoreBadge.tsx';
 import { Tabs } from './components/Tabs.tsx';
 import { Toast } from './components/Toast.tsx';
 import type { ToastMessage } from './components/Toast.tsx';
@@ -59,6 +60,7 @@ import type { Route } from './lib/route.ts';
 import { appHref, parseRoute } from './lib/route.ts';
 import { applyTheme, currentTheme, persistTheme } from './lib/theme.ts';
 import type { ThemeId } from './lib/theme.ts';
+import { initialSnow, persistSnow, useSnowSeason } from './lib/season.ts';
 import { buildTimeline } from './lib/timeline.ts';
 import { createWatchlist } from './lib/watchlist.ts';
 import { parseStoreInput, storeUrlFor } from './shared/storeRefs.ts';
@@ -178,6 +180,13 @@ export function App() {
   const changeShortVersions = useCallback((on: boolean) => {
     writePref(SHORT_VERSIONS_PREF_KEY, on ? '1' : '0');
     setShortVersions(on);
+  }, []);
+
+  const snowSeason = useSnowSeason();
+  const [snow, setSnow] = useState(initialSnow);
+  const changeSnow = useCallback((on: boolean) => {
+    persistSnow(on);
+    setSnow(on);
   }, []);
 
   const searchRef = useRef<HTMLInputElement>(null);
@@ -385,21 +394,20 @@ export function App() {
     }
     return map;
   }, [historyLoad, trackedListings, rhythmNow]);
-  const groupRhythm = useMemo(() => {
-    const map = new Map<string, { listing: Listing; cadence: Cadence }>();
-    if (!cadences) return map;
-    for (const group of groups) {
+  /** The listing of an app expected to update soonest, among those given. */
+  const soonest = useCallback(
+    (group: AppGroup): { listing: Listing; cadence: Cadence } | null => {
       let best: { listing: Listing; cadence: Cadence } | null = null;
       for (const listing of group.listings) {
-        const cadence = cadences.get(listing.id);
-        if (!cadence) continue;
-        if (!best || nextSortTime(cadence) < nextSortTime(best.cadence))
+        const cadence = cadences?.get(listing.id);
+        if (cadence && (!best || nextSortTime(cadence) < nextSortTime(best.cadence))) {
           best = { listing, cadence };
+        }
       }
-      if (best) map.set(group.key, best);
-    }
-    return map;
-  }, [cadences, groups, rhythmNow]);
+      return best;
+    },
+    [cadences],
+  );
   // Per listing, so "Next update" with a platform filter sorts by that platform.
   const nextTimes = useMemo(
     () =>
@@ -412,38 +420,21 @@ export function App() {
   const nextHint = useCallback(
     (group: AppGroup): string | null => {
       if (!cadences) return null;
-      let best: { listing: Listing; cadence: Cadence } | null = null;
-      for (const listing of group.listings) {
-        const cadence = cadences.get(listing.id);
-        if (cadence && (!best || nextSortTime(cadence) < nextSortTime(best.cadence))) {
-          best = { listing, cadence };
-        }
-      }
+      const best = soonest(group);
       const when = best ? whenLabel(best.cadence, rhythmNow) : null;
       if (!best || !when) return 'No forecast yet';
-      return `Next: ${when.charAt(0).toLowerCase()}${when.slice(1)} · ${storeLabel(best.listing.platform)}`;
+      return `Next: ${when.charAt(0).toLowerCase()}${when.slice(1)} · ${listingLabel(best.listing)}`;
     },
-    [cadences, rhythmNow],
+    [cadences, soonest, rhythmNow],
   );
-  const expected = useMemo<ExpectedItem[]>(() => {
-    const items: ExpectedItem[] = [];
-    for (const group of groups) {
-      const rhythm = groupRhythm.get(group.key);
-      if (rhythm?.cadence.next && rhythm.cadence.state !== 'late') {
-        items.push({ group, listing: rhythm.listing, cadence: rhythm.cadence });
-      }
-    }
-    return items
-      .sort((a, b) => (a.cadence.next?.likely ?? 0) - (b.cadence.next?.likely ?? 0))
-      .slice(0, 8);
-  }, [groups, groupRhythm]);
   const dueSoon = useMemo(() => {
     if (!cadences) return null;
     const horizon = rhythmNow.getTime() + 3 * 86_400_000;
-    return [...groupRhythm.values()].filter(
-      ({ cadence }) => cadence.state !== 'late' && (cadence.next?.likely ?? Infinity) <= horizon,
-    ).length;
-  }, [cadences, groupRhythm, rhythmNow]);
+    return groups.filter((group) => {
+      const cadence = soonest(group)?.cadence;
+      return cadence && cadence.state !== 'late' && (cadence.next?.likely ?? Infinity) <= horizon;
+    }).length;
+  }, [cadences, groups, soonest, rhythmNow]);
 
   const filteredGroups = useMemo(
     () => filterGroups(groups, filters, watchedIds, collectionOrder, undefined, nextTimes),
@@ -454,16 +445,28 @@ export function App() {
     [groups],
   );
 
-  const timeline = useMemo(() => {
-    if (view !== 'updates' || historyLoad.phase !== 'ready') return [];
-    const scope = filterGroups(
-      groups,
-      { ...filters, recentOnly: false },
-      watchedIds,
-      collectionOrder,
-    );
-    return buildTimeline(scope, historyLoad.file);
-  }, [view, historyLoad, groups, filters, watchedIds, collectionOrder]);
+  // The Updates view: what's expected and what came out, for the same filters.
+  const updatesScope = useMemo(
+    () =>
+      view === 'updates'
+        ? filterGroups(groups, { ...filters, recentOnly: false }, watchedIds, collectionOrder)
+        : [],
+    [view, groups, filters, watchedIds, collectionOrder],
+  );
+  const expected = useMemo<ExpectedItem[]>(() => {
+    const items: ExpectedItem[] = [];
+    for (const group of updatesScope) {
+      const next = soonest(group);
+      if (next?.cadence.next && next.cadence.state !== 'late') items.push({ group, ...next });
+    }
+    return items
+      .sort((a, b) => (a.cadence.next?.likely ?? 0) - (b.cadence.next?.likely ?? 0))
+      .slice(0, 8);
+  }, [updatesScope, soonest]);
+  const timeline = useMemo(
+    () => (historyLoad.phase === 'ready' ? buildTimeline(updatesScope, historyLoad.file) : []),
+    [historyLoad, updatesScope],
+  );
 
   const found =
     route.page !== 'app'
@@ -717,6 +720,7 @@ export function App() {
 
   return (
     <ShortVersionsContext.Provider value={shortVersions}>
+      {snowSeason ? <Snow on={snow} theme={theme} /> : null}
       <div class="layout">
         <a
           class="skip-link"
@@ -734,6 +738,8 @@ export function App() {
           onThemeChange={changeTheme}
           shortVersions={shortVersions}
           onShortVersionsChange={changeShortVersions}
+          snow={snowSeason ? snow : null}
+          onSnowChange={changeSnow}
         />
 
         <main id="main" class="main" ref={mainRef} tabIndex={-1}>
