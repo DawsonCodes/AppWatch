@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-22T21:28:13.579Z",
+  "trainedAt": "2026-12-23T02:19:19.535Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -314,10 +314,15 @@
       }
     },
     "apple:389801252": {
+      "params": {
+        "halfLife": 8,
+        "bandwidth": 0.45,
+        "weekday": 1
+      },
       "live": {
-        "forecasts": 9,
-        "hits": 8,
-        "medianErrorDays": 0.78
+        "forecasts": 10,
+        "hits": 9,
+        "medianErrorDays": 0.74
       }
     },
     "apple:401626263": {
@@ -554,9 +559,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 18,
-        "hits": 10,
-        "medianErrorDays": 0.43
+        "forecasts": 19,
+        "hits": 11,
+        "medianErrorDays": 0.51
       }
     },
     "apple:6477489729": {
@@ -566,9 +571,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
-        "hits": 5,
-        "medianErrorDays": 0.96
+        "forecasts": 8,
+        "hits": 6,
+        "medianErrorDays": 0.83
       }
     },
     "apple:663592361": {
@@ -584,15 +589,10 @@
       }
     },
     "apple:6670324846": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
       "live": {
-        "forecasts": 14,
+        "forecasts": 15,
         "hits": 10,
-        "medianErrorDays": 0.72
+        "medianErrorDays": 0.91
       }
     },
     "apple:6737597349": {
@@ -1088,9 +1088,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 11,
-        "hits": 10,
-        "medianErrorDays": 0.66
+        "forecasts": 12,
+        "hits": 11,
+        "medianErrorDays": 0.52
       }
     },
     "google:com.microsoft.emmx": {
@@ -2551,13 +2551,13 @@
     }
   },
   "replay": {
-    "tests": 3946,
-    "hits": 2648,
+    "tests": 3951,
+    "hits": 2651,
     "medianErrorDays": 1.96
   },
   "live": {
-    "forecasts": 1578,
-    "hits": 1042,
-    "medianErrorDays": 1.25
+    "forecasts": 1583,
+    "hits": 1046,
+    "medianErrorDays": 1.24
   }
 }
