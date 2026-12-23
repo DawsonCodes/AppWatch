@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-23T11:28:32.831Z",
+  "trainedAt": "2026-12-23T18:59:18.897Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -129,11 +129,23 @@
         "medianErrorDays": 3.58
       }
     },
-    "apple:1668000334": {
+    "apple:1633234600": {
       "live": {
-        "forecasts": 8,
-        "hits": 5,
-        "medianErrorDays": 1.53
+        "forecasts": 1,
+        "hits": 1,
+        "medianErrorDays": 9.89
+      }
+    },
+    "apple:1668000334": {
+      "params": {
+        "halfLife": 32,
+        "bandwidth": 0.3,
+        "weekday": 1
+      },
+      "live": {
+        "forecasts": 9,
+        "hits": 6,
+        "medianErrorDays": 1.62
       }
     },
     "apple:282614216": {
@@ -375,14 +387,14 @@
     },
     "apple:429047995": {
       "params": {
-        "halfLife": 32,
+        "halfLife": 16,
         "bandwidth": 0.3,
         "weekday": 1
       },
       "live": {
-        "forecasts": 5,
+        "forecasts": 6,
         "hits": 2,
-        "medianErrorDays": 0.72
+        "medianErrorDays": 0.87
       }
     },
     "apple:431946152": {
@@ -473,7 +485,7 @@
     },
     "apple:544007664": {
       "params": {
-        "halfLife": 8,
+        "halfLife": 16,
         "bandwidth": 0.3,
         "weekday": 1
       },
@@ -559,9 +571,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 19,
-        "hits": 11,
-        "medianErrorDays": 0.51
+        "forecasts": 20,
+        "hits": 12,
+        "medianErrorDays": 0.52
       }
     },
     "apple:6477489729": {
@@ -602,9 +614,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 8,
-        "hits": 6,
-        "medianErrorDays": 2.13
+        "forecasts": 9,
+        "hits": 7,
+        "medianErrorDays": 3.11
       }
     },
     "apple:686449807": {
@@ -717,9 +729,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 9,
+        "forecasts": 10,
         "hits": 7,
-        "medianErrorDays": 4.05
+        "medianErrorDays": 2.81
       }
     },
     "apple:985746746": {
@@ -736,7 +748,7 @@
     },
     "apple:989804926": {
       "params": {
-        "halfLife": 16,
+        "halfLife": 32,
         "bandwidth": 0.3,
         "weekday": 1
       },
@@ -765,9 +777,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 14,
+        "forecasts": 15,
         "hits": 6,
-        "medianErrorDays": 1.41
+        "medianErrorDays": 1.35
       }
     },
     "google:ch.protonmail.android": {
@@ -2527,7 +2539,7 @@
     },
     "windows:winget:Zen-Team.Zen-Browser": {
       "params": {
-        "halfLife": 16,
+        "halfLife": 32,
         "bandwidth": 0.3,
         "weekday": 1
       },
@@ -2551,13 +2563,13 @@
     }
   },
   "replay": {
-    "tests": 3954,
-    "hits": 2658,
+    "tests": 3961,
+    "hits": 2660,
     "medianErrorDays": 1.97
   },
   "live": {
-    "forecasts": 1586,
-    "hits": 1048,
-    "medianErrorDays": 1.24
+    "forecasts": 1593,
+    "hits": 1052,
+    "medianErrorDays": 1.25
   }
 }

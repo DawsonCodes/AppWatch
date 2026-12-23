@@ -1325,6 +1325,12 @@
     ],
     "apple:6473753684": [
       {
+        "version": "1.261221.51",
+        "releaseDate": "2026-12-23T14:42:58.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-23T18:59:18.897Z"
+      },
+      {
         "version": "1.261221.19",
         "releaseDate": "2026-12-22T17:47:59.000Z",
         "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
@@ -4331,6 +4337,12 @@
     ],
     "google:ai.x.grok": [
       {
+        "version": "1.2.67-release.01",
+        "releaseDate": "2026-12-22T20:09:52.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-23T18:59:18.897Z"
+      },
+      {
         "version": "1.2.66-release.00",
         "releaseDate": "2026-12-17T19:14:30.000Z",
         "releaseNotes": null,
@@ -4795,6 +4807,12 @@
     ],
     "apple:1668000334": [
       {
+        "version": "26.50.1",
+        "releaseDate": "2026-12-23T17:04:32.000Z",
+        "releaseNotes": "Bug fixes and improvements.",
+        "detectedAt": "2026-12-23T18:59:18.897Z"
+      },
+      {
         "version": "26.50.0",
         "releaseDate": "2026-12-19T12:30:54.000Z",
         "releaseNotes": "Bug fixes and improvements.",
@@ -5095,6 +5113,12 @@
       }
     ],
     "apple:6737597349": [
+      {
+        "version": "2.11.1",
+        "releaseDate": "2026-12-23T09:30:37.000Z",
+        "releaseNotes": "- Fixed some known issues",
+        "detectedAt": "2026-12-23T18:59:18.897Z"
+      },
       {
         "version": "2.10.3",
         "releaseDate": "2026-12-21T05:52:11.000Z",
@@ -7097,6 +7121,12 @@
       }
     ],
     "apple:429047995": [
+      {
+        "version": "14.47.1",
+        "releaseDate": "2026-12-23T02:05:21.000Z",
+        "releaseNotes": "Every week, we polish up the Pinterest app. This update includes:\n- Bug fixes\n- Performance improvements\n\nTell us if you like this latest version at https://help.pinterest.com/contact",
+        "detectedAt": "2026-12-23T18:59:18.897Z"
+      },
       {
         "version": "14.47",
         "releaseDate": "2026-12-09T16:13:06.000Z",
@@ -26190,6 +26220,12 @@
     "google:us.zoom.videomeetings": [
       {
         "version": null,
+        "releaseDate": "2026-12-22T11:11:46.000Z",
+        "releaseNotes": "Bug fixes and improvements",
+        "detectedAt": "2026-12-23T18:59:18.897Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-11-17T03:55:13.000Z",
         "releaseNotes": "Bug fixes and improvements",
         "detectedAt": "2026-11-17T13:25:22.005Z"
@@ -41623,6 +41659,12 @@
     ],
     "apple:1633234600": [
       {
+        "version": "8.3.4193.31",
+        "releaseDate": "2026-12-23T08:34:02.000Z",
+        "releaseNotes": "Vivaldi 8.3 brings a massive performance boost and better ad blocking. You're gonna want to download this as soon as possible!\n \n- Faster pages, longer battery life: up to 12 times faster than before, with quicker page loading and snappier scrolling. Your battery life will notice the difference!\n- Redesigned Ad and Tracker Blocker: more efficient than ever, with three new levels of blocking that put you in control of how websites are displayed and how much content gets blocked. Choose between Light, Strong or Aggresive, or create custom levels. You can import your own lists too!\n- Copy sanitized link: remove tracking parameters from your links before you share them \n- New tab position: select where you want to open new tabs, whether that's after your active tabs, as last tab, after related tab or stacked with related tabs\n\nLoving Vivaldi? Give us 5 stars, and help us spread the word! Getting someone to make the switch is one of the best ways to fight for a better web.",
+        "detectedAt": "2026-12-23T18:59:18.897Z"
+      },
+      {
         "version": "8.3.4193.28",
         "releaseDate": "2026-12-11T08:27:29.000Z",
         "releaseNotes": "Vivaldi 8.3 brings a massive performance boost and better ad blocking. You're gonna want to download this as soon as possible!\n \n- Faster pages, longer battery life: up to 12 times faster than before, with quicker page loading and snappier scrolling. Your battery life will notice the difference!\n- Redesigned Ad and Tracker Blocker: more efficient than ever, with three new levels of blocking that put you in control of how websites are displayed and how much content gets blocked. Choose between Light, Strong or Aggresive, or create custom levels. You can import your own lists too!\n- Copy sanitized link: remove tracking parameters from your links before you share them \n- New tab position: select where you want to open new tabs, whether that's after your active tabs, as last tab, after related tab or stacked with related tabs\n\nLoving Vivaldi? Give us 5 stars, and help us spread the word! Getting someone to make the switch is one of the best ways to fight for a better web.",
@@ -47568,6 +47610,12 @@
       }
     ],
     "apple:979659905": [
+      {
+        "version": "7.12.15",
+        "releaseDate": "2026-12-23T12:56:25.000Z",
+        "releaseNotes": "Bug fixes and performance improvements\nConnect your Gmail from the app: set it up on your phone, then read, reply and send from your Gmail address while you move to encrypted email at your own pace.\nSearch inside your emails: find messages by what they say, not just subject or sender. Search runs on your phone, so Proton never reads your mail.",
+        "detectedAt": "2026-12-23T18:59:18.897Z"
+      },
       {
         "version": "7.12.14",
         "releaseDate": "2026-12-16T13:31:50.000Z",
