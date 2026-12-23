@@ -44,7 +44,7 @@
 
 ## What it does
 
-AppWatch tracks 102 apps and games out of the box — 247 listings across the
+AppWatch tracks 102 apps and games out of the box — 261 listings across the
 App Store, Google Play, Windows and Mac — checks every one of them **every two
 hours**, and records what changed. Apps are grouped into categories, shown as
 chips above the list: **AI** (ChatGPT, Gemini, Grok, Microsoft Copilot,
@@ -55,13 +55,13 @@ Apex Legends, PUBG, Marvel Rivals, Helldivers 2, Baldur's Gate 3,
 Cyberpunk 2077, Palworld and Warframe), **Work**, **Browsers & Security**
 (Chrome, Firefox, Edge, Brave, DuckDuckGo, Opera, Opera GX, Vivaldi, Tor
 Browser, Arc and Zen, plus Bitwarden and Proton Mail),
-**Shopping & Money**, **Travel & Outdoors**, **School & Learning** (including
+**Shopping & Money**, **Travel**, **School** (including
 LockDown Browser), **Game Dev** (Roblox Studio, Unity, Godot and Blender) and
 **Drones** (DJI Fly, DJI GO 4, Litchi, DroneDeploy, FreeFlight 7,
 UAV Forecast, Aloft Air Control and QGroundControl).
 
 Every app that has a Windows or Mac version AppWatch can track reliably has
-it tracked too — 51 Windows and 42 Mac listings, from Chrome, Firefox, Edge,
+it tracked too — 56 Windows and 46 Mac listings, from Chrome, Firefox, Edge,
 Brave, Opera, Vivaldi, Arc and Zen to Spotify, Discord, Slack, Zoom, Teams,
 Dropbox, Notion and the AI desktop apps.
 
@@ -174,6 +174,10 @@ desktop listing names where its versions come from:
   commit, so the folder's history doubles as a dated version record; the
   checker uses the manifests' release dates where present and the commit dates
   otherwise (never letting an older version be dated after a newer one).
+- **Windows: Microsoft Store**, for apps that only ship there (WhatsApp,
+  Perplexity and the new Outlook). The Store's public product catalog names
+  the current package, and its version is what the site shows. The Store keeps
+  no past versions, so history starts when tracking did.
 - **Mac: Homebrew**, the standard macOS package manager. Each cask follows the
   app's official download; Homebrew's JSON API gives the current version, and
   the cask's history in `Homebrew/homebrew-cask` shows when each version
@@ -201,13 +205,20 @@ desktop listing names where its versions come from:
   API is used instead and titles alone decide. Steam's store API adds the
   developer, price, genre, age rating and the game's cover art, used as its
   icon. On the site, games show the update's name where apps show a version
-  ("Steam · Patch 2.31").
+  ("Steam · Patch 2.31"). Games that Steam also lists for Mac (Dota 2, Rust,
+  Baldur's Gate 3, Cyberpunk 2077) have a Mac listing too.
 
 - **Release feeds** for software in none of these:
   - **LockDown Browser** — Respondus's own announcements (below).
   - **Minecraft: Java Edition** — Mojang's version list, the public file the
     official launcher reads (full releases only, each with its release time,
     back to the first release).
+  - **Steam for Windows and Mac** — the client update posts Valve publishes on
+    Steam's news page.
+  - **Roblox for Windows** — Roblox's own version endpoint, which its launcher
+    asks which build to run, and its deploy log, which dates each build.
+  - **QGroundControl for Windows** — the project's GitHub releases that carry a
+    Windows installer.
   - **Roblox Studio for Windows** — the Roblox Client Tracker on GitHub, a
     long-running public repository whose bot commits each new Windows Studio
     build within hours of deployment; each links to Roblox's release notes for
@@ -215,13 +226,11 @@ desktop listing names where its versions come from:
     Roblox's own Mac deployment endpoint.
 
 All of these are read-only and keyless; in GitHub Actions the run's own
-token raises the GitHub API limit. Apps whose desktop version is only in the
-Microsoft Store or Mac App Store (for example WhatsApp and Netflix on Windows)
-aren't tracked there, because those stores publish no version numbers
-AppWatch can read; nor are packages whose winget entry only carries an
-installer that never changes (Steam, Battle.net, Ubisoft Connect, the
-Rockstar launcher, Roblox Studio and Outlook on Windows), since stale data
-would mislead.
+token raises the GitHub API limit. Desktop versions that would mislead are left
+out: Windows apps that only wrap the website, so their version barely changes
+(Netflix, Instagram, TikTok and others), and packages whose winget entry only
+carries an installer that never changes (Battle.net, Ubisoft Connect and the
+Rockstar launcher).
 
 Things that were looked at and left out on purpose:
 
@@ -289,6 +298,16 @@ long build numbers and trailing zeros are dropped (`26.19.0+rc3-2026…` →
 invented, an update never reads "156 → 156", the full number shows on hover,
 and app pages always show the full version. Switch it off to see raw versions
 everywhere.
+
+### Snow in December
+
+From December 1 until midnight on January 1, in the visitor's own time zone,
+small white dots of snow drift behind the page in every theme (square pixels in
+MS Paint). A snowflake button in the header turns the snow on and off, and the
+choice is remembered in the browser. The button and the snow both disappear when
+the season ends, even on a page left open over New Year. Snow never catches
+clicks, pauses in hidden tabs, and starts switched off under
+`prefers-reduced-motion`.
 
 ### Motion
 
@@ -484,8 +503,9 @@ one or both; the IDs are extracted from the URLs automatically:
 - Desktop listings name their source instead of a store link:
   `"windows": "winget:Spotify.Spotify"` (a winget package identifier, as in
   the `microsoft/winget-pkgs` repository), `"mac": "homebrew:spotify"` (a
-  Homebrew cask token, or a `https://formulae.brew.sh/cask/…` link), or a
-  release feed id such as `"respondus-lockdown-browser"` (feeds are listed in
+  Homebrew cask token, or a `https://formulae.brew.sh/cask/…` link),
+  `msstore:9NKSQGP7F2NH` (a Microsoft Store product, Windows only),
+  `steam:570` (a Steam game, on Windows or Mac), or a release feed id such as `"respondus-lockdown-browser"` (feeds are listed in
   `src/shared/feeds.ts`). Check that the package is kept current before adding
   it.
 - The older flat format — a top-level `"apps"` array of store URLs or
@@ -510,7 +530,8 @@ The checker writes these files into `public/data/` (do not edit by hand):
   `ratingCount`, `developerWebsite`, and for desktop listings `releaseUrl`, the
   official release notes page or announcement). `platform` is `apple`,
   `google`, `windows` or `mac`; desktop listings use `winget:<id>`,
-  `homebrew:<cask>` or a release feed id as `storeId`. Fields a store doesn't provide are
+  `msstore:<id>`, `homebrew:<cask>`, `steam:<id>` or a release feed id as
+  `storeId`. Fields a store doesn't provide are
   `null`, never faked, and files generated before these fields existed remain
   valid — the extended fields are optional in the schema.
 - **`history.json`** — version history per app id, newest first; one entry per
@@ -636,7 +657,7 @@ Google Play pages are fetched one at a time at least 1.5 seconds apart
 ## Privacy
 
 AppWatch collects nothing. No analytics, no cookies, no fingerprinting, no ads.
-Your watchlist, local watches, theme choice and view preferences are kept in
+Your watchlist, local watches, theme and snow choices and view preferences are kept in
 your browser's localStorage and never leave your device. The site talks to its
 own origin (data JSON), loads app icons from the stores' CDNs, and contacts
 Apple's public search API only when you explicitly use the discovery search.

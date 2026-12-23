@@ -55,9 +55,11 @@ function byPlatform(a: Listing, b: Listing): number {
 
 /**
  * Build display groups. Catalog apps without any fetched listing yet (newly
- * added, or never resolved) get no card. Tracked listings the catalog does
- * not mention (e.g. data from before a config edit) become their own group
- * in "Other". Local listings each form a group in "Your watches".
+ * added, or never resolved) get no card, and neither do tracked listings the
+ * catalog doesn't mention: they were removed from the config or moved to
+ * another source, and the next check drops them. Without a catalog (the config
+ * couldn't be read) every tracked listing gets its own card in "Other". Local
+ * listings each form a group in "Your watches".
  */
 export function buildGroups(
   catalog: Catalog,
@@ -67,7 +69,6 @@ export function buildGroups(
   const trackedById = new Map(
     tracked.filter((listing) => !isUnresolved(listing)).map((listing) => [listing.id, listing]),
   );
-  const claimed = new Set<string>();
   const groups: AppGroup[] = [];
 
   for (const app of catalog.apps) {
@@ -75,7 +76,6 @@ export function buildGroups(
       .map((ref) => trackedById.get(appId(ref.platform, ref.storeId)))
       .filter((listing): listing is Listing => listing !== undefined)
       .sort(byPlatform);
-    listings.forEach((listing) => claimed.add(listing.id));
     if (listings.length === 0) continue;
     groups.push({
       key: app.key,
@@ -87,8 +87,7 @@ export function buildGroups(
     });
   }
 
-  for (const listing of trackedById.values()) {
-    if (claimed.has(listing.id)) continue;
+  for (const listing of catalog.apps.length === 0 ? trackedById.values() : []) {
     groups.push({
       key: slugify(listing.id),
       name: listing.name,

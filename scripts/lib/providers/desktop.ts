@@ -1,7 +1,7 @@
 /**
  * Routes each desktop listing to the provider for its source: winget for
  * "winget:" Windows listings, Homebrew for "homebrew:" Mac listings, Steam
- * for "steam:" games, and a release feed (e.g. Respondus) for feed ids. See
+ * for "steam:" games, the Microsoft Store for "msstore:", and a release feed (e.g. Respondus) for feed ids. See
  * src/shared/desktop.ts.
  */
 
@@ -14,6 +14,7 @@ export function createDesktopRouter(providers: {
   winget?: ProviderFetch;
   homebrew?: ProviderFetch;
   steam?: ProviderFetch;
+  msstore?: ProviderFetch;
   /** Release feeds by feed id. */
   feeds?: Readonly<Record<string, ProviderFetch>>;
 }): ProviderFetch {

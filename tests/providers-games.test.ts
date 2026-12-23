@@ -209,11 +209,12 @@ describe('Steam patch notes', () => {
       storeUrl: 'https://store.steampowered.com/app/730/',
     });
     expect(desktopSourceFor('windows', 'steam:abc')).toBeNull();
-    expect(desktopSourceFor('mac', 'steam:730')).toBeNull();
+    expect(desktopSourceFor('mac', 'steam:570')).toMatchObject({ kind: 'steam', appId: '570' });
     expect(
       parseDesktopRef('https://store.steampowered.com/app/1086940/Baldurs_Gate_3/', 'windows'),
     ).toEqual({ storeId: 'steam:1086940' });
-    expect(parseDesktopRef('steam:730', 'mac')).toHaveProperty('error');
+    expect(parseDesktopRef('steam:570', 'mac')).toEqual({ storeId: 'steam:570' });
+    expect(parseDesktopRef('steam:abc', 'mac')).toHaveProperty('error');
   });
 
   it('turns announcement markup into plain text', () => {
@@ -222,6 +223,15 @@ describe('Steam patch notes', () => {
     expect(text).toContain('• Fixed a bug on Dust II');
     expect(text).toContain('See the blog.');
     expect(text).not.toMatch(/\[|STEAM_CLAN_IMAGE|https:/);
+  });
+
+  it('keeps a bullet and its text on one line when the item is a paragraph', () => {
+    const text = steamToPlainText(
+      '[p][b]General[/b][/p][list][*][p]Fixed one thing.[/p][/*][*][p]Fixed another.[/p][/*][/list]',
+    );
+    expect(text).toContain('• Fixed one thing.');
+    expect(text).toContain('• Fixed another.');
+    expect(text).not.toMatch(/[[\]]/);
   });
 
   it('counts posts tagged as patch notes or titled like one, since tags are inconsistent', () => {
@@ -314,6 +324,7 @@ describe('Steam patch notes', () => {
       category: 'Action',
       contentRating: null,
       website: 'http://counter-strike.net/',
+      mac: null,
     });
     expect(parseStoreDetails({ '730': { success: false } }, '730')).toBeNull();
   });
@@ -368,6 +379,69 @@ describe('Steam patch notes', () => {
     });
     const snapshot = await steam(target('windows', 'steam:730'));
     expect(snapshot.developer).toBeNull();
+    expect(snapshot.releases).toHaveLength(2);
+  });
+
+  it('reads a game once for Windows and Mac, and only lists a Mac version that exists', async () => {
+    const fetchFn = jsonFetch({
+      'https://store.steampowered.com/events/ajaxgetpartnereventspageable/': EVENTS['252490'],
+      'https://store.steampowered.com/api/appdetails': {
+        '252490': {
+          success: true,
+          data: { name: 'Rust', platforms: { windows: true, mac: true } },
+        },
+      },
+    });
+    const calls = () => (fetchFn as unknown as { mock: { calls: unknown[][] } }).mock.calls.length;
+    const steam = createSteamProvider({ fetchFn, retries: 0 });
+    const windows = await steam(target('windows', 'steam:252490'));
+    const used = calls();
+    const mac = await steam(target('mac', 'steam:252490'));
+    expect(calls()).toBe(used);
+    expect(mac).toEqual({ ...windows, platform: 'mac' });
+
+    const windowsOnly = createSteamProvider({
+      fetchFn: jsonFetch({
+        'https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/': NEWS,
+        'https://store.steampowered.com/api/appdetails': {
+          '730': { success: true, data: { name: 'CS2', platforms: { windows: true, mac: false } } },
+        },
+      }),
+      retries: 0,
+    });
+    await expect(windowsOnly(target('mac', 'steam:730'))).rejects.toThrow(/no Mac version of CS2/);
+    await expect(windowsOnly(target('windows', 'steam:730'))).resolves.toBeTruthy();
+  });
+
+  it("reads Steam's own client updates, not the store news on the same page", async () => {
+    const post = (gid: string, title: string, date: string) => ({
+      ...NEWS.appnews.newsitems[0]!,
+      gid,
+      title,
+      date: day(date),
+    });
+    const fetchFn = jsonFetch({
+      'https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/': {
+        appnews: {
+          newsitems: [
+            post('3', 'Steam Client Update - December 22nd', '2026-12-22T20:59:55Z'),
+            post('2', 'Steam Community Market Updates', '2026-12-20T18:00:00Z'),
+            post('1', 'Steam Client Update - December 16th', '2026-12-16T20:00:00Z'),
+          ],
+        },
+      },
+    });
+    const router = createDesktopRouter({
+      feeds: { 'steam-client': createSteamProvider({ fetchFn, retries: 0 }) },
+    });
+    const snapshot = await router(target('mac', 'steam-client'));
+    expect(snapshot).toMatchObject({
+      platform: 'mac',
+      name: 'Steam',
+      developer: 'Valve',
+      version: null,
+      releaseDate: '2026-12-22T20:59:55.000Z',
+    });
     expect(snapshot.releases).toHaveLength(2);
   });
 

@@ -20,7 +20,7 @@ import {
 } from './Icons.tsx';
 import { ForecastCard } from './ForecastCard.tsx';
 import { Notes } from './Notes.tsx';
-import { listingLabel, splitUpdateTitle, storeLabel } from './StoreBadge.tsx';
+import { listingLabel, namesUpdates, splitUpdateTitle, storeLabel } from './StoreBadge.tsx';
 import { Tabs } from './Tabs.tsx';
 import { WatchButton } from './WatchButton.tsx';
 import { useDisplayVersion } from '../lib/versionDisplay.ts';
@@ -112,7 +112,7 @@ function Loading() {
 }
 
 function VersionHistory({ history, listing }: { history: HistoryState; listing: Listing }) {
-  const namedUpdates = listingLabel(listing) === 'Steam';
+  const namedUpdates = namesUpdates(listing);
   const [limit, setLimit] = useState(HISTORY_PAGE);
   if (history.phase === 'loading') return <Loading />;
   if (history.phase === 'error') {
@@ -201,8 +201,28 @@ function desktopNotice(source: DesktopSource): string {
       return 'From Homebrew, which follows the official download within hours. Homebrew has no release notes.';
     case 'steam':
       return 'From the patch notes the developer posts on Steam. Most games don’t publish version numbers, so updates are listed by date.';
+    case 'msstore':
+      return 'From the Microsoft Store. It doesn’t list past versions, so history starts when tracking did.';
     case 'feed':
-      return `From ${source.feed.sourceLabel}. AppWatch doesn’t host installers; get ${source.feed.product} from your school or the official page.`;
+      return source.feed.id === 'respondus-lockdown-browser'
+        ? `From ${source.feed.sourceLabel}. AppWatch doesn’t host installers; get ${source.feed.product} from your school or the official page.`
+        : `From ${source.feed.sourceLabel}.`;
+  }
+}
+
+/** A desktop listing's id at its source; feeds have none worth showing. */
+function desktopId(source: DesktopSource): { label: string; id: string } | null {
+  switch (source.kind) {
+    case 'winget':
+      return { label: 'winget ID', id: source.packageId };
+    case 'homebrew':
+      return { label: 'Homebrew cask', id: source.token };
+    case 'steam':
+      return { label: 'Steam app ID', id: source.appId };
+    case 'msstore':
+      return { label: 'Store ID', id: source.productId };
+    case 'feed':
+      return null;
   }
 }
 
@@ -237,16 +257,17 @@ export function AppPage({
   const desktop = isDesktopPlatform(listing.platform)
     ? desktopSourceFor(listing.platform, listing.storeId)
     : null;
+  const sourceId = desktop ? desktopId(desktop) : null;
   const developer = groupDeveloper(group);
   const releasedAgo = relativeTime(listing.releaseDate, now);
   const size = formatBytes(listing.sizeBytes);
   const ratingCount = formatCount(listing.ratingCount);
   const link = new URL(appHref(listing.id), location.href).toString();
   const displayVersion = useDisplayVersion();
-  const isGame = listingLabel(listing) === 'Steam';
+  const named = namesUpdates(listing);
   // Games name their updates; the name sits in the heading, the rest below.
   const latest =
-    !listing.currentVersion && isGame
+    !listing.currentVersion && named
       ? splitUpdateTitle(listing.releaseNotes)
       : { title: null, body: listing.releaseNotes };
 
@@ -277,9 +298,11 @@ export function AppPage({
           >
             {desktop?.kind === 'steam'
               ? 'Open in Steam'
-              : desktop
-                ? 'Official site'
-                : `Open in ${storeLabel(listing.platform)}`}
+              : desktop?.kind === 'msstore'
+                ? 'Open in Microsoft Store'
+                : desktop
+                  ? 'Official site'
+                  : `Open in ${storeLabel(listing.platform)}`}
             <ExternalIcon size={13} />
           </a>
           <WatchButton appName={group.name} watched={watched} onToggle={onToggleWatch} labelled />
@@ -429,11 +452,11 @@ export function AppPage({
             <section class="section" aria-labelledby="history-title">
               <div class="section__head">
                 <h2 class="section__title" id="history-title">
-                  {isGame ? 'Update history' : 'Version history'}
+                  {named ? 'Update history' : 'Version history'}
                 </h2>
                 {history.phase === 'ready' && history.entries.length > 0 ? (
                   <span class="section__meta">
-                    {history.entries.length} {isGame ? 'update' : 'version'}
+                    {history.entries.length} {named ? 'update' : 'version'}
                     {history.entries.length === 1 ? '' : 's'}
                   </span>
                 ) : null}
@@ -449,7 +472,7 @@ export function AppPage({
               Details
             </h2>
             <dl class="facts">
-              {isGame && !listing.currentVersion ? null : (
+              {named && !listing.currentVersion ? null : (
                 <Fact label="Version">
                   <span class="mono">
                     {listing.currentVersion ??
@@ -491,25 +514,11 @@ export function AppPage({
                 </Fact>
               ) : null}
               {desktop ? (
-                desktop.kind === 'feed' ? null : (
-                  <Fact
-                    label={
-                      desktop.kind === 'winget'
-                        ? 'winget ID'
-                        : desktop.kind === 'steam'
-                          ? 'Steam app ID'
-                          : 'Homebrew cask'
-                    }
-                  >
-                    <span class="mono">
-                      {desktop.kind === 'winget'
-                        ? desktop.packageId
-                        : desktop.kind === 'steam'
-                          ? desktop.appId
-                          : desktop.token}
-                    </span>
+                sourceId ? (
+                  <Fact label={sourceId.label}>
+                    <span class="mono">{sourceId.id}</span>
                   </Fact>
-                )
+                ) : null
               ) : (
                 <Fact label={listing.platform === 'apple' ? 'App Store ID' : 'Package'}>
                   <span class="mono">{listing.storeId}</span>

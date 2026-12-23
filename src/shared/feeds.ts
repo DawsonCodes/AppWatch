@@ -38,6 +38,15 @@ export const FEEDS: Readonly<Record<string, FeedInfo>> = {
     sourceUrl:
       'https://support.respondus.com/hc/en-us/sections/4409696144411-Respondus-Announcements',
   },
+  'roblox-player': {
+    id: 'roblox-player',
+    product: 'Roblox',
+    developer: 'Roblox Corporation',
+    platforms: ['windows'],
+    productUrl: 'https://www.roblox.com/download',
+    sourceLabel: 'Roblox’s own deploy log',
+    sourceUrl: 'https://setup.rbxcdn.com/DeployHistory.txt',
+  },
   'roblox-studio': {
     id: 'roblox-studio',
     product: 'Roblox Studio',
@@ -46,6 +55,24 @@ export const FEEDS: Readonly<Record<string, FeedInfo>> = {
     productUrl: 'https://create.roblox.com/',
     sourceLabel: 'Roblox Client Tracker',
     sourceUrl: 'https://github.com/MaximumADHD/Roblox-Client-Tracker',
+  },
+  'steam-client': {
+    id: 'steam-client',
+    product: 'Steam',
+    developer: 'Valve',
+    platforms: ['windows', 'mac'],
+    productUrl: 'https://store.steampowered.com/about/',
+    sourceLabel: 'Valve’s Steam client update posts',
+    sourceUrl: 'https://store.steampowered.com/news/app/593110',
+  },
+  qgroundcontrol: {
+    id: 'qgroundcontrol',
+    product: 'QGroundControl',
+    developer: 'Dronecode',
+    platforms: ['windows'],
+    productUrl: 'https://qgroundcontrol.com/',
+    sourceLabel: 'QGroundControl’s GitHub releases',
+    sourceUrl: 'https://github.com/mavlink/qgroundcontrol/releases',
   },
   'minecraft-java': {
     id: 'minecraft-java',

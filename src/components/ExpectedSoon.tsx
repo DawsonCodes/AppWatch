@@ -4,7 +4,7 @@ import type { AppGroup, Listing } from '../lib/groups.ts';
 import { groupIconUrl } from '../lib/groups.ts';
 import { appHref } from '../lib/route.ts';
 import { AppIcon } from './AppIcon.tsx';
-import { storeLabel } from './StoreBadge.tsx';
+import { listingLabel } from './StoreBadge.tsx';
 
 export interface ExpectedItem {
   group: AppGroup;
@@ -28,7 +28,7 @@ export function ExpectedSoon({ items, now }: { items: readonly ExpectedItem[]; n
               <span class="expected__text">
                 <span class="expected__name">{group.name}</span>
                 <span class="expected__when">
-                  {whenLabel(cadence, now)} · {storeLabel(listing.platform)}
+                  {whenLabel(cadence, now)} · {listingLabel(listing)}
                 </span>
               </span>
             </a>

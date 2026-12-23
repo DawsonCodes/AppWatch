@@ -11,6 +11,12 @@ export interface AppSnapshot {
   storeUrl: string;
   version: string | null;
   releaseDate: string | null;
+  /**
+   * Set when `releaseDate` is really when the store entry last changed (the
+   * Microsoft Store has nothing better). It dates a new version correctly,
+   * but on an unchanged version the recorded date must be kept.
+   */
+  releaseDateIsListingDate?: boolean;
   /** Plain text. Providers must strip any markup before returning notes. */
   releaseNotes: string | null;
   category: string | null;

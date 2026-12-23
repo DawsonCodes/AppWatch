@@ -7,7 +7,7 @@ import { displayPair, shortVersion, ShortVersionsContext } from '../lib/versionD
 import { truncate } from '../shared/text.ts';
 import { AppIcon } from './AppIcon.tsx';
 import { ArrowRightIcon } from './Icons.tsx';
-import { StoreBadge } from './StoreBadge.tsx';
+import { namesUpdates, shortUpdateTitle, splitUpdateTitle, StoreBadge } from './StoreBadge.tsx';
 
 const PAGE = 60;
 
@@ -66,6 +66,11 @@ export function UpdatesTimeline({ events, onClearFilters, filtered }: UpdatesTim
           <ol class="timeline__list">
             {day.events.map((event) => {
               const at = timeOfDay(event.releaseDate);
+              // Steam posts name their updates; the name stands in for a version.
+              const named =
+                !event.version && namesUpdates(event.listing)
+                  ? splitUpdateTitle(event.releaseNotes)
+                  : { title: null, body: event.releaseNotes };
               return (
                 <li key={event.id}>
                   <a class="release" href={appHref(event.listing.id)}>
@@ -77,7 +82,9 @@ export function UpdatesTimeline({ events, onClearFilters, filtered }: UpdatesTim
                     <span class="release__body">
                       <span class="release__top">
                         <span class="release__name">{event.group.name}</span>
-                        <StoreBadge platform={event.listing.platform} />
+                        {[event.listing.platform, ...event.alsoOn].map((platform) => (
+                          <StoreBadge platform={platform} key={platform} />
+                        ))}
                         {at ? <span class="release__time">{at}</span> : null}
                       </span>
                       <span class="release__versions">
@@ -97,6 +104,10 @@ export function UpdatesTimeline({ events, onClearFilters, filtered }: UpdatesTim
                                 ? shortVersion(event.version)
                                 : event.version}
                           </span>
+                        ) : named.title ? (
+                          <span class="release__title">
+                            {shortUpdateTitle(named.title, event.group.name)}
+                          </span>
                         ) : (
                           <span class="version-chip version-chip--none">Update</span>
                         )}
@@ -104,8 +115,8 @@ export function UpdatesTimeline({ events, onClearFilters, filtered }: UpdatesTim
                           <span class="release__first">first recorded</span>
                         ) : null}
                       </span>
-                      {event.releaseNotes ? (
-                        <span class="release__notes">{truncate(event.releaseNotes, 200)}</span>
+                      {named.body ? (
+                        <span class="release__notes">{truncate(named.body, 200)}</span>
                       ) : null}
                     </span>
                   </a>

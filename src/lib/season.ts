@@ -1,0 +1,63 @@
+/**
+ * Snow season: December, by the visitor's own clock and time zone. It starts
+ * at midnight on December 1 and ends at midnight on January 1. Outside it the
+ * snow and its button don't exist at all.
+ */
+
+import { useEffect, useState } from 'preact/hooks';
+import { prefersReducedMotion } from './motion.ts';
+import { readPref, writePref } from './prefs.ts';
+
+export const SNOW_PREF_KEY = 'appwatch:snow:v1';
+
+const DECEMBER = 11;
+/** Timers are unreliable over long sleeps, so re-check at least this often. */
+const MAX_WAIT_MS = 60 * 60 * 1000;
+
+export function isSnowSeason(now: Date): boolean {
+  return now.getMonth() === DECEMBER;
+}
+
+/** Milliseconds until the season next starts or ends, in local time. */
+export function msUntilSeasonChange(now: Date): number {
+  const year = now.getFullYear();
+  const next = isSnowSeason(now) ? new Date(year + 1, 0, 1) : new Date(year, DECEMBER, 1);
+  return next.getTime() - now.getTime();
+}
+
+/** Whether it's snow season right now; flips at midnight on an open page. */
+export function useSnowSeason(): boolean {
+  const [inSeason, setInSeason] = useState(() => isSnowSeason(new Date()));
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const check = () => {
+      clearTimeout(timer);
+      const now = new Date();
+      setInSeason(isSnowSeason(now));
+      timer = setTimeout(check, Math.min(msUntilSeasonChange(now), MAX_WAIT_MS));
+    };
+    check();
+    // A laptop waking up on January 1 shouldn't still be snowing.
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, []);
+  return inSeason;
+}
+
+/**
+ * Snow is on by default, except for people who ask their system for reduced
+ * motion. Either way, a choice made with the button is remembered.
+ */
+export function initialSnow(): boolean {
+  const saved = readPref(SNOW_PREF_KEY);
+  if (saved === '1') return true;
+  if (saved === '0') return false;
+  return !prefersReducedMotion();
+}
+
+export function persistSnow(on: boolean): void {
+  writePref(SNOW_PREF_KEY, on ? '1' : '0');
+}

@@ -15,6 +15,7 @@
   color-scheme: dark;
 
   --bg: #131518;
+  --snow: #ffffff;
   --surface: #1b1e22;
   --surface-2: #22262b;
   --surface-3: #2b3036;
@@ -151,6 +152,8 @@
   color-scheme: light;
 
   --bg: #f5f6f8;
+  --snow: #ffffff;
+  --snow-edge: #5f7fa8;
   --surface: #ffffff;
   --surface-2: #f1f3f6;
   --surface-3: #e7eaef;
@@ -216,6 +219,7 @@
   color-scheme: light;
 
   --bg: #c0c0c0;
+  --snow: #ffffff;
   --surface: #ffffff;
   --surface-2: #dfdfdf;
   --surface-3: #d0d0d0;
