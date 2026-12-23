@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-23T18:59:18.897Z",
+  "trainedAt": "2026-12-23T19:40:32.420Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -8,8 +8,8 @@
     "weekday": 1
   },
   "masses": [
-    0.634,
-    0.553,
+    0.636,
+    0.56,
     0.566,
     0.613
   ],
@@ -509,9 +509,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 1,
-        "hits": 0,
-        "medianErrorDays": 19.17
+        "forecasts": 2,
+        "hits": 1,
+        "medianErrorDays": 12.5
       }
     },
     "apple:570060128": {
@@ -1119,7 +1119,7 @@
     },
     "google:com.microsoft.office.officehubrow": {
       "params": {
-        "halfLife": 16,
+        "halfLife": 32,
         "bandwidth": 0.3,
         "weekday": 1
       },
@@ -1493,18 +1493,6 @@
         "forecasts": 8,
         "hits": 5,
         "medianErrorDays": 1.29
-      }
-    },
-    "mac:homebrew:arc": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 12,
-        "hits": 6,
-        "medianErrorDays": 2.17
       }
     },
     "mac:homebrew:bitwarden": {
@@ -1974,6 +1962,41 @@
         "medianErrorDays": 4.46
       }
     },
+    "mac:steam-client": {
+      "params": {
+        "halfLife": 32,
+        "bandwidth": 0.45,
+        "weekday": 1
+      }
+    },
+    "mac:steam:1086940": {
+      "params": {
+        "halfLife": 4,
+        "bandwidth": 0.45,
+        "weekday": 1
+      }
+    },
+    "mac:steam:1091500": {
+      "params": {
+        "halfLife": 32,
+        "bandwidth": 0.6,
+        "weekday": 1
+      }
+    },
+    "mac:steam:252490": {
+      "params": {
+        "halfLife": 32,
+        "bandwidth": 0.2,
+        "weekday": 1
+      }
+    },
+    "mac:steam:570": {
+      "params": {
+        "halfLife": 32,
+        "bandwidth": 0.3,
+        "weekday": 1
+      }
+    },
     "windows:minecraft-java": {
       "params": {
         "halfLife": 32,
@@ -1984,6 +2007,13 @@
         "forecasts": 2,
         "hits": 2,
         "medianErrorDays": 21.46
+      }
+    },
+    "windows:qgroundcontrol": {
+      "params": {
+        "halfLife": 32,
+        "bandwidth": 0.45,
+        "weekday": 1
       }
     },
     "windows:respondus-lockdown-browser": {
@@ -1998,6 +2028,13 @@
         "medianErrorDays": 18.53
       }
     },
+    "windows:roblox-player": {
+      "params": {
+        "halfLife": 32,
+        "bandwidth": 0.3,
+        "weekday": 1
+      }
+    },
     "windows:roblox-studio": {
       "params": {
         "halfLife": 32,
@@ -2008,6 +2045,13 @@
         "forecasts": 8,
         "hits": 5,
         "medianErrorDays": 0.77
+      }
+    },
+    "windows:steam-client": {
+      "params": {
+        "halfLife": 32,
+        "bandwidth": 0.45,
+        "weekday": 1
       }
     },
     "windows:steam:1086940": {
@@ -2127,7 +2171,7 @@
     },
     "windows:steam:578080": {
       "params": {
-        "halfLife": 16,
+        "halfLife": 32,
         "bandwidth": 0.3,
         "weekday": 1
       },
@@ -2434,18 +2478,6 @@
         "medianErrorDays": 30.77
       }
     },
-    "windows:winget:Roblox.Roblox": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.6,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 2,
-        "hits": 2,
-        "medianErrorDays": 22.86
-      }
-    },
     "windows:winget:SlackTechnologies.Slack": {
       "params": {
         "halfLife": 8,
@@ -2563,13 +2595,13 @@
     }
   },
   "replay": {
-    "tests": 3961,
-    "hits": 2660,
-    "medianErrorDays": 1.97
+    "tests": 4132,
+    "hits": 2767,
+    "medianErrorDays": 2.13
   },
   "live": {
-    "forecasts": 1593,
-    "hits": 1052,
+    "forecasts": 1580,
+    "hits": 1045,
     "medianErrorDays": 1.25
   }
 }
