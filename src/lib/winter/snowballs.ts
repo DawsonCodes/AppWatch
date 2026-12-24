@@ -2,7 +2,7 @@
  * Snowballs made from the snow on a ledge. Sweeping the pointer through
  * the snow rolls up a small ball that stays just ahead of it and grows. Balls
  * can be picked up, thrown and stacked: two make a snowman, a third gives them
- * a scarf.
+ * a scarf, and a fourth is too much. A ball that gets too big bursts, too.
  *
  * Positions are relative to the box, like the pile's (y is negative above it).
  */
@@ -29,6 +29,8 @@ export interface Ball {
   /** Where a snowman looks: -1 to 1 each way. */
   gazeX: number;
   gazeY: number;
+  /** How far the wind lifts their scarf: -1 to 1, to the left or right. */
+  flutter: number;
 }
 
 /** What falls off a snowman who is knocked over. */
@@ -47,10 +49,11 @@ interface Part {
 }
 
 const MIN_R = 4.5;
+/** A ball this big bursts. */
 export const MAX_R = 20;
 /** On boxes narrower than this, where there is less room above. */
 const NARROW = 480;
-const NARROW_MAX_R = 14;
+export const NARROW_MAX_R = 14;
 const MAX_BALLS = 10;
 const MAX_STACK = 3;
 /**
@@ -61,7 +64,7 @@ const BASE_R = 9.5;
 const TAPER = 0.79;
 const GRAVITY = 900;
 /** Share of the swept snow that ends up in a ball; the rest flies off. */
-const PACKED = 0.4;
+const PACKED = 0.33;
 /** Swept snow only starts a new ball this far from the edge of the others. */
 const ELBOW_ROOM = 16;
 /** A ball swallows one with less than this share of its size. */
@@ -74,6 +77,10 @@ const SPLAT_SPEED = 620;
 const KNOCK_SPEED = 260;
 const WAVE_S = 1.8;
 const BLINK_EVERY_S = 4.3;
+/** Which way a snowman looks when the pointer is far away. */
+const REST_GAZE = 0.55;
+/** The wind, in px per second, that lifts a scarf as far as it goes. */
+const SCARF_WIND = 90;
 
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
 /** Share of the way to go in one step, to get close within about 1 / `rate` seconds. */
@@ -94,8 +101,15 @@ export interface Snowballs {
   drop(): void;
   /** Make the snowmen wobble their heads. */
   nudge(): void;
-  /** Move everything; balls that pass `floor` or the sides are gone. */
-  step(seconds: number, bounds: { left: number; right: number; floor: number }): void;
+  /**
+   * Move everything; balls that pass `floor` or the sides are gone. The wind, in
+   * px per second at each `x`, blows the scarves about.
+   */
+  step(
+    seconds: number,
+    bounds: { left: number; right: number; floor: number },
+    windAt?: (x: number) => number,
+  ): void;
   draw(ctx: CanvasRenderingContext2D, style: PileStyle): void;
   clear(): void;
 }
@@ -137,7 +151,7 @@ export function createSnowballs(pile: SnowPile): Snowballs {
 
   /** Roll swept snow into a ball; the bigger it is, the less sticks. */
   const pack = (ball: Ball, area: number) =>
-    grow(ball, area * PACKED * Math.max(0, 1 - ball.r / (maxR() + 1)));
+    grow(ball, area * PACKED * Math.max(0, 1 - (0.8 * ball.r) / maxR()));
 
   /** Stop pushing; the ball rolls on a little. */
   function release(): void {
@@ -175,12 +189,18 @@ export function createSnowballs(pile: SnowPile): Snowballs {
     Object.assign(ball, { on: null, falling: true, vx, vy: -50 });
   }
 
-  function smash(ball: Ball): void {
+  /** Blow a ball apart; its snow goes back to the pile. */
+  function burst(ball: Ball): void {
     topple(ball);
-    if (overBox(ball)) pile.add(ball.x, ball.r ** 2 * Math.PI * 0.6);
-    pile.scatter(ball.x, ball.y, clamp(ball.vx, 160), Math.round(ball.r * 1.8));
+    pile.burst(ball.x, ball.y, ball.r, clamp(ball.vx * 0.5, 120));
     balls = balls.filter((other) => other !== ball);
     if (pushed === ball) pushed = null;
+  }
+
+  /** Blow up a whole snowman, from the head down. */
+  function burstStack(head: Ball): void {
+    if (head.on) shed(head, head.on, 0);
+    for (let ball: Ball | null = head; ball; ball = ball.on) burst(ball);
   }
 
   function roll(ball: Ball, seconds: number): void {
@@ -211,14 +231,18 @@ export function createSnowballs(pile: SnowPile): Snowballs {
     const speed = Math.hypot(ball.vx, ball.vy);
     const target = balls.find((other) => other !== ball && other !== held && touches(ball, other));
     if (target) {
+      if (landsOn(ball, target) && stackHeight(target) >= MAX_STACK) {
+        burstStack(target);
+        return burst(ball);
+      }
       if (Math.abs(ball.vx) > KNOCK_SPEED || speed > SPLAT_SPEED) {
         const vx = clamp(ball.vx * 0.35, 150);
         topple(target, vx);
         if (target.on && !above(target)) shed(target, target.on, vx);
         if (target.on) Object.assign(target, { on: null, falling: true, vx, vy: -50 });
-        return smash(ball);
+        return burst(ball);
       }
-      if (canSit(ball, target)) {
+      if (landsOn(ball, target)) {
         const lean = Math.atan2(ball.x - target.x, target.y - ball.y);
         Object.assign(ball, {
           on: target,
@@ -235,7 +259,7 @@ export function createSnowballs(pile: SnowPile): Snowballs {
     }
     const ground = groundY(ball);
     if (!overBox(ball) || ball.y < ground || before > ground + ball.r) return;
-    if (speed > SPLAT_SPEED) return smash(ball);
+    if (speed > SPLAT_SPEED) return burst(ball);
     ball.y = ground;
     if (ball.vy > 120) ball.vy *= -0.25;
     else Object.assign(ball, { falling: false, vy: 0 });
@@ -243,10 +267,9 @@ export function createSnowballs(pile: SnowPile): Snowballs {
 
   const touches = (a: Ball, b: Ball) => Math.hypot(a.x - b.x, a.y - b.y) < (a.r + b.r) * 0.92;
 
-  /** Whether a ball coming down on `below` stays there. */
-  function canSit(ball: Ball, below: Ball): boolean {
+  /** Whether a ball comes down on top of `below`. */
+  function landsOn(ball: Ball, below: Ball): boolean {
     if (below.falling || above(below) || ball.vy < 0) return false;
-    if (stackHeight(below) >= MAX_STACK) return false;
     return Math.abs(ball.x - below.x) < below.r && below.y - ball.y > below.r * 0.4;
   }
 
@@ -262,10 +285,11 @@ export function createSnowballs(pile: SnowPile): Snowballs {
     ball.y = below.y - Math.cos(lean) * seat(ball, below);
     ball.angle *= Math.exp(-6 * seconds);
     const away = Math.hypot(hand.x - ball.x, hand.y - ball.y) || 1;
-    // Look straight ahead once the pointer is far away.
+    // Look at nothing in particular once the pointer is far away.
     const interest = Math.min(1, away / 40) * Math.max(0, 1 - Math.max(0, away - 250) / 250);
-    ball.gazeX += (((hand.x - ball.x) / away) * interest - ball.gazeX) * ease(8, seconds);
-    ball.gazeY += (((hand.y - ball.y) / away) * interest - ball.gazeY) * ease(8, seconds);
+    const lookX = ((hand.x - ball.x) / away) * interest + REST_GAZE * (1 - interest);
+    ball.gazeX += (lookX - ball.gazeX) * ease(7, seconds);
+    ball.gazeY += (((hand.y - ball.y) / away) * interest - ball.gazeY) * ease(7, seconds);
   }
 
   /** Two balls that roll into each other: the bigger swallows a tiny one, or they bump. */
@@ -327,6 +351,7 @@ export function createSnowballs(pile: SnowPile): Snowballs {
         rock: 0,
         gazeX: 0,
         gazeY: 0,
+        flutter: 0,
       };
       loose = 0;
       if (!overBox(ball)) return;
@@ -396,7 +421,7 @@ export function createSnowballs(pile: SnowPile): Snowballs {
       }
     },
 
-    step(seconds, { left, right, floor }) {
+    step(seconds, { left, right, floor }, windAt = () => 0) {
       loose *= Math.exp(-1.2 * seconds);
       // From the bottom of each stack up, so the upper balls follow the lower.
       for (const ball of [...balls].sort((a, b) => stackHeight(a) - stackHeight(b))) {
@@ -408,8 +433,11 @@ export function createSnowballs(pile: SnowPile): Snowballs {
           // Holding still takes the speed out, so letting go just drops it.
           ball.vx *= Math.exp(-14 * seconds);
           ball.vy *= Math.exp(-14 * seconds);
-        } else if (ball.on) sit(ball, ball.on, seconds);
-        else if (ball.falling) fall(ball, seconds);
+        } else if (ball.on) {
+          sit(ball, ball.on, seconds);
+          const wind = clamp(windAt(ball.x) / SCARF_WIND, 1);
+          ball.flutter += (wind - ball.flutter) * ease(4, seconds);
+        } else if (ball.falling) fall(ball, seconds);
         else roll(ball, seconds);
       }
       for (const a of balls) {
@@ -418,6 +446,7 @@ export function createSnowballs(pile: SnowPile): Snowballs {
           if (isResting(a) && isResting(b)) meet(a, b);
         }
       }
+      for (const ball of balls) if (isFree(ball) && ball.r >= maxR()) burst(ball);
       for (const part of parts) {
         part.vy += GRAVITY * 0.6 * seconds;
         part.x += part.vx * seconds;
@@ -546,7 +575,6 @@ function drawSnowman(
     ctx.fillStyle = scarfColor(pixels);
     if (pixels) {
       ctx.fillRect(Math.round(x - r * 0.8), Math.round(y) - 1, Math.round(r * 1.6), 3);
-      ctx.fillRect(Math.round(x + r * 0.2), Math.round(y) + 1, 3, 6);
     } else {
       ctx.beginPath();
       ctx.moveTo(x - r * 0.85, y - r * 0.28);
@@ -554,10 +582,8 @@ function drawSnowman(
       ctx.lineTo(x + r * 0.9, y + r * 0.1);
       ctx.quadraticCurveTo(x, y + r * 0.62, x - r * 0.9, y + r * 0.1);
       ctx.fill();
-      ctx.beginPath();
-      ctx.roundRect(x + r * 0.15, y + r * 0.1, r * 0.42, r * 1.05, 1);
-      ctx.fill();
     }
+    drawScarfEnd(ctx, x + r * 0.36, y + r * 0.15, head, pixels);
   }
 
   // The whole face turns toward the pointer.
@@ -568,13 +594,47 @@ function drawSnowman(
     const lid = Math.max(1.1, r * 0.17);
     for (const side of [-eye, eye]) ctx.fillRect(x + side - lid, y - r * 0.24, lid * 2, 0.8);
   } else for (const side of [-eye, eye]) dot(x + side, y - r * 0.24, Math.max(0.8, r * 0.13));
-  const way = gazeX < -0.15 ? -1 : 1;
+  // The carrot is a cone: round from the front, longer the more they look aside.
+  const [noseY, thick] = [y + r * 0.13, r * 0.17];
+  const [tipX, tipY] = [gazeX * r * pop, (0.06 + gazeY * 0.3) * r * pop];
+  const long = Math.hypot(tipX, tipY) || 1;
+  const [acrossX, acrossY] = [(-tipY / long) * thick, (tipX / long) * thick];
   ctx.fillStyle = '#f0862e';
+  dot(x, noseY, thick);
   ctx.beginPath();
-  ctx.moveTo(x, y - r * 0.04);
-  ctx.lineTo(x + way * r * (0.5 + 0.5 * Math.abs(gazeX)) * pop, y + r * (0.16 + gazeY * 0.12));
-  ctx.lineTo(x, y + r * 0.3);
+  ctx.moveTo(x + acrossX, noseY + acrossY);
+  ctx.lineTo(x + tipX, noseY + tipY);
+  ctx.lineTo(x - acrossX, noseY - acrossY);
   ctx.fill();
+}
+
+/** The loose end of a scarf: hangs down, or streams and ripples in the wind. */
+function drawScarfEnd(
+  ctx: CanvasRenderingContext2D,
+  fromX: number,
+  fromY: number,
+  { r, seconds, flutter }: Ball,
+  pixels: boolean,
+): void {
+  const pieces = 6;
+  const piece = (r * 1.1) / pieces;
+  let [x, y] = [fromX, fromY];
+  ctx.strokeStyle = scarfColor(pixels);
+  ctx.lineWidth = r * 0.42;
+  ctx.lineCap = 'butt';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  for (let i = 1; i <= pieces; i++) {
+    // The wave runs down the scarf, and the tip swings the most.
+    const wave = Math.sin(seconds * 11 - i * 0.9) * 0.45 * Math.abs(flutter);
+    const angle = (flutter * 1.1 + wave) * (0.5 + (0.5 * i) / pieces);
+    x += Math.sin(angle) * piece;
+    y += Math.cos(angle) * piece;
+    if (pixels) ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 2);
+    else ctx.lineTo(x, y);
+  }
+  if (!pixels) ctx.stroke();
 }
 
 const scarfColor = (pixels: boolean) => (pixels ? '#0000ff' : '#3f86ee');

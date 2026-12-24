@@ -31,6 +31,8 @@ interface Bit {
   weight: number;
   /** Seconds left before it is gone. */
   life: number;
+  /** Snow it adds to the pile where it lands, in square px. */
+  snow: number;
 }
 
 export const COLUMN_PX = 4;
@@ -75,6 +77,8 @@ export interface SnowPile {
   add(x: number, area: number): void;
   /** Throw loose bits from a spot. */
   scatter(x: number, y: number, vx: number, count: number, random?: () => number): void;
+  /** Blow a ball of snow apart: chunks fly out, and pile up again where they land. */
+  burst(x: number, y: number, r: number, vx: number, random?: () => number): void;
   /** Let the wind, in px per second at each `x`, lift specks off the high spots. */
   blow(seconds: number, windAt: (x: number) => number, random?: () => number): void;
   step(seconds: number): void;
@@ -145,7 +149,8 @@ export function createSnowPile(): SnowPile {
     return area;
   }
 
-  function add(x: number, area: number): void {
+  /** `pace` is the share that stays on snow that is already deep. */
+  function add(x: number, area: number, pace = 1): void {
     const middle = columnAt(x);
     for (let offset = -SPREAD; offset <= SPREAD; offset++) {
       const height = heights[middle + offset];
@@ -153,8 +158,8 @@ export function createSnowPile(): SnowPile {
       const room = pileLimit(middle + offset, heights.length, space) - height;
       if (room <= 0) continue;
       const share = (SPREAD + 1 - Math.abs(offset)) / (SPREAD + 1) ** 2;
-      const pace = height < LAYER * 0.8 ? 1 : MOUND_PACE;
-      heights[middle + offset] = height + Math.min(room, (area * share * pace) / COLUMN_PX);
+      const kept = area * share * (height < LAYER * 0.8 ? 1 : pace);
+      heights[middle + offset] = height + Math.min(room, kept / COLUMN_PX);
     }
   }
 
@@ -168,6 +173,7 @@ export function createSnowPile(): SnowPile {
         size: 1.5 + random() * 2,
         weight: 1,
         life: 0.5 + random() * 0.5,
+        snow: 0,
       });
     }
   }
@@ -202,7 +208,7 @@ export function createSnowPile(): SnowPile {
       if (middle < 0 || middle >= heights.length) return false;
       const surface = drop(x) - heights[middle]!;
       if (fromY > surface || toY < surface) return false;
-      add(x, amount);
+      add(x, amount, MOUND_PACE);
       return true;
     },
 
@@ -230,6 +236,24 @@ export function createSnowPile(): SnowPile {
     take,
     scatter,
 
+    burst(x, y, r, vx, random = Math.random) {
+      const chunks = Math.round(10 + r);
+      for (let i = 0; i < chunks; i++) {
+        const around = random() * Math.PI * 2;
+        const out = Math.sqrt(random());
+        bits.push({
+          x: x + Math.cos(around) * out * r,
+          y: y + Math.sin(around) * out * r,
+          vx: vx + Math.cos(around) * out * (60 + r * 6),
+          vy: -50 - random() * (60 + r * 6),
+          size: 2 + random() * (1.5 + r * 0.16),
+          weight: 1,
+          life: 3,
+          snow: (Math.PI * r * r) / chunks,
+        });
+      }
+    },
+
     blow(seconds, windAt, random = Math.random) {
       if (heights.length === 0 || bits.length >= MAX_BLOWN) return;
       const spots = [0, 1, 2].map(() => Math.floor(random() * heights.length));
@@ -246,6 +270,7 @@ export function createSnowPile(): SnowPile {
         size: 0.5 + random() * 1.1,
         weight: 0.05,
         life: 0.7 + random() * 0.9,
+        snow: 0,
       });
     },
 
@@ -256,6 +281,11 @@ export function createSnowPile(): SnowPile {
         bit.x += bit.vx * seconds;
         bit.y += bit.vy * seconds;
         bit.life -= seconds;
+        const height = heights[columnAt(bit.x)];
+        if (!bit.snow || bit.vy < 0 || height === undefined) continue;
+        if (bit.y < drop(bit.x) - height || bit.y > 20) continue;
+        add(bit.x, bit.snow);
+        bit.life = 0;
       }
       bits = bits.filter((bit) => bit.life > 0);
     },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Ball } from '../src/lib/winter/snowballs.ts';
-import { createSnowballs, MAX_R, stackHeight } from '../src/lib/winter/snowballs.ts';
+import { createSnowballs, NARROW_MAX_R, stackHeight } from '../src/lib/winter/snowballs.ts';
 import { createSnowPile, pileLimit } from '../src/lib/winter/snowPile.ts';
 
 const WIDTH = 400;
@@ -159,17 +159,18 @@ describe('snowballs', () => {
     expect(balls.all).toHaveLength(1);
     const ball = balls.all[0]!;
     const early = ball.r;
-    sweep(pile, balls, 100, 330);
+    sweep(pile, balls, 100, 180);
     expect(balls.all).toEqual([ball]);
-    expect(ball.x).toBeGreaterThan(325);
+    expect(ball.x).toBeGreaterThan(175);
     expect(ball.r).toBeGreaterThan(early);
-    expect(ball.r).toBeLessThanOrEqual(MAX_R);
+    expect(ball.r).toBeLessThan(NARROW_MAX_R);
     lift(balls);
     settle(balls);
     expect(ball.vx).toBe(0);
     expect(ball.x).toBeLessThan(WIDTH);
-    sweep(pile, balls, 395, 300); // and back again
-    expect(ball.x).toBeLessThan(315);
+    const rested = ball.x;
+    sweep(pile, balls, rested + 20, rested - 40); // and back again
+    expect(ball.x).toBeLessThan(rested - 25);
   });
 
   it('are not made from a bare box', () => {
@@ -207,9 +208,6 @@ describe('snowballs', () => {
     balls.gather(320, 1, 700);
     lift(balls);
     settle(balls);
-    const fourth = balls.all[3]!;
-    place(balls, fourth, a.x, -150);
-    expect(fourth.on).toBeNull();
     // Pushing against a snowman doesn't move them.
     const at = a.x;
     sweep(pile, balls, 200, a.x);
@@ -217,8 +215,48 @@ describe('snowballs', () => {
     expect(c.on).toBe(b);
   });
 
+  /** Let the chunks of a burst ball land. */
+  const land = (pile: Pile) => {
+    for (let i = 0; i < 200; i++) pile.step(TICK);
+  };
+
+  it('blow up a full snowman when one more is dropped on top, and give the snow back', () => {
+    const { pile, balls } = threeBalls();
+    const [a, b, c] = balls.all as [Ball, Ball, Ball];
+    place(balls, b, a.x, -90);
+    place(balls, c, a.x, -120);
+    balls.gather(320, 1, 700);
+    lift(balls);
+    settle(balls);
+    const before = total(pile);
+    pile.take(a.x, 60, 1);
+    const swept = total(pile);
+    expect(swept).toBeLessThan(before);
+    place(balls, balls.all[3]!, a.x, -110);
+    expect(balls.all).toHaveLength(0);
+    land(pile);
+    expect(total(pile)).toBeGreaterThan(swept + 50);
+    expect(pile.bits).toHaveLength(0);
+  });
+
+  it('burst once they are too big, and give the snow back', () => {
+    const { pile, balls } = threeBalls();
+    const ball = balls.all[1]!;
+    pile.take(ball.x, 80, 1);
+    const swept = total(pile);
+    ball.r = NARROW_MAX_R - 0.1;
+    balls.step(TICK, BOUNDS);
+    expect(balls.all).toContain(ball);
+    ball.r = NARROW_MAX_R;
+    balls.step(TICK, BOUNDS);
+    expect(balls.all).not.toContain(ball);
+    expect(pile.bits.length).toBeGreaterThan(20);
+    land(pile);
+    expect(total(pile)).toBeGreaterThan(swept + 50);
+  });
+
   it('make a bigger snowman on a bigger base', () => {
-    const sizes = [6, 14].map((r) => {
+    const sizes = [6, 13].map((r) => {
       const { balls } = threeBalls();
       const [a, b] = balls.all as [Ball, Ball];
       a.r = r;
@@ -227,7 +265,7 @@ describe('snowballs', () => {
       return b.r;
     });
     expect(sizes[0]).toBeGreaterThan(6);
-    expect(sizes[1]).toBeGreaterThan(sizes[0]! * 1.4);
+    expect(sizes[1]).toBeGreaterThan(sizes[0]! * 1.3);
   });
 
   it('look at the pointer, once they are a snowman', () => {
@@ -237,9 +275,29 @@ describe('snowballs', () => {
     balls.push(a.x + 120, b.y, 1, 0);
     settle(balls, 60);
     expect(b.gazeX).toBeGreaterThan(0.8);
+    // The gaze swings around without a jump.
     balls.push(a.x - 120, b.y, -1, 0);
-    settle(balls, 60);
+    let last = b.gazeX;
+    for (let i = 0; i < 60; i++) {
+      balls.step(TICK, BOUNDS);
+      expect(Math.abs(b.gazeX - last)).toBeLessThan(0.25);
+      last = b.gazeX;
+    }
     expect(b.gazeX).toBeLessThan(-0.4);
+  });
+
+  it('have a scarf that blows with the wind, and hangs still without it', () => {
+    const { balls } = threeBalls();
+    const [a, b] = balls.all as [Ball, Ball];
+    place(balls, b, a.x, -90);
+    expect(b.flutter).toBe(0);
+    for (let i = 0; i < 90; i++) balls.step(TICK, BOUNDS, () => -60);
+    expect(b.flutter).toBeLessThan(-0.5);
+    for (let i = 0; i < 90; i++) balls.step(TICK, BOUNDS, () => 500);
+    expect(b.flutter).toBeGreaterThan(0.9);
+    expect(b.flutter).toBeLessThanOrEqual(1);
+    settle(balls);
+    expect(b.flutter).toBeCloseTo(0);
   });
 
   it('lose their face and arms when a snowman falls apart, and wobble when nudged', () => {
