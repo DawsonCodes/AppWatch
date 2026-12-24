@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Ball } from '../src/lib/snowballs.ts';
-import { createSnowballs, MAX_R, stackHeight } from '../src/lib/snowballs.ts';
-import { createSnowPile, pileLimit } from '../src/lib/snowPile.ts';
+import type { Ball } from '../src/lib/winter/snowballs.ts';
+import { createSnowballs, MAX_R, stackHeight } from '../src/lib/winter/snowballs.ts';
+import { createSnowPile, pileLimit } from '../src/lib/winter/snowPile.ts';
 
 const WIDTH = 400;
 const BOUNDS = { left: -100, right: 700, floor: 600 };
@@ -61,6 +61,15 @@ describe('snow pile', () => {
     expect(deepest(163)).toBeGreaterThan(24);
     expect(deepest(163)).toBeLessThanOrEqual(31);
     expect(deepest(90)).toBeLessThan(19);
+  });
+
+  it('gets no deeper than the free space above the box', () => {
+    const columns = 217;
+    for (let column = 0; column < columns; column++) {
+      const limit = pileLimit(column, columns, 18);
+      expect(limit).toBeGreaterThan(0);
+      expect(limit).toBeLessThanOrEqual(18);
+    }
   });
 
   it('is swept by a pointer on it, not by one elsewhere', () => {

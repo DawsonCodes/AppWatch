@@ -7,7 +7,7 @@ import {
   msUntilNextMonth,
   persistSnow,
   SNOW_PREF_KEY,
-} from '../src/lib/season.ts';
+} from '../src/lib/winter/season.ts';
 import {
   calmAir,
   flakeCount,
@@ -17,7 +17,7 @@ import {
   stillAir,
   stirAir,
   windAt,
-} from '../src/lib/snow.ts';
+} from '../src/lib/winter/snow.ts';
 
 describe('snow season', () => {
   const zone = process.env.TZ;

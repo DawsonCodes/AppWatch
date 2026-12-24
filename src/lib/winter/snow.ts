@@ -3,19 +3,35 @@
  * just numbers moved a little each frame and drawn from a few tiny pre-rendered
  * specks, so a full screen of snow costs next to nothing. The wind wanders
  * from side to side, a moving pointer leaves a breeze that carries the flakes
- * along, and snow settles on the search box, where it can be rolled into
- * snowballs (see snowPile.ts and snowballs.ts). Nothing runs while the tab is
+ * along, and snow settles on the search box or an app's Next update card,
+ * where it can be rolled into snowballs (see snowPile.ts and snowballs.ts). Nothing runs while the tab is
  * hidden or the snow is off.
  */
 
 import { createSnowPile } from './snowPile.ts';
+import type { SnowPile } from './snowPile.ts';
 import { createSnowballs } from './snowballs.ts';
+import type { Snowballs } from './snowballs.ts';
 
 /** Where snow can settle: the top edge of a box, in px on the visible page. */
 export interface Ledge {
+  /** Each place keeps its own snow while another page is open. */
+  name: string;
+  /** The CSS variable with its corner radius. */
+  corner: string;
+  /** Free space above it, in px: the snow gets no deeper. */
+  room?: number;
   x: number;
   y: number;
   width: number;
+}
+
+/** The snow lying on one ledge. */
+interface Drift {
+  pile: SnowPile;
+  balls: Snowballs;
+  /** The ledge's corner radius, in px. */
+  radius: number;
 }
 
 export interface Flake {
@@ -231,7 +247,6 @@ export function createSnowScene(
   let flakeColor = color;
   let shade = '#ccc';
   let edge = '';
-  let radius = 0;
   let ratio = 1;
   /** MS Paint draws hard square pixels instead of soft dots. */
   let pixels = false;
@@ -242,10 +257,30 @@ export function createSnowScene(
   let movedAt = 0;
   let movedFrom = { x: 0, y: 0 };
   const air = stillAir();
-  const pile = createSnowPile();
-  const balls = createSnowballs(pile);
+  const drifts = new Map<string, Drift>();
+  let { pile, balls, radius } = driftOn('');
   let ledge: Ledge | null = null;
   let stopTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /** The snow lying on a ledge, kept for when it is back on the page. */
+  function driftOn(name: string, corner = ''): Drift {
+    let drift = drifts.get(name);
+    if (!drift) {
+      const pile = createSnowPile();
+      drift = { pile, balls: createSnowballs(pile), radius: 0 };
+      drifts.set(name, drift);
+    }
+    drift.radius = parseFloat(getComputedStyle(canvas).getPropertyValue(corner)) || 0;
+    return drift;
+  }
+
+  function moveTo(next: Ledge | null): void {
+    if (next && next.name !== ledge?.name) {
+      putDown();
+      ({ pile, balls, radius } = driftOn(next.name, next.corner));
+    }
+    ledge = next;
+  }
 
   function draw(): void {
     ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -287,7 +322,7 @@ export function createSnowScene(
     edge = pixels ? '' : style.getPropertyValue('--snow-edge').trim();
     flakeColor = style.getPropertyValue('--snow-flake').trim() || color;
     shade = style.getPropertyValue('--snow-shade').trim() || shade;
-    radius = parseFloat(style.getPropertyValue('--radius-sm')) || 0;
+    if (ledge) ({ radius } = driftOn(ledge.name, ledge.corner));
     specks = pixels ? [] : speckSprites(flakeColor);
     if (frame) draw();
   }
@@ -325,8 +360,8 @@ export function createSnowScene(
     clock += seconds;
     air.wind = windAt(clock);
     calmAir(air, seconds);
-    ledge = findLedge();
-    if (ledge) pile.fit(ledge.width, radius);
+    moveTo(findLedge());
+    if (ledge) pile.fit(ledge.width, radius, ledge.room);
     for (const flake of flakes) {
       const before = flake.y;
       stepFlake(flake, seconds, width, height, air);
@@ -446,8 +481,10 @@ export function createSnowScene(
   }
   function clearSnow(): void {
     putDown();
-    pile.clear();
-    balls.clear();
+    for (const drift of drifts.values()) {
+      drift.pile.clear();
+      drift.balls.clear();
+    }
     watchTouches();
   }
 
@@ -455,7 +492,7 @@ export function createSnowScene(
   const quietly = { passive: true, signal: listening.signal };
   window.addEventListener('pointermove', onPointerMove, quietly);
   window.addEventListener('touchmove', onTouchMove, quietly);
-  // Typing in the search box shakes whoever stands on it.
+  // Typing in the search box shakes the snowman on it.
   window.addEventListener('input', () => balls.nudge(), quietly);
   window.addEventListener('mousedown', onMouseDown, { signal: listening.signal });
   for (const end of ['mouseup', 'touchend', 'touchcancel', 'blur']) {

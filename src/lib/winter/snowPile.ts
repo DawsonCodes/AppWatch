@@ -1,5 +1,5 @@
 /**
- * Snow that settles on top of the search box: a row of narrow columns that
+ * Snow that settles on top of a box on the page: a row of narrow columns that
  * landing flakes raise, and that slide down where they get steep. A thin even
  * layer forms first, which slowly grows into mounds. The pointer digs through
  * the snow and throws some of it up (the rest becomes snowballs, see
@@ -63,8 +63,8 @@ export interface SnowPile {
   /** Height of each column, in px. */
   readonly heights: readonly number[];
   readonly bits: readonly Bit[];
-  /** Follow the box's width and corner radius. */
-  fit(width: number, radius: number): void;
+  /** Follow the box's width and corner radius, and the free space above it. */
+  fit(width: number, radius: number, room?: number): void;
   /** Settle a flake that moved from `fromY` to `toY`; true if it landed. */
   catchFlake(x: number, fromY: number, toY: number, amount: number): boolean;
   /** Sweep snow from around a pointer that moved by `dx`; returns how much, in square px. */
@@ -82,8 +82,11 @@ export interface SnowPile {
   clear(): void;
 }
 
-/** The most snow a column holds: rounded at the ends, in uneven mounds between. */
-export function pileLimit(column: number, columns: number): number {
+/**
+ * The most snow a column holds: rounded at the ends, in uneven mounds between,
+ * and no deeper than the free `room` above the box.
+ */
+export function pileLimit(column: number, columns: number, room = Infinity): number {
   const width = (columns - 1) * COLUMN_PX;
   const fromEnd = Math.min(column, columns - 1 - column) * COLUMN_PX;
   const rounded = (shoulder: number) => {
@@ -94,13 +97,14 @@ export function pileLimit(column: number, columns: number): number {
   const layer = LAYER * (0.35 + 0.65 * rounded(SHOULDER)) * uneven;
   const along = (column / Math.max(1, columns - 1)) * Math.PI * 2;
   const mound = 0.68 + 0.22 * Math.sin(along * 2.2 - 0.6) + 0.1 * Math.sin(along * 4.7 + 1);
-  const room = Math.max(0.25, Math.min(1, (width - 260) / 260));
-  return layer + MOUNDS * room * mound * rounded(SHOULDER * 5);
+  const deep = Math.min(MOUNDS * Math.max(0.25, Math.min(1, (width - 260) / 260)), room - LAYER);
+  return layer + deep * mound * rounded(SHOULDER * 5);
 }
 
 export function createSnowPile(): SnowPile {
   let boxWidth = 0;
   let corner = 0;
+  let space = Infinity;
   let heights: number[] = [];
   let bits: Bit[] = [];
 
@@ -122,7 +126,7 @@ export function createSnowPile(): SnowPile {
       heights[column - 1]! += moved;
     }
     heights.forEach((height, column) => {
-      heights[column] = Math.min(height, pileLimit(column, heights.length));
+      heights[column] = Math.min(height, pileLimit(column, heights.length, space));
     });
   }
 
@@ -146,7 +150,7 @@ export function createSnowPile(): SnowPile {
     for (let offset = -SPREAD; offset <= SPREAD; offset++) {
       const height = heights[middle + offset];
       if (height === undefined) continue;
-      const room = pileLimit(middle + offset, heights.length) - height;
+      const room = pileLimit(middle + offset, heights.length, space) - height;
       if (room <= 0) continue;
       const share = (SPREAD + 1 - Math.abs(offset)) / (SPREAD + 1) ** 2;
       const pace = height < LAYER * 0.8 ? 1 : MOUND_PACE;
@@ -179,8 +183,9 @@ export function createSnowPile(): SnowPile {
       return bits;
     },
 
-    fit(width, radius) {
+    fit(width, radius, room = Infinity) {
       corner = radius;
+      space = room;
       if (width === boxWidth) return;
       boxWidth = width;
       const columns = width < MIN_WIDTH ? 0 : Math.floor(width / COLUMN_PX) + 1;
@@ -188,7 +193,7 @@ export function createSnowPile(): SnowPile {
       const old = heights;
       heights = Array.from({ length: columns }, (_, column) => {
         const from = Math.round((column / (columns - 1)) * (old.length - 1));
-        return Math.min(old[from] ?? 0, pileLimit(column, columns));
+        return Math.min(old[from] ?? 0, pileLimit(column, columns, space));
       });
     },
 

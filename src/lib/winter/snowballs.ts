@@ -1,5 +1,5 @@
 /**
- * Snowballs made from the pile on the search box. Sweeping the pointer through
+ * Snowballs made from the snow on a ledge. Sweeping the pointer through
  * the snow rolls up a small ball that stays just ahead of it and grows. Balls
  * can be picked up, thrown and stacked: two make a snowman, a third gives them
  * a scarf.
