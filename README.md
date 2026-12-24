@@ -305,8 +305,9 @@ snowflake button in the header turns it on and off, and the choice is remembered
 in the browser. In December the logo also wears a Santa hat. Both come and go at
 midnight, even on a page left open.
 
-- The wind slowly turns, and the pointer stirs the flakes around it a little.
-- Flakes that land on the search box pile up. Sweeping the pointer along the
+- The wind slowly turns, and a moving pointer leaves a breeze that carries the
+  flakes around it along.
+- Flakes that touch the search box pile up on it, and fall on behind it. Sweeping the pointer along the
   snow rolls it into snowballs, which can be picked up, thrown and stacked;
   three in a stack make a snowman.
 - Snow never takes a click meant for something on the page, pauses in hidden

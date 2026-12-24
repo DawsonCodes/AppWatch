@@ -2,10 +2,10 @@
  * Falling snow on a canvas behind the page: small white specks. Flakes are
  * just numbers moved a little each frame and drawn from a few tiny pre-rendered
  * specks, so a full screen of snow costs next to nothing. The wind wanders
- * from side to side, the pointer stirs the flakes around it a little, and snow
- * settles on the search box, where it can be rolled into snowballs (see
- * snowPile.ts and snowballs.ts). Nothing runs while the tab is hidden or the
- * snow is off.
+ * from side to side, a moving pointer leaves a breeze that carries the flakes
+ * along, and snow settles on the search box, where it can be rolled into
+ * snowballs (see snowPile.ts and snowballs.ts). Nothing runs while the tab is
+ * hidden or the snow is off.
  */
 
 import { createSnowPile } from './snowPile.ts';
@@ -27,36 +27,49 @@ export interface Flake {
   phase: number;
   /** Sway speed, in radians per second. */
   swaySpeed: number;
-  /** Speed picked up from the pointer's breeze, in px per second. */
+  /** Speed picked up from the pointer's breezes, in px per second. */
   pushX: number;
   pushY: number;
+}
+
+/** Air set moving by the pointer. It stays where it was made and dies down. */
+export interface Breeze {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  /** 1 when fresh, down to 0. */
+  strength: number;
 }
 
 /** What moves the flakes besides falling. Speeds are in px per second. */
 export interface Air {
   wind: number;
-  /** The breeze around the pointer: where it is and how fast it blows. */
+  breezes: Breeze[];
+  /** Where the pointer last left a breeze, and how many ms ago. */
   x: number;
   y: number;
-  breezeX: number;
-  breezeY: number;
+  ms: number;
 }
 
-export const STILL_AIR: Readonly<Air> = { wind: 4, x: 0, y: 0, breezeX: 0, breezeY: 0 };
+export const stillAir = (wind = 4): Air => ({ wind, breezes: [], x: 0, y: 0, ms: 0 });
 
 /** One flake per this many square pixels, up to MAX_FLAKES. */
-const AREA_PER_FLAKE = 6500;
-const MAX_FLAKES = 280;
-const MIN_FLAKES = 48;
+const AREA_PER_FLAKE = 4200;
+const MAX_FLAKES = 420;
+const MIN_FLAKES = 70;
 /** Flakes leave and re-enter this far outside the edges, so none pop in. */
 const MARGIN = 16;
 /** After a pause (hidden tab, slow frame) the snow continues, not jumps. */
 const MAX_STEP_S = 0.05;
 const FADE_OUT_MS = 450;
-/** The pointer's breeze: how far it reaches, its top speed, how soon it dies down. */
-const BREEZE_REACH = 110;
-const BREEZE_MAX = 260;
-const BREEZE_FADE_S = 0.35;
+/** A breeze: how far it reaches, its top speed, and how many seconds it lasts. */
+const BREEZE_REACH = 280;
+const BREEZE_MAX = 170;
+const BREEZE_LASTS_S = 1.6;
+/** The pointer leaves a new breeze each time it has moved this far. */
+const BREEZE_SPACING = 24;
+const MAX_BREEZES = 24;
 /** Pressing one of these is never about a snowball behind it. */
 const CONTROLS =
   'a, button, input, select, textarea, label, summary, [role=radio], [role=tab], [role=menuitemradio], [tabindex="0"]';
@@ -89,19 +102,42 @@ export function windAt(seconds: number): number {
   return 3 + 9 * Math.sin(seconds / 7) + 5 * Math.sin(seconds / 17 + 2);
 }
 
-/** The breeze after the pointer moved by (dx, dy) in `ms`. */
+/** The pointer moved to (x, y), `ms` after it last moved. */
 export function stirAir(air: Air, x: number, y: number, ms: number): void {
-  const fresh = ms > BREEZE_PAUSE_MS;
-  const speed = (to: number, from: number, current: number) => {
-    if (fresh) return 0;
-    const moved = ((to - from) / Math.max(ms, 4)) * 1000;
-    const next = current + (moved - current) / 2;
-    return Math.max(-BREEZE_MAX, Math.min(BREEZE_MAX, next));
-  };
-  air.breezeX = speed(x, air.x, air.breezeX);
-  air.breezeY = speed(y, air.y, air.breezeY);
+  const [dx, dy] = [x - air.x, y - air.y];
+  const moved = Math.hypot(dx, dy);
+  const paused = ms > BREEZE_PAUSE_MS;
+  air.ms += ms;
+  if (!paused && moved < BREEZE_SPACING) return;
+  // A slow sweep already carries snow along; a fast one a bit more.
+  const speed = Math.min(BREEZE_MAX, 70 + (moved / Math.max(air.ms, 8)) * 60);
   air.x = x;
   air.y = y;
+  air.ms = 0;
+  if (paused) return;
+  const [vx, vy] = [(dx / moved) * speed, (dy / moved) * speed];
+  air.breezes.push({ x, y, vx, vy, strength: 1 });
+  if (air.breezes.length > MAX_BREEZES) air.breezes.shift();
+}
+
+export function calmAir(air: Air, seconds: number): void {
+  for (const breeze of air.breezes) breeze.strength -= seconds / BREEZE_LASTS_S;
+  air.breezes = air.breezes.filter((breeze) => breeze.strength > 0);
+}
+
+/** How the breezes blow at a spot: their average, weighted by how near and fresh they are. */
+function breezeAt(breezes: readonly Breeze[], x: number, y: number): [number, number] {
+  let [vx, vy, total, strongest] = [0, 0, 0, 0];
+  for (const breeze of breezes) {
+    const away = ((breeze.x - x) ** 2 + (breeze.y - y) ** 2) / BREEZE_REACH ** 2;
+    if (away >= 1) continue;
+    const weight = (1 - away) ** 2 * breeze.strength;
+    vx += breeze.vx * weight;
+    vy += breeze.vy * weight;
+    total += weight;
+    strongest = Math.max(strongest, weight);
+  }
+  return total > 0 ? [(vx / total) * strongest, (vy / total) * strongest] : [0, 0];
 }
 
 /** Move a flake forward by `seconds`, wrapping around the edges. */
@@ -110,15 +146,15 @@ export function stepFlake(
   seconds: number,
   width: number,
   height: number,
-  air: Readonly<Air> = STILL_AIR,
+  air: Readonly<Air> = stillAir(),
 ): void {
-  // Full strength at the pointer, nothing at the edge of its reach.
-  const distance = Math.hypot(flake.x - air.x, flake.y - air.y) / BREEZE_REACH;
-  const grip = distance < 1 ? (1 - distance) * (0.15 + flake.depth * 0.25) : 0;
-  // Quick to catch the breeze, slow to settle.
-  const follow = Math.min(1, seconds * (grip > 0 ? 7 : 1.6));
-  flake.pushX += (air.breezeX * grip - flake.pushX) * follow;
-  flake.pushY += (air.breezeY * grip - flake.pushY) * follow;
+  const [breezeX, breezeY] = breezeAt(air.breezes, flake.x, flake.y);
+  // Near flakes are carried further than far ones, which gives the snow depth.
+  const carried = 0.55 + flake.depth * 0.45;
+  // Quick to catch a breeze, slower to settle.
+  const follow = Math.min(1, seconds * (breezeX || breezeY ? 7 : 2.5));
+  flake.pushX += (breezeX * carried - flake.pushX) * follow;
+  flake.pushY += (breezeY * carried - flake.pushY) * follow;
 
   flake.phase += flake.swaySpeed * seconds;
   flake.y += (14 + flake.depth * 32 + flake.pushY) * seconds;
@@ -198,7 +234,8 @@ export function createSnowScene(
   let last = 0;
   let clock = Math.random() * 100;
   let movedAt = 0;
-  const air: Air = { ...STILL_AIR };
+  let movedFrom = 0;
+  const air = stillAir();
   const pile = createSnowPile();
   const balls = createSnowballs(pile);
   let ledge: Ledge | null = null;
@@ -281,9 +318,7 @@ export function createSnowScene(
     last = time;
     clock += seconds;
     air.wind = windAt(clock);
-    const fade = Math.exp(-seconds / BREEZE_FADE_S);
-    air.breezeX *= fade;
-    air.breezeY *= fade;
+    calmAir(air, seconds);
     ledge = findLedge();
     if (ledge) pile.fit(ledge.width, radius);
     for (const flake of flakes) {
@@ -291,14 +326,9 @@ export function createSnowScene(
       stepFlake(flake, seconds, width, height, air);
       if (!ledge) continue;
       const { x, y } = ledge;
-      // Bigger flakes add more snow, in square px.
-      const amount = 30 + flake.depth * 40;
-      if (pile.catchFlake(flake.x - x, before - y, flake.y - y, amount)) {
-        flake.x = Math.random() * width;
-        flake.y = -MARGIN;
-        flake.pushX = 0;
-        flake.pushY = 0;
-      }
+      // Bigger flakes add more snow, in square px. They all fall on behind the
+      // box, so the snow around it stays even, also once the pile is full.
+      pile.catchFlake(flake.x - x, before - y, flake.y - y, 30 + flake.depth * 40);
     }
     if (ledge) {
       pile.step(seconds);
@@ -335,7 +365,7 @@ export function createSnowScene(
   function movePointer(x: number, y: number, time: number): void {
     if (!frame) return;
     const ms = time - movedAt;
-    const dx = x - air.x;
+    const dx = x - movedFrom;
     if (ledge) {
       const [boxX, boxY] = [x - ledge.x, y - ledge.y];
       if (balls.holding) balls.drag(boxX, boxY, ms / 1000);
@@ -348,6 +378,7 @@ export function createSnowScene(
     }
     stirAir(air, x, y, ms);
     movedAt = time;
+    movedFrom = x;
   }
 
   /** Pick up the ball here, unless the press is meant for something on the page. */

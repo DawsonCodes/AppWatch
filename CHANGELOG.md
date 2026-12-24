@@ -30,6 +30,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Snow thinned out below the search box, because every flake that touched the
+  box vanished. They now fall on behind it, and there are more of them.
+- Moving the pointer hardly moved the snow. It now leaves a breeze that carries
+  flakes along for a moment.
+- Snow showed through the category buttons.
+- The year in the footer is always the current one.
 - Roblox for Windows was stuck on 0.747 from November, because winget stopped
   following it. It now reads Roblox's own version endpoint and deploy log.
 - "Expected soon" ignored the category, platform, search and watchlist filters
