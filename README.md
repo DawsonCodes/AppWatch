@@ -305,8 +305,8 @@ From December 1 until midnight on January 1, in the visitor's own time zone,
 small white dots of snow drift behind the page in every theme (square pixels in
 MS Paint). A snowflake button in the header turns the snow on and off, and the
 choice is remembered in the browser. The button and the snow both disappear when
-the season ends, even on a page left open over New Year. Snow never catches
-clicks, pauses in hidden tabs, and starts switched off under
+the season ends, even on a page left open over New Year. The wind slowly turns,
+and moving the pointer stirs the flakes around it. Snow never catches clicks, pauses in hidden tabs, and starts switched off under
 `prefers-reduced-motion`.
 
 ### Motion

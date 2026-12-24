@@ -1,8 +1,9 @@
 /**
  * Falling snow on a canvas behind the page: plain white dots. Flakes are just
  * numbers moved a little each frame and drawn from one small pre-rendered
- * dot, so a full screen of snow costs next to nothing. Nothing runs while the tab is
- * hidden or the snow is off.
+ * dot, so a full screen of snow costs next to nothing. The wind wanders from
+ * side to side, and moving the pointer stirs the flakes around it. Nothing
+ * runs while the tab is hidden or the snow is off.
  */
 
 export interface Flake {
@@ -14,7 +15,22 @@ export interface Flake {
   phase: number;
   /** Sway speed, in radians per second. */
   swaySpeed: number;
+  /** Speed picked up from the pointer's breeze, in px per second. */
+  pushX: number;
+  pushY: number;
 }
+
+/** What moves the flakes besides falling. Speeds are in px per second. */
+export interface Air {
+  wind: number;
+  /** The breeze around the pointer: where it is and how fast it blows. */
+  x: number;
+  y: number;
+  breezeX: number;
+  breezeY: number;
+}
+
+export const STILL_AIR: Readonly<Air> = { wind: 4, x: 0, y: 0, breezeX: 0, breezeY: 0 };
 
 /** One flake per this many square pixels, up to MAX_FLAKES. */
 const AREA_PER_FLAKE = 8500;
@@ -25,6 +41,12 @@ const MARGIN = 16;
 /** After a pause (hidden tab, slow frame) the snow continues, not jumps. */
 const MAX_STEP_S = 0.05;
 const FADE_OUT_MS = 450;
+/** The pointer's breeze: how far it reaches, its top speed, how soon it dies down. */
+const BREEZE_REACH = 150;
+const BREEZE_MAX = 420;
+const BREEZE_FADE_S = 0.35;
+/** A pointer that paused this long starts a new breeze. */
+const BREEZE_PAUSE_MS = 120;
 
 export function flakeCount(width: number, height: number): number {
   return Math.round(Math.min(MAX_FLAKES, Math.max(MIN_FLAKES, (width * height) / AREA_PER_FLAKE)));
@@ -42,14 +64,55 @@ export function makeFlake(
     depth: random() ** 2,
     phase: random() * Math.PI * 2,
     swaySpeed: 0.4 + random() * 0.8,
+    pushX: 0,
+    pushY: 0,
   };
 }
 
+/** A light wind that slowly changes strength and direction. */
+export function windAt(seconds: number): number {
+  return 3 + 9 * Math.sin(seconds / 7) + 5 * Math.sin(seconds / 17 + 2);
+}
+
+/** The breeze after the pointer moved by (dx, dy) in `ms`. */
+export function stirAir(air: Air, x: number, y: number, ms: number): void {
+  const fresh = ms > BREEZE_PAUSE_MS;
+  const speed = (to: number, from: number, current: number) => {
+    if (fresh) return 0;
+    const moved = ((to - from) / Math.max(ms, 4)) * 1000;
+    const next = current + (moved - current) / 2;
+    return Math.max(-BREEZE_MAX, Math.min(BREEZE_MAX, next));
+  };
+  air.breezeX = speed(x, air.x, air.breezeX);
+  air.breezeY = speed(y, air.y, air.breezeY);
+  air.x = x;
+  air.y = y;
+}
+
 /** Move a flake forward by `seconds`, wrapping around the edges. */
-export function stepFlake(flake: Flake, seconds: number, width: number, height: number): void {
+export function stepFlake(
+  flake: Flake,
+  seconds: number,
+  width: number,
+  height: number,
+  air: Readonly<Air> = STILL_AIR,
+): void {
+  // Full strength at the pointer, nothing at the edge of its reach.
+  const distance = Math.hypot(flake.x - air.x, flake.y - air.y) / BREEZE_REACH;
+  const grip = distance < 1 ? (1 - distance) * (0.35 + flake.depth * 0.45) : 0;
+  // Quick to catch the breeze, slow to settle.
+  const follow = Math.min(1, seconds * (grip > 0 ? 7 : 1.6));
+  flake.pushX += (air.breezeX * grip - flake.pushX) * follow;
+  flake.pushY += (air.breezeY * grip - flake.pushY) * follow;
+
   flake.phase += flake.swaySpeed * seconds;
-  flake.y += (16 + flake.depth * 40) * seconds;
-  flake.x += (4 + Math.sin(flake.phase) * (7 + flake.depth * 13)) * seconds;
+  flake.y += (14 + flake.depth * 32 + flake.pushY) * seconds;
+  flake.x +=
+    (air.wind * (0.5 + flake.depth) +
+      Math.sin(flake.phase) * (7 + flake.depth * 13) +
+      flake.pushX) *
+    seconds;
+  flake.y = Math.max(flake.y, -MARGIN);
   if (flake.y > height + MARGIN) flake.y -= height + MARGIN * 2;
   if (flake.x > width + MARGIN) flake.x -= width + MARGIN * 2;
   else if (flake.x < -MARGIN) flake.x += width + MARGIN * 2;
@@ -99,6 +162,9 @@ export function createSnowScene(canvas: HTMLCanvasElement): SnowScene | null {
   let active = false;
   let frame = 0;
   let last = 0;
+  let clock = Math.random() * 100;
+  let movedAt = 0;
+  const air: Air = { ...STILL_AIR };
   let stopTimer: ReturnType<typeof setTimeout> | undefined;
 
   function draw(): void {
@@ -157,7 +223,12 @@ export function createSnowScene(canvas: HTMLCanvasElement): SnowScene | null {
   function tick(time: number): void {
     const seconds = Math.min(MAX_STEP_S, Math.max(0, (time - last) / 1000));
     last = time;
-    for (const flake of flakes) stepFlake(flake, seconds, width, height);
+    clock += seconds;
+    air.wind = windAt(clock);
+    const fade = Math.exp(-seconds / BREEZE_FADE_S);
+    air.breezeX *= fade;
+    air.breezeY *= fade;
+    for (const flake of flakes) stepFlake(flake, seconds, width, height, air);
     draw();
     frame = requestAnimationFrame(tick);
   }
@@ -183,6 +254,12 @@ export function createSnowScene(canvas: HTMLCanvasElement): SnowScene | null {
     if (active) resize();
   };
   window.addEventListener('resize', onResize);
+  const onPointerMove = (event: PointerEvent) => {
+    if (!frame) return;
+    stirAir(air, event.clientX, event.clientY, event.timeStamp - movedAt);
+    movedAt = event.timeStamp;
+  };
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
 
   refreshTheme();
 
@@ -206,6 +283,7 @@ export function createSnowScene(canvas: HTMLCanvasElement): SnowScene | null {
       halt();
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('pointermove', onPointerMove);
     },
   };
 }
