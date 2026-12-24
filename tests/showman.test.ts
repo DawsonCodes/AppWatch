@@ -74,6 +74,34 @@ describe('the man with the fireworks', () => {
     expect(jumps).toBeGreaterThan(4);
   });
 
+  it('never snaps from one pose to another', () => {
+    const { man, run } = onDuty();
+    run(TICK);
+    // The most that each may change in a sixtieth of a second.
+    const most = { turn: 0.15, walking: 0.27, lift: 0.12, recoil: 0.35, wave: 0.08, gaze: 0.1 };
+    const more = { crouch: 0.2, tuck: 0.1 };
+    const limits = Object.entries({ ...most, ...more }) as [keyof typeof man.pose, number][];
+    const inTheAir = () => man.doing === 'jump';
+    let [last, lastX, lastSpeed] = [{ ...man.pose }, man.x, 0];
+    let turns = 0;
+    let grounded = 0;
+    for (let i = 0; i < 60 * 180; i++) {
+      if (i % 1700 === 900) man.greet();
+      run(TICK);
+      for (const [name, limit] of limits) {
+        expect(Math.abs(man.pose[name] - last[name]), name).toBeLessThan(limit);
+      }
+      const speed = (man.x - lastX) / TICK;
+      grounded = inTheAir() ? 0 : grounded + 1;
+      if (grounded > 2) {
+        expect(Math.abs(speed - lastSpeed)).toBeLessThan(15);
+      }
+      if (man.pose.turn > 0 !== last.turn > 0) turns++;
+      [last, lastX, lastSpeed] = [{ ...man.pose }, man.x, speed];
+    }
+    expect(turns).toBeGreaterThan(10);
+  });
+
   it('stays on the words where there is no room next to them, as on a phone', () => {
     const { man, shots, run } = onDuty([WORDS]);
     run(60);

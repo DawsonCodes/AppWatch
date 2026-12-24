@@ -28,12 +28,33 @@ interface Puff extends Point {
   age: number;
 }
 
+/** How he looks right now. All of it changes gradually, so that he never snaps from one to another. */
+export interface Pose {
+  /** Which way he is turned: 1 is right, -1 left, and 0 straight towards us. */
+  turn: number;
+  /** Where he is in his stride, and how much of one it is: 0 when he stands still. */
+  stride: number;
+  walking: number;
+  /** The angle of the launcher above level. */
+  lift: number;
+  /** How far the last shot has pushed him back, and how bright its flash still is. */
+  recoil: number;
+  flash: number;
+  /** From 0 to 1: his arm up to wave, his eyes up, his knees bent, and his legs pulled up. */
+  wave: number;
+  gaze: number;
+  crouch: number;
+  tuck: number;
+  clock: number;
+}
+
 export interface Showman {
   readonly x: number;
   readonly y: number;
   readonly doing: Doing;
   /** Which way he faces: 1 is right. */
   readonly facing: number;
+  readonly pose: Readonly<Pose>;
   /** Someone has just scrolled down to him. */
   greet(): void;
   /** Go on with it, on these floors. He may fire if there is something to aim at. */
@@ -76,6 +97,10 @@ export const OUTFITS: Record<Occasion, Outfit> = {
 const SKIN = '#e5b083';
 const INK = '#23272e';
 const PACE = 72;
+/** How fast he gets up to that pace, and slows down again, per second. */
+const SPEED_UP = 300;
+const SLOW_DOWN = 170;
+const TURN_S = 0.38;
 /** On a long walk he stops to fire this often. */
 const WALK_S = 3;
 const WAVE_S = 2.6;
@@ -99,6 +124,8 @@ export function launcherAt(lift: number, kick: number): { back: Point; front: Po
 }
 /** He doesn't aim at anything closer to him sideways than this. */
 const NEAREST = 75;
+/** He bends his knees before a jump, and again when he lands. */
+const CROUCH_S = 0.17;
 const JUMP_S = 0.62;
 /** How far above the higher floor he gets. */
 const JUMP_ABOVE = 24;
@@ -107,6 +134,22 @@ const FLIGHT_S = 0.75;
 const FLIGHT_PER_PX = 1 / 1100;
 
 const ease = (rate: number, seconds: number) => 1 - Math.exp(-rate * seconds);
+
+/** Something that gets where it has to be with a smooth start and stop. */
+function createSpring(at: number, stiffness: number) {
+  let speed = 0;
+  return {
+    at,
+    step(target: number, seconds: number): number {
+      const off = this.at - target;
+      const change = (speed + stiffness * off) * seconds;
+      const left = Math.exp(-stiffness * seconds);
+      speed = (speed - stiffness * change) * left;
+      this.at = target + (off + change) * left;
+      return this.at;
+    },
+  };
+}
 
 export function createShowman(
   fire: (from: Point, to: Point, seconds: number) => void,
@@ -122,15 +165,37 @@ export function createShowman(
   /** Where he is off to. */
   let goal = { floor: 0, x: 0 };
   let jump = { from: { x: 0, y: 0 }, to: { x: 0, y: 0 } };
-  let stride = 0;
-  /** 0 when he stands still, 1 in full stride. */
-  let walking = 0;
-  let lift = CARRY;
-  let kick = 0;
+  /** Along the floor, per second. */
+  let speed = 0;
+  /** 0 when he is turned to the right, half a turn when to the left. */
+  let yaw = 0;
+  /** Seconds since he came down. */
+  let landed = 1;
+  /** How he held the launcher at the last shot. */
+  let shotLift = CARRY;
+  const pose: Pose = {
+    turn: 1,
+    stride: 0,
+    walking: 0,
+    lift: CARRY,
+    recoil: 0,
+    flash: 0,
+    wave: 0,
+    gaze: 0,
+    crouch: 0,
+    tuck: 0,
+    clock: 0,
+  };
+  const springs = {
+    lift: createSpring(CARRY, 14),
+    recoil: createSpring(0, 45),
+    wave: createSpring(0, 11),
+    gaze: createSpring(0, 14),
+    crouch: createSpring(0, 26),
+  };
   let shots = 0;
   let target: Point = { x: 0, y: 0 };
   let puffs: Puff[] = [];
-  let clock = 0;
   let greeted = false;
 
   const between = (low: number, high: number) => low + random() * (high - low);
@@ -142,13 +207,13 @@ export function createShowman(
   }
 
   function muzzle(): Point {
-    const { front } = launcherAt(lift, 0);
+    const { front } = launcherAt(springs.lift.at, 0);
     return { x: x + facing * front.x, y: y + front.y };
   }
 
   /** How to hold the launcher, for the rocket to leave straight along it. */
   function aimed(): number {
-    let angle = lift;
+    let angle = springs.lift.at;
     // Where it leaves from depends on the angle too, so close in on it.
     for (let i = 0; i < 6; i++) {
       const { front } = launcherAt(angle, 0);
@@ -176,21 +241,32 @@ export function createShowman(
     begin('walk');
   }
 
-  function walkTo(to: number, seconds: number): boolean {
+  /** How fast to go to get to that spot and stop there, or null once he is there. */
+  function towards(to: number): number | null {
     const left = to - x;
-    if (Math.abs(left) < 0.5) return true;
-    facing = Math.sign(left);
-    const step = facing * Math.min(PACE * seconds, Math.abs(left));
-    x += step;
-    stride += Math.abs(step) / 7.5;
-    return false;
+    if (Math.abs(left) < 0.5) return null;
+    if (Math.abs(left) > 3) facing = Math.sign(left);
+    // He turns around first.
+    const turned = Math.max(0, pose.turn * facing);
+    return Math.sign(left) * Math.min(PACE * turned, Math.sqrt(2 * SLOW_DOWN * Math.abs(left)));
+  }
+
+  /** Gradually get to this speed, and go there. */
+  function move(wanted: number, seconds: number, here: Floor): void {
+    const change = SPEED_UP * seconds;
+    speed += Math.min(change, Math.max(-change, wanted - speed));
+    const next = within(x + speed * seconds, here);
+    pose.stride += Math.abs(next - x) / 10;
+    x = next;
   }
 
   function shoot(): void {
-    lift = aimed();
+    const lift = aimed();
+    springs.lift.at = lift;
+    shotLift = lift;
     const from = muzzle();
     fire(from, target, FLIGHT_S + Math.hypot(target.x - from.x, target.y - from.y) * FLIGHT_PER_PX);
-    kick = 1;
+    pose.flash = 1;
     shots -= 1;
     for (let i = 0; i < 9; i++) {
       puffs.push({
@@ -203,19 +279,45 @@ export function createShowman(
     }
   }
 
-  function leap(seconds: number, floors: readonly Floor[]): void {
-    const done = Math.min(1, since / JUMP_S);
+  function leap(floors: readonly Floor[]): void {
+    const done = Math.min(1, Math.max(0, since - CROUCH_S) / JUMP_S);
     const { from, to } = jump;
     x = from.x + (to.x - from.x) * done;
     // An arc through both floors that peaks above the higher one.
     const peak = Math.min(from.y, to.y) - JUMP_ABOVE;
     const [up, down] = [Math.sqrt(from.y - peak), Math.sqrt(to.y - peak)];
     y = peak + ((up + down) * done - up) ** 2;
+    pose.tuck = Math.sin(done * Math.PI);
     if (done < 1) return;
     floor = goal.floor;
     y = floors[floor]!.y;
+    pose.tuck = 0;
+    landed = 0;
+    // He runs on out of the jump, if there is room for it.
+    const room = Math.sqrt(2 * SLOW_DOWN * Math.abs(goal.x - x));
+    speed = Math.sign(to.x - from.x) * Math.min(Math.abs(to.x - from.x) / JUMP_S, room);
     begin('walk');
-    walkTo(goal.x, seconds);
+  }
+
+  /** Bring how he looks closer to what he is doing. */
+  function adjust(seconds: number): void {
+    const turning = (Math.PI / TURN_S) * seconds;
+    const side = facing > 0 ? 0 : Math.PI;
+    yaw += Math.min(turning, Math.max(-turning, side - yaw));
+    pose.turn = Math.cos(yaw);
+    pose.clock += seconds;
+    pose.flash *= Math.exp(-9 * seconds);
+    pose.walking += (Math.min(1, Math.abs(speed) / PACE) - pose.walking) * ease(18, seconds);
+    landed += seconds;
+    const bent = (doing === 'jump' && since < CROUCH_S) || landed < 0.1;
+    // He keeps the launcher up for a moment after the last shot.
+    const firing = shots > 0 ? aimed() : shotLift;
+    const lift = doing === 'aim' ? firing : doing === 'wave' ? 1.1 : CARRY;
+    pose.lift = springs.lift.step(lift, seconds);
+    pose.recoil = springs.recoil.step(pose.flash, seconds);
+    pose.wave = springs.wave.step(Number(doing === 'wave'), seconds);
+    pose.gaze = springs.gaze.step(Number(doing === 'aim'), seconds);
+    pose.crouch = springs.crouch.step(Number(bent), seconds);
   }
 
   return {
@@ -231,6 +333,7 @@ export function createShowman(
     get facing() {
       return facing;
     },
+    pose,
 
     greet() {
       greeted = true;
@@ -243,9 +346,7 @@ export function createShowman(
         x = between(floors[floor]!.left, floors[floor]!.right);
         goal = { floor, x };
       }
-      clock += seconds;
       since += seconds;
-      kick *= Math.exp(-9 * seconds);
       if (doing !== 'jump') {
         // The page may have changed size since.
         if (floor >= floors.length || goal.floor >= floors.length) {
@@ -261,29 +362,28 @@ export function createShowman(
         }
       } else if (!floors[goal.floor]) goal = { floor: 0, x };
 
-      let moving = false;
-      if (doing === 'jump') leap(seconds, floors);
+      let wanted = 0;
+      if (doing === 'jump') leap(floors);
       else if (doing === 'walk') {
-        if (goal.floor === floor) {
-          moving = !walkTo(goal.x, seconds);
-          if (!moving && findTarget) {
+        const [here, there] = [floors[floor]!, floors[goal.floor]!];
+        // To another floor by way of the end of this one that is nearest to it.
+        const way = here === there ? goal.x : within((there.left + there.right) / 2, here);
+        const pace = towards(way);
+        if (pace !== null) wanted = pace;
+        if (here === there) {
+          if (pace === null && findTarget) {
             shots = 2 + Math.floor(random() * 3);
             takeAim(findTarget);
           }
-        } else {
-          // To the end of this floor that is nearest to the other, and over.
-          const [here, there] = [floors[floor]!, floors[goal.floor]!];
-          const edge = within((there.left + there.right) / 2, here);
-          moving = !walkTo(edge, seconds);
-          if (moving && since > WALK_S && findTarget) {
-            shots = 1 + Math.floor(random() * 2);
-            takeAim(findTarget);
-          } else if (!moving) {
-            const land = within(within(x, there) + Math.sign(goal.x - x) * 14, there);
-            jump = { from: { x, y }, to: { x: land, y: there.y } };
-            facing = land < x ? -1 : 1;
-            begin('jump');
-          }
+        } else if (pace === null) {
+          const land = within(within(x, there) + Math.sign(goal.x - x) * 14, there);
+          jump = { from: { x, y }, to: { x: land, y: there.y } };
+          facing = land < x ? -1 : 1;
+          speed = 0;
+          begin('jump');
+        } else if (since > WALK_S && findTarget) {
+          shots = 1 + Math.floor(random() * 2);
+          takeAim(findTarget);
         }
       } else if (doing === 'wave') {
         if (since > WAVE_S) {
@@ -293,7 +393,7 @@ export function createShowman(
           } else stroll(floors);
         }
       } else if (shots > 0) {
-        if (since > AIM_S && findTarget) {
+        if (since > AIM_S && pose.turn === facing && findTarget) {
           shoot();
           if (shots > 0) takeAim(findTarget);
           else begin('aim');
@@ -303,11 +403,9 @@ export function createShowman(
         if (goal.floor !== floor) begin('walk');
         else stroll(floors);
       }
+      if (doing !== 'jump') move(wanted, seconds, floors[floor]!);
+      adjust(seconds);
 
-      walking += (Number(moving) - walking) * ease(10, seconds);
-      const raised = doing === 'aim' && shots > 0 ? aimed() : doing === 'wave' ? 1.1 : CARRY;
-      // He keeps it up for a moment after the last shot.
-      if (doing !== 'aim' || shots > 0) lift += (raised - lift) * ease(9, seconds);
       for (const puff of puffs) {
         puff.age += seconds;
         puff.vx *= Math.exp(-3 * seconds);
@@ -327,22 +425,11 @@ export function createShowman(
       }
       ctx.globalAlpha = 1;
       ctx.save();
-      ctx.translate(x - facing * kick * 3, y);
-      ctx.scale(facing, 1);
-      drawMan(ctx, outfit, { doing, since, stride, walking, lift, kick, clock });
+      ctx.translate(x - pose.turn * pose.recoil * 3, y);
+      drawMan(ctx, outfit, pose);
       ctx.restore();
     },
   };
-}
-
-interface Pose {
-  doing: Doing;
-  since: number;
-  stride: number;
-  walking: number;
-  lift: number;
-  kick: number;
-  clock: number;
 }
 
 function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
@@ -367,130 +454,161 @@ function limb(
   ctx.stroke();
 }
 
-/** Drawn as if he faces right. */
+/**
+ * Everything that sticks out in front of him is at x times `turn`. That makes
+ * it come around in front of him when he turns, instead of flipping over.
+ */
 function drawMan(ctx: CanvasRenderingContext2D, outfit: Outfit, pose: Pose): void {
-  const { doing, since, stride, walking, lift, kick, clock } = pose;
-  const bob = Math.abs(Math.sin(stride)) * 1.8 * walking + Math.sin(clock * 2.4) * 0.4;
-  const greeting = doing === 'wave' ? Math.min(1, since * 5, Math.max(0, WAVE_S - since) * 5) : 0;
-
-  const { back } = launcherAt(lift, kick);
+  const { turn, stride, walking, wave, crouch, tuck, clock } = pose;
+  const bob = (1 - Math.cos(stride * 2)) * 0.9 * walking + Math.sin(clock * 2.4) * 0.4;
+  const drop = crouch * 7 - bob;
+  // He lowers the launcher while it passes in front of him.
+  const lift = pose.lift * (0.2 + 0.8 * turn ** 2);
+  const { back } = launcherAt(lift, pose.recoil);
   /** A spot on the launcher: this far from its back end, and this far below its middle. */
   const on = (along: number, below: number): [number, number] => [
-    back.x + Math.cos(lift) * along + Math.sin(lift) * below,
+    (back.x + Math.cos(lift) * along + Math.sin(lift) * below) * turn,
     back.y - Math.sin(lift) * along + Math.cos(lift) * below,
   ];
-  const tuck = doing === 'jump' ? Math.sin(Math.min(1, since / JUMP_S) * Math.PI) : 0;
 
   ctx.save();
-  const leg = (phase: number) => {
-    const front = phase === stride;
-    const swing = Math.sin(phase) * 11 * walking;
+  for (const front of [false, true]) {
+    const phase = front ? stride : stride + Math.PI;
+    const side = front ? 1 : -1;
     // In a jump he pulls his legs up, one more than the other.
     const raised = Math.max(0, Math.cos(phase)) * 5 * walking + tuck * (front ? 11 : 5);
-    const foot = swing + (front ? 4.5 + tuck * 5 : -4.5 - tuck * 6) * (1 - walking);
+    const forward = Math.sin(phase) * 11 * walking + tuck * (front ? 5 : -6);
+    const foot = forward * turn + side * 4.5 * (1 - walking);
+    const knee = foot / 2 + (2.5 * walking + 5 * crouch) * turn;
     limb(
       ctx,
       outfit.pants,
       6.5,
-      [0, -28 - bob],
-      [foot / 2 + 2.5 * walking, -15 - raised / 2],
+      [0, -28 + drop],
+      [knee, -15 - raised / 2 + crouch * 2],
       [foot, -4 - raised],
     );
-    limb(ctx, INK, 5, [foot, -2.5 - raised], [foot + 4.5, -2.5 - raised]);
-  };
-  leg(stride + Math.PI);
+    limb(ctx, INK, 5, [foot, -2.5 - raised], [foot + 4.5 * turn, -2.5 - raised]);
+  }
 
-  ctx.translate(0, -bob);
-  // His other arm waves, or steadies the launcher from behind.
-  if (greeting > 0) {
-    const wag = Math.sin(clock * 11) * 5 * greeting;
-    const hand: [number, number] = [-17 + wag, -44 - 32 * greeting];
-    limb(ctx, outfit.shirt, 5.5, [-4, -49], [-14, -47 - 8 * greeting], hand);
-    ctx.fillStyle = SKIN;
-    circle(ctx, hand[0], hand[1] - 1.5, 3.6);
-  } else limb(ctx, outfit.shirt, 5.5, [-3, -48], [8, -43], on(22, -3));
-
-  ctx.translate(0, bob);
-  leg(stride);
-  ctx.translate(0, -bob);
+  ctx.translate(0, drop);
   limb(ctx, outfit.shirt, 15, [0, -33], [0, -45]);
 
-  // He looks at us while he waves, up while he aims, and else where he goes.
-  const turned = 3 * (1 - greeting);
-  const up = doing === 'aim' ? 2 : 0;
+  // His other arm holds the launcher too, until it swings down and up behind him to wave.
+  const grip = on(22, -4);
+  const high = [(-17 + Math.sin(clock * 11) * 5 * wave) * turn, -77.5] as const;
+  const swing = (from: number, by: number, to: number) =>
+    from * (1 - wave) ** 2 + 2 * by * wave * (1 - wave) + to * wave ** 2;
+  const hand: [number, number] = [
+    swing(grip[0], -14 * turn, high[0]),
+    swing(grip[1], -14, high[1]),
+  ];
+  const elbow: [number, number] = [(8 - 22 * wave) * turn, -43 - 12 * wave];
+  limb(ctx, outfit.shirt, 5.5, [-3 * turn, -48], elbow, hand);
+
+  drawHead(ctx, outfit, pose);
+  if (outfit.scarf) {
+    limb(ctx, outfit.scarf, 5, [-6, -54], [6, -54]);
+    const flap = Math.sin(clock * 5) * 1.5;
+    limb(ctx, outfit.scarf, 4.5, [-6 * turn, -53], [(-12 - walking * 3) * turn, -48 + flap]);
+  }
+
+  // Both arms go behind the launcher; only his hands are in front of it.
+  limb(ctx, outfit.shirt, 5.5, [2 * turn, -46], [8 * turn, -35], on(8, 4));
+  drawLauncher(ctx, outfit, on(0, 0), on(BARREL, 0), Math.sqrt(1 - turn ** 2) * Math.cos(lift));
+  if (pose.flash > 0.35) {
+    ctx.globalAlpha = pose.flash;
+    ctx.fillStyle = '#ffd98a';
+    circle(ctx, ...on(BARREL + 5, 0), 11 * pose.flash);
+    ctx.fillStyle = '#ffffff';
+    circle(ctx, ...on(BARREL + 3, 0), 5.5 * pose.flash);
+    ctx.globalAlpha = 1;
+  }
   ctx.fillStyle = SKIN;
-  circle(ctx, 0.5, -64, 9);
+  circle(ctx, ...on(8, 4), 3.4);
+  circle(ctx, ...hand, 3.3);
+  ctx.restore();
+}
+
+/** He looks at us while he waves, up while he aims, and else where he goes. */
+function drawHead(ctx: CanvasRenderingContext2D, outfit: Outfit, pose: Pose): void {
+  const { turn, wave, gaze, clock } = pose;
+  const aside = 3 * turn * (1 - wave);
+  const up = 2 * gaze;
+  ctx.fillStyle = SKIN;
+  circle(ctx, 0, -64, 9);
   ctx.fillStyle = INK;
   const blink = clock % 3.7 > 3.58;
   for (const side of [-3.2, 3.2]) {
-    if (blink) ctx.fillRect(side + turned - 1.2, -65 - up, 2.4, 0.9);
-    else circle(ctx, side + turned, -65 - up, 1.25);
+    if (blink) ctx.fillRect(side + aside - 1.2, -65 - up, 2.4, 0.9);
+    else circle(ctx, side + aside, -65 - up, 1.25);
   }
   ctx.strokeStyle = INK;
   ctx.lineWidth = 1.3;
   ctx.beginPath();
-  ctx.arc(turned, -62.5 - up * 0.6, 3.4, 0.25, Math.PI - 0.25);
+  ctx.arc(aside, -62.5 - up * 0.6, 3.4, 0.25, Math.PI - 0.25);
   ctx.stroke();
-  drawHat(ctx, outfit);
-  if (outfit.scarf) {
-    limb(ctx, outfit.scarf, 5, [-6, -54], [6, -54]);
-    const flap = Math.sin(clock * 5) * 1.5;
-    limb(ctx, outfit.scarf, 4.5, [-6, -53], [-12 - walking * 3, -48 + flap]);
-  }
+  drawHat(ctx, outfit, turn);
+}
 
-  // Both arms go behind the launcher; only his hands are in front of it.
-  limb(ctx, outfit.shirt, 5.5, [2, -46], [8, -35], on(8, 4));
+/** The launcher from its back end to its front. `open` is how much of the opening we look into. */
+function drawLauncher(
+  ctx: CanvasRenderingContext2D,
+  outfit: Outfit,
+  back: [number, number],
+  front: [number, number],
+  open: number,
+): void {
+  const [dx, dy] = [front[0] - back[0], front[1] - back[1]];
+  const length = Math.hypot(dx, dy);
   ctx.save();
-  ctx.translate(back.x, back.y);
-  ctx.rotate(-lift);
+  ctx.translate(...back);
+  ctx.rotate(Math.atan2(dy, dx));
   ctx.lineCap = 'butt';
   const tube = (color: string, from: number, to: number, size: number) => {
     ctx.strokeStyle = color;
     ctx.lineWidth = size;
     ctx.beginPath();
-    ctx.moveTo(from, 0);
-    ctx.lineTo(to, 0);
+    ctx.moveTo((from / BARREL) * length, 0);
+    ctx.lineTo((to / BARREL) * length, 0);
     ctx.stroke();
   };
+  const end = (color: string, at: number, radius: number) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(at, 0, radius * open, radius, 0, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  end(outfit.rim, 0, BARREL_WIDTH / 2);
   tube(outfit.tube, 1, BARREL - 2, 10);
   for (const stripe of [6, 17, 28]) tube(outfit.stripes, stripe, stripe + 5, 10);
   tube(outfit.rim, BARREL - 4, BARREL, BARREL_WIDTH);
   tube(outfit.rim, 0, 2.5, BARREL_WIDTH);
-  if (kick > 0.35) {
-    ctx.globalAlpha = kick;
-    ctx.fillStyle = '#ffd98a';
-    circle(ctx, BARREL + 5, 0, 11 * kick);
-    ctx.fillStyle = '#ffffff';
-    circle(ctx, BARREL + 3, 0, 5.5 * kick);
-    ctx.globalAlpha = 1;
-  }
-  ctx.restore();
-  ctx.fillStyle = SKIN;
-  circle(ctx, ...on(8, 4), 3.4);
-  if (greeting === 0) circle(ctx, ...on(22, -4), 3.2);
+  end(outfit.rim, length, BARREL_WIDTH / 2);
+  end(INK, length, 4.4);
   ctx.restore();
 }
 
-function drawHat(ctx: CanvasRenderingContext2D, outfit: Outfit): void {
+function drawHat(ctx: CanvasRenderingContext2D, outfit: Outfit, turn: number): void {
   if (outfit.hat === 'party') {
     ctx.fillStyle = outfit.tube;
     ctx.beginPath();
-    ctx.moveTo(-6.5, -70.5);
-    ctx.lineTo(-1, -87);
-    ctx.lineTo(6.5, -71.5);
+    ctx.moveTo(-6.5, -71);
+    ctx.lineTo(-1.5 * turn, -87);
+    ctx.lineTo(6.5, -71);
     ctx.fill();
-    limb(ctx, outfit.stripes, 1.8, [-3.6, -77], [3.2, -76]);
+    limb(ctx, outfit.stripes, 1.8, [-3.6 - 0.5 * turn, -76.5], [3.6 - 0.5 * turn, -76.5]);
     ctx.fillStyle = outfit.stripes;
-    circle(ctx, -1, -87.5, 2.6);
+    circle(ctx, -1.5 * turn, -87.5, 2.6);
     return;
   }
   ctx.fillStyle = outfit.stripes;
-  ctx.fillRect(-6.5, -86, 14, 15);
+  ctx.fillRect(-7, -86, 14, 15);
   ctx.fillStyle = outfit.tube;
-  for (const stripe of [-6.5, -0.9, 4.7]) ctx.fillRect(stripe, -86, 2.8, 15);
+  for (const stripe of [-7, -1.4, 4.2]) ctx.fillRect(stripe, -86, 2.8, 15);
   ctx.fillStyle = outfit.rim;
-  ctx.fillRect(-6.5, -76, 14, 4.5);
-  limb(ctx, outfit.rim, 2.8, [-10, -71], [11, -71]);
+  ctx.fillRect(-7, -76, 14, 4.5);
+  limb(ctx, outfit.rim, 2.8, [-10.5, -71], [10.5, -71]);
 }
 
 export interface ShowmanScene {
