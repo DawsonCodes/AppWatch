@@ -9,11 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Snow in December: white dots drift behind the page in all three themes, from
-  December 1 to midnight on January 1 in the visitor's own time zone. A
-  snowflake button in the header turns it on and off, and only shows in season.
-  The wind slowly turns, moving the pointer stirs the flakes around it, and snow
-  piles up on the search box until you brush it off.
+- Winter: snow falls behind the page in all three themes, from December 1 to
+  midnight on February 1 in the visitor's own time zone. A snowflake button in
+  the header turns it on and off, and only shows in season. Snow piles up on the
+  search box and can be rolled into snowballs to throw or stack into a snowman.
+- The logo wears a Santa hat in December.
 - Windows listings for WhatsApp, Perplexity and Outlook (Microsoft Store),
   Steam (Valve's client update posts) and QGroundControl (its GitHub releases).
 - Mac listings for Steam, Dota 2, Rust, Baldur's Gate 3 and Cyberpunk 2077.
@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- The "Checked 1 hour ago" chip in the header, the text under the title, the Stats panel, and the note and
+  line in the footer, for a simpler page. A card still says when its check
+  failed, and a warning still shows when checks fall a day behind.
 - Arc for Mac: Homebrew discontinued its package, so every check of it failed.
   Arc on Windows and iPhone is still tracked.
 
@@ -36,7 +39,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The app page told visitors to get the installer from their school for
   Minecraft and Roblox Studio; that text is only for LockDown Browser.
 - Bullets in some Steam patch notes were on a line of their own.
-- The "last checked" chip was cut off on phones.
 - An app or listing removed from the config stayed on the site under "Other"
   until the next check. It now disappears right away.
 - Development tools with known vulnerabilities (including Vite) are updated.

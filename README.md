@@ -151,9 +151,7 @@ Where it shows:
   chart and the app's replayed and live record.
 - **Sort → Next update** (each card then says when, e.g. "Next: likely
   tomorrow · Windows", and with a platform filter only that platform's
-  forecast counts), an **Expected soon** row at the top of the Updates view,
-  and forecast accuracy plus an "Expected in the next 3 days" count under
-  Stats.
+  forecast counts), and an **Expected soon** row at the top of the Updates view.
 
 **Sort → Recently updated** and the **Updated this week** filter go by each
 app's release date (what its card shows), not by when AppWatch noticed the
@@ -299,15 +297,20 @@ invented, an update never reads "156 → 156", the full number shows on hover,
 and app pages always show the full version. Switch it off to see raw versions
 everywhere.
 
-### Snow in December
+### Winter
 
-From December 1 until midnight on January 1, in the visitor's own time zone,
-small white dots of snow drift behind the page in every theme (square pixels in
-MS Paint). A snowflake button in the header turns the snow on and off, and the
-choice is remembered in the browser. The button and the snow both disappear when
-the season ends, even on a page left open over New Year. The wind slowly turns,
-moving the pointer stirs the flakes around it, and snow slowly piles up on the search box, where the pointer brushes it off. Snow never catches clicks, pauses in hidden tabs, and starts switched off under
-`prefers-reduced-motion`.
+From December 1 until midnight on February 1, in the visitor's own time zone,
+snow falls behind the page in every theme (square pixels in MS Paint). A
+snowflake button in the header turns it on and off, and the choice is remembered
+in the browser. In December the logo also wears a Santa hat. Both come and go at
+midnight, even on a page left open.
+
+- The wind slowly turns, and the pointer stirs the flakes around it a little.
+- Flakes that land on the search box pile up. Sweeping the pointer along the
+  snow rolls it into snowballs, which can be picked up, thrown and stacked;
+  three in a stack make a snowman.
+- Snow never takes a click meant for something on the page, pauses in hidden
+  tabs, and starts switched off under `prefers-reduced-motion`.
 
 ### Motion
 

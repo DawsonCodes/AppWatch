@@ -17,7 +17,6 @@ import type { ExpectedItem } from './components/ExpectedSoon.tsx';
 import { Footer } from './components/Footer.tsx';
 import { Header } from './components/Header.tsx';
 import { CheckIcon, GridIcon, PulseIcon } from './components/Icons.tsx';
-import { InsightsPanel } from './components/InsightsPanel.tsx';
 import { SearchBar } from './components/SearchBar.tsx';
 import { Snow } from './components/Snow.tsx';
 import { listingLabel, storeLabel } from './components/StoreBadge.tsx';
@@ -60,7 +59,7 @@ import type { Route } from './lib/route.ts';
 import { appHref, parseRoute } from './lib/route.ts';
 import { applyTheme, currentTheme, persistTheme } from './lib/theme.ts';
 import type { ThemeId } from './lib/theme.ts';
-import { initialSnow, persistSnow, useSnowSeason } from './lib/season.ts';
+import { initialSnow, isHatSeason, isSnowSeason, persistSnow, useSeason } from './lib/season.ts';
 import { buildTimeline } from './lib/timeline.ts';
 import { createWatchlist } from './lib/watchlist.ts';
 import { parseStoreInput, storeUrlFor } from './shared/storeRefs.ts';
@@ -87,7 +86,6 @@ type HistoryLoad =
 
 type View = 'apps' | 'updates';
 
-const INSIGHTS_PREF_KEY = 'appwatch:insights-open:v1';
 const VIEW_PREF_KEY = 'appwatch:view:v1';
 const BASE_TITLE = typeof document === 'undefined' ? 'AppWatch' : document.title;
 
@@ -170,7 +168,6 @@ export function App() {
   const [theme, setTheme] = useState<ThemeId>(currentTheme);
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash));
   const [historyLoad, setHistoryLoad] = useState<HistoryLoad>({ phase: 'idle' });
-  const [insightsOpen, setInsightsOpen] = useState(() => readPref(INSIGHTS_PREF_KEY) === '1');
   const [discovery, setDiscovery] = useState<DiscoveryState>({ phase: 'idle' });
   const [localRefreshing, setLocalRefreshing] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -182,7 +179,8 @@ export function App() {
     setShortVersions(on);
   }, []);
 
-  const snowSeason = useSnowSeason();
+  const snowSeason = useSeason(isSnowSeason);
+  const hatSeason = useSeason(isHatSeason);
   const [snow, setSnow] = useState(initialSnow);
   const changeSnow = useCallback((on: boolean) => {
     persistSnow(on);
@@ -354,7 +352,6 @@ export function App() {
         .map((app): Listing => ({ ...app, source: 'tracked' })),
     [loadedApps],
   );
-  const unresolved = useMemo(() => loadedApps.filter(isUnresolved), [loadedApps]);
   const trackedIds = useMemo(() => new Set(trackedListings.map((l) => l.id)), [trackedListings]);
   const localListings = useMemo(
     () => localApps.filter((local) => !trackedIds.has(local.id)).map(localToListing),
@@ -427,15 +424,6 @@ export function App() {
     },
     [cadences, soonest, rhythmNow],
   );
-  const dueSoon = useMemo(() => {
-    if (!cadences) return null;
-    const horizon = rhythmNow.getTime() + 3 * 86_400_000;
-    return groups.filter((group) => {
-      const cadence = soonest(group)?.cadence;
-      return cadence && cadence.state !== 'late' && (cadence.next?.likely ?? Infinity) <= horizon;
-    }).length;
-  }, [cadences, groups, soonest, rhythmNow]);
-
   const filteredGroups = useMemo(
     () => filterGroups(groups, filters, watchedIds, collectionOrder, undefined, nextTimes),
     [groups, filters, watchedIds, collectionOrder, nextTimes],
@@ -534,11 +522,6 @@ export function App() {
       origin,
       next === 'ms-paint',
     );
-  }, []);
-
-  const toggleInsights = useCallback((open: boolean) => {
-    writePref(INSIGHTS_PREF_KEY, open ? '1' : '0');
-    setInsightsOpen(open);
   }, []);
 
   const removeLocalGroup = useCallback(
@@ -667,8 +650,6 @@ export function App() {
 
   const ready = load.phase === 'ready';
   const active = hasActiveGroupFilters(filters);
-  const localGroupCount = groups.filter((g) => g.source === 'local').length;
-  const trackedGroupCount = groups.length - localGroupCount;
 
   const platformOptions: { value: 'all' | Platform; label: string }[] = [
     { value: 'all', label: 'All platforms' },
@@ -733,11 +714,11 @@ export function App() {
           Skip to content
         </a>
         <Header
-          status={status}
           theme={theme}
           onThemeChange={changeTheme}
           shortVersions={shortVersions}
           onShortVersionsChange={changeShortVersions}
+          hat={hatSeason}
           snow={snowSeason ? snow : null}
           onSnowChange={changeSnow}
         />
@@ -749,10 +730,6 @@ export function App() {
                 <h1 class="intro__title" id="intro-title">
                   App updates
                 </h1>
-                <p class="intro__sub">
-                  Version history and release notes for {ready ? trackedGroupCount : 'popular'} apps
-                  on the App Store, Google Play, Windows and Mac. Checked several times a day.
-                </p>
               </section>
 
               {ready && isDataStale(status) ? (
@@ -935,20 +912,6 @@ export function App() {
                   )
                 ) : null}
               </div>
-
-              {ready ? (
-                <InsightsPanel
-                  listings={trackedListings}
-                  unresolved={unresolved}
-                  appCount={trackedGroupCount}
-                  localCount={localGroupCount}
-                  status={status}
-                  dueSoon={dueSoon}
-                  forecastModel={historyLoad.phase === 'ready' ? historyLoad.model : null}
-                  open={insightsOpen}
-                  onToggle={toggleInsights}
-                />
-              ) : null}
             </div>
           )}
         </main>

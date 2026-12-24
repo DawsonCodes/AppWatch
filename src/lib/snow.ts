@@ -1,14 +1,22 @@
 /**
- * Falling snow on a canvas behind the page: plain white dots. Flakes are just
- * numbers moved a little each frame and drawn from one small pre-rendered
- * dot, so a full screen of snow costs next to nothing. The wind wanders from
- * side to side, moving the pointer stirs the flakes around it, and snow piles
- * up on the search box (see snowPile.ts). Nothing
- * runs while the tab is hidden or the snow is off.
+ * Falling snow on a canvas behind the page: small white specks. Flakes are
+ * just numbers moved a little each frame and drawn from a few tiny pre-rendered
+ * specks, so a full screen of snow costs next to nothing. The wind wanders
+ * from side to side, the pointer stirs the flakes around it a little, and snow
+ * settles on the search box, where it can be rolled into snowballs (see
+ * snowPile.ts and snowballs.ts). Nothing runs while the tab is hidden or the
+ * snow is off.
  */
 
 import { createSnowPile } from './snowPile.ts';
-import type { Ledge } from './snowPile.ts';
+import { createSnowballs } from './snowballs.ts';
+
+/** Where snow can settle: the top edge of a box, in px on the visible page. */
+export interface Ledge {
+  x: number;
+  y: number;
+  width: number;
+}
 
 export interface Flake {
   x: number;
@@ -37,18 +45,21 @@ export interface Air {
 export const STILL_AIR: Readonly<Air> = { wind: 4, x: 0, y: 0, breezeX: 0, breezeY: 0 };
 
 /** One flake per this many square pixels, up to MAX_FLAKES. */
-const AREA_PER_FLAKE = 8500;
-const MAX_FLAKES = 190;
-const MIN_FLAKES = 36;
+const AREA_PER_FLAKE = 6500;
+const MAX_FLAKES = 280;
+const MIN_FLAKES = 48;
 /** Flakes leave and re-enter this far outside the edges, so none pop in. */
 const MARGIN = 16;
 /** After a pause (hidden tab, slow frame) the snow continues, not jumps. */
 const MAX_STEP_S = 0.05;
 const FADE_OUT_MS = 450;
 /** The pointer's breeze: how far it reaches, its top speed, how soon it dies down. */
-const BREEZE_REACH = 150;
-const BREEZE_MAX = 420;
+const BREEZE_REACH = 110;
+const BREEZE_MAX = 260;
 const BREEZE_FADE_S = 0.35;
+/** Pressing one of these is never about a snowball behind it. */
+const CONTROLS =
+  'a, button, input, select, textarea, label, summary, [role=radio], [role=tab], [role=menuitemradio], [tabindex="0"]';
 /** A pointer that paused this long starts a new breeze. */
 const BREEZE_PAUSE_MS = 120;
 
@@ -103,7 +114,7 @@ export function stepFlake(
 ): void {
   // Full strength at the pointer, nothing at the edge of its reach.
   const distance = Math.hypot(flake.x - air.x, flake.y - air.y) / BREEZE_REACH;
-  const grip = distance < 1 ? (1 - distance) * (0.35 + flake.depth * 0.45) : 0;
+  const grip = distance < 1 ? (1 - distance) * (0.15 + flake.depth * 0.25) : 0;
   // Quick to catch the breeze, slow to settle.
   const follow = Math.min(1, seconds * (grip > 0 ? 7 : 1.6));
   flake.pushX += (air.breezeX * grip - flake.pushX) * follow;
@@ -122,28 +133,36 @@ export function stepFlake(
   else if (flake.x < -MARGIN) flake.x += width + MARGIN * 2;
 }
 
-const flakeSize = (flake: Flake) => 3 + flake.depth * 6;
+/** Diameter in px: specks, not blobs. */
+const flakeSize = (flake: Flake) => 1.6 + flake.depth * 2.2;
 
-const DOT_PX = 48;
+const SPECK_PX = 32;
+/** The speck fills this much of its sprite, so its rim stays smooth. */
+const SPECK_FILL = 0.9;
+const SPECK_SHAPES = 4;
 
-/** A soft round dot, with a faint edge where white alone wouldn't show (Light). */
-function dotSprite(color: string, edge: string): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.width = DOT_PX;
-  canvas.height = DOT_PX;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return canvas;
-  const center = DOT_PX / 2;
-  if (edge) {
-    ctx.shadowColor = edge;
-    ctx.shadowBlur = 12;
-    ctx.shadowOffsetY = 3;
-  }
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(center, center, center - 8, 0, Math.PI * 2);
-  ctx.fill();
-  return canvas;
+/** Uneven little specks, so the flakes don't look stamped out. */
+function speckSprites(color: string): HTMLCanvasElement[] {
+  return Array.from({ length: SPECK_SHAPES }, (_, shape) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = SPECK_PX;
+    canvas.height = SPECK_PX;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return canvas;
+    ctx.fillStyle = color;
+    ctx.translate(SPECK_PX / 2, SPECK_PX / 2);
+    ctx.scale(1, 0.72 + shape * 0.07);
+    ctx.beginPath();
+    for (let point = 0; point < 16; point++) {
+      const around = (point / 16) * Math.PI * 2;
+      const reach =
+        ((SPECK_PX * SPECK_FILL) / 2) *
+        (0.88 + 0.12 * Math.sin(around * (2 + (shape % 3)) + shape));
+      ctx.lineTo(Math.cos(around) * reach, Math.sin(around) * reach);
+    }
+    ctx.fill();
+    return canvas;
+  });
 }
 
 export interface SnowScene {
@@ -165,9 +184,13 @@ export function createSnowScene(
   let width = 0;
   let height = 0;
   let flakes: Flake[] = [];
-  let dot: HTMLCanvasElement | null = null;
+  let specks: HTMLCanvasElement[] = [];
   let color = '#fff';
+  let flakeColor = color;
+  let shade = '#ccc';
   let edge = '';
+  let radius = 0;
+  let ratio = 1;
   /** MS Paint draws hard square pixels instead of soft dots. */
   let pixels = false;
   let active = false;
@@ -177,25 +200,41 @@ export function createSnowScene(
   let movedAt = 0;
   const air: Air = { ...STILL_AIR };
   const pile = createSnowPile();
+  const balls = createSnowballs(pile);
+  let ledge: Ledge | null = null;
   let stopTimer: ReturnType<typeof setTimeout> | undefined;
 
   function draw(): void {
+    ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx!.clearRect(0, 0, width, height);
-    ctx!.fillStyle = color;
-    for (const flake of flakes) {
-      const { x, y, depth } = flake;
+    ctx!.fillStyle = flakeColor;
+    flakes.forEach((flake, index) => {
+      const { x, y, depth, phase } = flake;
       // Bright enough to see, faint enough to read text over.
-      ctx!.globalAlpha = 0.4 + depth * 0.4;
+      ctx!.globalAlpha = 0.45 + depth * 0.5;
       if (pixels) {
-        const size = 2 + Math.round(depth * 3);
+        const size = 1 + Math.round(depth * 2);
         ctx!.fillRect(Math.round(x), Math.round(y), size, size);
-      } else if (dot) {
-        const size = flakeSize(flake);
-        ctx!.drawImage(dot, x - size / 2, y - size / 2, size, size);
+        return;
       }
-    }
+      const speck = specks[index % SPECK_SHAPES];
+      if (!speck) return;
+      const size = flakeSize(flake) / SPECK_FILL;
+      const cos = Math.cos(phase) * ratio;
+      const sin = Math.sin(phase) * ratio;
+      ctx!.setTransform(cos, sin, -sin, cos, x * ratio, y * ratio);
+      ctx!.drawImage(speck, -size / 2, -size / 2, size, size);
+    });
     ctx!.globalAlpha = 1;
-    pile.draw(ctx!, { color, edge, pixels });
+    if (ledge) {
+      // On whole pixels, so MS Paint's squares have no seams.
+      const [x, y] = [Math.round(ledge.x * ratio), Math.round(ledge.y * ratio)];
+      ctx!.setTransform(ratio, 0, 0, ratio, x, y);
+      const style = { color, shade, edge, pixels };
+      pile.draw(ctx!, style);
+      balls.draw(ctx!, style);
+    }
+    ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
 
   function refreshTheme(): void {
@@ -203,7 +242,10 @@ export function createSnowScene(
     color = style.color || '#fff';
     pixels = document.documentElement.getAttribute('data-theme') === 'ms-paint';
     edge = pixels ? '' : style.getPropertyValue('--snow-edge').trim();
-    dot = pixels ? null : dotSprite(color, edge);
+    flakeColor = style.getPropertyValue('--snow-flake').trim() || color;
+    shade = style.getPropertyValue('--snow-shade').trim() || shade;
+    radius = parseFloat(style.getPropertyValue('--radius-sm')) || 0;
+    specks = pixels ? [] : speckSprites(flakeColor);
     if (frame) draw();
   }
 
@@ -211,7 +253,7 @@ export function createSnowScene(
     const nextWidth = canvas.clientWidth;
     const nextHeight = canvas.clientHeight;
     if (nextWidth === 0 || nextHeight === 0) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    ratio = Math.min(window.devicePixelRatio || 1, 2);
     const pxWidth = Math.round(nextWidth * ratio);
     const pxHeight = Math.round(nextHeight * ratio);
     if (canvas.width === pxWidth && canvas.height === pxHeight && flakes.length > 0) return;
@@ -227,7 +269,6 @@ export function createSnowScene(
     canvas.width = pxWidth;
     canvas.height = pxHeight;
     // Sizing a canvas resets its drawing state.
-    ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx!.imageSmoothingQuality = 'high';
     const count = flakeCount(width, height);
     while (flakes.length < count) flakes.push(makeFlake(width, height));
@@ -243,18 +284,27 @@ export function createSnowScene(
     const fade = Math.exp(-seconds / BREEZE_FADE_S);
     air.breezeX *= fade;
     air.breezeY *= fade;
-    pile.moveTo(findLedge());
+    ledge = findLedge();
+    if (ledge) pile.fit(ledge.width, radius);
     for (const flake of flakes) {
       const before = flake.y;
       stepFlake(flake, seconds, width, height, air);
-      if (pile.catchFlake(flake.x, before, flake.y, flakeSize(flake))) {
+      if (!ledge) continue;
+      const { x, y } = ledge;
+      // Bigger flakes add more snow, in square px.
+      const amount = 30 + flake.depth * 40;
+      if (pile.catchFlake(flake.x - x, before - y, flake.y - y, amount)) {
         flake.x = Math.random() * width;
         flake.y = -MARGIN;
         flake.pushX = 0;
         flake.pushY = 0;
       }
     }
-    pile.step(seconds);
+    if (ledge) {
+      pile.step(seconds);
+      balls.step(seconds, { left: -ledge.x, right: width - ledge.x, floor: height - ledge.y });
+    }
+    watchTouches();
     draw();
     frame = requestAnimationFrame(tick);
   }
@@ -280,15 +330,94 @@ export function createSnowScene(
     if (active) resize();
   };
   window.addEventListener('resize', onResize);
-  const onPointerMove = (event: PointerEvent) => {
+
+  /** The pointer moved: sweep and push snow, carry a held ball, stir the air. */
+  function movePointer(x: number, y: number, time: number): void {
     if (!frame) return;
-    if (event.timeStamp - movedAt < BREEZE_PAUSE_MS) {
-      pile.brush(event.clientX, event.clientY, event.clientX - air.x);
+    const ms = time - movedAt;
+    const dx = x - air.x;
+    if (ledge) {
+      const [boxX, boxY] = [x - ledge.x, y - ledge.y];
+      if (balls.holding) balls.drag(boxX, boxY, ms / 1000);
+      else if (ms < BREEZE_PAUSE_MS && dx !== 0) {
+        const area = pile.brush(boxX, boxY, dx);
+        if (area > 0) balls.gather(boxX, Math.sign(dx), area);
+        balls.push(boxX, boxY, (dx / Math.max(ms, 8)) * 1000);
+      }
+      setCursor(balls.holding ? 'grabbing' : balls.under(boxX, boxY) ? 'grab' : '');
     }
-    stirAir(air, event.clientX, event.clientY, event.timeStamp - movedAt);
-    movedAt = event.timeStamp;
+    stirAir(air, x, y, ms);
+    movedAt = time;
+  }
+
+  /** Pick up the ball here, unless the press is meant for something on the page. */
+  function pickUp(x: number, y: number, target: EventTarget | null, slack?: number): boolean {
+    if (!frame || !ledge) return false;
+    if (target instanceof Element && target.closest(CONTROLS)) return false;
+    const [boxX, boxY] = [x - ledge.x, y - ledge.y];
+    const ball = balls.under(boxX, boxY, slack);
+    if (!ball) return false;
+    balls.grab(ball, boxX, boxY);
+    return true;
+  }
+
+  function putDown(): void {
+    balls.drop();
+    setCursor('');
+  }
+
+  function setCursor(cursor: '' | 'grab' | 'grabbing'): void {
+    const root = document.documentElement;
+    if (cursor) root.dataset.snowball = cursor;
+    else delete root.dataset.snowball;
+  }
+
+  const onPointerMove = (event: PointerEvent) => {
+    // Fingers are followed by touch events, which keep coming while scrolling.
+    if (event.pointerType === 'touch') return;
+    if (balls.holding && event.buttons === 0) putDown();
+    movePointer(event.clientX, event.clientY, event.timeStamp);
   };
-  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  const onMouseDown = (event: MouseEvent) => {
+    if (event.button !== 0 || !pickUp(event.clientX, event.clientY, event.target)) return;
+    event.preventDefault(); // don't select text while carrying a ball
+    setCursor('grabbing');
+  };
+  const onTouchStart = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    if (event.touches.length !== 1 || !touch) return putDown();
+    if (event.cancelable && pickUp(touch.clientX, touch.clientY, event.target, 10)) {
+      event.preventDefault(); // carry the ball instead of scrolling
+    }
+  };
+  const onTouchMove = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    if (touch) movePointer(touch.clientX, touch.clientY, event.timeStamp);
+  };
+  /** Only listen for ball pick-ups by touch while there are balls: it can hold up scrolling. */
+  let watchingTouches = false;
+  function watchTouches(): void {
+    const wanted = balls.all.length > 0;
+    if (wanted === watchingTouches) return;
+    watchingTouches = wanted;
+    if (wanted) window.addEventListener('touchstart', onTouchStart, { passive: false });
+    else window.removeEventListener('touchstart', onTouchStart);
+  }
+  function clearSnow(): void {
+    putDown();
+    pile.clear();
+    balls.clear();
+    watchTouches();
+  }
+
+  const listening = new AbortController();
+  const quietly = { passive: true, signal: listening.signal };
+  window.addEventListener('pointermove', onPointerMove, quietly);
+  window.addEventListener('touchmove', onTouchMove, quietly);
+  window.addEventListener('mousedown', onMouseDown, { signal: listening.signal });
+  for (const end of ['mouseup', 'touchend', 'touchcancel', 'blur']) {
+    window.addEventListener(end, putDown, quietly);
+  }
 
   refreshTheme();
 
@@ -303,7 +432,7 @@ export function createSnowScene(
       // Keep falling while the canvas fades out (see .snow in motion.css).
       stopTimer = setTimeout(() => {
         halt();
-        pile.clear();
+        clearSnow();
         ctx.clearRect(0, 0, width, height);
       }, FADE_OUT_MS);
     },
@@ -313,7 +442,8 @@ export function createSnowScene(
       halt();
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', onResize);
-      window.removeEventListener('pointermove', onPointerMove);
+      listening.abort();
+      clearSnow();
     },
   };
 }

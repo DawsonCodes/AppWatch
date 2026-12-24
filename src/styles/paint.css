@@ -32,15 +32,6 @@
   color: #0000ff;
 }
 
-[data-theme='ms-paint'] .health {
-  height: 26px;
-  border: 0;
-  background: #c0c0c0;
-  box-shadow: var(--bevel-sunken);
-  color: #000000;
-}
-
-[data-theme='ms-paint'] .health__dot,
 [data-theme='ms-paint'] .dot,
 [data-theme='ms-paint'] .store-badge__dot {
   border-radius: 0;
@@ -193,8 +184,7 @@
 [data-theme='ms-paint'] .card,
 [data-theme='ms-paint'] .section,
 [data-theme='ms-paint'] .timeline__list,
-[data-theme='ms-paint'] .expected__item,
-[data-theme='ms-paint'] .insights {
+[data-theme='ms-paint'] .expected__item {
   border: 2px solid #000000;
   background: #ffffff;
   box-shadow: 4px 4px 0 #000000;
@@ -246,11 +236,6 @@
 [data-theme='ms-paint'] .tag--accent {
   border-color: #000080;
   color: #000080;
-}
-
-[data-theme='ms-paint'] .stat {
-  border: 1px solid #808080;
-  background: #ffffff;
 }
 
 [data-theme='ms-paint'] .fact {
