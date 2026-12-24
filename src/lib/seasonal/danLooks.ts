@@ -1,5 +1,5 @@
 /**
- * What the man with the fireworks looks like (see showman.ts for what he does).
+ * What Dan looks like (see dan.ts for what he does).
  * He is drawn around the spot where he stands, so what is above it has a negative y.
  */
 
@@ -15,6 +15,12 @@ export interface Pose {
   /** The angle of the launcher above level, and whether it is on his shoulder (1) or in his hands (0). */
   lift: number;
   shoulder: number;
+  /** 1 when it hangs on his back by its strap, which leaves his hands free. */
+  sling: number;
+  /** 1 when he has put it down, and where that is from where he stands. */
+  apart: number;
+  standX: number;
+  standY: number;
   /** How far the last shot has pushed him back, and how bright its flash still is. */
   recoil: number;
   flash: number;
@@ -27,9 +33,29 @@ export interface Pose {
   /** Leaning forward (or back, below 0), in radians, and his arm waving about to keep his balance. */
   lean: number;
   flail: number;
+  /** His arms folded, and one leg crossed over the other. */
+  fold: number;
+  /** All of him leaning over, in radians: to the right from his feet, or swinging from his hands. */
+  tilt: number;
+  /** How much each hand holds on to something, and where that is from where he stands. */
+  gripA: number;
+  gripB: number;
+  holdAX: number;
+  holdAY: number;
+  holdBX: number;
+  holdBY: number;
+  /** His feet against what he climbs, and how far up he has got. */
+  perch: number;
+  climbed: number;
   /** The angles of the two halves of his scarf: 0 hangs down, and more is out behind him. */
   scarf: number;
   scarfTip: number;
+  /** How far the strap of the launcher swings to the side, and down. */
+  strapX: number;
+  strapY: number;
+  /** How far the launcher on his back swings out, in radians, and bounces down. */
+  swing: number;
+  bounce: number;
   /** How much lower than the floor his body and each of his feet are, on ground that gives way. */
   sink: number;
   frontFoot: number;
@@ -58,9 +84,10 @@ export interface Outfit {
   tube: string;
   stripes: string;
   rim: string;
-  hat: 'top' | 'party';
+  hat: 'top' | 'santa';
   /** For winter. */
   scarf: string | null;
+  strap: string;
 }
 
 export const OUTFITS: Record<Occasion, Outfit> = {
@@ -70,8 +97,9 @@ export const OUTFITS: Record<Occasion, Outfit> = {
     tube: '#e9a93a',
     stripes: '#fff1cf',
     rim: '#8a5d10',
-    hat: 'party',
+    hat: 'santa',
     scarf: '#2fae85',
+    strap: '#d8a566',
   },
   'fourth-of-july': {
     shirt: '#3f74e6',
@@ -81,6 +109,7 @@ export const OUTFITS: Record<Occasion, Outfit> = {
     rim: '#27408b',
     hat: 'top',
     scarf: null,
+    strap: '#c98d4e',
   },
 };
 
@@ -93,26 +122,34 @@ const BARREL = 52;
 export const BARREL_WIDTH = 12.5;
 /** How far from its back end the launcher rests on his shoulder. */
 const RESTS_AT = 22;
+/** Where its back end is, and its angle, when it hangs on his back. */
+const SLUNG = { x: -12.5, y: -21, lift: 1.86 };
+/** How far above his feet his hands are when he hangs from them. */
+export const HANG = 84;
 /** Where the brim of his hat is when he stands up straight. */
 export const HAT_Y = -73;
 
+const mix = (from: number, to: number, part: number) => from + (to - from) * part;
+
 /**
  * Where the launcher is if he faces right: `shoulder` is 1 when it is on his
- * shoulder, and `kick` is 1 right after a shot.
+ * shoulder, `sling` is 1 when it is on his back, and `kick` is 1 right after a shot.
  */
 export function launcherAt(
-  lift: number,
+  pointed: number,
   kick: number,
   shoulder: number,
-): { back: Point; front: Point } {
+  sling = 0,
+): { back: Point; front: Point; lift: number } {
+  const lift = mix(pointed, SLUNG.lift, sling);
   const [ahead, up] = [Math.cos(lift), Math.sin(lift)];
   // It comes forward as it points up, or his head would be in front of it.
   const rest = { x: 11 * up - 1 - ahead * RESTS_AT, y: -56 + up * RESTS_AT };
   const back = {
-    x: HELD.x + (rest.x - HELD.x) * shoulder - ahead * kick * 4,
-    y: HELD.y + (rest.y - HELD.y) * shoulder + up * kick * 4,
+    x: mix(mix(HELD.x, rest.x, shoulder), SLUNG.x, sling) - ahead * kick * 4,
+    y: mix(mix(HELD.y, rest.y, shoulder), SLUNG.y, sling) + up * kick * 4,
   };
-  return { back, front: { x: back.x + ahead * BARREL, y: back.y - up * BARREL } };
+  return { back, front: { x: back.x + ahead * BARREL, y: back.y - up * BARREL }, lift };
 }
 
 /** How much lower than standing straight his body is. */
@@ -137,14 +174,19 @@ export function headTop(pose: Pose): Point & { angle: number } {
 
 /** Where a foot is, to the side of him, and how far it is off the ground. */
 export function footOf(pose: Pose, front: boolean): { x: number; raised: number } {
-  const { stride, walking, tuck, turn } = pose;
+  const { stride, walking, tuck, turn, fold, perch, climbed } = pose;
   const phase = front ? stride : stride + Math.PI;
   // In a jump he pulls his legs up, one more than the other.
   const forward = Math.sin(phase) * 11 * walking + tuck * (front ? 5 : -6);
-  const apart = (front ? 4.5 : -4.5) * Math.max(0, 1 - walking);
+  const apart = (front ? 4.5 : -4.5) * Math.max(0, 1 - walking) * (1 - 1.9 * fold);
+  const step = 0.5 + 0.5 * Math.sin(climbed + (front ? 0 : Math.PI));
   return {
-    x: forward * turn + apart,
-    raised: Math.max(0, Math.cos(phase)) * 5 * walking + tuck * (front ? 11 : 5),
+    x: mix(forward * turn + apart, 7 * turn, perch),
+    raised: mix(
+      Math.max(0, Math.cos(phase)) * 5 * walking + tuck * (front ? 11 : 5),
+      3 + 11 * step,
+      perch,
+    ),
   };
 }
 
@@ -153,6 +195,21 @@ export function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: n
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
 }
+
+/** The elbow of an arm this long, bent to one side (1 or -1), or straight if it has to reach far. */
+function elbowOf(from: readonly number[], to: readonly number[], side: number): [number, number] {
+  const [dx, dy] = [to[0]! - from[0]!, to[1]! - from[1]!];
+  const long = Math.hypot(dx, dy) || 1;
+  const out = Math.sqrt(Math.max(0, (ARM / 2) ** 2 - (long / 2) ** 2)) * side;
+  return [from[0]! + dx / 2 - (dy / long) * out, from[1]! + dy / 2 + (dx / long) * out];
+}
+
+/** How many straight bits the strap is drawn with. */
+const STRAP_PARTS = 26;
+const BUCKLE_AT = 0.5;
+
+/** How long his arms are. */
+const ARM = 31;
 
 /** A limb or anything else that is a thick line. */
 function limb(
@@ -178,22 +235,92 @@ export function drawMan(
   ctx: CanvasRenderingContext2D,
   outfit: Outfit,
   pose: Pose,
-  hat: Point & { angle: number },
+  hat: Point & { angle: number; flop: number; worn: boolean },
 ): void {
-  const { turn, walking, shoulder, wave, reach, crouch, flail, clock } = pose;
+  const { turn, walking, shoulder, sling, wave, reach, crouch, flail, fold, clock } = pose;
   const drop = dropOf(pose);
   // He lowers the launcher while it passes in front of him.
-  const lift = pose.lift * (0.2 + 0.8 * turn ** 2);
-  const { back } = launcherAt(lift, pose.recoil, shoulder);
+  const pointed = pose.lift * (0.2 + 0.8 * turn ** 2);
+  const { back, lift } = launcherAt(pointed, pose.recoil, shoulder, sling);
+  const { apart } = pose;
+  const upright = Math.PI / 2;
+  // It stands on its back end when he has put it down.
+  const onBack = sling * (1 - apart);
+  const angle = mix(lift, upright, apart) + pose.swing * onBack;
+  const [ahead, high] = [Math.cos(angle) * turn, Math.sin(angle)];
+  const end = {
+    x: mix(back.x * turn, pose.standX, apart),
+    y: mix(back.y, pose.standY - drop, apart) + pose.bounce * onBack,
+  };
   /** A spot on the launcher: this far from its back end, and this far below its middle. */
   const on = (along: number, below: number): [number, number] => [
-    (back.x + Math.cos(lift) * along + Math.sin(lift) * below) * turn,
-    back.y - Math.sin(lift) * along + Math.cos(lift) * below,
+    end.x + ahead * along + high * below * turn,
+    end.y - high * along + Math.cos(angle) * below,
   ];
   const launcher = () =>
-    drawLauncher(ctx, outfit, on(0, 0), on(BARREL, 0), Math.sqrt(1 - turn ** 2) * Math.cos(lift));
+    drawLauncher(
+      ctx,
+      outfit,
+      on(0, 0),
+      on(BARREL, 0),
+      Math.sqrt(1 - turn ** 2) * Math.abs(Math.cos(angle)),
+    );
+  // The strap goes from one end of the launcher around him to the other. It hangs loose
+  // when he holds the launcher or has put it down, and is tight around his chest when
+  // that is on his back. There, it goes from his hip over his shoulder.
+  const [low, top] = [on(9, 3), on(mix(38, 45, sling), 3)];
+  const loop = on(18, 15);
+  const slack = [
+    mix(mix(-13, 1, shoulder) * turn, loop[0], apart) + pose.strapX * 1.6,
+    mix(mix(-55, -22, shoulder), loop[1], apart) + pose.strapY * 1.6,
+  ] as const;
+  const toUs = Math.sqrt(1 - turn ** 2);
+  const wrapped = sling * (1 - apart);
+  const strapAt = (part: number): { x: number; y: number; near: number } => {
+    const curve = (axis: 0 | 1) =>
+      low[axis] * (1 - part) ** 2 + 2 * slack[axis] * part * (1 - part) + top[axis] * part ** 2;
+    // Once around him, from his back to his back.
+    const inner = Math.min(1, Math.max(0, (part - 0.12) / 0.76));
+    const around = Math.PI * (1 - 2 * inner);
+    const [ahead, aside] = [Math.cos(around), Math.sin(around)];
+    const girth = 8.2 + 0.5 * Math.abs(pose.strapX * 0.2);
+    const ring = {
+      x: (turn * ahead + toUs * aside) * girth,
+      // It slides up and down on him, the most in front.
+      y: -31 - 22 * inner + (pose.strapY + pose.strapX * aside) * 0.32 * (0.5 + 0.5 * ahead),
+    };
+    const [end, edge] = part < 0.5 ? [low, part / 0.12] : [top, (1 - part) / 0.12];
+    const on = Math.min(1, edge);
+    return {
+      x: mix(curve(0), mix(end[0], ring.x, on), wrapped),
+      y: mix(curve(1), mix(end[1], ring.y, on), wrapped),
+      near: mix(1, on < 1 ? -1 : toUs * ahead - turn * aside, wrapped),
+    };
+  };
+  /** The part of it in front of him, or behind him. */
+  const strap = (inFront: boolean) => {
+    ctx.strokeStyle = outfit.strap;
+    ctx.lineWidth = 2.8;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    let last = strapAt(0);
+    for (let i = 1; i <= STRAP_PARTS; i++) {
+      const next = strapAt(i / STRAP_PARTS);
+      if (last.near + next.near >= 0 === inFront) {
+        ctx.moveTo(last.x, last.y);
+        ctx.lineTo(next.x, next.y);
+      }
+      last = next;
+    }
+    ctx.stroke();
+    const buckle = strapAt(BUCKLE_AT);
+    if (buckle.near >= 0 !== inFront) return;
+    ctx.fillStyle = '#fff2c9';
+    circle(ctx, buckle.x, buckle.y, 1.9);
+  };
   // On his far shoulder it is behind his head. It changes over while it is clear of him.
-  const behind = shoulder > 0.06;
+  const behind = shoulder > 0.06 || apart > 0.5;
 
   /** From his hips up, he leans. */
   const lean = () => {
@@ -203,9 +330,29 @@ export function drawMan(
     ctx.translate(0, -HIPS);
   };
 
-  lean();
-  if (behind) launcher();
-  ctx.restore();
+  // He leans over from his feet, but swings from his hands.
+  ctx.save();
+  const pivot = -HANG * pose.gripA * (1 - pose.perch);
+  ctx.translate(0, pivot);
+  ctx.rotate(pose.tilt);
+  ctx.translate(0, -pivot);
+
+  const alone = apart > 0.002;
+  if (alone) {
+    // By itself, it doesn't lean or swing along with him.
+    ctx.save();
+    ctx.translate(0, pivot);
+    ctx.rotate(-pose.tilt * apart);
+    ctx.translate(0, drop - pivot);
+    if (behind) launcher();
+    strap(true);
+    ctx.restore();
+  } else {
+    lean();
+    strap(false);
+    if (behind) launcher();
+    ctx.restore();
+  }
   for (const front of [false, true]) {
     const foot = footOf(pose, front);
     const sole = (front ? pose.frontFoot : pose.backFoot) - foot.raised;
@@ -225,30 +372,64 @@ export function drawMan(
   lean();
   limb(ctx, outfit.shirt, 15, [0, -33], [0, -45]);
   if (!behind) launcher();
-
+  if (!alone) strap(true);
   // His other arm holds the launcher too, until it swings down and up behind him
   // to wave, or goes to his hat.
-  const mix = (from: number, to: number, part: number) => from + (to - from) * part;
-  const grip = on(mix(23, 40, shoulder), mix(-4, 4, shoulder));
-  const high = [(-17 + Math.sin(clock * 11) * 5 * wave) * turn, -77.5] as const;
+  const spot = (from: readonly number[], to: readonly number[], part: number): [number, number] => [
+    mix(from[0]!, to[0]!, part),
+    mix(from[1]!, to[1]!, part),
+  ];
+  // With the launcher on his back, his arms swing as he walks.
+  const free = Math.min(1, Math.max(0, (Math.max(sling, apart) - 0.25) / 0.6));
+  const sway = Math.sin(pose.stride) * 13 * walking;
+  const facing = 10 * (1 - Math.abs(turn));
+  const loose = (side: number): [number, number] => [
+    (3 - side * sway) * turn - side * facing,
+    -29 - 7 * Math.min(1, walking) * Math.abs(Math.sin(pose.stride)),
+  ];
+  const held = on(mix(23, 40, shoulder), mix(-4, 4, shoulder));
+  const grip = spot(held, loose(1), free);
+  const up = [(-17 + Math.sin(clock * 11) * 5 * wave) * turn, -77.5] as const;
   const swing = (from: number, by: number, to: number) =>
     from * (1 - wave) ** 2 + 2 * by * wave * (1 - wave) + to * wave ** 2;
   const brim = [hat.x + 5 * turn, hat.y - drop + 1] as const;
   // Round and round, when he is about to fall over.
   const round = clock * 15;
-  const hand: [number, number] = [
+  const busy: [number, number] = [
     mix(
-      mix(swing(grip[0], -14 * turn, high[0]), (Math.cos(round) * 12 - 17) * turn, flail),
+      mix(swing(grip[0], -14 * turn, up[0]), (Math.cos(round) * 12 - 17) * turn, flail),
       brim[0],
       reach,
     ),
-    mix(mix(swing(grip[1], -14, high[1]), Math.sin(round) * 14 - 54, flail), brim[1], reach),
+    mix(mix(swing(grip[1], -14, up[1]), Math.sin(round) * 14 - 54, flail), brim[1], reach),
   ];
-  const elbow: [number, number] = [
+  // Wherever his body is, his hands stay on what he holds.
+  const holds = (x: number, y: number): [number, number] => {
+    const [dx, dy] = [x, y - drop - HIPS];
+    const back = -pose.lean * turn;
+    return [
+      dx * Math.cos(back) - dy * Math.sin(back),
+      dx * Math.sin(back) + dy * Math.cos(back) + HIPS,
+    ];
+  };
+  const hand = spot(
+    spot(busy, [6.5, -43 - drop * 0.2], fold),
+    holds(pose.holdAX, pose.holdAY),
+    pose.gripA,
+  );
+  const bend: [number, number] = [
     mix((mix(8, 14, shoulder) - 22 * Math.max(wave, flail)) * turn, hand[0] / 2 - 7 * turn, reach),
     mix(-43 - 12 * wave, (hand[1] - 48) / 2, reach),
   ];
-  limb(ctx, outfit.shirt, 5.5, [-3 * turn, -48], elbow, hand);
+  const farArm = [-3 * turn - facing * 0.6, -48] as const;
+  // His elbows point behind him, or to the sides when he is turned to us.
+  const behindHim = turn < 0 ? -1 : 1;
+  const elbow = spot(
+    spot(bend, elbowOf(farArm, hand, behindHim), Math.max(free * (1 - wave), pose.gripA)),
+    [-11, -39],
+    fold * (1 - pose.gripA),
+  );
+  limb(ctx, outfit.shirt, 5.5, [...farArm], elbow, hand);
 
   drawFace(ctx, pose);
   if (outfit.scarf) {
@@ -265,9 +446,20 @@ export function drawMan(
 
   // The nearer arm holds the side of the launcher that is closest to him.
   const steep = Math.min(1, Math.max(0, (lift - 0.6) / 0.4)) * (1 - shoulder);
-  const trigger = on(mix(8, 28, shoulder), 4 - 8 * steep);
-  const bent: [number, number] = [mix(8, 11, shoulder) * turn, mix(-35, -39, shoulder)];
-  limb(ctx, outfit.shirt, 5.5, [2 * turn, -46], bent, trigger);
+  const wild: [number, number] = [(15 - Math.cos(round) * 12) * turn, -55 - Math.sin(round) * 14];
+  const near = spot(on(mix(8, 28, shoulder), 4 - 8 * steep), spot(loose(-1), wild, flail), free);
+  const trigger = spot(spot(near, [-6.5, -40], fold), holds(pose.holdBX, pose.holdBY), pose.gripB);
+  const nearArm = [2 * turn + facing * 0.6, -47] as const;
+  const bent = spot(
+    spot(
+      [mix(8, 11, shoulder) * turn, mix(-35, -39, shoulder)],
+      elbowOf(nearArm, trigger, behindHim),
+      Math.max(free, pose.gripB),
+    ),
+    [11, -38],
+    fold * (1 - pose.gripB),
+  );
+  limb(ctx, outfit.shirt, 5.5, [...nearArm], bent, trigger);
   if (pose.flash > 0.35) {
     ctx.globalAlpha = pose.flash;
     ctx.fillStyle = '#ffd98a';
@@ -279,16 +471,24 @@ export function drawMan(
 
   // The hat isn't always on his head, so it doesn't lean with him by itself.
   ctx.restore();
+  if (!hat.worn) ctx.restore();
   ctx.save();
   ctx.translate(hat.x, hat.y);
   ctx.rotate(hat.angle);
-  drawHat(ctx, outfit, turn);
+  drawHat(ctx, outfit, hat.flop);
   ctx.restore();
+  if (!hat.worn) {
+    ctx.save();
+    ctx.translate(0, pivot);
+    ctx.rotate(pose.tilt);
+    ctx.translate(0, -pivot);
+  }
   lean();
 
   ctx.fillStyle = SKIN;
   circle(ctx, ...trigger, 3.4);
   circle(ctx, ...hand, 3.3);
+  ctx.restore();
   ctx.restore();
 }
 
@@ -408,20 +608,22 @@ function drawLauncher(
   ctx.restore();
 }
 
-/** Around the middle of its brim. */
-function drawHat(ctx: CanvasRenderingContext2D, outfit: Outfit, turn: number): void {
-  if (outfit.hat === 'party') {
-    ctx.fillStyle = outfit.tube;
-    ctx.beginPath();
-    ctx.moveTo(-7.5, 0);
-    ctx.lineTo(-1.5 * turn, -17);
-    ctx.lineTo(7.5, 0);
-    ctx.fill();
-    limb(ctx, outfit.stripes, 1.8, [-4.2 - 0.5 * turn, -6], [4.2 - 0.5 * turn, -6]);
-    ctx.fillStyle = outfit.stripes;
-    circle(ctx, -1.5 * turn, -17.5, 2.6);
-    return;
-  }
+const SANTA_RED = '#d5303c';
+const SANTA_SHADE = '#a92230';
+const FUR = '#ffffff';
+const FUR_SHADE = '#c9d3df';
+const HAT_PARTS = 16;
+
+/**
+ * Around the middle of its brim. The tip of a Santa hat hangs over to one side:
+ * all the way to the left at -1, straight up at 0, and all the way to the right at 1.
+ */
+export function drawHat(
+  ctx: CanvasRenderingContext2D,
+  outfit: Pick<Outfit, 'hat' | 'tube' | 'stripes' | 'rim'>,
+  flop: number,
+): void {
+  if (outfit.hat === 'santa') return drawSantaHat(ctx, flop);
   ctx.fillStyle = outfit.stripes;
   ctx.fillRect(-8, -16, 16, 16);
   ctx.fillStyle = outfit.tube;
@@ -429,4 +631,44 @@ function drawHat(ctx: CanvasRenderingContext2D, outfit: Outfit, turn: number): v
   ctx.fillStyle = outfit.rim;
   ctx.fillRect(-8, -5, 16, 4.5);
   limb(ctx, outfit.rim, 2.8, [-11.5, 0], [11.5, 0]);
+}
+
+function drawSantaHat(ctx: CanvasRenderingContext2D, flop: number): void {
+  const angle = flop * 1.95;
+  const tip = { x: Math.sin(angle) * 14.5, y: -11 - Math.cos(angle) * 12 };
+  const bend = { x: flop * 1.5, y: -26 };
+  const along = (axis: 'x' | 'y', part: number) =>
+    2 * bend[axis] * part * (1 - part) + tip[axis] * part ** 2;
+  ctx.save();
+  // Nothing of it comes out below the brim.
+  ctx.beginPath();
+  ctx.rect(-30, -50, 60, 50);
+  ctx.clip();
+  for (let i = 0; i < HAT_PARTS; i++) {
+    const [from, to] = [i / HAT_PARTS, (i + 1) / HAT_PARTS];
+    const wide = 2 * (1.5 + 6.6 * (1 - from) ** 0.9);
+    limb(
+      ctx,
+      SANTA_RED,
+      wide,
+      [along('x', from), along('y', from)],
+      [along('x', to), along('y', to)],
+    );
+  }
+  // The fold under the part that hangs over.
+  const side = Math.sign(flop);
+  ctx.globalAlpha *= Math.min(1, Math.abs(flop) * 1.4);
+  ctx.strokeStyle = SANTA_SHADE;
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(side * 1.5, -5);
+  ctx.quadraticCurveTo(side * 2.2, -9.5, flop * 6.5, -11.5);
+  ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = FUR_SHADE;
+  circle(ctx, tip.x, tip.y + 0.5, 3.7);
+  ctx.fillStyle = FUR;
+  circle(ctx, tip.x, tip.y, 3.2);
+  limb(ctx, FUR_SHADE, 6, [-8.3, 0.3], [8.3, 0.3]);
+  limb(ctx, FUR, 4.8, [-8.3, -0.2], [8.3, -0.2]);
 }

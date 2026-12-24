@@ -53,6 +53,8 @@ const SETTLING = 0.002;
 /** How far a landed flake spreads to each side, in columns. */
 const SPREAD = 9;
 const BRUSH_REACH = 13;
+/** Half the length of a footprint. */
+const FOOT = 6;
 const MAX_BITS = 80;
 const GRAVITY = 420;
 /** Specks per second that a wind of 100 px per second lifts off the pile. */
@@ -75,6 +77,8 @@ export interface SnowPile {
   take(x: number, reach: number, share: number): number;
   /** Put `area` square px of snow down around `x`. */
   add(x: number, area: number): void;
+  /** Step on it: `share` (0 to 1) of what is under a foot is pushed aside. */
+  tread(x: number, share: number): void;
   /** Throw loose bits from a spot. */
   scatter(x: number, y: number, vx: number, count: number, random?: () => number): void;
   /** Blow a ball of snow apart: chunks fly out, and pile up again where they land. */
@@ -163,6 +167,16 @@ export function createSnowPile(): SnowPile {
     }
   }
 
+  function tread(x: number, share: number): void {
+    const area = take(x, FOOT, share);
+    for (const side of [-1, 1]) {
+      const column = columnAt(x + side * FOOT * 2);
+      if (heights[column] === undefined) continue;
+      const room = pileLimit(column, heights.length, space) + 2 - heights[column];
+      heights[column] += Math.min(Math.max(0, room), (area * 0.4) / COLUMN_PX);
+    }
+  }
+
   function scatter(x: number, y: number, vx: number, count: number, random = Math.random): void {
     for (let i = 0; i < count && bits.length < MAX_BITS; i++) {
       bits.push({
@@ -234,6 +248,7 @@ export function createSnowPile(): SnowPile {
 
     add,
     take,
+    tread,
     scatter,
 
     burst(x, y, r, vx, random = Math.random) {

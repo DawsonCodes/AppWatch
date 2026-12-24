@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import { Letters } from './Letters.tsx';
 
 const PAINT_SWATCHES = [
   '#000000',
@@ -15,28 +15,11 @@ const PAINT_SWATCHES = [
   '#ffffff',
 ];
 
-/** Text of which every letter can move by itself. It is read out, and copied, as a whole. */
-function Letters({ text }: { text: string }) {
+/** `visited` is when Dan walks around on it, who can push each letter down (see Dan.tsx). */
+export function Footer({ visited }: { visited: boolean }) {
+  const write = (text: string) => (visited ? <Letters text={text} /> : text);
   return (
-    <>
-      <span class="visually-hidden">{text}</span>
-      <span class="letters" aria-hidden="true">
-        {[...text].map((letter, index) => (
-          <span class="letter" key={index}>
-            {letter}
-          </span>
-        ))}
-      </span>
-    </>
-  );
-}
-
-/** `children` is whoever walks around in it (see Showman.tsx). */
-export function Footer({ children }: { children?: ComponentChildren }) {
-  // Someone who walks on the words can push each letter down.
-  const write = (text: string) => (children ? <Letters text={text} /> : text);
-  return (
-    <footer class={`site-footer${children ? ' has-visitor' : ''}`}>
+    <footer class={`site-footer${visited ? ' is-visited' : ''}`}>
       <div class="paint-palette" aria-hidden="true">
         {PAINT_SWATCHES.map((color) => (
           <span class="paint-palette__chip" key={color} style={{ background: color }} />
@@ -67,7 +50,6 @@ export function Footer({ children }: { children?: ComponentChildren }) {
           </a>
         </p>
       </div>
-      {children}
     </footer>
   );
 }

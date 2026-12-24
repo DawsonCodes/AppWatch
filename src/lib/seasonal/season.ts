@@ -12,6 +12,7 @@ import { readPref, writePref } from '../prefs.ts';
 /** Where the header button's choice is remembered: with the snow, and without. */
 export const SNOW_PREF_KEY = 'appwatch:snow:v1';
 export const FIREWORKS_PREF_KEY = 'appwatch:fireworks:v1';
+export const DAN_PREF_KEY = 'appwatch:dan:v1';
 
 const JANUARY = 0;
 const JULY = 6;

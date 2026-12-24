@@ -19,6 +19,9 @@ interface HeaderProps {
   hat: boolean;
   /** The button for the snow or fireworks, or null when there are none to turn off. */
   season: SeasonToggle | null;
+  /** Whether Dan is around, or null on days when he isn't. */
+  dan: boolean | null;
+  onDanChange: (on: boolean) => void;
 }
 
 /** An on/off row for the theme menu. */
@@ -53,6 +56,8 @@ export function Header({
   onShortVersionsChange,
   hat,
   season,
+  dan,
+  onDanChange,
 }: HeaderProps) {
   const current = THEMES.find((option) => option.id === theme);
   return (
@@ -92,12 +97,22 @@ export function Header({
             align="end"
             buttonClass="dropdown__button--theme"
             footer={
-              <SwitchRow
-                label="Short version numbers"
-                description="26.19 instead of 26.19.0+rc3-2026…"
-                on={shortVersions}
-                onToggle={() => onShortVersionsChange(!shortVersions)}
-              />
+              <>
+                <SwitchRow
+                  label="Short version numbers"
+                  description="26.19 instead of 26.19.0+rc3-2026…"
+                  on={shortVersions}
+                  onToggle={() => onShortVersionsChange(!shortVersions)}
+                />
+                {dan === null ? null : (
+                  <SwitchRow
+                    label="Dan"
+                    description="The man with the fireworks"
+                    on={dan}
+                    onToggle={() => onDanChange(!dan)}
+                  />
+                )}
+              </>
             }
             buttonContent={
               <>

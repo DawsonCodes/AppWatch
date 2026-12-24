@@ -19,7 +19,8 @@ import { Footer } from './components/Footer.tsx';
 import { Header } from './components/Header.tsx';
 import { CheckIcon, GridIcon, PulseIcon } from './components/Icons.tsx';
 import { SearchBar } from './components/SearchBar.tsx';
-import { Showman } from './components/Showman.tsx';
+import { Dan } from './components/Dan.tsx';
+import { Letters } from './components/Letters.tsx';
 import { Snow } from './components/Snow.tsx';
 import { listingLabel, storeLabel } from './components/StoreBadge.tsx';
 import { Tabs } from './components/Tabs.tsx';
@@ -62,8 +63,10 @@ import { appHref, parseRoute } from './lib/route.ts';
 import { applyTheme, currentTheme, persistTheme } from './lib/theme.ts';
 import type { ThemeId } from './lib/theme.ts';
 import type { FireworksScene } from './lib/seasonal/fireworks.ts';
+import type { SnowScene } from './lib/seasonal/snow.ts';
 import {
   FIREWORKS_PREF_KEY,
+  DAN_PREF_KEY,
   initialEffect,
   isFourthOfJuly,
   isHatSeason,
@@ -199,6 +202,16 @@ export function App() {
   const show = useRef<FireworksScene>(null);
   const [snow, setSnow] = useState(() => initialEffect(SNOW_PREF_KEY));
   const [fireworks, setFireworks] = useState(() => initialEffect(FIREWORKS_PREF_KEY));
+  const snowScene = useRef<SnowScene>(null);
+  const [dan, setDan] = useState(() => initialEffect(DAN_PREF_KEY));
+  const changeDan = useCallback((on: boolean) => {
+    persistEffect(DAN_PREF_KEY, on);
+    setDan(on);
+  }, []);
+  /** The day Dan is here for, unless its fireworks are turned off. */
+  const occasion =
+    newYear && snow ? 'new-year' : fourthOfJuly && fireworks ? 'fourth-of-july' : null;
+  const visited = occasion !== null && dan;
   const changeSnow = useCallback((on: boolean) => {
     persistEffect(SNOW_PREF_KEY, on);
     setSnow(on);
@@ -693,6 +706,7 @@ export function App() {
         <AppPage
           key={found.group.key}
           group={found.group}
+          visited={visited}
           listing={found.listing}
           collectionLabel={collectionLabels.get(found.group.collection) ?? null}
           history={historyFor(historyLoad, found.listing.id)}
@@ -722,11 +736,13 @@ export function App() {
 
   return (
     <ShortVersionsContext.Provider value={shortVersions}>
-      {snowSeason ? <Snow on={snow} theme={theme} fireworks={newYear} show={show} /> : null}
+      {snowSeason ? (
+        <Snow on={snow} theme={theme} fireworks={newYear} show={show} scene={snowScene} />
+      ) : null}
       {fourthOfJuly ? (
         <Fireworks occasion="fourth-of-july" on={fireworks} theme={theme} scene={show} />
       ) : null}
-      <div class="layout">
+      <div class={`layout${visited ? ' is-visited' : ''}`}>
         <a
           class="skip-link"
           href="#main"
@@ -760,6 +776,8 @@ export function App() {
                   }
                 : null
           }
+          dan={occasion === null ? null : dan}
+          onDanChange={changeDan}
         />
 
         <main id="main" class="main" ref={mainRef} tabIndex={-1}>
@@ -767,7 +785,7 @@ export function App() {
             <div class="list-page">
               <section class="intro" aria-labelledby="intro-title">
                 <h1 class="intro__title" id="intro-title">
-                  App updates
+                  {visited ? <Letters text="App updates" /> : 'App updates'}
                 </h1>
               </section>
 
@@ -955,13 +973,8 @@ export function App() {
           )}
         </main>
 
-        <Footer>
-          {newYear && snow ? (
-            <Showman occasion="new-year" theme={theme} show={show} />
-          ) : fourthOfJuly && fireworks ? (
-            <Showman occasion="fourth-of-july" theme={theme} show={show} />
-          ) : null}
-        </Footer>
+        <Footer visited={visited} />
+        {visited ? <Dan occasion={occasion} theme={theme} show={show} snow={snowScene} /> : null}
       </div>
 
       {toast ? <Toast key={toast.id} toast={toast} onDone={dropToast} /> : null}

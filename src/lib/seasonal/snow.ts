@@ -226,7 +226,15 @@ function speckSprites(color: string): HTMLCanvasElement[] {
   });
 }
 
+/** The snow someone can play in: where its box is on the visible page, and what is on it. */
+export interface Yard extends Ledge {
+  pile: SnowPile;
+  balls: Snowballs;
+}
+
 export interface SnowScene {
+  /** The snow that is lying around, if any can. */
+  readonly yard: Yard | null;
   /** Start (or keep) snowing, or stop after the fade-out. */
   setActive(on: boolean): void;
   /** Re-read the theme's snow color and style. */
@@ -523,6 +531,9 @@ export function createSnowScene(
   refreshTheme();
 
   return {
+    get yard() {
+      return frame && ledge ? { ...ledge, pile, balls } : null;
+    },
     setActive(on) {
       active = on;
       clearTimeout(stopTimer);

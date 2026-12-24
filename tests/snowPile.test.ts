@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Ball } from '../src/lib/seasonal/snowballs.ts';
 import { createSnowballs, NARROW_MAX_R, stackHeight } from '../src/lib/seasonal/snowballs.ts';
-import { createSnowPile, pileLimit } from '../src/lib/seasonal/snowPile.ts';
+import { COLUMN_PX, createSnowPile, pileLimit } from '../src/lib/seasonal/snowPile.ts';
 
 const WIDTH = 400;
 const BOUNDS = { left: -100, right: 700, floor: 600 };
@@ -361,5 +361,21 @@ describe('snowballs', () => {
     expect(pile.bits.length).toBeGreaterThan(0);
     place(balls, b, -60, -40);
     expect(balls.all).not.toContain(b);
+  });
+
+  it('has a footprint where someone steps, with the snow pushed aside', () => {
+    const pile = createSnowPile();
+    pile.fit(400, 20);
+    for (let x = 0; x < 400; x += 2) for (let i = 0; i < 6; i++) pile.add(x, 40);
+    const at = 200 / COLUMN_PX;
+    const [before, beside] = [pile.heights[at]!, pile.heights[at + 3]!];
+    pile.tread(200, 0.5);
+    expect(pile.heights[at]!).toBeLessThan(before * 0.7);
+    expect(Math.max(...pile.heights.slice(at + 1, at + 6))).toBeGreaterThanOrEqual(beside);
+    const total = (heights: ArrayLike<number>) => Array.from(heights).reduce((a, b) => a + b, 0);
+    const sum = total(pile.heights);
+    for (let i = 0; i < 50; i++) pile.tread(200, 0.5);
+    expect(total(pile.heights)).toBeLessThanOrEqual(sum + 0.001);
+    expect(Math.min(...pile.heights)).toBeGreaterThanOrEqual(0);
   });
 });
