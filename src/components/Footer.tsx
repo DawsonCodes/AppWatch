@@ -1,3 +1,5 @@
+import type { ComponentChildren } from 'preact';
+
 const PAINT_SWATCHES = [
   '#000000',
   '#808080',
@@ -13,9 +15,10 @@ const PAINT_SWATCHES = [
   '#ffffff',
 ];
 
-export function Footer() {
+/** `children` is whoever walks around in it (see Showman.tsx). */
+export function Footer({ children }: { children?: ComponentChildren }) {
   return (
-    <footer class="site-footer">
+    <footer class={`site-footer${children ? ' has-visitor' : ''}`}>
       <div class="paint-palette" aria-hidden="true">
         {PAINT_SWATCHES.map((color) => (
           <span class="paint-palette__chip" key={color} style={{ background: color }} />
@@ -46,6 +49,7 @@ export function Footer() {
           </a>
         </p>
       </div>
+      {children}
     </footer>
   );
 }

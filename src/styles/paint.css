@@ -370,3 +370,7 @@
 [data-theme='ms-paint'] .app-hero__name:focus-visible {
   outline: none;
 }
+
+[data-theme='ms-paint'] .showman {
+  image-rendering: pixelated;
+}

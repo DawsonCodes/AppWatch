@@ -15,6 +15,8 @@ What changed in each version of AppWatch, newest first. The format follows
   light up the snow.
 - Red, white and blue fireworks on the Fourth of July that spell America's age, for visitors in the
   United States.
+- On both days, a man at the very bottom of the page waves at you and fires the fireworks
+  himself, jumping on and off the words down there.
 
 ### Changed
 

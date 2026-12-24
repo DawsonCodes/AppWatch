@@ -8,15 +8,13 @@ interface FireworksProps {
   occasion: Occasion;
   on: boolean;
   theme: ThemeId;
-  /** Lets the snow see the show, to be lit up by it. */
-  scene?: RefObject<FireworksScene>;
+  /** Lets the snow be lit up by the show, and the man below fire into it. */
+  scene: RefObject<FireworksScene>;
 }
 
 /** Holiday fireworks. Purely decorative, and never in the way of a click. */
-export function Fireworks({ occasion, on, theme, scene }: FireworksProps) {
+export function Fireworks({ occasion, on, theme, scene: show }: FireworksProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const ownScene = useRef<FireworksScene>(null);
-  const show = scene ?? ownScene;
 
   useEffect(() => {
     if (!canvasRef.current) return;

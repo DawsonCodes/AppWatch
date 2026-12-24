@@ -90,6 +90,14 @@ the country's age: 251 in 2027, one more each year. The browser's time zone tell
 States (its states and territories), so there is no location prompt and nothing is sent anywhere. A
 firework button takes the snowflake's place in the header for the day.
 
+## The man with the fireworks
+
+On both days a man with a firework launcher walks up and down at the very bottom of the page,
+and jumps on and off the words in the footer. He waves when someone scrolls down to him, and goes back
+to firing: while he is in view, the fireworks come from him and go off anywhere on the visible page.
+Once he is out of view, they go off by themselves again. He wears a party hat and a scarf on New
+Year's Day, and a striped top hat on the Fourth of July. The header button sends him home too.
+
 ## Motion
 
 Motion is kept small on purpose, so nothing can get stuck, overlap or hide content:

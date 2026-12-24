@@ -1,3 +1,4 @@
+import type { RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import type { ThemeId } from '../lib/theme.ts';
 import type { FireworksScene } from '../lib/seasonal/fireworks.ts';
@@ -24,13 +25,13 @@ interface SnowProps {
   theme: ThemeId;
   /** Whether it's New Year's Day. */
   fireworks: boolean;
+  show: RefObject<FireworksScene>;
 }
 
 /** Falling snow behind the page. Purely decorative, and never in the way of a click. */
-export function Snow({ on, theme, fireworks }: SnowProps) {
+export function Snow({ on, theme, fireworks, show }: SnowProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scene = useRef<SnowScene | null>(null);
-  const show = useRef<FireworksScene>(null);
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -39,7 +40,7 @@ export function Snow({ on, theme, fireworks }: SnowProps) {
       scene.current?.destroy();
       scene.current = null;
     };
-  }, []);
+  }, [show]);
   useEffect(() => scene.current?.refreshTheme(), [theme]);
   useEffect(() => scene.current?.setActive(on), [on]);
 
