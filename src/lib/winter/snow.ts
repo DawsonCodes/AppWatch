@@ -8,6 +8,7 @@
  * Nothing runs while the tab is hidden or the snow is off.
  */
 
+import type { Light } from './fireworks.ts';
 import { createSnowPile } from './snowPile.ts';
 import type { SnowPile } from './snowPile.ts';
 import { createSnowballs } from './snowballs.ts';
@@ -86,6 +87,8 @@ const BREEZE_LASTS_S = 1.6;
 /** The pointer leaves a new breeze each time it has moved this far. */
 const BREEZE_SPACING = 24;
 const MAX_BREEZES = 24;
+/** How far away a firework still lights up the snow. */
+const LIGHT_REACH = 460;
 /** Pressing one of these is never about a snowball behind it. */
 const CONTROLS =
   'a, button, input, select, textarea, label, summary, [role=radio], [role=tab], [role=menuitemradio], [tabindex="0"]';
@@ -231,10 +234,14 @@ export interface SnowScene {
   destroy(): void;
 }
 
-/** `findLedge` tells where snow can settle right now, if anywhere. */
+/**
+ * `findLedge` tells where snow can settle right now, if anywhere, and
+ * `findLights` which fireworks light it up.
+ */
 export function createSnowScene(
   canvas: HTMLCanvasElement,
   findLedge: () => Ledge | null = () => null,
+  findLights: () => readonly Light[] = () => [],
 ): SnowScene | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
@@ -313,6 +320,18 @@ export function createSnowScene(
       balls.draw(ctx!, style);
     }
     ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (!pixels) for (const light of findLights()) shine(light);
+  }
+
+  /** Tint the snow around a light; everything else stays see-through. */
+  function shine({ x, y, color: tint, strength }: Light): void {
+    const glow = ctx!.createRadialGradient(x, y, 0, x, y, LIGHT_REACH);
+    glow.addColorStop(0, `rgb(${tint.join(' ')} / ${0.85 * strength})`);
+    glow.addColorStop(1, `rgb(${tint.join(' ')} / 0)`);
+    ctx!.globalCompositeOperation = 'source-atop';
+    ctx!.fillStyle = glow;
+    ctx!.fillRect(x - LIGHT_REACH, y - LIGHT_REACH, LIGHT_REACH * 2, LIGHT_REACH * 2);
+    ctx!.globalCompositeOperation = 'source-over';
   }
 
   function refreshTheme(): void {

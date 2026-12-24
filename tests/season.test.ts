@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   initialSnow,
   isHatSeason,
+  isNewYearsDay,
   isSnowSeason,
-  msUntilNextMonth,
+  msUntilMidnight,
   persistSnow,
   SNOW_PREF_KEY,
 } from '../src/lib/winter/season.ts';
@@ -40,7 +41,7 @@ describe('snow season', () => {
     const instant = '2027-02-01T04:30:00Z';
     process.env.TZ = 'America/New_York';
     expect(isSnowSeason(new Date(instant))).toBe(true);
-    expect(msUntilNextMonth(new Date(instant))).toBe(30 * 60 * 1000);
+    expect(msUntilMidnight(new Date(instant))).toBe(30 * 60 * 1000);
     process.env.TZ = 'Asia/Tokyo';
     expect(isSnowSeason(new Date(instant))).toBe(false);
     // And Tokyo starts first: 15:00 UTC on November 30 is midnight there.
@@ -56,9 +57,19 @@ describe('snow season', () => {
     expect(isHatSeason(new Date(2027, 0, 1))).toBe(false);
   });
 
-  it('counts down to the next month, when seasons can change', () => {
-    expect(msUntilNextMonth(new Date(2026, 11, 31, 23, 59, 0))).toBe(60_000);
-    expect(msUntilNextMonth(new Date(2026, 10, 30, 23, 0, 0))).toBe(3_600_000);
+  it("has fireworks on New Year's Day only, every year", () => {
+    for (const year of [2027, 2028, 2029, 2030, 2100]) {
+      expect(isNewYearsDay(new Date(year - 1, 11, 31, 23, 59, 59))).toBe(false);
+      expect(isNewYearsDay(new Date(year, 0, 1))).toBe(true);
+      expect(isNewYearsDay(new Date(year, 0, 1, 23, 59, 59))).toBe(true);
+      expect(isNewYearsDay(new Date(year, 0, 2))).toBe(false);
+      expect(isNewYearsDay(new Date(year, 6, 1))).toBe(false);
+    }
+  });
+
+  it('counts down to midnight, when seasons can change', () => {
+    expect(msUntilMidnight(new Date(2026, 11, 31, 23, 59, 0))).toBe(60_000);
+    expect(msUntilMidnight(new Date(2027, 0, 1, 23, 0, 0))).toBe(3_600_000);
   });
 });
 

@@ -62,6 +62,7 @@ import type { ThemeId } from './lib/theme.ts';
 import {
   initialSnow,
   isHatSeason,
+  isNewYearsDay,
   isSnowSeason,
   persistSnow,
   useSeason,
@@ -186,6 +187,7 @@ export function App() {
   }, []);
 
   const snowSeason = useSeason(isSnowSeason);
+  const newYear = useSeason(isNewYearsDay);
   const hatSeason = useSeason(isHatSeason);
   const [snow, setSnow] = useState(initialSnow);
   const changeSnow = useCallback((on: boolean) => {
@@ -707,7 +709,7 @@ export function App() {
 
   return (
     <ShortVersionsContext.Provider value={shortVersions}>
-      {snowSeason ? <Snow on={snow} theme={theme} /> : null}
+      {snowSeason ? <Snow on={snow} theme={theme} fireworks={newYear} /> : null}
       <div class="layout">
         <a
           class="skip-link"
@@ -727,6 +729,7 @@ export function App() {
           hat={hatSeason}
           snow={snowSeason ? snow : null}
           onSnowChange={changeSnow}
+          fireworks={newYear}
         />
 
         <main id="main" class="main" ref={mainRef} tabIndex={-1}>
