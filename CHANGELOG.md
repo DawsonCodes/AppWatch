@@ -4,6 +4,13 @@ What changed in each version of AppWatch, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- In December Dan puts the Santa hat on the logo himself: he reaches up for it on the home page, and
+  tosses it there on an app's page.
+
 ## 2.5.0 - 2026-12-24
 
 Dan moves in. AppWatch also gets fireworks on two days of the year, and snow that does more.

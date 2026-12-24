@@ -213,6 +213,9 @@ export function App() {
   const visit =
     snow && winterVisit ? winterVisit : fourthOfJuly && fireworks ? 'fourth-of-july' : null;
   const visited = visit !== null && dan;
+  /** In December Dan puts the hat on the logo, if he is here. */
+  const [crowned, setCrowned] = useState(false);
+  const crown = useCallback(() => setCrowned(true), []);
   const changeSnow = useCallback((on: boolean) => {
     persistEffect(SNOW_PREF_KEY, on);
     setSnow(on);
@@ -759,7 +762,7 @@ export function App() {
           onThemeChange={changeTheme}
           shortVersions={shortVersions}
           onShortVersionsChange={changeShortVersions}
-          hat={hatSeason}
+          hat={hatSeason && (crowned ? 'new' : !visited)}
           season={
             snowSeason
               ? {
@@ -981,7 +984,9 @@ export function App() {
         </main>
 
         <Footer visited={visited} />
-        {visited ? <Dan visit={visit} theme={theme} show={show} snow={snowScene} /> : null}
+        {visited ? (
+          <Dan visit={visit} theme={theme} show={show} snow={snowScene} onCrown={crown} />
+        ) : null}
       </div>
 
       {toast ? <Toast key={toast.id} toast={toast} onDone={dropToast} /> : null}

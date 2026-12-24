@@ -44,6 +44,20 @@
   }
 }
 
+@keyframes hat-lands {
+  0% {
+    transform: scale(1.12, 0.72);
+  }
+
+  35% {
+    transform: translateY(-2px) rotate(-7deg) scale(0.95, 1.1);
+  }
+
+  65% {
+    transform: rotate(5deg) scale(1.04, 0.95);
+  }
+}
+
 @keyframes grow-up {
   from {
     transform: scaleY(0);
@@ -130,6 +144,13 @@
 
 .toast {
   animation: toast-in 180ms ease-out backwards;
+}
+
+/* Around the middle of its brim. */
+.logo__hat-fresh {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: hat-lands 520ms ease-out backwards;
 }
 
 .skeleton {

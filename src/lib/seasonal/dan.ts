@@ -64,7 +64,9 @@ export type Doing =
   | 'dress'
   /** Picking up a handful of snow, and throwing it. */
   | 'scoop'
-  | 'throw';
+  | 'throw'
+  /** Holding a hat up, for the logo. */
+  | 'crown';
 
 /** The side of something he can climb: -1 is its left side. */
 export interface Wall {
@@ -108,6 +110,8 @@ export interface World {
   findTarget: (() => Point) | null;
   /** There is nothing to fire today: he keeps the launcher on his back. */
   quiet?: boolean;
+  /** Where a hat is missing on the logo, and what to do once he has put one there. */
+  crown?: (Point & { size: number; angle: number; put: () => void }) | null;
   /** How fast the page is being scrolled, in px per second. */
   scrolling?: number;
   /** The mouse, if it has just been moved. */
@@ -134,7 +138,8 @@ type Job =
   | { kind: 'build'; way: number; spot: number; far: number; base: Ball | null; ball: Ball | null }
   | { kind: 'nose'; head: Ball; found: boolean }
   | { kind: 'hat'; head: Ball }
-  | { kind: 'throw'; way: number; from: number; ball: Ball | null; at: Ball | null };
+  | { kind: 'throw'; way: number; from: number; ball: Ball | null; at: Ball | null }
+  | { kind: 'crown'; from: number };
 
 export interface Dan {
   readonly x: number;
@@ -212,6 +217,11 @@ const THROW_S = 0.85;
 const LET_GO = 0.66;
 const THROW_SPEED = 430;
 const BALL_GRAVITY = 900;
+/** Taking out a hat for the logo, how high he holds it, and how far he can toss it. */
+const CROWN_S = 0.75;
+const HOLDS_UP = 78;
+const HOLDS_OUT = 16;
+const TOSS = 290;
 /** Snow this deep is enough for a snowman. */
 const ENOUGH_SNOW = 4;
 /** How fast he rolls a snowball. */
@@ -322,6 +332,9 @@ export function createDan(
   let job: Job | null = null;
   let item: (Point & { kind: 'carrot' | 'hat'; angle: number; size: number }) | null = null;
   let itemFrom: Point = { x: 0, y: 0 };
+  /** The logo's hat on its way there, and whether he is pleased with himself. */
+  let tossed: { from: Point; size: number; time: number; lasts: number } | null = null;
+  let proud = false;
   /** Whether he has been on the page yet, and through which side he left. */
   let arrived = false;
   let leftBelow = false;
@@ -480,6 +493,7 @@ export function createDan(
     if (hat.state === 'falling') return begin('look', 0.2);
     if (hat.state === 'lying') return begin('fetch');
     if (job) return resume(floor);
+    if (world.crown && !tossed && toLogo(world.crown, floor)) return;
     const { findTarget, floors } = world;
     const { yard } = floor;
     const heads = yard?.balls.heads.filter((head) => !head.kept && head.seconds > 1) ?? [];
@@ -689,7 +703,12 @@ export function createDan(
       hatMoves = { ...hatMoves, vy: -45 * Math.min(2, hard), lean: between(-0.2, 0.2) };
     }
     goal = x;
-    if (hard > 2) begin('look', 0.7);
+    if (proud) {
+      proud = false;
+      whim = { eyes: 0.6, open: 0.6, wide: 1.15, brows: 0.7, smile: 1.2 };
+      whimLeft = 1.8;
+      begin('dance', 1.9);
+    } else if (hard > 2) begin('look', 0.7);
     else if (random() < WOBBLES) trip();
     else begin('walk', between(2, 5));
   }
@@ -1098,6 +1117,106 @@ export function createDan(
     begin('stumble', between(1, 1.5));
   }
 
+  // ---------------------------------------------------------------- A hat for the logo
+
+  /** Go to where he is closest to the logo. Gives false if he can't get there. */
+  function toLogo(crown: Point, floor: Floor): boolean {
+    const spotOn = (one: Floor) => within(crown.x + 40 * one.size, one);
+    const away = (one: Floor) => Math.hypot(spotOn(one) - crown.x, one.y - crown.y);
+    const near = world.floors.filter(
+      (one) => inView(one) && one.y > crown.y + 40 && away(one) < TOSS * one.size,
+    );
+    const best = near.sort((a, b) => away(a) - away(b))[0];
+    if (!best) return false;
+    if (stand) {
+      lastIdea = 'takeup';
+      fetchStand(floor);
+      return true;
+    }
+    slung = true;
+    if (best !== floor) return cross(floor, (one) => one === best);
+    job = { kind: 'crown', from: spotOn(floor) };
+    resume(floor);
+    return true;
+  }
+
+  /** He had that one behind his back, too. */
+  function takeOutHat(): void {
+    if (!world.crown) return endJob();
+    facing = world.crown.x < x ? -1 : 1;
+    if (pose.turn !== facing || !handsFree()) return;
+    item = { kind: 'hat', x: x - facing * 9 * size, y: y - 38 * size, angle: 0, size: 0.1 };
+    itemFrom = { x: item.x, y: item.y };
+    begin('crown', CROWN_S);
+  }
+
+  /** Hold it up, and jump with it. */
+  function holdUp(floor: Floor): void {
+    const { crown } = world;
+    if (!crown || !item) {
+      endJob();
+      return decide(floor);
+    }
+    const part = smooth(Math.min(1, since / (lasts * 0.7)));
+    const [upX, upY] = [x + facing * HOLDS_OUT * size, y + (dropOf(pose) - HOLDS_UP) * size];
+    item.x = itemFrom.x + (upX - itemFrom.x) * part + facing * 14 * size * Math.sin(part * Math.PI);
+    item.y = itemFrom.y + (upY - itemFrom.y) * part;
+    item.angle = -facing * 0.4 * Math.sin(part * Math.PI);
+    item.size = Math.min(1, since * 5) * size;
+    if (since < lasts) return;
+    const missing = (floor.y - crown.y) / size - HOLDS_UP;
+    route = { kind: 'jump', to: floor, key: keyAt(floor, x), x };
+    jumpTo({ x, y: floor.y }, Math.min(58, Math.max(14, missing + 3)));
+  }
+
+  /** At the top of his jump he puts it on the logo, or tosses it there. */
+  function letGo(): void {
+    const { crown } = world;
+    if (job?.kind !== 'crown' || !item) return;
+    item.x = x + facing * HOLDS_OUT * size;
+    item.y = y - HOLDS_UP * size;
+    if (!crown || since - CROUCH_S < jump.up * 0.9) return;
+    const far = Math.hypot(crown.x - item.x, crown.y - item.y);
+    const { x: fromX, y: fromY, size: big } = item;
+    tossed = { from: { x: fromX, y: fromY }, size: big, time: 0, lasts: 0.12 + far / 330 };
+    item = null;
+    job = null;
+    proud = true;
+  }
+
+  /** The hat goes on by itself. */
+  function flyHat(seconds: number): void {
+    if (!tossed) return;
+    const { crown } = world;
+    if (!crown) tossed = null;
+    else {
+      const landed = tossed.time >= tossed.lasts;
+      tossed.time += seconds;
+      if (!landed && (tossed.time >= tossed.lasts || doing === 'away')) crown.put();
+    }
+  }
+
+  function drawTossed(ctx: CanvasRenderingContext2D, outfit: Outfit): void {
+    const { crown } = world;
+    if (!tossed || !crown) return;
+    const part = Math.min(1, tossed.time / tossed.lasts);
+    const { from } = tossed;
+    const [dx, dy] = [crown.x - from.x, crown.y - from.y];
+    const far = Math.hypot(dx, dy);
+    // Once around, if it has the time.
+    const spin = far > 60 ? Math.sign(dx) * Math.PI * 2 * (part - 1) : 0;
+    ctx.save();
+    ctx.translate(
+      from.x + dx * part,
+      from.y + dy * part - Math.sin(part * Math.PI) * (6 + far * 0.22),
+    );
+    ctx.rotate(crown.angle * part + spin);
+    const big = tossed.size + (crown.size - tossed.size) * part;
+    ctx.scale(big, big);
+    drawHat(ctx, outfit, hat.flop + (1 - hat.flop) * part);
+    ctx.restore();
+  }
+
   // ---------------------------------------------------------------- In the snow
 
   /** Where a ball is on the page. */
@@ -1198,13 +1317,17 @@ export function createDan(
   /** Go to where the next part of the job is. */
   function resume(floor: Floor): void {
     const { yard } = floor;
+    pace = PACE * 1.25;
+    route = null;
+    if (job?.kind === 'crown') {
+      goal = within(job.from, floor);
+      return begin('walk', 20);
+    }
     if (!job || !yard) {
       endJob();
       return begin('look', 0.4);
     }
     const { balls } = yard;
-    pace = PACE * 1.25;
-    route = null;
     if (job.kind === 'build') {
       if (job.base && !balls.all.includes(job.base)) return giveUp();
       goal = job.spot - job.way * ((job.base ? 0.8 : 1) * job.far + 26 * size);
@@ -1232,6 +1355,7 @@ export function createDan(
   /** He is where the work is. */
   function work(floor: Floor): void {
     const { yard } = floor;
+    if (job?.kind === 'crown') return takeOutHat();
     if (!job || !yard) return decide(floor);
     if (job.kind === 'build') {
       facing = job.way;
@@ -1424,6 +1548,9 @@ export function createDan(
       if (!world.findTarget && !world.quiet)
         return { ...calm, look: 0.6, gaze: 1, brows: 0.6, eyes: 1.1 };
       return { ...calm, look: 0, eyes: 0.7, brows: 0.3, smile: 1.1, ...whim };
+    }
+    if (job?.kind === 'crown' && item) {
+      return { ...calm, gaze: 1, open: 0.35, wide: 0.8, brows: 0.6, eyes: 1.1 };
     }
     if (doing === 'climb' || doing === 'hoist' || doing === 'hang') {
       return {
@@ -1796,6 +1923,7 @@ export function createDan(
   function act(seconds: number, floor: Floor | null): number {
     if (doing === 'jump') {
       leap();
+      letGo();
       return 0;
     }
     if (doing === 'fall') {
@@ -1847,6 +1975,7 @@ export function createDan(
     } else if (doing === 'roll') return roll(floor);
     else if (doing === 'lift') return lift(floor);
     else if (doing === 'dress') dress(floor);
+    else if (doing === 'crown') holdUp(floor);
     else if (doing === 'scoop') scoop(floor);
     else if (doing === 'throw') hurl(floor);
     else if (doing === 'stoop') {
@@ -1910,6 +2039,7 @@ export function createDan(
 
   /** Whatever he holds in his hand moves along with him. */
   function carryItem(): void {
+    if (job?.kind === 'crown') return;
     if (!item || doing === 'dress' || doing === 'stoop') {
       if (item && doing === 'stoop') {
         const part = smooth(Math.min(1, Math.max(0, since - BEND_S) / 0.25));
@@ -2030,6 +2160,7 @@ export function createDan(
       putFeetDown(seconds);
       stepHat(seconds, here);
       swingTip(seconds);
+      flyHat(seconds);
 
       for (const puff of puffs) {
         puff.age += seconds;
@@ -2058,6 +2189,7 @@ export function createDan(
       const where = { x: (hat.x - at.x) / size, y: (hat.y - at.y) / size };
       drawMan(ctx, outfit, pose, { ...where, angle, flop, worn: state === 'on' });
       ctx.restore();
+      drawTossed(ctx, outfit);
       if (!item) return;
       ctx.save();
       ctx.translate(item.x, item.y);
