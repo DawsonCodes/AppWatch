@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Winter: snow falls behind the page in all three themes, from December 1 to
   midnight on February 1 in the visitor's own time zone. A snowflake button in
   the header turns it on and off, and only shows in season. Snow piles up on the
-  search box and can be rolled into snowballs to throw or stack into a snowman.
+  search box, slowly grows into mounds, and can be rolled into snowballs to push,
+  throw or stack: two make a snowman, and three give them a scarf.
 - The logo wears a Santa hat in December.
 - Gusts of wind blow specks of snow off the pile on the search box.
 - Windows listings for WhatsApp, Perplexity and Outlook (Microsoft Store),

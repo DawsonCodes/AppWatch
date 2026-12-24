@@ -240,7 +240,7 @@ export function createSnowScene(
   let last = 0;
   let clock = Math.random() * 100;
   let movedAt = 0;
-  let movedFrom = 0;
+  let movedFrom = { x: 0, y: 0 };
   const air = stillAir();
   const pile = createSnowPile();
   const balls = createSnowballs(pile);
@@ -273,7 +273,7 @@ export function createSnowScene(
       // On whole pixels, so MS Paint's squares have no seams.
       const [x, y] = [Math.round(ledge.x * ratio), Math.round(ledge.y * ratio)];
       ctx!.setTransform(ratio, 0, 0, ratio, x, y);
-      const style = { color, shade, edge, pixels };
+      const style = { color, bits: flakeColor, shade, edge, pixels };
       pile.draw(ctx!, style);
       balls.draw(ctx!, style);
     }
@@ -374,26 +374,27 @@ export function createSnowScene(
   function movePointer(x: number, y: number, time: number): void {
     if (!frame) return;
     const ms = time - movedAt;
-    const dx = x - movedFrom;
+    const [dx, dy] = [x - movedFrom.x, y - movedFrom.y];
     if (ledge) {
       const [boxX, boxY] = [x - ledge.x, y - ledge.y];
       if (balls.holding) balls.drag(boxX, boxY, ms / 1000);
-      else if (ms < BREEZE_PAUSE_MS && dx !== 0) {
-        const area = pile.brush(boxX, boxY, dx);
+      else if (ms < BREEZE_PAUSE_MS) {
+        balls.push(boxX, boxY, dx, dy);
+        const area = dx === 0 ? 0 : pile.brush(boxX, boxY, dx);
         if (area > 0) balls.gather(boxX, Math.sign(dx), area);
-        balls.push(boxX, boxY, (dx / Math.max(ms, 8)) * 1000);
       }
       setCursor(balls.holding ? 'grabbing' : balls.under(boxX, boxY) ? 'grab' : '');
     }
     stirAir(air, x, y, ms);
     movedAt = time;
-    movedFrom = x;
+    movedFrom = { x, y };
   }
 
   /** Pick up the ball here, unless the press is meant for something on the page. */
-  function pickUp(x: number, y: number, target: EventTarget | null, slack?: number): boolean {
+  function pickUp(x: number, y: number, slack?: number): boolean {
     if (!frame || !ledge) return false;
-    if (target instanceof Element && target.closest(CONTROLS)) return false;
+    // Not the event's target: phones pass a touch near a control on to it.
+    if (document.elementFromPoint(x, y)?.closest(CONTROLS)) return false;
     const [boxX, boxY] = [x - ledge.x, y - ledge.y];
     const ball = balls.under(boxX, boxY, slack);
     if (!ball) return false;
@@ -419,14 +420,14 @@ export function createSnowScene(
     movePointer(event.clientX, event.clientY, event.timeStamp);
   };
   const onMouseDown = (event: MouseEvent) => {
-    if (event.button !== 0 || !pickUp(event.clientX, event.clientY, event.target)) return;
+    if (event.button !== 0 || !pickUp(event.clientX, event.clientY)) return;
     event.preventDefault(); // don't select text while carrying a ball
     setCursor('grabbing');
   };
   const onTouchStart = (event: TouchEvent) => {
     const touch = event.touches[0];
     if (event.touches.length !== 1 || !touch) return putDown();
-    if (event.cancelable && pickUp(touch.clientX, touch.clientY, event.target, 10)) {
+    if (event.cancelable && pickUp(touch.clientX, touch.clientY, 10)) {
       event.preventDefault(); // carry the ball instead of scrolling
     }
   };
@@ -454,6 +455,8 @@ export function createSnowScene(
   const quietly = { passive: true, signal: listening.signal };
   window.addEventListener('pointermove', onPointerMove, quietly);
   window.addEventListener('touchmove', onTouchMove, quietly);
+  // Typing in the search box shakes whoever stands on it.
+  window.addEventListener('input', () => balls.nudge(), quietly);
   window.addEventListener('mousedown', onMouseDown, { signal: listening.signal });
   for (const end of ['mouseup', 'touchend', 'touchcancel', 'blur']) {
     window.addEventListener(end, putDown, quietly);

@@ -1,8 +1,9 @@
 /**
  * Snow that settles on top of the search box: a row of narrow columns that
- * landing flakes raise, and that slide level where they get steep. The
- * pointer sweeps snow away, partly as loose bits that fall (the rest becomes
- * snowballs, see snowballs.ts).
+ * landing flakes raise, and that slide down where they get steep. A thin even
+ * layer forms first, which slowly grows into mounds. The pointer digs through
+ * the snow and throws some of it up (the rest becomes snowballs, see
+ * snowballs.ts), and the wind blows specks off the top.
  *
  * Positions are relative to the box: x from its left edge, y down from its
  * top edge, so snow above the box has a negative y.
@@ -10,6 +11,8 @@
 
 export interface PileStyle {
   color: string;
+  /** Loose bits in the air. */
+  bits: string;
   /** Darker side of a snowball. */
   shade: string;
   /** Outline for themes where white alone wouldn't show; '' for none. */
@@ -31,13 +34,20 @@ interface Bit {
 }
 
 export const COLUMN_PX = 4;
-const MAX_HEIGHT = 9;
+/** Depth of the first even layer. */
+const LAYER = 9;
+/** The mounds on top of it: up to this deep on a wide box, less on a phone. */
+const MOUNDS = 21;
+/** Snow lands this much slower on the mounds than on a bare box. */
+const MOUND_PACE = 0.4;
 /** Narrower boxes hold no snow. */
 const MIN_WIDTH = 80;
 /** The pile rounds off over this distance at its ends. */
 const SHOULDER = 16;
 /** Largest height difference between neighboring columns before snow slides. */
-const STEEPEST = 0.5;
+const STEEPEST = 1.8;
+/** Share of any smaller difference that evens out each step. */
+const SETTLING = 0.002;
 /** How far a landed flake spreads to each side, in columns. */
 const SPREAD = 9;
 const BRUSH_REACH = 13;
@@ -61,6 +71,8 @@ export interface SnowPile {
   brush(x: number, y: number, dx: number, random?: () => number): number;
   /** Take a share (0 to 1) of the snow within `reach` of `x`; returns how much. */
   take(x: number, reach: number, share: number): number;
+  /** Put `area` square px of snow down around `x`. */
+  add(x: number, area: number): void;
   /** Throw loose bits from a spot. */
   scatter(x: number, y: number, vx: number, count: number, random?: () => number): void;
   /** Let the wind, in px per second at each `x`, lift specks off the high spots. */
@@ -70,13 +82,20 @@ export interface SnowPile {
   clear(): void;
 }
 
-/** The most snow a column holds: rounded at the ends, barely uneven between. */
+/** The most snow a column holds: rounded at the ends, in uneven mounds between. */
 export function pileLimit(column: number, columns: number): number {
+  const width = (columns - 1) * COLUMN_PX;
   const fromEnd = Math.min(column, columns - 1 - column) * COLUMN_PX;
-  const inward = 1 - Math.min(1, fromEnd / SHOULDER);
-  const round = 0.35 + 0.65 * Math.sqrt(1 - inward * inward);
+  const rounded = (shoulder: number) => {
+    const inward = 1 - Math.min(1, fromEnd / shoulder);
+    return Math.sqrt(1 - inward * inward);
+  };
   const uneven = 0.91 + 0.06 * Math.sin(column / 11) + 0.03 * Math.sin(column / 4.3 + 1);
-  return MAX_HEIGHT * round * uneven;
+  const layer = LAYER * (0.35 + 0.65 * rounded(SHOULDER)) * uneven;
+  const along = (column / Math.max(1, columns - 1)) * Math.PI * 2;
+  const mound = 0.68 + 0.22 * Math.sin(along * 2.2 - 0.6) + 0.1 * Math.sin(along * 4.7 + 1);
+  const room = Math.max(0.25, Math.min(1, (width - 260) / 260));
+  return layer + MOUNDS * room * mound * rounded(SHOULDER * 5);
 }
 
 export function createSnowPile(): SnowPile {
@@ -97,9 +116,8 @@ export function createSnowPile(): SnowPile {
   function slide(): void {
     for (let column = 1; column < heights.length; column++) {
       const fall = heights[column]! - heights[column - 1]!;
-      const extra = Math.abs(fall) - STEEPEST;
-      if (extra <= 0) continue;
-      const moved = (extra / 6) * Math.sign(fall);
+      const extra = Math.max(0, Math.abs(fall) - STEEPEST);
+      const moved = (extra / 6) * Math.sign(fall) + fall * SETTLING;
       heights[column]! -= moved;
       heights[column - 1]! += moved;
     }
@@ -121,6 +139,19 @@ export function createSnowPile(): SnowPile {
       area += taken * COLUMN_PX;
     }
     return area;
+  }
+
+  function add(x: number, area: number): void {
+    const middle = columnAt(x);
+    for (let offset = -SPREAD; offset <= SPREAD; offset++) {
+      const height = heights[middle + offset];
+      if (height === undefined) continue;
+      const room = pileLimit(middle + offset, heights.length) - height;
+      if (room <= 0) continue;
+      const share = (SPREAD + 1 - Math.abs(offset)) / (SPREAD + 1) ** 2;
+      const pace = height < LAYER * 0.8 ? 1 : MOUND_PACE;
+      heights[middle + offset] = height + Math.min(room, (area * share * pace) / COLUMN_PX);
+    }
   }
 
   function scatter(x: number, y: number, vx: number, count: number, random = Math.random): void {
@@ -166,25 +197,31 @@ export function createSnowPile(): SnowPile {
       if (middle < 0 || middle >= heights.length) return false;
       const surface = drop(x) - heights[middle]!;
       if (fromY > surface || toY < surface) return false;
-      for (let offset = -SPREAD; offset <= SPREAD; offset++) {
-        const column = middle + offset;
-        if (column < 0 || column >= heights.length) continue;
-        const room = pileLimit(column, heights.length) - heights[column]!;
-        if (room <= 0) continue;
-        const share = (SPREAD + 1 - Math.abs(offset)) / (SPREAD + 1) ** 2;
-        heights[column]! += Math.min(room, (amount * share) / COLUMN_PX);
-      }
+      add(x, amount);
       return true;
     },
 
     brush(x, y, dx, random) {
-      if (y < -MAX_HEIGHT - 8 || y > 8) return 0;
-      const area = take(x, BRUSH_REACH, 0.7);
+      const middle = columnAt(x);
+      const top = drop(x) - (heights[middle] ?? 0);
+      if (y > 8 || y < top - 8) return 0;
+      // Dig down to a little below the pointer, with sloping sides.
+      const depth = Math.max(0, -y - 7);
+      const columns = Math.ceil(BRUSH_REACH / COLUMN_PX);
+      let area = 0;
+      for (let offset = -columns; offset <= columns; offset++) {
+        const height = heights[middle + offset];
+        if (!height) continue;
+        const cut = Math.max(0, height - depth - (offset * COLUMN_PX) ** 2 / 30) * 0.8;
+        heights[middle + offset] = height - cut;
+        area += cut * COLUMN_PX;
+      }
       const speed = Math.max(-120, Math.min(120, dx * 8));
-      if (area > 6) scatter(x, -MAX_HEIGHT / 2, speed, Math.min(3, Math.ceil(area / 30)), random);
+      if (area > 6) scatter(x, (y + top) / 2, speed, Math.min(4, Math.ceil(area / 30)), random);
       return area;
     },
 
+    add,
     take,
     scatter,
 
@@ -218,7 +255,7 @@ export function createSnowPile(): SnowPile {
       bits = bits.filter((bit) => bit.life > 0);
     },
 
-    draw(ctx, { color, edge, pixels }) {
+    draw(ctx, { color, bits: bitColor, edge, pixels }) {
       ctx.fillStyle = color;
       if (heights.some((height) => height > 0.3)) {
         if (pixels) {
@@ -257,8 +294,7 @@ export function createSnowPile(): SnowPile {
           }
         }
       }
-      // Too small for an outline: solid specks in its color instead.
-      if (edge) ctx.fillStyle = edge;
+      ctx.fillStyle = bitColor;
       for (const { x, y, size, life } of bits) {
         ctx.globalAlpha = Math.min(1, life * 3);
         if (pixels) {
