@@ -6,7 +6,7 @@ import type { Doing, Floor, World } from '../src/lib/seasonal/dan.ts';
 import { inRows, wallsOf } from '../src/lib/seasonal/danStage.ts';
 import type { Box } from '../src/lib/seasonal/danStage.ts';
 import { GAMES } from '../src/lib/seasonal/danPlays.ts';
-import { BARREL_WIDTH, HANG, launcherAt } from '../src/lib/seasonal/danLooks.ts';
+import { BARREL_WIDTH, HANG, launcherAt, OUTFITS } from '../src/lib/seasonal/danLooks.ts';
 import { atRest, createRow, FEELS } from '../src/lib/seasonal/ground.ts';
 import type { Feel } from '../src/lib/seasonal/ground.ts';
 import { BITS, createSnowballs } from '../src/lib/seasonal/snowballs.ts';
@@ -569,8 +569,47 @@ describe('Dan', () => {
       const hand = dan.y + dan.pose.holdAY * dan.size;
       expect(Math.min(...world.floors.map(({ y }) => Math.abs(y - hand)))).toBeLessThan(13);
       expect(Math.abs(dan.pose.holdAY + HANG)).toBeLessThan(15);
+      // His arms don't cross.
+      expect(dan.pose.holdAX).toBeLessThan(dan.pose.holdBX);
     });
     expect(checked).toBeGreaterThan(20);
+  });
+
+  it('keeps his elbows on their own sides and out of his face when he is turned to us', () => {
+    // His arms are the only lines in the colour of his shirt with one bend.
+    let line: number[][] = [];
+    let arms: number[][][] = [];
+    const ctx = new Proxy({} as Record<string, unknown>, {
+      get: (kept, name: string) => {
+        if (name === 'beginPath') return () => (line = []);
+        if (name === 'moveTo' || name === 'lineTo') return (...at: number[]) => line.push(at);
+        if (name === 'stroke') {
+          return () => {
+            if (kept.strokeStyle === OUTFITS.december.shirt && line.length === 3) arms.push(line);
+          };
+        }
+        return name in kept ? kept[name] : () => ({ addColorStop: () => {} });
+      },
+    }) as unknown as CanvasRenderingContext2D;
+    const seen = new Set<Doing>();
+    for (const seed of [41, 42, 43]) {
+      const { dan, world, run } = onDuty(seed);
+      world.findTarget = null;
+      world.quiet = true;
+      run(300, () => {
+        const { turn, gripA, gripB } = dan.pose;
+        if (!['jacks', 'drink', 'juggle', 'sit', 'photo'].includes(dan.doing)) return;
+        if (Math.abs(turn) > 0.3 || gripB < 0.98 || (dan.doing !== 'drink' && gripA < 0.98)) return;
+        seen.add(dan.doing);
+        arms = [];
+        dan.draw(ctx, OUTFITS.december);
+        const [far, near] = arms.map(([, elbow]) => elbow!) as [number[], number[]];
+        expect(far[0]).toBeLessThan(0);
+        expect(near[0]).toBeGreaterThan(0);
+        if (dan.doing === 'drink') expect(near[1]).toBeGreaterThan(-58);
+      });
+    }
+    expect(seen.size).toBe(5);
   });
 
   it('fires from his launcher, the way he faces', () => {

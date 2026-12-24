@@ -4,7 +4,7 @@
  * his knees or sits down, and the first of two hands is the one on our left.
  */
 
-import { circle } from './danLooks.ts';
+import { circle, SKIN } from './danLooks.ts';
 import type { Pose } from './danLooks.ts';
 import type { Point } from './fireworks.ts';
 
@@ -187,7 +187,7 @@ export const GAMES: Record<Play, Game> = {
   drink: {
     seconds: [SIP_S * 2, SIP_S * 2],
     seated: true,
-    hands: (time) => [null, mix({ x: 11, y: -42 }, { x: 7.5, y: -56 }, sipping(time))],
+    hands: (time) => [null, mix({ x: 13, y: -35 }, { x: 7.5, y: -56 }, sipping(time))],
     face: (time) => {
       const sip = sipping(time);
       return { look: 0.3, gaze: -0.4, eyes: 1 - 0.95 * sip, brows: 0.5 * sip, smile: 1.2 - sip };
@@ -245,8 +245,8 @@ export const GAMES: Record<Play, Game> = {
     hands: (time) => {
       const up = holdingUp(time);
       return [
-        mix({ x: -9, y: -31 }, { x: -18, y: -68 }, up),
-        mix({ x: 9, y: -46 }, { x: 19, y: -65 }, up),
+        mix({ x: -9, y: -31 }, { x: -17, y: -60 }, up),
+        mix({ x: 13, y: -37 }, { x: 27, y: -62 }, up),
       ];
     },
     face: (time) => {
@@ -255,8 +255,21 @@ export const GAMES: Record<Play, Game> = {
       if (up < 0.5) return { look: 0.5, gaze: -0.8, eyes: 0.85, brows: 0.2, smile: 0.8 };
       return { look: 0, wink, brows: 0.7, open: 0.5, wide: 1.15, smile: 1.2 };
     },
-    draw(ctx, time, [, hand], grown) {
+    draw(ctx, time, [free, hand], grown) {
       const flash = flashOf(time);
+      // Two fingers up.
+      const long = 6.5 * holdingUp(time);
+      if (long > 0.1) {
+        ctx.strokeStyle = SKIN;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (const side of [-0.42, 0.3]) {
+          ctx.moveTo(free.x + side * 3, free.y - 1.5);
+          ctx.lineTo(free.x + side * (3 + long), free.y - 1.5 - long);
+        }
+        ctx.stroke();
+      }
       ctx.save();
       ctx.translate(hand.x, hand.y - 3);
       ctx.scale(grown, grown);
@@ -323,7 +336,8 @@ export const GAMES: Record<Play, Game> = {
     seconds: [JACK_S * 5, JACK_S * 5],
     hands: (time) => {
       const angle = 0.3 + 2.5 * jackAt(time).out;
-      const [x, y] = [4 + 27 * Math.sin(angle), -48 + 27 * Math.cos(angle)];
+      // With his arms stretched.
+      const [x, y] = [6 + 30.5 * Math.sin(angle), -47.5 + 30.5 * Math.cos(angle)];
       return [
         { x: -x, y },
         { x, y },

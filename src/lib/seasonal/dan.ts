@@ -2067,7 +2067,7 @@ export function createDan(
       if (here.row.heightAt(hold.x) - y > -24 * size) return [null, null];
       const apart = (hold.side ? 4 : 12) * size;
       const at = (side: number) => {
-        const spot = hold.x - (hold.side ? hold.side * (side + 1) : side) * apart;
+        const spot = hold.x + (side - hold.side) * apart;
         return { x: spot, y: here!.row.heightAt(within(spot, here!)) };
       };
       // His arms don't cross.
