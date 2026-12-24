@@ -1332,6 +1332,12 @@
     ],
     "apple:6473753684": [
       {
+        "version": "1.261223.19",
+        "releaseDate": "2026-12-24T15:04:30.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-24T17:15:30.349Z"
+      },
+      {
         "version": "1.261221.51",
         "releaseDate": "2026-12-23T14:42:58.000Z",
         "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
@@ -5004,6 +5010,12 @@
     ],
     "windows:msstore:9P9XG917PWCJ": [
       {
+        "version": "2026.12.32984.0",
+        "releaseDate": "2026-12-24T15:29:31.256Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-24T17:15:30.349Z"
+      },
+      {
         "version": "2026.12.31403.0",
         "releaseDate": "2026-12-23T17:33:14.309Z",
         "releaseNotes": null,
@@ -5939,6 +5951,12 @@
       }
     ],
     "google:com.twitter.android": [
+      {
+        "version": "12.54.2-prod.01",
+        "releaseDate": "2026-12-24T02:29:41.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-24T17:15:30.349Z"
+      },
       {
         "version": "12.54.1-prod.01",
         "releaseDate": "2026-12-23T01:42:38.000Z",
@@ -14145,6 +14163,12 @@
       }
     ],
     "apple:284993459": [
+      {
+        "version": "27.4.1",
+        "releaseDate": "2026-12-24T10:11:14.000Z",
+        "releaseNotes": "Thanks for using Shazam! We’re always working hard to make the app faster and better than ever. Update to the most recent version to enjoy the latest and greatest Shazam. \n\nDon’t forget to keep your Shazam History safe and in sync between your devices. Simply turn on iCloud sync in Shazam Settings. \n\nLove the app? Rate us! Your feedback is music to our ears, and it helps us make Shazam even better. Got a question? Visit support.shazam.com.",
+        "detectedAt": "2026-12-24T17:15:30.349Z"
+      },
       {
         "version": "27.4",
         "releaseDate": "2026-12-02T11:05:15.000Z",

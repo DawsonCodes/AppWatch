@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-24T08:50:42.641Z",
+  "trainedAt": "2026-12-24T17:15:30.349Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -191,9 +191,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 1,
+        "forecasts": 2,
         "hits": 1,
-        "medianErrorDays": 2.43
+        "medianErrorDays": 4.47
       }
     },
     "apple:288429040": {
@@ -572,7 +572,7 @@
       },
       "live": {
         "forecasts": 20,
-        "hits": 12,
+        "hits": 13,
         "medianErrorDays": 0.52
       }
     },
@@ -1324,13 +1324,13 @@
     "google:com.twitter.android": {
       "params": {
         "halfLife": 32,
-        "bandwidth": 0.3,
+        "bandwidth": 0.45,
         "weekday": 1
       },
       "live": {
-        "forecasts": 15,
+        "forecasts": 16,
         "hits": 12,
-        "medianErrorDays": 0.41
+        "medianErrorDays": 0.43
       }
     },
     "google:com.uavforecast": {
@@ -2590,13 +2590,13 @@
     }
   },
   "replay": {
-    "tests": 4144,
-    "hits": 2772,
+    "tests": 4146,
+    "hits": 2775,
     "medianErrorDays": 2.12
   },
   "live": {
-    "forecasts": 1593,
-    "hits": 1056,
+    "forecasts": 1595,
+    "hits": 1057,
     "medianErrorDays": 1.25
   }
 }
