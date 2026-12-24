@@ -306,17 +306,32 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--surface-2);
+  /* The highlight slides under all the labels, but over this background. */
+  isolation: isolate;
 }
 
 .tabs--pill .tabs__item {
+  position: relative;
   height: 32px;
   padding: 0 13px;
   border-radius: var(--radius-xs);
 }
 
-.tabs--pill .tabs__item[data-active='true'] {
+.tabs__thumb {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
   background: var(--indicator);
   box-shadow: var(--shadow-1);
+  visibility: hidden;
+}
+
+.tabs__item[data-active='true'] > .tabs__thumb {
+  visibility: visible;
 }
 
 /* Category chips: every category visible at once (one row on wide screens,

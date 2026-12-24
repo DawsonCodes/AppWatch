@@ -94,7 +94,7 @@
 .button:active:not(:disabled),
 .chip:active,
 .icon-button:active,
-.tabs__item:active,
+.tabs--chips .tabs__item:active,
 .dropdown__button:active {
   transform: scale(0.97);
 }

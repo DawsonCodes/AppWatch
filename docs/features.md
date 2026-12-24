@@ -90,7 +90,8 @@ Motion is kept small on purpose, so nothing can get stuck, overlap or hide conte
 - On an app page, the forecast's chance-by-day chart grows up from its baseline before its markers
   appear, and the days-between-releases bars grow in, left to right, when "How this forecast works"
   opens.
-- Only opacity and transforms animate, so nothing else on the page shifts.
+- The highlight of a switch (Apps and Updates, or an app's platforms) slides to the option picked.
+- Nothing that animates moves the rest of the page.
 - App icons show the app's first letter (on a tile tinted from the app's name) straight away and
   fade in once loaded. Store apps use their store icon, games their official Steam icon, and
   desktop-only software its developer's official GitHub logo where there is one (Unity, Godot,

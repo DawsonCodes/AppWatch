@@ -3,8 +3,8 @@
  *
  * Almost all motion is plain CSS: short fades and color changes that can't
  * get stuck, overlap or hide content. The only scripted effects are the
- * circular theme reveal and the watch star's pop. Both are skipped under
- * prefers-reduced-motion.
+ * circular theme reveal, the watch star's pop and the sliding highlight of a
+ * switch. All are skipped under prefers-reduced-motion.
  */
 
 export function prefersReducedMotion(): boolean {
@@ -13,6 +13,21 @@ export function prefersReducedMotion(): boolean {
   } catch {
     return false;
   }
+}
+
+/** Slide a switch's highlight from one option to the next, also when it was still moving. */
+export function slideHighlight(from: HTMLElement, to: HTMLElement): void {
+  if (prefersReducedMotion() || typeof to.animate !== 'function') return;
+  const [start, end] = [from.getBoundingClientRect(), to.getBoundingClientRect()];
+  for (const running of from.getAnimations()) running.cancel();
+  if (start.width === 0 || end.width === 0) return;
+  to.animate(
+    [
+      { transform: `translateX(${start.left - end.left}px)`, width: `${start.width}px` },
+      { transform: 'none', width: `${end.width}px` },
+    ],
+    { duration: 280, easing: isPaintTheme() ? 'steps(6, end)' : 'cubic-bezier(0.3, 0.8, 0.3, 1)' },
+  );
 }
 
 function isPaintTheme(): boolean {

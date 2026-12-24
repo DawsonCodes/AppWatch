@@ -67,7 +67,7 @@ function AppCardImpl({ group, watched, hint, onToggleWatch }: AppCardProps) {
               ) : (
                 <span class="store-row__version mono">
                   <span class="store-row__varies" title="This store doesn't list one version">
-                    {listing.platform === 'google' && !local ? 'Varies' : '—'}
+                    {listing.platform === 'google' && !local ? 'By device' : '—'}
                   </span>
                 </span>
               )}

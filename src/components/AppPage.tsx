@@ -335,11 +335,11 @@ export function AppPage({
             label: (
               <>
                 {listingLabel(l)}
-                <span class="platform-tabs__version mono">
+                <span class={`platform-tabs__version${l.currentVersion ? ' mono' : ''}`}>
                   {l.currentVersion
                     ? displayVersion(l.currentVersion)
                     : l.platform === 'google'
-                      ? 'Varies'
+                      ? 'By device'
                       : '—'}
                 </span>
               </>
@@ -474,10 +474,13 @@ export function AppPage({
             <dl class="facts">
               {named && !listing.currentVersion ? null : (
                 <Fact label="Version">
-                  <span class="mono">
-                    {listing.currentVersion ??
-                      (listing.platform === 'google' ? 'Varies by device' : 'Unknown')}
-                  </span>
+                  {listing.currentVersion ? (
+                    <span class="mono">{listing.currentVersion}</span>
+                  ) : listing.platform === 'google' ? (
+                    'Varies by device'
+                  ) : (
+                    'Unknown'
+                  )}
                 </Fact>
               )}
               {listing.previousVersion ? (
@@ -532,6 +535,12 @@ export function AppPage({
                 </Fact>
               ) : null}
             </dl>
+            {listing.platform === 'google' && !local && !listing.currentVersion ? (
+              <p class="facts__source">
+                Google Play doesn't list one version for this app, so AppWatch tracks its update
+                date.
+              </p>
+            ) : null}
             {desktop ? (
               <p class="facts__source">
                 {desktopNotice(desktop)}{' '}
