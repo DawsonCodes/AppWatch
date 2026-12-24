@@ -61,7 +61,10 @@ export type Doing =
   | 'roll'
   | 'lift'
   | 'stoop'
-  | 'dress';
+  | 'dress'
+  /** Picking up a handful of snow, and throwing it. */
+  | 'scoop'
+  | 'throw';
 
 /** The side of something he can climb: -1 is its left side. */
 export interface Wall {
@@ -103,6 +106,8 @@ export interface World {
   view: { top: number; bottom: number };
   /** Somewhere to aim, or null while he may not fire. */
   findTarget: (() => Point) | null;
+  /** There is nothing to fire today: he keeps the launcher on his back. */
+  quiet?: boolean;
   /** How fast the page is being scrolled, in px per second. */
   scrolling?: number;
   /** The mouse, if it has just been moved. */
@@ -128,7 +133,8 @@ interface Hat extends Point {
 type Job =
   | { kind: 'build'; way: number; spot: number; far: number; base: Ball | null; ball: Ball | null }
   | { kind: 'nose'; head: Ball; found: boolean }
-  | { kind: 'hat'; head: Ball };
+  | { kind: 'hat'; head: Ball }
+  | { kind: 'throw'; way: number; from: number; ball: Ball | null; at: Ball | null };
 
 export interface Dan {
   readonly x: number;
@@ -200,6 +206,12 @@ const TAKE_UP_S = 0.8;
 const BESIDE = 21;
 const LEASH = 230;
 const DRESS_S = 1;
+/** Picking up a handful of snow, and throwing it: when he lets go, as a share of it. */
+const SCOOP_S = 0.6;
+const THROW_S = 0.85;
+const LET_GO = 0.66;
+const THROW_SPEED = 430;
+const BALL_GRAVITY = 900;
 /** Snow this deep is enough for a snowman. */
 const ENOUGH_SNOW = 4;
 /** How fast he rolls a snowball. */
@@ -231,6 +243,7 @@ type Face = Pick<
 >;
 
 const BLINK_S = 0.16;
+const CATCHES_FLAKES: Partial<Face> = { look: 0, gaze: 1, open: 0.75, wide: 0.6, brows: 0.5 };
 /** What may cross his face when nothing much is going on. */
 const WHIMS: Partial<Face>[] = [
   // One eyebrow up.
@@ -443,6 +456,7 @@ export function createDan(
     build: 9,
     nose: 2.5,
     hat: 2.5,
+    throw: between(1.5, 3),
   };
   type Idea = keyof typeof likes;
   let lastIdea: Idea = 'wave';
@@ -474,12 +488,15 @@ export function createDan(
       if (idea === 'takeup') return stand !== null && lastIdea !== 'putdown';
       if (idea === 'putdown') return !stand && lastIdea !== 'takeup' && mayPutDown(floor);
       if (idea === 'build') return yard && yard.depth > ENOUGH_SNOW && heads.length < 2;
+      if (idea === 'throw') return yard && yard.depth > 1.5 && lastIdea !== 'throw';
       if (idea === 'nose') return heads.some((head) => !head.noseless);
       if (idea === 'hat') return heads.some((head) => !head.hat);
       return idea !== lastIdea && (idea !== 'cross' || floors.length > 1);
     });
     // On letters he likes to jump up and down.
-    let idea = oneOf(ideas, (one) => likes[one] * (one === 'hop' && floor.charm > 1 ? 2 : 1))!;
+    const liking = (one: Idea) =>
+      likes[one] * ((one === 'hop' && floor.charm > 1) || (one === 'throw' && world.quiet) ? 2 : 1);
+    let idea = oneOf(ideas, liking)!;
     if (findTarget && sinceShot > (stand ? 2.5 : 1) * RESTLESS_S) idea = 'fire';
     if (wanted) [idea, wanted] = [wanted, null];
     lastIdea = idea;
@@ -602,7 +619,8 @@ export function createDan(
     const chosen = oneOf(
       options,
       ({ floor }) =>
-        (floor.charm * (fresh(floor) ? 4 : 1)) / (1 + Math.abs(floor.y - from.y) / 300),
+        (floor.charm * (fresh(floor) ? 4 : floor.yard && world.quiet ? 2 : 1)) /
+        (1 + Math.abs(floor.y - from.y) / 300),
     );
     if (!chosen) return false;
     route = chosen.route!.way;
@@ -903,6 +921,8 @@ export function createDan(
     facing = target.x < x ? -1 : 1;
     // Not back over his own head.
     if (Math.abs(target.x - x) < NEAREST * size) target.x = x + facing * NEAREST * size;
+    // He never points the launcher down.
+    target.y = Math.min(target.y, y - 90 * size);
     begin('aim', between(0.45, 1));
   }
 
@@ -1084,11 +1104,30 @@ export function createDan(
     y: yard.y + ballY,
   });
 
-  function startJob(idea: 'build' | 'nose' | 'hat', floor: Floor): void {
+  /** Throw a snowball away from the snowmen. Or right at one, when there are two. */
+  function startThrow(floor: Floor, yard: Yard, heads: Ball[]): void {
+    const at = random() < (heads.length > 1 ? 0.6 : 0.12) ? (oneOf(heads) ?? null) : null;
+    const spotted = heads.map((head) => yard.x + head.x);
+    const clear = [-1, 1].filter((way) => spotted.every((other) => (other - x) * way < 0));
+    let [way, from] = [oneOf(clear) ?? 0, x];
+    if (at) {
+      const to = yard.x + at.x;
+      way = to < x ? -1 : 1;
+      from = within(to - way * Math.min(190, Math.max(100, Math.abs(to - x))) * size, floor);
+      if (Math.abs(to - from) < 60 * size) return begin('look', 0.5);
+    }
+    if (way === 0) return begin('look', 0.5);
+    if (stand && Math.abs(stand.x - from) > LEASH * size) pullStand();
+    job = { kind: 'throw', way, from, ball: null, at };
+    resume(floor);
+  }
+
+  function startJob(idea: 'build' | 'nose' | 'hat' | 'throw', floor: Floor): void {
     const yard = floor.yard!;
     const { balls } = yard;
     const heads = balls.heads.filter((head) => !head.kept);
     slung = true;
+    if (idea === 'throw') return startThrow(floor, yard, heads);
     if (idea === 'build') {
       const taken = balls.all.map((ball) => yard.x + ball.x);
       const space = { left: yard.x + 30 * size, right: yard.x + yard.width - 30 * size };
@@ -1128,7 +1167,7 @@ export function createDan(
   }
 
   function endJob(): void {
-    if (job?.kind === 'build') job.ball = null;
+    if (job?.kind === 'build' || job?.kind === 'throw') job.ball = null;
     if (item) item = null;
     for (const { yard } of world.floors) {
       yard?.balls.all.filter((ball) => ball.kept).forEach((ball) => yard.balls.leave(ball));
@@ -1156,7 +1195,8 @@ export function createDan(
     if (job.kind === 'build') {
       if (job.base && !balls.all.includes(job.base)) return giveUp();
       goal = job.spot - job.way * ((job.base ? 0.8 : 1) * job.far + 26 * size);
-    } else if (!balls.heads.includes(job.head)) return giveUp();
+    } else if (job.kind === 'throw') goal = job.from;
+    else if (!balls.heads.includes(job.head)) return giveUp();
     else if (job.kind === 'nose' && !job.found) {
       if (!balls.nose) return giveUp();
       const at = yard.x + balls.nose.x;
@@ -1188,6 +1228,11 @@ export function createDan(
       goal = x;
       return begin('roll');
     }
+    if (job.kind === 'throw') {
+      facing = job.way;
+      if (pose.turn === facing && handsFree()) begin('scoop', SCOOP_S);
+      return;
+    }
     const at =
       yard.x + (job.kind === 'nose' && !job.found ? (yard.balls.nose?.x ?? 0) : job.head.x);
     facing = at < x ? -1 : 1;
@@ -1199,6 +1244,69 @@ export function createDan(
     }
     if (item) itemFrom = { x: item.x, y: item.y };
     begin('dress', DRESS_S);
+  }
+
+  /** Where his hand is with the snowball: from the snow to behind his head, and forward. */
+  function ballInHand(): Point {
+    const spots: [part: number, ahead: number, up: number][] =
+      doing === 'scoop'
+        ? [
+            [0, 15, 3],
+            [BEND_S / SCOOP_S, 15, 3],
+            [1, 14, 36],
+          ]
+        : [
+            [0, 14, 36],
+            [0.36, -20, 54],
+            [0.48, -24, 58],
+            [LET_GO, 21, 61],
+          ];
+    const part = Math.min(since / lasts, spots.at(-1)![0]);
+    const next = Math.max(
+      1,
+      spots.findIndex(([at]) => at >= part),
+    );
+    const [from, to] = [spots[next - 1]!, spots[next]!];
+    const done = smooth((part - from[0]) / (to[0] - from[0]));
+    const between = (index: 1 | 2) => from[index] + (to[index] - from[index]) * done;
+    return { x: x + facing * between(1) * size, y: y - (between(2) - dropOf(pose) * 0.5) * size };
+  }
+
+  /** Pick up a handful of snow. */
+  function scoop(floor: Floor): void {
+    const { yard } = floor;
+    if (job?.kind !== 'throw' || !yard || (job.ball && !job.ball.kept)) return giveUp();
+    const at = ballInHand();
+    if (since > BEND_S) {
+      if (!job.ball) floor.row.press(at.x, 4);
+      job.ball ??= yard.balls.start(at.x - yard.x);
+      if (!job.ball) return giveUp();
+      yard.balls.carry(job.ball, at.x - yard.x, at.y - yard.y);
+    }
+    if (since > lasts) begin('throw', THROW_S);
+  }
+
+  /** And throw it. */
+  function hurl(floor: Floor): void {
+    if (job?.kind === 'throw') {
+      const { yard } = floor;
+      const { ball, at, way } = job;
+      if (!yard || !ball?.kept) return giveUp();
+      const hand = ballInHand();
+      yard.balls.carry(ball, hand.x - yard.x, hand.y - yard.y);
+      if (since < lasts * LET_GO) return;
+      if (at && yard.balls.heads.includes(at)) {
+        const seconds = Math.max(0.12, Math.abs(at.x - ball.x) / THROW_SPEED);
+        const vy = (at.y - ball.y) / seconds - (BALL_GRAVITY * seconds) / 2;
+        yard.balls.hurl(ball, way * THROW_SPEED, vy);
+      } else yard.balls.hurl(ball, way * between(230, 430), -between(220, 420));
+      job = null;
+      whim = at
+        ? { eyes: 0.55, open: 0.75, wide: 1.15, brows: 0.8, smile: 1.2 }
+        : { look: way, gaze: 0.5, brows: 0.5, smile: 1.1 };
+      whimLeft = 1.4;
+    }
+    if (since > lasts) begin('look', 0.8);
   }
 
   /** Push a snowball ahead of him. Gives how fast he goes. */
@@ -1261,7 +1369,7 @@ export function createDan(
   /** Put what he has on a snowman. */
   function dress(floor: Floor): void {
     const yard = floor.yard;
-    if (!item || !yard || !job || job.kind === 'build') return giveUp();
+    if (!item || !yard || !job || !('head' in job)) return giveUp();
     const { head } = job;
     if (!yard.balls.heads.includes(head)) return giveUp();
     const at = spotOf(yard, head);
@@ -1300,7 +1408,8 @@ export function createDan(
     }
     if (doing === 'lounge') {
       // Up at the number, or at whoever has just come in.
-      if (!world.findTarget) return { ...calm, look: 0.6, gaze: 1, brows: 0.6, eyes: 1.1 };
+      if (!world.findTarget && !world.quiet)
+        return { ...calm, look: 0.6, gaze: 1, brows: 0.6, eyes: 1.1 };
       return { ...calm, look: 0, eyes: 0.7, brows: 0.3, smile: 1.1, ...whim };
     }
     if (doing === 'climb' || doing === 'hoist' || doing === 'hang') {
@@ -1395,6 +1504,7 @@ export function createDan(
     nextWhim -= seconds;
     if (nextWhim < 0) {
       whim = WHIMS[Math.floor(random() * WHIMS.length)]!;
+      if (world.quiet && random() < 0.15) whim = CATCHES_FLAKES;
       whimLeft = between(0.6, 1.6);
       nextWhim = whimLeft + between(0.8, 3.5);
     }
@@ -1459,6 +1569,9 @@ export function createDan(
       const at = item ?? (yard.balls.nose ? spotOf(yard, yard.balls.nose) : null);
       return [at, null];
     }
+    if (doing === 'scoop' || (doing === 'throw' && since < lasts * LET_GO)) {
+      return [ballInHand(), null];
+    }
     if (item) return [item, null];
     return [null, null];
   }
@@ -1490,7 +1603,7 @@ export function createDan(
     if (doing === 'aim') lifted = firing;
     else if (doing === 'wave') lifted = 1.1;
     else if (doing === 'dance') [lifted, bent] = [0.5 + 0.7 * beat, 0.9 * (1 - beat)];
-    else if ((doing === 'pick' || doing === 'stoop') && since < BEND_S) bent = 1.9;
+    else if (['pick', 'stoop', 'scoop'].includes(doing) && since < BEND_S) bent = 1.9;
     else if (doing === 'putdown') bent = 1.1 * Math.sin(Math.min(1, since / lasts) * Math.PI);
     else if (doing === 'takeup')
       bent = 1.1 * Math.max(0, Math.sin((since / lasts) * 1.4 * Math.PI));
@@ -1512,7 +1625,9 @@ export function createDan(
       lean = 0.75 * Math.cos(part * Math.PI * 2.6) * (1 - part) ** 1.2;
       bent = 0.5 * (1 - part);
     } else if (doing === 'roll') lean = 0.62;
-    else if (doing === 'stoop') lean = since < BEND_S ? 0.75 : 0.1;
+    else if (doing === 'stoop' || doing === 'scoop') lean = since < BEND_S ? 0.75 : 0.1;
+    else if (doing === 'throw')
+      lean = since < lasts * 0.46 ? -0.16 : since < lasts * 0.8 ? 0.32 : 0;
     else if (doing === 'lift') lean = 0.62 * (1 - smooth(Math.min(1, since / (lasts * 0.6))));
     else if (doing === 'dress') lean = item?.kind === 'carrot' ? 0.4 : 0.22;
     else if (falling) lean = 0.25;
@@ -1527,8 +1642,9 @@ export function createDan(
       !stand &&
       (['lounge', 'climb', 'hang', 'hoist', 'fall', 'away'].includes(doing) ||
         job !== null ||
+        world.quiet ||
         (route !== null && route.kind !== 'jump') ||
-        (slung && ['walk', 'look', 'jump', 'stumble'].includes(doing)));
+        (slung && ['walk', 'look', 'jump', 'stumble', 'throw'].includes(doing)));
     // On his shoulder first, and from there onto his back.
     const onBack = (busy || (pose.sling > 0.5 && pose.turn !== facing)) && pose.shoulder > 0.9;
     wonder(seconds);
@@ -1718,6 +1834,8 @@ export function createDan(
     } else if (doing === 'roll') return roll(floor);
     else if (doing === 'lift') return lift(floor);
     else if (doing === 'dress') dress(floor);
+    else if (doing === 'scoop') scoop(floor);
+    else if (doing === 'throw') hurl(floor);
     else if (doing === 'stoop') {
       const nose = floor.yard?.balls.nose;
       if (!item && since > BEND_S && nose && job?.kind === 'nose') {
@@ -1745,7 +1863,7 @@ export function createDan(
       } else decide(floor);
     } else if (doing === 'lounge') {
       // Until the number is over, he just watches.
-      if (since > lasts && world.findTarget) {
+      if (since > lasts && (world.findTarget || world.quiet)) {
         slung = false;
         sinceShot = RESTLESS_S;
         wanted = 'wave';

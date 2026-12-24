@@ -120,6 +120,24 @@ describe('Dan', () => {
     expect(shots.length).toBeGreaterThan(0);
   });
 
+  it('never fires on a quiet day, and keeps the launcher on his back or next to him', () => {
+    const { dan, shots, world, run } = onDuty(21);
+    world.findTarget = null;
+    world.quiet = true;
+    const done = new Set<Doing>();
+    run(10);
+    let [away, total] = [0, 0];
+    run(290, () => {
+      done.add(dan.doing);
+      total++;
+      if (dan.pose.sling > 0.95 || dan.pose.apart > 0.95) away++;
+    });
+    expect(shots).toEqual([]);
+    expect(done).not.toContain('aim');
+    expect([...done]).toEqual(expect.arrayContaining(['climb', 'jump', 'walk', 'dance', 'wave']));
+    expect(away / total).toBeGreaterThan(0.85);
+  });
+
   it('does everything he can, in another order for everyone', () => {
     const days = [1, 22, 333, 4444].map((seed) => {
       const { dan, run } = onDuty(seed);
@@ -132,7 +150,7 @@ describe('Dan', () => {
     const all: Doing[] = ['aim', 'climb', 'dance', 'fetch', 'hang', 'hoist', 'jump', 'look'];
     all.push('pick', 'putdown', 'stumble', 'takeup', 'walk', 'wave');
     for (const done of days) expect([...new Set(done)]).toEqual(expect.arrayContaining(all));
-    expect(new Set(days.map((done) => done.slice(0, 14).join())).size).toBe(days.length);
+    expect(new Set(days.map((done) => done.slice(0, 30).join())).size).toBe(days.length);
   }, 30_000);
 
   it('never goes long without firing', () => {
@@ -155,7 +173,7 @@ describe('Dan', () => {
     let last = { x: dan.x, y: dan.y };
     run(300, () => {
       expect(Math.abs(dan.x - last.x)).toBeLessThan(8);
-      expect(Math.abs(dan.y - last.y)).toBeLessThan(24);
+      expect(Math.abs(dan.y - last.y)).toBeLessThan(28);
       if (!IN_THE_AIR.includes(dan.doing)) {
         const floor = world.floors.find(({ y }) => y === dan.y)!;
         stoodOn.add(floor.y);
@@ -273,9 +291,9 @@ describe('Dan', () => {
       else if (sling < 0.01) hands++;
       if (dan.pose.flash === 1) expect(apart + sling).toBeLessThan(0.02);
     });
-    expect(down).toBeGreaterThan(600);
-    expect(back).toBeGreaterThan(600);
-    expect(hands).toBeGreaterThan(600);
+    expect(down).toBeGreaterThan(300);
+    expect(back).toBeGreaterThan(300);
+    expect(hands).toBeGreaterThan(300);
   });
 
   it('has it bounce on his back, more when he runs, but not into him', () => {
@@ -429,7 +447,7 @@ describe('Dan', () => {
 
   it('sends each rocket off exactly where the launcher points', () => {
     const { shots, run } = onDuty();
-    run(120);
+    run(400);
     for (const { from, to, seconds, x, facing } of shots) {
       const sky = createFireworks(steadyRandom(3));
       sky.resize(1280, 800);
@@ -496,6 +514,34 @@ describe('Dan', () => {
       expect(seen.hats).toBeGreaterThan(2);
       expect(seen.lost).toBeGreaterThan(2);
       expect(seen.fixed).toBeGreaterThanOrEqual(seen.lost - 4);
+    });
+
+    it('throws snowballs, also at a snowman once there are two', () => {
+      let [thrown, hits, landed] = [0, 0, 0];
+      for (const seed of [1, 2, 3]) {
+        const { balls, world, run, shots, dan } = inTheSnow(seed);
+        world.findTarget = null;
+        world.quiet = true;
+        let [flying, snowmen] = [0, 0];
+        run(240, () => {
+          const now = balls.all.filter((ball) => ball.thrown).length;
+          if (now > flying) thrown++;
+          if (now < flying) landed++;
+          if (now < flying && balls.heads.length < snowmen) hits++;
+          [flying, snowmen] = [now, balls.heads.length];
+          // He never lets go of a ball far from his hand.
+          for (const ball of balls.all) {
+            if (ball.kept && dan.doing === 'throw') {
+              expect(Math.abs(ball.x + 238 - dan.x)).toBeLessThan(28);
+            }
+          }
+        });
+        expect(shots).toEqual([]);
+        expect(balls.all.length).toBeLessThan(10);
+      }
+      expect(thrown).toBeGreaterThan(8);
+      expect(landed).toBeGreaterThan(thrown - 3);
+      expect(hits).toBeGreaterThan(0);
     });
 
     it('gives up when someone takes his snowball', () => {

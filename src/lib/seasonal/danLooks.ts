@@ -90,17 +90,23 @@ export interface Outfit {
   strap: string;
 }
 
-export const OUTFITS: Record<Occasion, Outfit> = {
-  'new-year': {
-    shirt: '#7a4bd0',
-    pants: '#2b3550',
-    tube: '#e9a93a',
-    stripes: '#fff1cf',
-    rim: '#8a5d10',
-    hat: 'santa',
-    scarf: '#2fae85',
-    strap: '#d8a566',
-  },
+/** What Dan is here for: to fire, or just to play in the snow. */
+export type Visit = Occasion | 'december';
+
+const WINTER: Outfit = {
+  shirt: '#7a4bd0',
+  pants: '#2b3550',
+  tube: '#e9a93a',
+  stripes: '#fff1cf',
+  rim: '#8a5d10',
+  hat: 'santa',
+  scarf: '#2fae85',
+  strap: '#d8a566',
+};
+
+export const OUTFITS: Record<Visit, Outfit> = {
+  'new-year': WINTER,
+  december: WINTER,
   'fourth-of-july': {
     shirt: '#3f74e6',
     pants: '#22336b',
