@@ -21,12 +21,20 @@ export function LoadingGrid() {
   );
 }
 
-/** apps.json could not be fetched or failed validation. */
-export function LoadFailed({ message, onRetry }: { message: string; onRetry: () => void }) {
+/** A data file could not be fetched or failed validation. */
+export function LoadFailed({
+  title = 'Couldn’t load the app list',
+  message,
+  onRetry,
+}: {
+  title?: string;
+  message: string;
+  onRetry: () => void;
+}) {
   return (
     <div class="empty" role="alert">
       <AlertIcon size={24} class="empty__icon" />
-      <h2>Couldn’t load the app list</h2>
+      <h2>{title}</h2>
       <p>{message}</p>
       <button type="button" class="button button--primary" onClick={onRetry}>
         Try again

@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useCallback, useEffect, useId, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { CheckIcon, ChevronDownIcon } from './Icons.tsx';
 
 export interface DropdownOption<T extends string> {
@@ -28,8 +28,8 @@ interface DropdownProps<T extends string> {
 /**
  * Select-style dropdown (button + listbox popup). Keyboard follows the
  * WAI-ARIA listbox pattern: Enter/Space/ArrowDown open, arrows move,
- * Home/End jump, Escape closes and restores focus, Tab or an outside click
- * closes.
+ * Home/End jump, Escape closes and restores focus. Tab goes on to the extra
+ * controls, if there are any; leaving the menu or a click outside closes it.
  */
 export function Dropdown<T extends string>({
   label,
@@ -63,12 +63,15 @@ export function Dropdown<T extends string>({
     return () => document.removeEventListener('pointerdown', onPointerDown);
   }, [open, close]);
 
-  useEffect(() => {
-    if (!open) return;
+  const focusSelected = () => {
     const target =
       listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]') ??
       listRef.current?.querySelector<HTMLElement>('[role="option"]');
     target?.focus({ preventScroll: true });
+  };
+  // Before the next key arrives, or a quick Tab would be undone.
+  useLayoutEffect(() => {
+    if (open) focusSelected();
   }, [open]);
 
   function optionElements(): HTMLElement[] {
@@ -78,7 +81,8 @@ export function Dropdown<T extends string>({
   function onButtonKeyDown(event: KeyboardEvent) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      setOpen(true);
+      if (open) focusSelected();
+      else setOpen(true);
     }
   }
 
@@ -86,11 +90,6 @@ export function Dropdown<T extends string>({
     const items = optionElements();
     const index = items.indexOf(document.activeElement as HTMLElement);
     switch (event.key) {
-      case 'Escape':
-        event.preventDefault();
-        event.stopPropagation();
-        close(true);
-        break;
       case 'ArrowDown':
         event.preventDefault();
         items[Math.min(index + 1, items.length - 1)]?.focus();
@@ -107,21 +106,25 @@ export function Dropdown<T extends string>({
         event.preventDefault();
         items[items.length - 1]?.focus();
         break;
-      case 'Tab':
-        // Tabbing past the last control (or out of a menu without extras) closes it.
-        if (
-          !footer ||
-          event.shiftKey ||
-          !(event.target as HTMLElement).closest('[role="listbox"]')
-        ) {
-          close(false);
-        }
-        break;
     }
   }
 
   return (
-    <div class={`dropdown${open ? ' is-open' : ''}`} ref={rootRef}>
+    <div
+      class={`dropdown${open ? ' is-open' : ''}`}
+      ref={rootRef}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && open) {
+          event.preventDefault();
+          event.stopPropagation();
+          close(true);
+        }
+      }}
+      onFocusOut={(event) => {
+        const next = event.relatedTarget as Node | null;
+        if (open && next && !rootRef.current?.contains(next)) close(false);
+      }}
+    >
       <button
         type="button"
         ref={buttonRef}
@@ -149,7 +152,7 @@ export function Dropdown<T extends string>({
               role="option"
               aria-selected={option.value === value}
               class="dropdown__option"
-              tabIndex={open ? 0 : -1}
+              tabIndex={-1}
               onClick={(event) => {
                 const origin = buttonRef.current ?? event.currentTarget;
                 close(true);

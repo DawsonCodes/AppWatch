@@ -1,0 +1,246 @@
+// @vitest-environment jsdom
+/** The whole site on made-up data: what loads when, and getting around. */
+import { render } from 'preact';
+import { act } from 'preact/test-utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { App } from '../src/app.tsx';
+import type { AppRecord, VersionHistoryEntry } from '../src/shared/types.ts';
+
+const CHATGPT = 'apple:6448311069';
+const GROK = 'google:ai.x.grok';
+const day = (n: number) => `2026-11-${String(n).padStart(2, '0')}T10:00:00.000Z`;
+
+function record(id: string, name: string, version: string): AppRecord {
+  const [platform, storeId] = id.split(':') as [AppRecord['platform'], string];
+  return {
+    id,
+    platform,
+    storeId,
+    name,
+    developer: 'Someone',
+    iconUrl: null,
+    storeUrl: 'https://example.com/',
+    currentVersion: version,
+    previousVersion: null,
+    releaseDate: day(20),
+    releaseNotes: null,
+    category: null,
+    bundleId: null,
+    firstTrackedAt: day(1),
+    lastCheckedAt: day(20),
+    lastUpdatedAt: day(20),
+    checkStatus: 'ok',
+    checkError: null,
+    updateDetected: false,
+  };
+}
+
+const releases = (...versions: string[]): VersionHistoryEntry[] =>
+  versions.map((version, index) => ({
+    version,
+    releaseDate: day(20 - index * 3),
+    releaseNotes: null,
+    detectedAt: day(20),
+  }));
+
+let root: HTMLElement;
+let version: string;
+let checkedAt: string;
+let historyWorks: boolean;
+let requested: string[];
+/** While set, version histories only arrive once it is called. */
+let holdHistory: Promise<void> | null;
+
+const files: Record<string, () => unknown> = {
+  'apps.json': () => ({
+    schemaVersion: 1,
+    generatedAt: checkedAt,
+    apps: [record(CHATGPT, 'ChatGPT', version), record(GROK, 'Grok', '7.1')],
+  }),
+  'status.json': () => ({
+    schemaVersion: 1,
+    lastRunAt: checkedAt,
+    lastSuccessAt: checkedAt,
+    totalApps: 2,
+    okCount: 2,
+    errorCount: 0,
+    updatesDetected: 0,
+  }),
+  'history.json': () => ({
+    schemaVersion: 1,
+    entries: { [CHATGPT]: releases(version, '1.1', '1.0'), [GROK]: releases('7.1', '7.0') },
+  }),
+};
+
+/** Every round runs the effects of the one before it, which may ask for another file. */
+async function settle(): Promise<void> {
+  for (let round = 0; round < 8; round++) {
+    await act(() => new Promise((resolve) => setTimeout(resolve, 3)));
+  }
+}
+const $ = (selector: string) => root.querySelector<HTMLElement>(selector);
+const text = () => root.textContent ?? '';
+const loaded = (file: string) => requested.filter((name) => name === file).length;
+const click = async (label: string) => {
+  const control = [...root.querySelectorAll<HTMLElement>('a, button')].find(
+    (element) => element.textContent?.trim() === label && !element.closest('[hidden]'),
+  );
+  if (!control) throw new Error(`Nothing says "${label}"`);
+  act(() => control.click());
+  await settle();
+};
+const start = async (hash = '') => {
+  history.pushState(null, '', `/${hash}`);
+  act(() => render(<App />, root));
+  await settle();
+};
+const refresh = async () => {
+  act(() => void document.dispatchEvent(new Event('visibilitychange')));
+  await settle();
+};
+
+beforeEach(() => {
+  // Out of season: no snow, no Dan.
+  vi.useFakeTimers({ toFake: ['Date'], now: Date.parse(day(24)) });
+  localStorage.clear();
+  version = '1.2';
+  checkedAt = day(20);
+  historyWorks = true;
+  holdHistory = null;
+  requested = [];
+  root = document.body.appendChild(document.createElement('div'));
+  vi.stubGlobal('scrollTo', () => undefined);
+  vi.stubGlobal('CSS', { escape: (value: string) => value });
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+  vi.stubGlobal('fetch', async (url: string) => {
+    const name = String(url).split('/').at(-1)!.split('?')[0]!;
+    requested.push(name);
+    if (name === 'history.json') {
+      await holdHistory;
+      if (!historyWorks) return new Response('', { status: 500 });
+    }
+    const file = files[name];
+    return file ? Response.json(file()) : new Response('', { status: 404 });
+  });
+});
+
+afterEach(() => {
+  render(null, root);
+  root.remove();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+describe('the version history, by far the biggest file', () => {
+  it('is left alone until someone is about to open an app', async () => {
+    await start();
+    expect(root.querySelectorAll('.card')).toHaveLength(2);
+    expect(loaded('history.json')).toBe(0);
+    act(() => void $('.intro')!.dispatchEvent(new Event('pointerover', { bubbles: true })));
+    await settle();
+    expect(loaded('history.json')).toBe(0);
+    act(() => void $('.card a')!.dispatchEvent(new Event('pointerover', { bubbles: true })));
+    await settle();
+    expect(loaded('history.json')).toBe(1);
+  });
+
+  it('loads right away on an app page and for the updates', async () => {
+    await start('#/chatgpt');
+    expect(loaded('history.json')).toBe(1);
+    expect(root.querySelectorAll('.versions li')).toHaveLength(3);
+    render(null, root);
+    await start();
+    await click('Updates');
+    expect(root.querySelectorAll('.release')).toHaveLength(5);
+  });
+
+  it('stays on the page while a newer check comes in', async () => {
+    await start();
+    await click('Updates');
+    let arrive = () => undefined as void;
+    holdHistory = new Promise((resolve) => (arrive = resolve));
+    version = '1.3';
+    checkedAt = day(21);
+    await refresh();
+    expect(loaded('history.json')).toBe(2);
+    expect(root.querySelectorAll('.release')).toHaveLength(5);
+    arrive();
+    await settle();
+    expect(text()).toContain('1.3');
+    expect(root.querySelectorAll('.release')).toHaveLength(5);
+  });
+
+  it('keeps what it has when the newer one cannot be loaded', async () => {
+    await start('#/chatgpt');
+    historyWorks = false;
+    checkedAt = day(21);
+    await refresh();
+    expect(loaded('history.json')).toBe(2);
+    expect(root.querySelectorAll('.versions li')).toHaveLength(3);
+  });
+
+  it('can be asked for again on an app page when it failed', async () => {
+    historyWorks = false;
+    await start('#/chatgpt');
+    expect(text()).toContain('Version history couldn’t be loaded.');
+    historyWorks = true;
+    await click('Try again');
+    expect(root.querySelectorAll('.versions li')).toHaveLength(3);
+  });
+});
+
+describe('the filters above the updates', () => {
+  it('offer no way to clear what only sorts the apps', async () => {
+    await start();
+    await click('Updated this week');
+    expect(text()).toContain('Clear filters');
+    await click('Updates');
+    expect(text()).toContain('5 updates');
+    expect(text()).not.toContain('Clear filters');
+  });
+});
+
+describe('"All apps"', () => {
+  const app = () => $('.app-page');
+  const back = async () => {
+    act(() => history.back());
+    await settle();
+  };
+
+  it('goes one step back when the app was opened from the list', async () => {
+    await start();
+    location.hash = '#/chatgpt';
+    await settle();
+    const steps = history.length;
+    await click('All apps');
+    expect(app()).toBeNull();
+    expect(history.length).toBe(steps);
+  });
+
+  it('works after going back to an app that was the first page', async () => {
+    await start('#/chatgpt');
+    location.hash = '#';
+    await settle();
+    expect(app()).toBeNull();
+    await back();
+    expect(app()).not.toBeNull();
+    const steppedBack = vi.spyOn(history, 'back');
+    await click('All apps');
+    expect(steppedBack).not.toHaveBeenCalled();
+    expect(app()).toBeNull();
+  });
+});
+
+describe('the watchlist', () => {
+  it('follows what another tab does', async () => {
+    await start();
+    expect(root.querySelectorAll('.card [aria-pressed="true"]')).toHaveLength(0);
+    localStorage.setItem('appwatch:watchlist:v1', JSON.stringify([CHATGPT]));
+    act(() => void dispatchEvent(new StorageEvent('storage', { key: 'appwatch:watchlist:v1' })));
+    expect(root.querySelectorAll('.card [aria-pressed="true"]')).toHaveLength(1);
+  });
+});

@@ -1,11 +1,11 @@
 import type { RefObject } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useCallback, useEffect, useRef } from 'preact/hooks';
 import type { ThemeId } from '../lib/theme.ts';
 import type { FireworksScene } from '../lib/seasonal/fireworks.ts';
 import type { Visit } from '../lib/seasonal/danLooks.ts';
-import { createDanScene } from '../lib/seasonal/danStage.ts';
 import type { DanScene } from '../lib/seasonal/danStage.ts';
 import type { SnowScene } from '../lib/seasonal/snow.ts';
+import { useScene } from '../lib/seasonal/useScene.ts';
 
 interface DanProps {
   visit: Visit;
@@ -25,23 +25,26 @@ export function Dan({ visit, theme, show, snow, onCrown }: DanProps) {
   const skyRef = useRef<HTMLCanvasElement>(null);
   const scene = useRef<DanScene | null>(null);
 
-  useEffect(() => {
-    if (!stageRef.current || !danRef.current || !leftRef.current || !skyRef.current) return;
-    scene.current = createDanScene(
-      stageRef.current,
-      danRef.current,
-      leftRef.current,
-      skyRef.current,
-      visit,
-      () => show.current,
-      () => snow.current,
-      onCrown,
-    );
-    return () => {
-      scene.current?.destroy();
-      scene.current = null;
-    };
-  }, [visit, show, snow, onCrown]);
+  useScene(
+    scene,
+    useCallback(
+      ({ createDanScene }) => {
+        if (!stageRef.current || !danRef.current || !leftRef.current || !skyRef.current)
+          return null;
+        return createDanScene(
+          stageRef.current,
+          danRef.current,
+          leftRef.current,
+          skyRef.current,
+          visit,
+          () => show.current,
+          () => snow.current,
+          onCrown,
+        );
+      },
+      [visit, show, snow, onCrown],
+    ),
+  );
   useEffect(() => scene.current?.refreshTheme(), [theme]);
 
   return (

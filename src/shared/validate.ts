@@ -4,7 +4,6 @@
  * trusting fetched data. Kept dependency-free so the browser bundle stays small.
  */
 
-import type { AppsFile, HistoryFile, StatusFile } from './types.ts';
 import { historyEntryKey, isPlatform, PLATFORMS } from './types.ts';
 
 type Path = string;
@@ -339,16 +338,4 @@ export function validateForecastLogFile(value: unknown): string[] {
     );
   }
   return errors;
-}
-
-export function isValidAppsFile(value: unknown): value is AppsFile {
-  return validateAppsFile(value).length === 0;
-}
-
-export function isValidHistoryFile(value: unknown): value is HistoryFile {
-  return validateHistoryFile(value).length === 0;
-}
-
-export function isValidStatusFile(value: unknown): value is StatusFile {
-  return validateStatusFile(value).length === 0;
 }

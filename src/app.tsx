@@ -53,7 +53,7 @@ import {
   isGroupWatched,
   visibleCollections,
 } from './lib/groups.ts';
-import { createLocalAppsStore, makeLocalApp } from './lib/localApps.ts';
+import { createLocalAppsStore, LOCAL_APPS_KEY, makeLocalApp } from './lib/localApps.ts';
 import type { LocalApp } from './lib/localApps.ts';
 import { themeReveal } from './lib/motion.ts';
 import { readPref, writePref } from './lib/prefs.ts';
@@ -77,7 +77,7 @@ import {
   useSeason,
 } from './lib/seasonal/season.ts';
 import { buildTimeline } from './lib/timeline.ts';
-import { createWatchlist } from './lib/watchlist.ts';
+import { createWatchlist, WATCHLIST_KEY } from './lib/watchlist.ts';
 import { parseStoreInput, storeUrlFor } from './shared/storeRefs.ts';
 import type {
   AppRecord,
@@ -102,6 +102,23 @@ type HistoryLoad =
 
 type View = 'apps' | 'updates';
 
+/**
+ * Whether the page we're on was opened from the list, so the list is one step
+ * back. Kept with the page in the browser's own history, where it also is after
+ * a reload or after going back and forth. Undefined for a page that is new there.
+ */
+function openedFromList(): boolean | undefined {
+  return (history.state as { fromList?: boolean } | null)?.fromList;
+}
+
+function rememberOrigin(fromList: boolean): void {
+  try {
+    history.replaceState({ ...history.state, fromList }, '');
+  } catch {
+    // Ignore: "All apps" then follows its link.
+  }
+}
+
 const VIEW_PREF_KEY = 'appwatch:view:v1';
 const BASE_TITLE = typeof document === 'undefined' ? 'AppWatch' : document.title;
 
@@ -118,6 +135,11 @@ function historyFor(load: HistoryLoad, id: string): HistoryState {
   }
   if (load.phase === 'error') return { phase: 'error' };
   return { phase: 'loading' };
+}
+
+async function loadHistoryFiles(): Promise<{ file: HistoryFile; model: ForecastModelFile | null }> {
+  const [file, model] = await Promise.all([loadHistory(), loadForecastModel()]);
+  return { file, model };
 }
 
 function localToListing(local: LocalApp): Listing {
@@ -228,12 +250,29 @@ export function App() {
   const searchRef = useRef<HTMLInputElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const refreshing = useRef(false);
+  const historyPhase = useRef(historyLoad.phase);
+  historyPhase.current = historyLoad.phase;
 
   const watchlist = useMemo(() => createWatchlist(), []);
   const [watchedIds, setWatchedIds] = useState<ReadonlySet<string>>(() => watchlist.ids());
 
   const localStore = useMemo(() => createLocalAppsStore(), []);
   const [localApps, setLocalApps] = useState<LocalApp[]>(() => localStore.list());
+  // Another tab changed one of them.
+  useEffect(() => {
+    const onStorage = ({ key }: StorageEvent) => {
+      if (key === null || key === WATCHLIST_KEY) {
+        watchlist.reload();
+        setWatchedIds(watchlist.ids());
+      }
+      if (key === null || key === LOCAL_APPS_KEY) {
+        localStore.reload();
+        setLocalApps(localStore.list());
+      }
+    };
+    addEventListener('storage', onStorage);
+    return () => removeEventListener('storage', onStorage);
+  }, [watchlist, localStore]);
 
   const showToast = useCallback((text: string, action?: ToastMessage['action']) => {
     setToast({ id: Date.now(), text, action });
@@ -250,11 +289,14 @@ export function App() {
       if (soft && refreshing.current) return;
       refreshing.current = true;
       if (!soft) setLoad({ phase: 'loading' });
-      loadDashboardData()
-        .then(({ apps, status }) => {
+      // With the history that goes with it, if that is in use.
+      const withHistory = soft && historyPhase.current === 'ready';
+      Promise.all([loadDashboardData(), withHistory ? loadHistoryFiles().catch(() => null) : null])
+        .then(([{ apps, status }, files]) => {
           setLoad({ phase: 'ready', apps: apps.apps, status });
+          if (files) setHistoryLoad({ phase: 'ready', ...files });
+          else if (soft && historyPhase.current === 'error') setHistoryLoad({ phase: 'idle' });
           if (soft) {
-            setHistoryLoad({ phase: 'idle' });
             const updates = status?.updatesDetected ?? 0;
             showToast(
               `Refreshed with the latest check${
@@ -282,15 +324,22 @@ export function App() {
     fetchData();
   }, [fetchData]);
 
-  // Version history drives the update estimates on every card, so it loads
-  // as soon as the app list is in.
+  // The version history is by far the biggest file. It loads for the pages that
+  // show it, or a moment earlier, when someone is about to open one.
+  const [historySoon, setHistorySoon] = useState(false);
+  const needsHistory =
+    historySoon || route.page === 'app' || view === 'updates' || filters.sort === 'next';
   useEffect(() => {
-    if (load.phase !== 'ready' || historyLoad.phase !== 'idle') return;
+    if (load.phase !== 'ready' || historyLoad.phase !== 'idle' || !needsHistory) return;
     setHistoryLoad({ phase: 'loading' });
-    Promise.all([loadHistory(), loadForecastModel()])
-      .then(([file, model]) => setHistoryLoad({ phase: 'ready', file, model }))
+    loadHistoryFiles()
+      .then((files) => setHistoryLoad({ phase: 'ready', ...files }))
       .catch(() => setHistoryLoad({ phase: 'error' }));
-  }, [load.phase, historyLoad.phase]);
+  }, [load.phase, historyLoad.phase, needsHistory]);
+  const retryHistory = useCallback(() => setHistoryLoad({ phase: 'idle' }), []);
+  const expectHistory = useCallback((event: Event) => {
+    if ((event.target as Element).closest?.('.card, .view-tabs')) setHistorySoon(true);
+  }, []);
 
   // While the page is visible, re-check the site's own status.json every few
   // minutes and when the tab regains focus; a newer deployed check is loaded
@@ -319,7 +368,6 @@ export function App() {
   // kept while an app page is open and restored on the way back.
   const routeRef = useRef(route);
   const listScroll = useRef(0);
-  const cameFromList = useRef(false);
   const leftGroupKey = useRef<string | null>(null);
   const pendingScroll = useRef<number | null>(null);
 
@@ -329,16 +377,19 @@ export function App() {
     } catch {
       // Not supported: the browser keeps its default behavior.
     }
+    if (openedFromList() === undefined) rememberOrigin(false);
     const onHashChange = () => {
       const prev = routeRef.current;
       const next = parseRoute(location.hash);
+      // Going back or forward to a page keeps what was remembered for it.
+      if (openedFromList() === undefined) {
+        rememberOrigin(prev.page === 'list' && next.page === 'app');
+      }
       if (prev.page === 'list' && next.page === 'app') {
         listScroll.current = window.scrollY;
-        cameFromList.current = true;
         pendingScroll.current = 0;
       } else if (prev.page === 'app' && next.page === 'list') {
-        pendingScroll.current = cameFromList.current ? listScroll.current : 0;
-        cameFromList.current = false;
+        pendingScroll.current = listScroll.current;
       } else if (next.page === 'app') {
         pendingScroll.current = 0;
       }
@@ -360,7 +411,7 @@ export function App() {
   // Back to the list: step back in history when the list is the previous
   // page, so Back and Forward stay in sync; otherwise follow the link.
   const goBack = useCallback((event: MouseEvent) => {
-    if (cameFromList.current) {
+    if (openedFromList()) {
       event.preventDefault();
       history.back();
     }
@@ -687,7 +738,12 @@ export function App() {
   /* -------------------------------- Render -------------------------------- */
 
   const ready = load.phase === 'ready';
-  const active = hasActiveGroupFilters(filters);
+  // Updates have no order to choose, and aren't only from this week.
+  const active = hasActiveGroupFilters(
+    view === 'updates'
+      ? { ...filters, recentOnly: false, sort: DEFAULT_GROUP_FILTERS.sort }
+      : filters,
+  );
 
   const platformOptions: { value: 'all' | Platform; label: string }[] = [
     { value: 'all', label: 'All platforms' },
@@ -716,6 +772,7 @@ export function App() {
           history={historyFor(historyLoad, found.listing.id)}
           watched={isGroupWatched(found.group, watchedIds)}
           now={rhythmNow}
+          onRetryHistory={retryHistory}
           onSelectListing={selectListing}
           onToggleWatch={() => toggleWatch(found.group)}
           onBack={goBack}
@@ -790,7 +847,14 @@ export function App() {
           onDanChange={changeDan}
         />
 
-        <main id="main" class="main" ref={mainRef} tabIndex={-1}>
+        <main
+          id="main"
+          class="main"
+          ref={mainRef}
+          tabIndex={-1}
+          onPointerOver={expectHistory}
+          onFocusIn={expectHistory}
+        >
           {appPage ?? (
             <div class="list-page">
               <section class="intro" aria-labelledby="intro-title">
@@ -884,7 +948,7 @@ export function App() {
                           ? `${groups.length} apps`
                           : `${filteredGroups.length} of ${groups.length} apps`
                         : historyLoad.phase === 'ready'
-                          ? `${timeline.length} update${timeline.length === 1 ? '' : 's'}`
+                          ? `${timeline.length.toLocaleString()} update${timeline.length === 1 ? '' : 's'}`
                           : 'Loading updates…'}
                     </span>
                   </p>
@@ -944,7 +1008,10 @@ export function App() {
                             watched={isGroupWatched(group, watchedIds)}
                             hint={
                               filters.sort === 'next' && group.source === 'tracked'
-                                ? (nextHint(group) ?? 'Loading forecast…')
+                                ? (nextHint(group) ??
+                                  (historyLoad.phase === 'error'
+                                    ? 'Forecasts couldn’t be loaded'
+                                    : 'Loading forecast…'))
                                 : undefined
                             }
                             onToggleWatch={toggleWatch}
@@ -962,13 +1029,14 @@ export function App() {
                       <UpdatesTimeline
                         events={timeline}
                         onClearFilters={clearFilters}
-                        filtered={active}
+                        filtered={active || filters.collection !== 'all'}
                       />
                     </>
                   ) : historyLoad.phase === 'error' ? (
                     <LoadFailed
-                      message="The update history couldn’t be loaded."
-                      onRetry={() => setHistoryLoad({ phase: 'idle' })}
+                      title="Couldn’t load the updates"
+                      message="The rest of the site still works. Try again in a moment."
+                      onRetry={retryHistory}
                     />
                   ) : (
                     <div class="loading-lines" aria-hidden="true">

@@ -1,9 +1,9 @@
 import type { RefObject } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useCallback, useEffect, useRef } from 'preact/hooks';
 import type { ThemeId } from '../lib/theme.ts';
 import type { FireworksScene } from '../lib/seasonal/fireworks.ts';
-import { createSnowScene } from '../lib/seasonal/snow.ts';
 import type { Ledge, SnowScene } from '../lib/seasonal/snow.ts';
+import { useScene } from '../lib/seasonal/useScene.ts';
 import { Fireworks } from './Fireworks.tsx';
 
 /** Where snow piles up. No page has more than one of these. */
@@ -34,16 +34,17 @@ interface SnowProps {
 export function Snow({ on, theme, fireworks, show, scene }: SnowProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => {
-    if (!canvasRef.current) return;
-    scene.current = createSnowScene(canvasRef.current, findLedge, () => show.current?.lights ?? []);
-    return () => {
-      scene.current?.destroy();
-      scene.current = null;
-    };
-  }, [show, scene]);
+  const started = useScene(
+    scene,
+    useCallback(
+      ({ createSnowScene }) =>
+        canvasRef.current &&
+        createSnowScene(canvasRef.current, findLedge, () => show.current?.lights ?? []),
+      [show],
+    ),
+  );
   useEffect(() => scene.current?.refreshTheme(), [scene, theme]);
-  useEffect(() => scene.current?.setActive(on), [scene, on]);
+  useEffect(() => scene.current?.setActive(on), [scene, on, started]);
 
   return (
     <>

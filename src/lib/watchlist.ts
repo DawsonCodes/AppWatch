@@ -5,7 +5,7 @@
  * cookies/storage, embedded webviews).
  */
 
-const STORAGE_KEY = 'appwatch:watchlist:v1';
+export const WATCHLIST_KEY = 'appwatch:watchlist:v1';
 
 export interface Watchlist {
   /** False when localStorage is unavailable and the list won't survive a reload. */
@@ -15,6 +15,8 @@ export interface Watchlist {
   /** Watch or unwatch several listings at once (an app on both stores). */
   setMany(ids: readonly string[], watched: boolean): void;
   ids(): ReadonlySet<string>;
+  /** Take over what another tab has changed. */
+  reload(): void;
 }
 
 function detectStorage(candidate: Storage | null): Storage | null {
@@ -40,26 +42,31 @@ function defaultStorage(): Storage | null {
 export function createWatchlist(storageCandidate: Storage | null = defaultStorage()): Watchlist {
   const storage = detectStorage(storageCandidate);
   let ids = new Set<string>();
+  /** Whether the list here has changes that couldn't be saved. */
+  let unsaved = false;
 
-  if (storage) {
+  // Also before every change, so that a list which is open in two tabs doesn't
+  // lose what was added in the other one.
+  function reload(): void {
+    if (!storage || unsaved) return;
     try {
-      const raw = storage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed: unknown = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          ids = new Set(parsed.filter((v): v is string => typeof v === 'string'));
-        }
-      }
+      const parsed: unknown = JSON.parse(storage.getItem(WATCHLIST_KEY) ?? '[]');
+      ids = new Set(
+        Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [],
+      );
     } catch {
       ids = new Set();
     }
   }
+  reload();
 
   function persist(): void {
     if (!storage) return;
     try {
-      storage.setItem(STORAGE_KEY, JSON.stringify([...ids]));
+      storage.setItem(WATCHLIST_KEY, JSON.stringify([...ids]));
+      unsaved = false;
     } catch {
+      unsaved = true;
       // Quota exceeded or storage revoked mid-session: keep the in-memory list.
     }
   }
@@ -67,7 +74,9 @@ export function createWatchlist(storageCandidate: Storage | null = defaultStorag
   return {
     persistent: storage !== null,
     has: (id) => ids.has(id),
+    reload,
     setMany(many, watched) {
+      reload();
       for (const id of many) {
         if (watched) ids.add(id);
         else ids.delete(id);
@@ -75,6 +84,7 @@ export function createWatchlist(storageCandidate: Storage | null = defaultStorag
       persist();
     },
     toggle(id) {
+      reload();
       if (ids.has(id)) {
         ids.delete(id);
       } else {

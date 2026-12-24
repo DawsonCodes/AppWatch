@@ -157,6 +157,8 @@ export function parseSteamEvents(payload: unknown, appId: string): SteamNewsItem
 /** Steam announcement markup (BBCode, sometimes HTML) to plain text. */
 export function steamToPlainText(contents: string): string {
   const text = contents
+    // Brackets that are meant to be read, not markup: set aside until the end.
+    .replace(/\\([[\]])/g, (_, bracket: string) => (bracket === '[' ? '\uE000' : '\uE001'))
     .replace(/\{STEAM_CLAN_IMAGE\}[^\s\]]*/g, '')
     .replace(/\[img[^\]]*\][\s\S]*?\[\/img\]/gi, '')
     .replace(/\[(previewyoutube|video)[^\]]*\][\s\S]*?\[\/\1\]/gi, '')
@@ -166,7 +168,9 @@ export function steamToPlainText(contents: string): string {
     .replace(/\[\/?(td|th)\b[^\]]*\]/gi, ' ')
     .replace(/\[url=[^\]]*\]([\s\S]*?)\[\/url\]/gi, '$1')
     .replace(/\[\/?[a-z]+(?:=[^\]]*)?\]/gi, '');
-  return htmlToPlainText(text);
+  return htmlToPlainText(text)
+    .replace(/\uE000/g, '[')
+    .replace(/\uE001/g, ']');
 }
 
 /** Whether one announcement is a game update (see the notes at the top of this file). */

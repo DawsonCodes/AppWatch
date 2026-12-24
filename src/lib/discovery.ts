@@ -18,8 +18,6 @@
  *    search links. Nothing is fabricated.
  */
 
-import type { StoreRef } from '../shared/storeRefs.ts';
-
 export interface DiscoveredApp {
   platform: 'apple';
   storeId: string;
@@ -150,11 +148,4 @@ export function externalSearchLinks(term: string): { apple: string; google: stri
     apple: `https://www.apple.com/us/search/${query}?src=serp`,
     google: `https://play.google.com/store/search?q=${query}&c=apps`,
   };
-}
-
-/** Store page URL for a parsed ref that cannot be resolved client-side. */
-export function externalStoreLink(ref: StoreRef): string {
-  return ref.platform === 'apple'
-    ? `https://apps.apple.com/${ref.country ?? 'us'}/app/id${ref.storeId}`
-    : `https://play.google.com/store/apps/details?id=${encodeURIComponent(ref.storeId)}`;
 }

@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   externalSearchLinks,
-  externalStoreLink,
   lookupAppleById,
   normalizeItunesResult,
   searchAppleByName,
@@ -124,14 +123,5 @@ describe('external links', () => {
     const links = externalSearchLinks('hello world');
     expect(links.google).toBe('https://play.google.com/store/search?q=hello%20world&c=apps');
     expect(links.apple).toContain('hello%20world');
-  });
-
-  it('builds direct store links for unresolved refs', () => {
-    expect(externalStoreLink({ platform: 'google', storeId: 'org.wikipedia' })).toBe(
-      'https://play.google.com/store/apps/details?id=org.wikipedia',
-    );
-    expect(externalStoreLink({ platform: 'apple', storeId: '1', country: 'de' })).toBe(
-      'https://apps.apple.com/de/app/id1',
-    );
   });
 });

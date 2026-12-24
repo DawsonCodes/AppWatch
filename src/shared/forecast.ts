@@ -91,10 +91,6 @@ export const DEFAULT_MODEL: ForecastModel = {
   target: FORECAST_TARGET,
 };
 
-export function paramsKey(params: ForecastParams): string {
-  return `${params.halfLife}/${params.bandwidth}/${params.weekday}`;
-}
-
 export function sameParams(a: ForecastParams, b: ForecastParams): boolean {
   return a.halfLife === b.halfLife && a.bandwidth === b.bandwidth && a.weekday === b.weekday;
 }

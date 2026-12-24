@@ -234,6 +234,12 @@ describe('Steam patch notes', () => {
     expect(text).not.toMatch(/[[\]]/);
   });
 
+  it('keeps brackets that are part of the text', () => {
+    expect(steamToPlainText('[b]\\[ ANIMGRAPH 2 ][/b][list][*]Fixed \\[u\\][/*][/list]')).toBe(
+      '[ ANIMGRAPH 2 ]\n\n• Fixed [u]',
+    );
+  });
+
   it('counts posts tagged as patch notes or titled like one, since tags are inconsistent', () => {
     const chosen = patchNotesOf([
       item('Naval Update', '2026-10-30T00:00:00Z'),
