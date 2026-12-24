@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { ThemeId } from '../lib/theme.ts';
+import type { FireworksScene } from '../lib/winter/fireworks.ts';
 import { createSnowScene } from '../lib/winter/snow.ts';
 import type { Ledge, SnowScene } from '../lib/winter/snow.ts';
+import { Fireworks } from './Fireworks.tsx';
 
 /** Where snow piles up. No page has more than one of these. */
 const LEDGES = [
@@ -17,14 +19,22 @@ function findLedge(): Ledge | null {
   return null;
 }
 
+interface SnowProps {
+  on: boolean;
+  theme: ThemeId;
+  /** Whether it's New Year's Day. */
+  fireworks: boolean;
+}
+
 /** Falling snow behind the page. Purely decorative, and never in the way of a click. */
-export function Snow({ on, theme }: { on: boolean; theme: ThemeId }) {
+export function Snow({ on, theme, fireworks }: SnowProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const scene = useRef<SnowScene | null>(null);
+  const show = useRef<FireworksScene>(null);
 
   useEffect(() => {
     if (!canvasRef.current) return;
-    scene.current = createSnowScene(canvasRef.current, findLedge);
+    scene.current = createSnowScene(canvasRef.current, findLedge, () => show.current?.lights ?? []);
     return () => {
       scene.current?.destroy();
       scene.current = null;
@@ -33,5 +43,10 @@ export function Snow({ on, theme }: { on: boolean; theme: ThemeId }) {
   useEffect(() => scene.current?.refreshTheme(), [theme]);
   useEffect(() => scene.current?.setActive(on), [on]);
 
-  return <canvas ref={canvasRef} class={`snow${on ? ' is-on' : ''}`} aria-hidden="true" />;
+  return (
+    <>
+      {fireworks ? <Fireworks on={on} theme={theme} scene={show} /> : null}
+      <canvas ref={canvasRef} class={`snow${on ? ' is-on' : ''}`} aria-hidden="true" />
+    </>
+  );
 }

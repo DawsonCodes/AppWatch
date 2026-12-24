@@ -11,6 +11,8 @@ What changed in each version of AppWatch, newest first. The format follows
 - Snowballs burst when they get too big, and so does a full snowman when one more is dropped on top.
   The snow lands back on the pile.
 - A snowman's scarf flutters in the wind.
+- Fireworks on New Year's Day: they spell the new year first, then go off now and then all day, and
+  light up the snow.
 
 ### Changed
 

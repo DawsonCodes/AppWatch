@@ -1,7 +1,8 @@
 /**
  * Seasonal touches, by the visitor's own clock and time zone: snow through
- * December and January, and a Santa hat on the logo in December. They start
- * and end at midnight; outside its season each doesn't exist at all.
+ * December and January, a Santa hat on the logo in December, and fireworks on
+ * New Year's Day. They start and end at midnight; outside its season each
+ * doesn't exist at all.
  */
 
 import { useEffect, useState } from 'preact/hooks';
@@ -23,9 +24,13 @@ export function isHatSeason(now: Date): boolean {
   return now.getMonth() === DECEMBER;
 }
 
-/** Milliseconds until the month turns, in local time: seasons only change then. */
-export function msUntilNextMonth(now: Date): number {
-  return new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime() - now.getTime();
+export function isNewYearsDay(now: Date): boolean {
+  return now.getMonth() === JANUARY && now.getDate() === 1;
+}
+
+/** Milliseconds until midnight, in local time: seasons only change then. */
+export function msUntilMidnight(now: Date): number {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime();
 }
 
 /** Whether a season is on right now; flips at midnight on an open page. */
@@ -37,10 +42,10 @@ export function useSeason(isOn: (now: Date) => boolean): boolean {
       clearTimeout(timer);
       const now = new Date();
       setOn(isOn(now));
-      timer = setTimeout(check, Math.min(msUntilNextMonth(now), MAX_WAIT_MS));
+      timer = setTimeout(check, Math.min(msUntilMidnight(now), MAX_WAIT_MS));
     };
     check();
-    // A laptop waking up in a new month shouldn't still show last month's.
+    // A laptop waking up on another day shouldn't still show the last one's.
     document.addEventListener('visibilitychange', check);
     return () => {
       clearTimeout(timer);

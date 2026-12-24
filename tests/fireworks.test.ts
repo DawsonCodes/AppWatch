@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import { createFireworks, STYLES, yearBox } from '../src/lib/winter/fireworks.ts';
+
+const TICK = 1 / 60;
+const [WIDTH, HEIGHT] = [1280, 800];
+
+/** Always the same "random" numbers, so the show is too. */
+function steadyRandom(): () => number {
+  let seed = 7;
+  return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+}
+
+function show() {
+  const fireworks = createFireworks(steadyRandom());
+  fireworks.resize(WIDTH, HEIGHT);
+  const run = (seconds: number) => {
+    for (let i = 0; i < Math.round(seconds / TICK); i++) fireworks.step(TICK);
+  };
+  return { fireworks, run };
+}
+
+const SHAPES = [200, 500, 800, 1000].map((x) =>
+  [0, 40, 80, 120].map((down) => ({ x: x + (down % 80), y: 240 + down })),
+);
+
+describe('fireworks', () => {
+  it('spell the year first: sparks take their places, stay a while and fall', () => {
+    const { fireworks, run } = show();
+    fireworks.spell(SHAPES);
+    expect(fireworks.rockets).toHaveLength(4);
+    run(4.6);
+    expect(fireworks.rockets).toHaveLength(0);
+    const placed = fireworks.sparks.filter((spark) => spark.home);
+    expect(placed).toHaveLength(16);
+    for (const spark of placed) {
+      expect(Math.hypot(spark.x - spark.home!.x, spark.y - spark.home!.y)).toBeLessThan(1);
+    }
+    expect(fireworks.spelling).toBe(true);
+    run(2);
+    expect(fireworks.sparks.some((spark) => spark.home)).toBe(false);
+    run(2);
+    expect(fireworks.spelling).toBe(false);
+  });
+
+  it('go off now and then after the year, but not during it', () => {
+    const { fireworks, run } = show();
+    fireworks.spell(SHAPES);
+    let ordinary = 0;
+    for (let i = 0; i < 60 * 40; i++) {
+      fireworks.step(TICK);
+      const waiting = fireworks.rockets.filter((rocket) => !rocket.shape);
+      if (fireworks.spelling) expect(waiting).toHaveLength(0);
+      else ordinary = Math.max(ordinary, waiting.length);
+      expect(fireworks.rockets.length).toBeLessThanOrEqual(4);
+      expect(fireworks.sparks.length).toBeLessThan(1500);
+    }
+    expect(ordinary).toBeGreaterThan(0);
+    run(1);
+  });
+
+  it('burst high up on the page, and give off light that fades', () => {
+    const { fireworks, run } = show();
+    fireworks.launch();
+    const rocket = fireworks.rockets[0]!;
+    while (fireworks.lights.length === 0) fireworks.step(TICK);
+    expect(rocket.y).toBeGreaterThan(0);
+    expect(rocket.y).toBeLessThan(HEIGHT * 0.35);
+    const light = fireworks.lights[0]!;
+    expect(STYLES.dark.colors).toContain(light.color);
+    expect(light.strength).toBeGreaterThan(0.9);
+    run(0.5);
+    expect(light.strength).toBeLessThan(0.6);
+    run(1);
+    expect(fireworks.lights).not.toContain(light);
+  });
+
+  it('burn out, and are gone at once when cleared', () => {
+    const { fireworks } = show();
+    for (const kind of ['ball', 'ring', 'willow'] as const) {
+      fireworks.burst(600, 200, kind, STYLES.dark.colors[0]!);
+    }
+    const sparks = [...fireworks.sparks];
+    expect(sparks.length).toBeGreaterThan(150);
+    for (let i = 0; i < 60 * 3; i++) fireworks.step(TICK);
+    expect(fireworks.sparks.some((spark) => sparks.includes(spark))).toBe(false);
+    fireworks.clear();
+    expect([fireworks.rockets, fireworks.sparks, fireworks.lights]).toEqual([[], [], []]);
+  });
+
+  it('fit the year on any screen', () => {
+    for (const [width, height] of [
+      [320, 568],
+      [390, 844],
+      [844, 390],
+      [1280, 800],
+      [3840, 2160],
+    ] as const) {
+      const box = yearBox(width, height);
+      expect(box.x).toBeGreaterThan(0);
+      expect(box.x + box.width).toBeLessThan(width);
+      const tall = (box.width / 4) * 1.5;
+      expect(box.middle - tall / 2).toBeGreaterThan(-height * 0.05);
+    }
+  });
+});

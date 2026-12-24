@@ -9,12 +9,13 @@
 /* ================================= Snow ================================== */
 
 /*
- * Behind everything, in December only. The page sits on its own layer above
+ * Behind everything, in winter only. The page sits on its own layer above
  * it, so flakes pass behind cards and text and never catch a click. The
  * height ignores a phone's collapsing address bar, which would otherwise
  * resize the scene mid-scroll.
  */
-.snow {
+.snow,
+.fireworks {
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -27,8 +28,14 @@
   transition: opacity 450ms ease;
 }
 
-.snow.is-on {
+.snow.is-on,
+.fireworks.is-on {
   opacity: 1;
+}
+
+/* While they spell the year, the fireworks are in front, so no card covers it. */
+.fireworks.is-front {
+  z-index: 60;
 }
 
 .snow + .layout {
@@ -50,7 +57,8 @@
 }
 
 @media print {
-  .snow {
+  .snow,
+  .fireworks {
     display: none;
   }
 }

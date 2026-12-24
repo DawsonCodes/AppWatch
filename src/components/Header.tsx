@@ -13,6 +13,8 @@ interface HeaderProps {
   /** Whether it's snowing, or null outside snow season (no button then). */
   snow: boolean | null;
   onSnowChange: (on: boolean) => void;
+  /** New Year's Day: the same button turns off the fireworks. */
+  fireworks: boolean;
 }
 
 /** An on/off row for the theme menu. */
@@ -48,6 +50,7 @@ export function Header({
   hat,
   snow,
   onSnowChange,
+  fireworks,
 }: HeaderProps) {
   const current = THEMES.find((option) => option.id === theme);
   return (
@@ -67,8 +70,8 @@ export function Header({
               type="button"
               class={`icon-button snow-toggle${snow ? ' is-on' : ''}`}
               aria-pressed={snow}
-              aria-label="Snow"
-              title={snow ? 'Turn snow off' : 'Turn snow on'}
+              aria-label={fireworks ? 'Snow and fireworks' : 'Snow'}
+              title={`Turn snow${fireworks ? ' and fireworks' : ''} ${snow ? 'off' : 'on'}`}
               onClick={() => onSnowChange(!snow)}
             >
               <SnowflakeIcon size={17} />
