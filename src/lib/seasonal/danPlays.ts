@@ -187,7 +187,7 @@ export const GAMES: Record<Play, Game> = {
   drink: {
     seconds: [SIP_S * 2, SIP_S * 2],
     seated: true,
-    hands: (time) => [null, mix({ x: 11, y: -42 }, { x: 7.5, y: -56 }, sipping(time))],
+    hands: (time) => [null, mix({ x: 13, y: -35 }, { x: 7.5, y: -56 }, sipping(time))],
     face: (time) => {
       const sip = sipping(time);
       return { look: 0.3, gaze: -0.4, eyes: 1 - 0.95 * sip, brows: 0.5 * sip, smile: 1.2 - sip };
@@ -323,7 +323,8 @@ export const GAMES: Record<Play, Game> = {
     seconds: [JACK_S * 5, JACK_S * 5],
     hands: (time) => {
       const angle = 0.3 + 2.5 * jackAt(time).out;
-      const [x, y] = [4 + 27 * Math.sin(angle), -48 + 27 * Math.cos(angle)];
+      // With his arms stretched.
+      const [x, y] = [6 + 30.5 * Math.sin(angle), -47.5 + 30.5 * Math.cos(angle)];
       return [
         { x: -x, y },
         { x, y },

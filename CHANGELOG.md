@@ -24,6 +24,7 @@ What changed in each version of AppWatch, newest first. The format follows
 - The launcher no longer jumps onto Dan's back when he climbs away from it.
 - The hat and the nose that Dan gives a snowman stay the way he holds them, without a sudden turn.
 - Dan's pupils no longer run into the dark edge of his eyes.
+- Dan's elbows point out to their own sides, instead of one up and one down or in front of his face.
 
 ## 2.5.0 - 2026-12-24
 

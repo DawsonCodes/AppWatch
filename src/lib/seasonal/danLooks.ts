@@ -229,6 +229,17 @@ function elbowOf(from: readonly number[], to: readonly number[], side: number): 
   return [from[0]! + dx / 2 - (dy / long) * out, from[1]! + dy / 2 + (dx / long) * out];
 }
 
+/**
+ * Which way that elbow bends. Seen from the side, both point behind him. When he
+ * is turned to us, each one points out on its own side (-1 is the left), or down.
+ */
+function bendOf(from: readonly number[], to: readonly number[], own: number, turn: number): number {
+  const [dx, dy] = [to[0]! - from[0]!, to[1]! - from[1]!];
+  const out = (dx * 0.6 - dy * own) / (Math.hypot(dx, dy) || 1);
+  const sideways = Math.min(1, Math.max(0, (Math.abs(turn) - 0.35) / 0.4));
+  return mix(Math.min(1, Math.max(-1, out * 4)), turn < 0 ? -1 : 1, sideways);
+}
+
 /** How many straight bits the strap is drawn with. */
 const STRAP_PARTS = 26;
 const BUCKLE_AT = 0.5;
@@ -459,10 +470,12 @@ export function drawMan(
     mix(-43 - 12 * wave, (hand[1] - 48) / 2, reach),
   ];
   const farArm = [-3 * turn - facing * 0.6, -48] as const;
-  // His elbows point behind him, or to the sides when he is turned to us.
-  const behindHim = turn < 0 ? -1 : 1;
   const elbow = spot(
-    spot(bend, elbowOf(farArm, hand, behindHim), Math.max(free * (1 - wave), pose.gripA)),
+    spot(
+      bend,
+      elbowOf(farArm, hand, bendOf(farArm, hand, -1, turn)),
+      Math.max(free * (1 - wave), pose.gripA),
+    ),
     [-11, -39],
     fold * (1 - pose.gripA),
   );
@@ -490,7 +503,7 @@ export function drawMan(
   const bent = spot(
     spot(
       [mix(8, 11, shoulder) * turn, mix(-35, -39, shoulder)],
-      elbowOf(nearArm, trigger, behindHim),
+      elbowOf(nearArm, trigger, bendOf(nearArm, trigger, 1, turn)),
       Math.max(free, pose.gripB),
     ),
     [11, -38],
