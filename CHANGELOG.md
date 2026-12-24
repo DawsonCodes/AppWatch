@@ -11,7 +11,7 @@ What changed in each version of AppWatch, newest first. The format follows
 - In December Dan puts the Santa hat on the logo himself: he reaches up for it on the home page, and
   tosses it there on an app's page.
 - Dan finds more to do: he sits down, dozes off when nobody is around, juggles, plays with a yo-yo,
-  takes pictures, drinks something, does jumping jacks, warms his hands, greets you, slides and does
+  takes selfies, drinks something, does jumping jacks, warms his hands, greets you, slides and does
   flips.
 - His launcher is a jetpack too. He flies wherever he can't climb, so he no longer gets stuck in the
   footer.

@@ -127,7 +127,7 @@ export const OUTFITS: Record<Visit, Outfit> = {
   },
 };
 
-const SKIN = '#e5b083';
+export const SKIN = '#e5b083';
 const SKIN_SHADE = '#b47d55';
 const HAIR = '#5b3a22';
 const INK = '#23272e';
