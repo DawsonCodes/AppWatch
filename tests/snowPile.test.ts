@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Ball } from '../src/lib/winter/snowballs.ts';
-import { createSnowballs, NARROW_MAX_R, stackHeight } from '../src/lib/winter/snowballs.ts';
-import { createSnowPile, pileLimit } from '../src/lib/winter/snowPile.ts';
+import type { Ball } from '../src/lib/seasonal/snowballs.ts';
+import { createSnowballs, NARROW_MAX_R, stackHeight } from '../src/lib/seasonal/snowballs.ts';
+import { createSnowPile, pileLimit } from '../src/lib/seasonal/snowPile.ts';
 
 const WIDTH = 400;
 const BOUNDS = { left: -100, right: 700, floor: 600 };

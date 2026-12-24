@@ -57,7 +57,7 @@
 [data-theme='ms-paint'] .dropdown.is-open .dropdown__button,
 [data-theme='ms-paint'] .chip:active,
 [data-theme='ms-paint'] .chip.is-on,
-[data-theme='ms-paint'] .snow-toggle.is-on {
+[data-theme='ms-paint'] .season-toggle.is-on {
   box-shadow: var(--bevel-pressed);
 }
 

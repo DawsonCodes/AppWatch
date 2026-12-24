@@ -62,6 +62,19 @@ export function SnowflakeIcon({ size, class: c }: IconProps) {
   );
 }
 
+export function FireworkIcon({ size, class: c }: IconProps) {
+  return (
+    <svg {...base(size, c)}>
+      <path d="M12 6.2V2.5M8.8 9H5M19 9h-3.8M9.7 6.7 7.4 4.4M14.3 6.7l2.3-2.3M9.7 11.3l-2.3 2.3M14.3 11.3l2.3 2.3" />
+      <path d="M12 12.5c0 3-.4 6-2 9" />
+      <circle cx="3" cy="4.5" r="0.5" fill="currentColor" />
+      <circle cx="21" cy="4.5" r="0.5" fill="currentColor" />
+      <circle cx="20" cy="15" r="0.5" fill="currentColor" />
+      <circle cx="4" cy="15" r="0.5" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function PaletteIcon({ size, class: c }: IconProps) {
   return (
     <svg {...base(size, c)}>

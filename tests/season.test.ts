@@ -1,14 +1,18 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  initialSnow,
+  FIREWORKS_PREF_KEY,
+  initialEffect,
+  isFourthOfJuly,
+  isInUnitedStates,
   isHatSeason,
   isNewYearsDay,
   isSnowSeason,
   msUntilMidnight,
-  persistSnow,
+  persistEffect,
   SNOW_PREF_KEY,
-} from '../src/lib/winter/season.ts';
+} from '../src/lib/seasonal/season.ts';
+import { isFirstShowing } from '../src/lib/seasonal/fireworks.ts';
 import {
   calmAir,
   flakeCount,
@@ -18,7 +22,7 @@ import {
   stillAir,
   stirAir,
   windAt,
-} from '../src/lib/winter/snow.ts';
+} from '../src/lib/seasonal/snow.ts';
 
 describe('snow season', () => {
   const zone = process.env.TZ;
@@ -67,6 +71,29 @@ describe('snow season', () => {
     }
   });
 
+  it('has fireworks on the Fourth of July, in the United States only', () => {
+    process.env.TZ = 'America/Chicago';
+    expect(isFourthOfJuly(new Date(2027, 6, 3, 23, 59, 59))).toBe(false);
+    expect(isFourthOfJuly(new Date(2027, 6, 4))).toBe(true);
+    expect(isFourthOfJuly(new Date(2027, 6, 4, 23, 59, 59))).toBe(true);
+    expect(isFourthOfJuly(new Date(2027, 6, 5))).toBe(false);
+    expect(isFourthOfJuly(new Date(2027, 0, 4))).toBe(false);
+    for (const zone of ['Europe/London', 'America/Toronto', 'America/Mexico_City', 'UTC']) {
+      process.env.TZ = zone;
+      expect(isFourthOfJuly(new Date(2027, 6, 4, 12))).toBe(false);
+    }
+  });
+
+  it('knows the time zones of every state and territory', () => {
+    const inside = ['America/New_York', 'America/Phoenix', 'America/Los_Angeles', 'US/Eastern'];
+    inside.push('America/Anchorage', 'Pacific/Honolulu', 'America/Indiana/Knox', 'Pacific/Guam');
+    inside.push('America/North_Dakota/Center', 'America/Louisville', 'America/Puerto_Rico');
+    for (const zone of inside) expect(isInUnitedStates(zone), zone).toBe(true);
+    const outside = ['America/Vancouver', 'America/Tijuana', 'America/Sao_Paulo', 'Asia/Tokyo'];
+    outside.push('America/Argentina/Buenos_Aires', 'Pacific/Auckland', 'America/Havana', '');
+    for (const zone of outside) expect(isInUnitedStates(zone), zone).toBe(false);
+  });
+
   it('counts down to midnight, when seasons can change', () => {
     expect(msUntilMidnight(new Date(2026, 11, 31, 23, 59, 0))).toBe(60_000);
     expect(msUntilMidnight(new Date(2027, 0, 1, 23, 0, 0))).toBe(3_600_000);
@@ -81,19 +108,33 @@ describe('the snow preference', () => {
 
   it('is on by default, and off for people who ask for reduced motion', () => {
     motion(false);
-    expect(initialSnow()).toBe(true);
+    expect(initialEffect(SNOW_PREF_KEY)).toBe(true);
     motion(true);
-    expect(initialSnow()).toBe(false);
+    expect(initialEffect(SNOW_PREF_KEY)).toBe(false);
   });
 
   it('remembers the button', () => {
     motion(false);
-    persistSnow(false);
+    persistEffect(SNOW_PREF_KEY, false);
     expect(localStorage.getItem(SNOW_PREF_KEY)).toBe('0');
-    expect(initialSnow()).toBe(false);
+    expect(initialEffect(SNOW_PREF_KEY)).toBe(false);
+    // Turning off the snow doesn't turn off the fireworks in July.
+    expect(initialEffect(FIREWORKS_PREF_KEY)).toBe(true);
     motion(true);
-    persistSnow(true);
-    expect(initialSnow()).toBe(true);
+    persistEffect(SNOW_PREF_KEY, true);
+    expect(initialEffect(SNOW_PREF_KEY)).toBe(true);
+  });
+});
+
+describe('the number in fireworks', () => {
+  it('shows once per visit, also after a reload', () => {
+    sessionStorage.clear();
+    expect(isFirstShowing('new-year 2027')).toBe(true);
+    expect(isFirstShowing('new-year 2027')).toBe(false);
+    expect(isFirstShowing('fourth-of-july 251')).toBe(true);
+    // A reloaded page only has the storage to go by.
+    sessionStorage.setItem('appwatch:fireworks-shown:v1', 'new-year 2028');
+    expect(isFirstShowing('new-year 2028')).toBe(false);
   });
 });
 
