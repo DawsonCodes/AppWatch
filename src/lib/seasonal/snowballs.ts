@@ -110,6 +110,8 @@ export interface Snowballs {
   readonly all: readonly Ball[];
   readonly holding: boolean;
   readonly parts: readonly Part[];
+  /** The balls that aren't part of a snowman. */
+  readonly strays: readonly Ball[];
   /** The heads of the snowmen. */
   readonly heads: readonly Ball[];
   readonly nose: Nose | null;
@@ -280,6 +282,8 @@ export function createSnowballs(pile: SnowPile): Snowballs {
         return burst(ball);
       }
       if (Math.abs(ball.vx) > KNOCK_SPEED || speed > SPLAT_SPEED || ball.thrown) {
+        // A thrown one takes a ball that just lies there with it.
+        if (ball.thrown && isFree(target)) burst(target);
         const vx = clamp(ball.vx * 0.35, 150);
         topple(target, vx);
         if (target.on && !above(target)) shed(target, target.on, vx);
@@ -412,6 +416,9 @@ export function createSnowballs(pile: SnowPile): Snowballs {
       return parts;
     },
 
+    get strays() {
+      return balls.filter(isFree);
+    },
     get heads() {
       return balls.filter((ball) => ball.on && !above(ball));
     },

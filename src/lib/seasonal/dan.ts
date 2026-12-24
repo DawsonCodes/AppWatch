@@ -541,7 +541,9 @@ export function createDan(
   /** Whether there is room in front of him to put it down. */
   function mayPutDown(floor: Floor): boolean {
     const at = x + facing * BESIDE * floor.size;
-    return within(at, floor) === at && floor.right - floor.left > 170 * floor.size;
+    const { yard } = floor;
+    const inTheWay = yard?.balls.all.some((ball) => Math.abs(yard.x + ball.x - at) < ball.r + 14);
+    return !inTheWay && within(at, floor) === at && floor.right - floor.left > 170 * floor.size;
   }
 
   /** Go and get it. */
@@ -1104,9 +1106,13 @@ export function createDan(
     y: yard.y + ballY,
   });
 
-  /** Throw a snowball away from the snowmen. Or right at one, when there are two. */
+  /** Throw a snowball away from the snowmen. Or right at one, when there are two, or at a stray ball. */
   function startThrow(floor: Floor, yard: Yard, heads: Ball[]): void {
-    const at = random() < (heads.length > 1 ? 0.6 : 0.12) ? (oneOf(heads) ?? null) : null;
+    // Too many balls lying around are in his way.
+    const strays = yard.balls.strays.length > 2 ? yard.balls.strays : [];
+    const targets = strays.length > 0 ? strays : heads;
+    const chance = strays.length > 0 ? 0.85 : heads.length > 1 ? 0.6 : 0.12;
+    const at = random() < chance ? (oneOf(targets) ?? null) : null;
     const spotted = heads.map((head) => yard.x + head.x);
     const clear = [-1, 1].filter((way) => spotted.every((other) => (other - x) * way < 0));
     let [way, from] = [oneOf(clear) ?? 0, x];
@@ -1130,15 +1136,17 @@ export function createDan(
     if (idea === 'throw') return startThrow(floor, yard, heads);
     if (idea === 'build') {
       const taken = balls.all.map((ball) => yard.x + ball.x);
+      // Not where his launcher stands, either.
+      if (stand) taken.push(stand.x);
       const space = { left: yard.x + 30 * size, right: yard.x + yard.width - 30 * size };
       const far = Math.min(between(100, 190) * size, (space.right - space.left) * 0.6);
       const way = random() < 0.5 ? -1 : 1;
       const spots = Array.from({ length: 12 }, () => between(space.left, space.right));
+      const isClear = (other: number, at: number) =>
+        (other - at) * (other - at + way * (far + 30 * size)) > 0 && Math.abs(other - at) > 45;
       const spot = spots.find((at) => {
         const start = at - way * (far + 30 * size);
-        const free = taken.every(
-          (other) => (other - at) * (other - start) > 0 && Math.abs(other - at) > 45,
-        );
+        const free = taken.every((other) => isClear(other, at));
         return within(start, space) === start && within(start, floor) === start && free;
       });
       if (spot === undefined) return begin('look', 0.5);
@@ -1147,7 +1155,12 @@ export function createDan(
       const near = Math.max(...reach) < (LEASH + 20) * size;
       if (!near) pullStand();
       // His hands are full enough without it.
-      else if (!stand && random() < 0.7 && mayPutDown(floor)) {
+      else if (
+        !stand &&
+        random() < 0.7 &&
+        mayPutDown(floor) &&
+        isClear(x + facing * BESIDE * size, spot)
+      ) {
         slung = false;
         return begin('putdown', PUT_DOWN_S);
       }
@@ -1295,7 +1308,7 @@ export function createDan(
       const hand = ballInHand();
       yard.balls.carry(ball, hand.x - yard.x, hand.y - yard.y);
       if (since < lasts * LET_GO) return;
-      if (at && yard.balls.heads.includes(at)) {
+      if (at && yard.balls.all.includes(at)) {
         const seconds = Math.max(0.12, Math.abs(at.x - ball.x) / THROW_SPEED);
         const vy = (at.y - ball.y) / seconds - (BALL_GRAVITY * seconds) / 2;
         yard.balls.hurl(ball, way * THROW_SPEED, vy);

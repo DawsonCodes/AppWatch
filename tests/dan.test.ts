@@ -517,13 +517,13 @@ describe('Dan', () => {
     });
 
     it('throws snowballs, also at a snowman once there are two', () => {
-      let [thrown, hits, landed] = [0, 0, 0];
-      for (const seed of [1, 2, 3]) {
+      let [thrown, hits, landed, fullest] = [0, 0, 0, 0];
+      for (const seed of [1, 2, 3, 4, 5]) {
         const { balls, world, run, shots, dan } = inTheSnow(seed);
         world.findTarget = null;
         world.quiet = true;
         let [flying, snowmen] = [0, 0];
-        run(240, () => {
+        run(400, () => {
           const now = balls.all.filter((ball) => ball.thrown).length;
           if (now > flying) thrown++;
           if (now < flying) landed++;
@@ -537,11 +537,29 @@ describe('Dan', () => {
           }
         });
         expect(shots).toEqual([]);
-        expect(balls.all.length).toBeLessThan(10);
+        fullest = Math.max(fullest, balls.all.length);
       }
       expect(thrown).toBeGreaterThan(8);
       expect(landed).toBeGreaterThan(thrown - 3);
       expect(hits).toBeGreaterThan(0);
+      // There is always room for more.
+      expect(fullest).toBeLessThan(10);
+    });
+
+    it('never builds a snowman where his launcher stands', () => {
+      let checked = 0;
+      for (const seed of [1, 2, 3, 4, 5]) {
+        const { dan, balls, world, run } = inTheSnow(seed);
+        world.findTarget = null;
+        world.quiet = true;
+        run(120, () => {
+          if (dan.doing !== 'lift' || dan.pose.apart < 0.99) return;
+          checked++;
+          const at = dan.x + dan.pose.standX * SIZE - 238;
+          for (const ball of balls.all) expect(Math.abs(ball.x - at)).toBeGreaterThan(20);
+        });
+      }
+      expect(checked).toBeGreaterThan(60);
     });
 
     it('gives up when someone takes his snowball', () => {
