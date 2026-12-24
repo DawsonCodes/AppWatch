@@ -817,6 +817,8 @@ export interface ShowmanScene {
 
 /** How big he is drawn. */
 const SIZE = 1.45;
+/** What the fireworks go off behind, on the home page and on an app's own page. */
+const PANELS = '.card, .section, .forecast, .site-header';
 /** After a pause (hidden tab, slow frame) he goes on, not jumps. */
 const MAX_STEP_S = 0.05;
 /** He waves again to someone who was away for this long. */
@@ -952,7 +954,7 @@ export function createShowmanScene(
     const box = canvas.getBoundingClientRect();
     const highest = box.bottom + (man.y - 130) * SIZE;
     const open = (x: number, y: number) =>
-      Number(!document.elementFromPoint(x, y)?.closest('.card, .site-header'));
+      Number(!document.elementFromPoint(x, y)?.closest(PANELS));
     let best = { x: 0, y: 0, room: -1 };
     for (let tries = 0; tries < 7; tries++) {
       const x = window.innerWidth * (0.04 + Math.random() * 0.92);
