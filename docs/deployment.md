@@ -12,7 +12,8 @@ Workflows:
 
 - **`deploy.yml`** — builds, validates and deploys on every push to `main` (also manually via _Run
   workflow_). The Vite `base` is `/AppWatch/`, so the site works correctly at
-  `https://dawsoncodes.github.io/AppWatch/`.
+  `https://dawsoncodes.github.io/AppWatch/`. Merging a change doesn't check any app again, and the
+  site keeps the time of its latest check.
 - **`check-updates.yml`** — runs on a [schedule](how-it-works.md#check-schedule) and on demand;
   commits `chore(data): update tracked app metadata` only when app data actually changed, then
   deploys the site after every successful run (handing the freshly generated data, including

@@ -21,13 +21,6 @@
 
 /* --------------------------------- Chrome -------------------------------- */
 
-[data-theme='ms-paint'] .site-header {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  border-bottom: 0;
-  box-shadow: var(--bevel-raised);
-}
-
 [data-theme='ms-paint'] .brand__watch {
   color: #0000ff;
 }

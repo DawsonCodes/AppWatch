@@ -173,9 +173,6 @@ The checker writes these files into `public/data/` (do not edit by hand):
 - **Freshness is bounded by the schedule.** A store update appears on the site after the next check,
   which can be a few hours later, not instantly — neither store offers a push feed a static site
   could subscribe to.
-- **Push-triggered deploys use the last committed status.** A code change merged to `main` redeploys
-  with the most recently _committed_ `status.json`, so "last checked" can read slightly older until
-  the next scheduled run.
 - **Apple storefront matters.** Version metadata can differ per country; the configured storefront
   (default `us`) is what gets tracked.
 - **In-browser App Store discovery depends on CORS.** Apple's public lookup/search endpoint does not

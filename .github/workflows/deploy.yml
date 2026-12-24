@@ -52,6 +52,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # A merged change only rebuilds the site: apps aren't checked again, and
+      # the site keeps the time of its latest check.
+      - name: Keep the latest check
+        if: ${{ !inputs.data-artifact }}
+        run: npm run keep-latest-check
+
       - name: Check formatting
         run: npm run format:check
 
