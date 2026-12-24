@@ -72,10 +72,11 @@ come and go at midnight, even on a page left open.
 - Flakes that touch the search box, or the Next update card on an app's page, pile up on it and fall
   on behind it. The layer slowly grows into mounds.
 - Sweeping the pointer along the snow digs through it and rolls up a small snowball, which stays
-  ahead of the pointer and grows. Snowballs can also be picked up, thrown and stacked.
+  ahead of the pointer and grows. Snowballs can also be picked up, thrown and stacked. One that gets
+  too big bursts, and its snow lands back on the pile.
 - Two snowballs make a snowman, as big as the lower one allows. They wave, blink, watch the pointer
-  and wobble while someone types; a third ball adds a scarf. They fall over when the lowest ball is
-  pulled out or another snowball hits them.
+  and wobble while someone types; a third ball adds a scarf that flutters in the gusts. They fall over when the
+  lowest ball is pulled out or another snowball hits them, and a fourth ball on top blows them up.
 - Snow never takes a click meant for something on the page, pauses in hidden tabs, and starts
   switched off under `prefers-reduced-motion`.
 

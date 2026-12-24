@@ -6,10 +6,20 @@ What changed in each version of AppWatch, newest first. The format follows
 
 ## Unreleased
 
+### Added
+
+- Snowballs burst when they get too big, and so does a full snowman when one more is dropped on top.
+  The snow lands back on the pile.
+- A snowman's scarf flutters in the wind.
+
 ### Changed
 
 - Checks read all the stores side by side instead of one after another, so they finish sooner.
 - The snow and GitHub buttons in the header have a background, like the theme button.
+
+### Fixed
+
+- A snowman's nose turns smoothly instead of snapping from one side to the other.
 
 ## 2.0.0 - 2026-12-24
 

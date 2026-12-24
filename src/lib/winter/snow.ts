@@ -4,8 +4,8 @@
  * specks, so a full screen of snow costs next to nothing. The wind wanders
  * from side to side, a moving pointer leaves a breeze that carries the flakes
  * along, and snow settles on the search box or an app's Next update card,
- * where it can be rolled into snowballs (see snowPile.ts and snowballs.ts). Nothing runs while the tab is
- * hidden or the snow is off.
+ * where it can be rolled into snowballs (see snowPile.ts and snowballs.ts).
+ * Nothing runs while the tab is hidden or the snow is off.
  */
 
 import { createSnowPile } from './snowPile.ts';
@@ -374,9 +374,11 @@ export function createSnowScene(
     if (ledge) {
       const { x, y } = ledge;
       const gust = gustAt(clock);
-      pile.blow(seconds, (at) => gust + breezeAt(air.breezes, x + at, y)[0]);
+      const windOn = (at: number) => gust + breezeAt(air.breezes, x + at, y)[0];
+      pile.blow(seconds, windOn);
       pile.step(seconds);
-      balls.step(seconds, { left: -ledge.x, right: width - ledge.x, floor: height - ledge.y });
+      const bounds = { left: -x, right: width - x, floor: height - y };
+      balls.step(seconds, bounds, windOn);
     }
     watchTouches();
     draw();
