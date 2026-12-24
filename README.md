@@ -33,27 +33,30 @@ on Windows and 46 on Mac. It checks them several times a day and keeps a record 
 - **Search, sort and filter**, plus a watchlist saved only in your browser.
 - **Three themes:** Gray Dark, Light and MS Paint.
 - **Snow in winter**, which you can roll into snowballs and stack into a snowman.
+- **Fireworks** on New Year's Day and, in the United States, on the Fourth of July.
+- **Dan**, a little man with a firework launcher who climbs all over the page on those days and all
+  December. He builds snowmen, too. A switch in the theme menu turns him off.
 
 No accounts, ads, cookies or tracking.
 
-|                   App page                    |                      Updates                      |
-| :-------------------------------------------: | :-----------------------------------------------: |
-|  ![An app's page](docs/images/app-page.webp)  | ![The Updates timeline](docs/images/updates.webp) |
-|                 **MS Paint**                  |                    **Winter**                     |
-| ![The MS Paint theme](docs/images/paint.webp) |  ![Snow and a snowman](docs/images/winter.webp)   |
+|                   App page                    |                            Updates                            |
+| :-------------------------------------------: | :-----------------------------------------------------------: |
+|  ![An app's page](docs/images/app-page.webp)  |       ![The Updates timeline](docs/images/updates.webp)       |
+|                 **MS Paint**                  |                          **Winter**                           |
+| ![The MS Paint theme](docs/images/paint.webp) | ![Dan next to a snowman in the snow](docs/images/winter.webp) |
 
 ## How it works
 
 GitHub Actions runs a checker on a schedule. It reads public sources, saves what changed as JSON in
 this repository, and publishes the site to GitHub Pages. There is no server, database or API key.
 
-| Read more                            | About                                                         |
-| ------------------------------------ | ------------------------------------------------------------- |
-| [How it works](docs/how-it-works.md) | Detecting updates, forecasts, schedule, data files and limits |
-| [Data sources](docs/data-sources.md) | Where each version comes from, and what was left out          |
-| [Features](docs/features.md)         | Timeline, finding more apps, themes, winter and translation   |
-| [Adding apps](docs/adding-apps.md)   | Editing `apps.config.json`                                    |
-| [Deployment](docs/deployment.md)     | GitHub Pages setup and troubleshooting                        |
+| Read more                            | About                                                            |
+| ------------------------------------ | ---------------------------------------------------------------- |
+| [How it works](docs/how-it-works.md) | Detecting updates, forecasts, schedule, data files and limits    |
+| [Data sources](docs/data-sources.md) | Where each version comes from, and what was left out             |
+| [Features](docs/features.md)         | Timeline, finding more apps, themes, winter, Dan and translation |
+| [Adding apps](docs/adding-apps.md)   | Editing `apps.config.json`                                       |
+| [Deployment](docs/deployment.md)     | GitHub Pages setup and troubleshooting                           |
 
 ## Run it yourself
 
