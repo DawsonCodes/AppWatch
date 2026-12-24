@@ -107,6 +107,7 @@ him.
 - He carries the launcher in his hands or on his back by its strap, or puts it down for a while.
 - His hat hops at every shot. Now and then it falls off, and he goes to pick it up.
 - He wears a Santa hat and a scarf in winter, and a striped top hat on the Fourth of July.
+- In December he starts by putting the Santa hat on the logo. Without him, it is there right away.
 - In the snow he leaves footprints. He builds snowmen, gives them a hat, and puts their nose back when
   it has fallen off. He throws snowballs, too, and not always past the snowmen.
 - He never gets in the way of a click, and moves aside for the pointer.

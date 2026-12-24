@@ -138,6 +138,70 @@ describe('Dan', () => {
     expect(away / total).toBeGreaterThan(0.85);
   });
 
+  describe('and the hat on the logo', () => {
+    function withLogo(seed: number, floors = home()) {
+      const guy = onDuty(seed, floors);
+      const { world } = guy;
+      world.findTarget = null;
+      world.quiet = true;
+      let puts = 0;
+      const put = () => {
+        puts++;
+        world.crown = null;
+      };
+      world.crown = { x: 40, y: 20, size: 0.8, angle: -0.35, put };
+      return { ...guy, puts: () => puts };
+    }
+
+    it('puts it on first thing, and only once', () => {
+      for (let seed = 1; seed < 20; seed++) {
+        const { dan, world, run, puts } = withLogo(seed);
+        let waited = 0;
+        while (puts() === 0 && waited++ < 60 * 40) run(TICK);
+        expect(waited / 60).toBeLessThan(25);
+        // Right below it.
+        expect(Math.abs(dan.x - 40)).toBeLessThan(45);
+        run(1);
+        expect(dan.doing).toBe('dance');
+        run(60);
+        expect(puts()).toBe(1);
+        expect(world.crown).toBeNull();
+      }
+    });
+
+    it('tosses it from further away, as on an app page', () => {
+      const name = floorOf(
+        Array.from({ length: 6 }, (_, i): Shape => [122 + i * 18, 139 + i * 18, 170, 200]),
+        FEELS.letters,
+        3,
+      );
+      const { run, puts } = withLogo(3, [name, cards(0), cards(1)]);
+      run(40);
+      expect(puts()).toBe(1);
+    });
+
+    it('starts over when the page changes under him', () => {
+      const { dan, world, run, puts } = withLogo(5);
+      let waited = 0;
+      while (dan.doing !== 'crown' && waited++ < 60 * 40) run(TICK);
+      world.floors = world.floors.slice(1);
+      run(3);
+      expect(puts()).toBe(0);
+      world.floors = home();
+      run(40);
+      expect(puts()).toBe(1);
+    });
+
+    it('goes on without one when the logo is out of reach', () => {
+      const { world, run, puts, dan } = withLogo(7);
+      world.view = { top: 300, bottom: 1200 };
+      const done = new Set<Doing>();
+      run(60, () => done.add(dan.doing));
+      expect(puts()).toBe(0);
+      expect(done.size).toBeGreaterThan(6);
+    });
+  });
+
   it('does everything he can, in another order for everyone', () => {
     const days = [1, 22, 333, 4444].map((seed) => {
       const { dan, run } = onDuty(seed);

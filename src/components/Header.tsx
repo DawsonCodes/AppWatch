@@ -16,7 +16,7 @@ interface HeaderProps {
   shortVersions: boolean;
   onShortVersionsChange: (on: boolean) => void;
   /** Whether the logo wears its Santa hat. */
-  hat: boolean;
+  hat: boolean | 'new';
   /** The button for the snow or fireworks, or null when there are none to turn off. */
   season: SeasonToggle | null;
   /** Whether Dan is around, or null on days when he isn't. */

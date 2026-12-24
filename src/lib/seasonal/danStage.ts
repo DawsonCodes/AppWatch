@@ -5,7 +5,7 @@
  */
 
 import { createDan } from './dan.ts';
-import type { Floor, Wall, Yard } from './dan.ts';
+import type { Floor, Wall, World, Yard } from './dan.ts';
 import { OUTFITS } from './danLooks.ts';
 import type { Visit } from './danLooks.ts';
 import type { FireworksScene, Point } from './fireworks.ts';
@@ -114,6 +114,7 @@ export function createDanScene(
   visit: Visit,
   findShow: () => FireworksScene | null,
   findSnow: () => SnowScene | null,
+  onCrown: () => void,
 ): DanScene | null {
   const page = stage.parentElement;
   const [ctx, skyCtx] = [canvas.getContext('2d'), sky.getContext('2d')];
@@ -371,6 +372,21 @@ export function createDanScene(
     return { x: best.x - origin.x, y: best.y - origin.y };
   }
 
+  /** Where the logo's hat goes, if it doesn't have one yet (see SantaHat in Icons.tsx). */
+  function findCrown(): World['crown'] {
+    const logo = visit === 'december' ? page!.querySelector('.site-header .logo') : null;
+    if (!logo || logo.querySelector('.logo__hat')) return null;
+    const { left, top, width } = logo.getBoundingClientRect();
+    const unit = width / 32;
+    return {
+      x: left - origin.x + 8.5 * unit,
+      y: top - origin.y + 3.5 * unit,
+      size: unit * 0.91,
+      angle: -Math.PI / 9,
+      put: onCrown,
+    };
+  }
+
   function refreshTheme(): void {
     pixels = document.documentElement.getAttribute('data-theme') === 'ms-paint';
     shapes = new WeakMap();
@@ -441,6 +457,7 @@ export function createDanScene(
       view: { top: -top, bottom: -top + window.innerHeight },
       findTarget: show && !show.spelling ? findTarget : null,
       quiet: visit === 'december',
+      crown: findCrown(),
       scrolling,
       pointer:
         pointer && time - pointer.time < POINTER_MS

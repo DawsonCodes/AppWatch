@@ -13,10 +13,12 @@ interface DanProps {
   /** The sky he fires into, and the snow he plays in. */
   show: RefObject<FireworksScene>;
   snow: RefObject<SnowScene>;
+  /** He has put the hat on the logo. */
+  onCrown: () => void;
 }
 
 /** The man with the fireworks. Purely decorative, and never in the way of a click. */
-export function Dan({ visit, theme, show, snow }: DanProps) {
+export function Dan({ visit, theme, show, snow, onCrown }: DanProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const danRef = useRef<HTMLCanvasElement>(null);
   const skyRef = useRef<HTMLCanvasElement>(null);
@@ -31,12 +33,13 @@ export function Dan({ visit, theme, show, snow }: DanProps) {
       visit,
       () => show.current,
       () => snow.current,
+      onCrown,
     );
     return () => {
       scene.current?.destroy();
       scene.current = null;
     };
-  }, [visit, show, snow]);
+  }, [visit, show, snow, onCrown]);
   useEffect(() => scene.current?.refreshTheme(), [theme]);
 
   return (
