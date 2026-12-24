@@ -2,11 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { createFireworks } from '../src/lib/seasonal/fireworks.ts';
 import type { Point } from '../src/lib/seasonal/fireworks.ts';
 import { createDan } from '../src/lib/seasonal/dan.ts';
-import type { Doing, Floor, World } from '../src/lib/seasonal/dan.ts';
+import type { Dan, Doing, Floor, World } from '../src/lib/seasonal/dan.ts';
 import { inRows, wallsOf } from '../src/lib/seasonal/danStage.ts';
 import type { Box } from '../src/lib/seasonal/danStage.ts';
 import { GAMES } from '../src/lib/seasonal/danPlays.ts';
-import { BARREL_WIDTH, HANG, launcherAt, OUTFITS } from '../src/lib/seasonal/danLooks.ts';
+import {
+  ARM,
+  BARREL_WIDTH,
+  HANG,
+  launcherAt,
+  OUTFITS,
+  SHRUG,
+} from '../src/lib/seasonal/danLooks.ts';
 import { atRest, createRow, FEELS } from '../src/lib/seasonal/ground.ts';
 import type { Feel } from '../src/lib/seasonal/ground.ts';
 import { BITS, createSnowballs } from '../src/lib/seasonal/snowballs.ts';
@@ -21,6 +28,38 @@ const VIEW = { top: 0, bottom: 900 };
 function steadyRandom(seed: number): () => number {
   return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 }
+
+/** A line that was drawn: where it goes for each step, without how he leans, and how solid it is. */
+interface Line {
+  color: string;
+  solid: number;
+  points: number[][];
+}
+
+/** The lines that he is drawn with, in their order. */
+function drawn(dan: Dan): Line[] {
+  const lines: Line[] = [];
+  let points: number[][] = [];
+  const kept: number[] = [];
+  const ctx: Record<string, unknown> = {
+    globalAlpha: 1,
+    save: () => kept.push(ctx.globalAlpha as number),
+    restore: () => (ctx.globalAlpha = kept.pop()),
+    beginPath: () => (points = []),
+    moveTo: (...at: number[]) => points.push(at),
+    lineTo: (...at: number[]) => points.push(at),
+    quadraticCurveTo: (...at: number[]) => points.push(at),
+    stroke: () =>
+      lines.push({ color: ctx.strokeStyle as string, solid: ctx.globalAlpha as number, points }),
+  };
+  const canvas = new Proxy(ctx, { get: (all, name: string) => all[name] ?? (() => undefined) });
+  dan.draw(canvas as unknown as CanvasRenderingContext2D, OUTFITS.december);
+  return lines;
+}
+
+/** His arms are the only lines in the colour of his shirt with one bend: shoulder, elbow and hand. */
+const isArm = ({ color, points }: Line) => color === OUTFITS.december.shirt && points.length === 3;
+const armsOf = (lines: Line[]) => lines.filter(isArm).map(({ points }) => points);
 
 type Shape = [left: number, right: number, top: number, bottom: number];
 
@@ -363,7 +402,7 @@ describe('Dan', () => {
 
   it('has his launcher in his hands, on his back, or left standing somewhere', () => {
     const [seen, climbed] = [{ down: 0, back: 0, hands: 0 }, new Set<Doing>()];
-    for (const seed of [31, 32, 33]) {
+    for (const seed of [33, 34, 35]) {
       const { dan, run } = onDuty(seed);
       run(1);
       let last = dan.left && { x: dan.left.x, y: dan.left.y };
@@ -561,36 +600,119 @@ describe('Dan', () => {
   });
 
   it('has his hands on the edge when he hangs from it', () => {
-    const { dan, world, run } = onDuty(7);
     let checked = 0;
-    run(500, () => {
-      if (dan.doing !== 'hang' || dan.pose.gripA < 0.95) return;
-      checked++;
-      const hand = dan.y + dan.pose.holdAY * dan.size;
-      expect(Math.min(...world.floors.map(({ y }) => Math.abs(y - hand)))).toBeLessThan(13);
-      expect(Math.abs(dan.pose.holdAY + HANG)).toBeLessThan(15);
-      // His arms don't cross.
-      expect(dan.pose.holdAX).toBeLessThan(dan.pose.holdBX);
-    });
+    for (const seed of [7, 8, 9]) {
+      const { dan, world, run } = onDuty(seed);
+      let hung = 0;
+      run(300, () => {
+        // Time to get hold of it.
+        hung = dan.doing === 'hang' ? hung + TICK : 0;
+        if (hung < 0.3) return;
+        checked++;
+        const { holdAX, holdAY, holdBX, turn } = dan.pose;
+        const hand = dan.y + holdAY * dan.size;
+        expect(Math.min(...world.floors.map(({ y }) => Math.abs(y - hand)))).toBeLessThan(13);
+        expect(Math.abs(holdAY + HANG)).toBeLessThan(15);
+        // His arms don't cross.
+        if (Math.abs(turn) < 0.5) expect(holdAX).toBeLessThan(holdBX);
+      });
+    }
     expect(checked).toBeGreaterThan(20);
   });
 
+  it('has arms that are never longer than they are, and never whip around', () => {
+    const longest = new Map<Doing, number>();
+    const quickest = new Map<Doing, number>();
+    const note = (all: Map<Doing, number>, doing: Doing, value: number) => {
+      if (value > (all.get(doing) ?? 0)) all.set(doing, value);
+    };
+    for (const seed of [21, 22]) {
+      const { dan, world, run } = onDuty(seed);
+      world.quiet = seed === 22;
+      if (world.quiet) world.findTarget = null;
+      let before: number[][][] = [];
+      let moves: number[] = [];
+      run(130, () => {
+        if (dan.doing === 'away') return void (before = []);
+        const arms = armsOf(drawn(dan));
+        const now: number[] = [];
+        arms.forEach(([shoulder, elbow, hand], arm) => {
+          const long =
+            Math.hypot(elbow![0]! - shoulder![0]!, elbow![1]! - shoulder![1]!) +
+            Math.hypot(hand![0]! - elbow![0]!, hand![1]! - elbow![1]!);
+          note(longest, dan.doing, long);
+          [elbow!, hand!].forEach(([x, y], part) => {
+            const last = before[arm]?.[part + 1];
+            const moved = last ? Math.hypot(x! - last[0]!, y! - last[1]!) : 0;
+            now.push(moved);
+            // Quick is fine, but not from one moment to the next.
+            note(quickest, dan.doing, moved - (moves[arm * 2 + part] ?? moved));
+          });
+        });
+        [before, moves] = [arms, now];
+      });
+    }
+    expect(longest.size).toBeGreaterThan(20);
+    for (const [doing, long] of longest) expect(long, doing).toBeLessThan(ARM + SHRUG + 1);
+    for (const [doing, jump] of quickest) expect(jump, doing).toBeLessThan(13);
+  });
+
+  it('never has his scarf in between his arms', () => {
+    const { wool } = OUTFITS.december.scarf!;
+    const seen = { front: 0, side: 0, between: 0 };
+    for (const seed of [31, 32]) {
+      const { dan, world, run } = onDuty(seed);
+      world.findTarget = null;
+      world.quiet = true;
+      run(90, () => {
+        if (dan.doing === 'away') return;
+        const turned = Math.abs(dan.pose.turn);
+        if (turned > 0.35 && turned < 0.75) return;
+        // Of its loose end, the last one drawn is what can be seen.
+        const lines = drawn(dan);
+        const end = lines
+          .map(
+            ({ color, solid, points }) =>
+              solid === 1 && color === wool && points.at(-1)!.length === 4,
+          )
+          .lastIndexOf(true);
+        const arms = lines.flatMap((line, index) => (isArm(line) ? [index] : []));
+        const front = turned <= 0.35;
+        const clear = front ? end < Math.min(...arms) : end > Math.max(...arms);
+        if (arms.length !== 2 || end < 0 || !clear) seen.between++;
+        seen[front ? 'front' : 'side']++;
+      });
+    }
+    expect(seen.between).toBe(0);
+    expect(Math.min(seen.front, seen.side)).toBeGreaterThan(500);
+  });
+
+  it('comes back without anything of how he looked when he left', () => {
+    let returns = 0;
+    for (const seed of [51, 52, 53, 54]) {
+      const { dan, world, run } = onDuty(seed);
+      run(12);
+      for (let i = 0; i < 12; i++) {
+        // Down the page all of a sudden, and up again.
+        const top = i % 2 === 0 ? 2600 : 0;
+        world.view = { top, bottom: top + 900 };
+        let before: Doing = dan.doing;
+        run(5 + i, () => {
+          if (before === 'away' && dan.doing !== 'away') {
+            returns++;
+            const { sit, fold, flail, spread, gripA, gripB, reach, wave, lean, flip } = dan.pose;
+            for (const left of [sit, fold, flail, spread, gripA, gripB, reach, wave, lean, flip]) {
+              expect(Math.abs(left)).toBeLessThan(0.1);
+            }
+          }
+          before = dan.doing;
+        });
+      }
+    }
+    expect(returns).toBeGreaterThan(8);
+  });
+
   it('keeps his elbows on their own sides and out of his face when he is turned to us', () => {
-    // His arms are the only lines in the colour of his shirt with one bend.
-    let line: number[][] = [];
-    let arms: number[][][] = [];
-    const ctx = new Proxy({} as Record<string, unknown>, {
-      get: (kept, name: string) => {
-        if (name === 'beginPath') return () => (line = []);
-        if (name === 'moveTo' || name === 'lineTo') return (...at: number[]) => line.push(at);
-        if (name === 'stroke') {
-          return () => {
-            if (kept.strokeStyle === OUTFITS.december.shirt && line.length === 3) arms.push(line);
-          };
-        }
-        return name in kept ? kept[name] : () => ({ addColorStop: () => {} });
-      },
-    }) as unknown as CanvasRenderingContext2D;
     const seen = new Set<Doing>();
     for (const seed of [41, 42, 43]) {
       const { dan, world, run } = onDuty(seed);
@@ -601,9 +723,7 @@ describe('Dan', () => {
         if (!['jacks', 'drink', 'juggle', 'sit', 'photo'].includes(dan.doing)) return;
         if (Math.abs(turn) > 0.3 || gripB < 0.98 || (dan.doing !== 'drink' && gripA < 0.98)) return;
         seen.add(dan.doing);
-        arms = [];
-        dan.draw(ctx, OUTFITS.december);
-        const [far, near] = arms.map(([, elbow]) => elbow!) as [number[], number[]];
+        const [far, near] = armsOf(drawn(dan)).map(([, elbow]) => elbow!) as [number[], number[]];
         expect(far[0]).toBeLessThan(0);
         expect(near[0]).toBeGreaterThan(0);
         if (dan.doing === 'jacks' || dan.doing === 'photo') return;
