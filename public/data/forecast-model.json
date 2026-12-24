@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-24T17:15:30.349Z",
+  "trainedAt": "2026-12-24T22:52:45.758Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -10,8 +10,8 @@
   "masses": [
     0.634,
     0.559,
-    0.57,
-    0.612
+    0.566,
+    0.611
   ],
   "listings": {
     "apple:1050023752": {
@@ -846,7 +846,7 @@
       "live": {
         "forecasts": 20,
         "hits": 14,
-        "medianErrorDays": 0.4
+        "medianErrorDays": 0.36
       }
     },
     "google:com.brave.browser": {
@@ -1563,7 +1563,7 @@
       },
       "live": {
         "forecasts": 20,
-        "hits": 13,
+        "hits": 12,
         "medianErrorDays": 0.53
       }
     },
@@ -2111,9 +2111,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 3,
-        "hits": 2,
-        "medianErrorDays": 28.63
+        "forecasts": 4,
+        "hits": 3,
+        "medianErrorDays": 26.95
       }
     },
     "windows:steam:252490": {
@@ -2354,11 +2354,6 @@
       }
     },
     "windows:winget:Microsoft.Copilot": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
       "live": {
         "forecasts": 9,
         "hits": 3,
@@ -2590,12 +2585,12 @@
     }
   },
   "replay": {
-    "tests": 4146,
-    "hits": 2775,
+    "tests": 4147,
+    "hits": 2773,
     "medianErrorDays": 2.12
   },
   "live": {
-    "forecasts": 1595,
+    "forecasts": 1596,
     "hits": 1057,
     "medianErrorDays": 1.25
   }
