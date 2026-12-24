@@ -92,6 +92,11 @@
   height: 400px;
 }
 
+.dan--launcher {
+  width: 240px;
+  height: 230px;
+}
+
 .dan[hidden] {
   display: none;
 }

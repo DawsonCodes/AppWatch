@@ -53,6 +53,8 @@ const MIN_GROUND = 150;
 const NEARBY = 500;
 /** He is drawn on a canvas of this size, and stands here on it. */
 const CANVAS = { width: 640, height: 400, x: 320, y: 285 };
+/** And the launcher on one of its own, when he has left it somewhere. */
+const LEFT = { width: 240, height: 230, x: 120, y: 112 };
 /** After a pause (hidden tab, slow frame) he goes on, not jumps. */
 const MAX_STEP_S = 0.05;
 /** How often to look at the page again, and for how long all the time after it changed. */
@@ -104,12 +106,14 @@ export interface DanScene {
 }
 
 /**
- * Bring him to life. `stage` covers the whole page, and gets his canvas; `sky` covers
- * the visible part of it, for the rockets that he has just fired.
+ * Bring him to life. `stage` covers the whole page. In it are his canvas, one
+ * for the launcher when he has `left` it somewhere, and `sky`, which covers the visible
+ * part of the page for the rockets that he has just fired.
  */
 export function createDanScene(
   stage: HTMLElement,
   canvas: HTMLCanvasElement,
+  left: HTMLCanvasElement,
   sky: HTMLCanvasElement,
   visit: Visit,
   findShow: () => FireworksScene | null,
@@ -117,9 +121,9 @@ export function createDanScene(
   onCrown: () => void,
 ): DanScene | null {
   const page = stage.parentElement;
-  const [ctx, skyCtx] = [canvas.getContext('2d'), sky.getContext('2d')];
+  const [ctx, leftCtx, skyCtx] = [canvas, left, sky].map((one) => one.getContext('2d'));
   const ruler = document.createElement('canvas').getContext('2d');
-  if (!ctx || !skyCtx || !ruler || !page) return null;
+  if (!ctx || !leftCtx || !skyCtx || !ruler || !page) return null;
   let frame = 0;
   let last = 0;
   let pixels = false;
@@ -281,7 +285,16 @@ export function createDanScene(
     const flat = { key: footer, left: from, right: right - gap, top: box.bottom - 4 };
     const row = createRow([{ ...flat, give: atRest() }], FEELS.solid, 1);
     const big = (size * FOOTER_SIZE) / SIZE;
-    return { left: from, right: right - gap, y: flat.top, size: big, row, walls: [], charm: 1 };
+    return {
+      left: from,
+      right: right - gap,
+      y: flat.top,
+      size: big,
+      row,
+      walls: [],
+      charm: 1,
+      flat: true,
+    };
   }
 
   /** Where he can lean on the end of a word, with his feet on what is below it. */
@@ -394,30 +407,44 @@ export function createDanScene(
   }
 
   /** Make every pixel either solid or empty, without soft edges. */
-  function harden(): void {
-    const image = ctx!.getImageData(0, 0, canvas.width, canvas.height);
+  function harden(target: CanvasRenderingContext2D): void {
+    const { width, height } = target.canvas;
+    const image = target.getImageData(0, 0, width, height);
     for (let i = 3; i < image.data.length; i += 4) image.data[i] = image.data[i]! > 95 ? 255 : 0;
-    ctx!.putImageData(image, 0, 0);
+    target.putImageData(image, 0, 0);
+  }
+
+  /** Draw something of this size at this spot on the page, or hide its canvas. */
+  function paint(
+    target: CanvasRenderingContext2D,
+    box: typeof CANVAS,
+    at: (Point & { size: number }) | null,
+    drawIt: () => void,
+  ): void {
+    const surface = target.canvas;
+    if (surface.hidden && !at) return;
+    // MS Paint draws him small and blows him up, which makes hard pixels.
+    const screen = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = pixels ? ((at?.size ?? 1) > 1.1 ? 0.5 : 1) : screen;
+    const [width, height] = [box.width * ratio, box.height * ratio];
+    if (surface.width !== width || surface.height !== height) {
+      surface.width = width;
+      surface.height = height;
+    }
+    target.setTransform(1, 0, 0, 1, 0, 0);
+    target.clearRect(0, 0, width, height);
+    surface.hidden = !at;
+    if (!at) return;
+    const [left, top] = [Math.round(at.x - box.x), Math.round(at.y - box.y)];
+    surface.style.transform = `translate(${left}px, ${top}px)`;
+    target.setTransform(ratio, 0, 0, ratio, -left * ratio, -top * ratio);
+    drawIt();
+    if (pixels) harden(target);
   }
 
   function draw(): void {
-    // MS Paint draws him small and blows him up, which makes hard pixels.
-    const screen = Math.min(window.devicePixelRatio || 1, 2);
-    const ratio = pixels ? (dan.size > 1.1 ? 0.5 : 1) : screen;
-    const [width, height] = [CANVAS.width * ratio, CANVAS.height * ratio];
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-    }
-    ctx!.setTransform(1, 0, 0, 1, 0, 0);
-    ctx!.clearRect(0, 0, width, height);
-    canvas.hidden = dan.doing === 'away';
-    if (canvas.hidden) return;
-    const [left, top] = [Math.round(dan.x - CANVAS.x), Math.round(dan.y - CANVAS.y)];
-    canvas.style.transform = `translate(${left}px, ${top}px)`;
-    ctx!.setTransform(ratio, 0, 0, ratio, -left * ratio, -top * ratio);
-    dan.draw(ctx!, OUTFITS[visit]);
-    if (pixels) harden();
+    paint(leftCtx!, LEFT, dan.left, () => dan.drawLeft(leftCtx!, OUTFITS[visit]));
+    paint(ctx!, CANVAS, dan.doing === 'away' ? null : dan, () => dan.draw(ctx!, OUTFITS[visit]));
   }
 
   /** His rockets start in front of the page, where he is. */

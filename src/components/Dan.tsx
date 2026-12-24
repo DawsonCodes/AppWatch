@@ -21,14 +21,16 @@ interface DanProps {
 export function Dan({ visit, theme, show, snow, onCrown }: DanProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const danRef = useRef<HTMLCanvasElement>(null);
+  const leftRef = useRef<HTMLCanvasElement>(null);
   const skyRef = useRef<HTMLCanvasElement>(null);
   const scene = useRef<DanScene | null>(null);
 
   useEffect(() => {
-    if (!stageRef.current || !danRef.current || !skyRef.current) return;
+    if (!stageRef.current || !danRef.current || !leftRef.current || !skyRef.current) return;
     scene.current = createDanScene(
       stageRef.current,
       danRef.current,
+      leftRef.current,
       skyRef.current,
       visit,
       () => show.current,
@@ -45,6 +47,7 @@ export function Dan({ visit, theme, show, snow, onCrown }: DanProps) {
   return (
     <div ref={stageRef} class="dan-stage" aria-hidden="true">
       <canvas ref={skyRef} class="dan-sky" />
+      <canvas ref={leftRef} class="dan dan--launcher" hidden />
       <canvas ref={danRef} class="dan" hidden />
     </div>
   );
