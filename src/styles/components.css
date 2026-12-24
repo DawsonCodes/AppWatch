@@ -1314,6 +1314,18 @@
   }
 }
 
+/* Four don't fit next to each other on a phone, and the last one would be out of sight. */
+@media (max-width: 459px) {
+  .platform-tabs:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .platform-tabs:has(> :nth-child(4)) .tabs__item {
+    justify-content: center;
+  }
+}
+
 .app-page__body {
   display: grid;
   gap: 16px;
@@ -1401,12 +1413,6 @@
   align-items: center;
   gap: 3px;
   font-weight: 550;
-}
-
-.section__foot {
-  margin-top: 14px;
-  font-size: 12.5px;
-  color: var(--text-faint);
 }
 
 .loading-lines {
@@ -1929,17 +1935,11 @@
   shape-rendering: crispEdges;
 }
 
-.chart__tick,
-.chart__note {
+.chart__tick {
   font-family: var(--font-ui);
   font-size: 11px;
   fill: var(--text-faint);
   font-variant-numeric: tabular-nums;
-}
-
-.chart__note {
-  fill: var(--text-muted);
-  font-weight: 550;
 }
 
 .chart__ref {
@@ -1955,12 +1955,6 @@
 
 .chart__plot:has(.chart__bar.is-active) .chart__bar:not(.is-active) {
   opacity: 0.45;
-}
-
-.chart__foot {
-  margin-top: 4px;
-  font-size: 12px;
-  color: var(--text-faint);
 }
 
 .chart-tip {

@@ -41,6 +41,7 @@ interface AppPageProps {
   watched: boolean;
   /** One "now" per visit, so estimates don't shift while reading. */
   now: Date;
+  onRetryHistory: () => void;
   onSelectListing: (listingId: string) => void;
   onToggleWatch: () => void;
   /** The back link was used; return to the list where it was left. */
@@ -114,14 +115,25 @@ function Loading() {
   );
 }
 
-function VersionHistory({ history, listing }: { history: HistoryState; listing: Listing }) {
+function VersionHistory({
+  history,
+  listing,
+  onRetry,
+}: {
+  history: HistoryState;
+  listing: Listing;
+  onRetry: () => void;
+}) {
   const namedUpdates = namesUpdates(listing);
   const [limit, setLimit] = useState(HISTORY_PAGE);
   if (history.phase === 'loading') return <Loading />;
   if (history.phase === 'error') {
     return (
       <p class="muted">
-        <AlertIcon size={14} /> Version history couldn’t be loaded.
+        <AlertIcon size={14} /> Version history couldn’t be loaded.{' '}
+        <button type="button" class="link-button" onClick={onRetry}>
+          Try again
+        </button>
       </p>
     );
   }
@@ -130,6 +142,12 @@ function VersionHistory({ history, listing }: { history: HistoryState; listing: 
     return <p class="muted">No versions recorded yet. They’re saved from the first check on.</p>;
   }
   const shown = entries.slice(0, limit);
+  // Not always the first one: an older line can get a version after the newest did.
+  const currentIndex = entries.findIndex((entry) =>
+    listing.currentVersion
+      ? entry.version === listing.currentVersion
+      : entry.version === null && entry.releaseDate === listing.releaseDate,
+  );
   const timeOf = (entry: VersionHistoryEntry) => Date.parse(entry.releaseDate ?? entry.detectedAt);
   return (
     <>
@@ -137,10 +155,6 @@ function VersionHistory({ history, listing }: { history: HistoryState; listing: 
         {shown.map((entry, index) => {
           const older = entries[index + 1];
           const gapDays = older ? (timeOf(entry) - timeOf(older)) / 86_400_000 : null;
-          const current =
-            index === 0 &&
-            (entry.version === listing.currentVersion ||
-              (entry.version === null && entry.releaseDate === listing.releaseDate));
           const oldest = index === entries.length - 1;
           // Games name their updates: the title replaces the version chip.
           const named =
@@ -156,7 +170,7 @@ function VersionHistory({ history, listing }: { history: HistoryState; listing: 
                 ) : (
                   <span class="version-chip version-chip--none">Update</span>
                 )}
-                {current ? <span class="tag tag--accent">Current</span> : null}
+                {index === currentIndex ? <span class="tag tag--accent">Current</span> : null}
                 {oldest ? <span class="tag">Oldest on record</span> : null}
                 <span class="version__date">
                   {entry.releaseDate
@@ -250,6 +264,7 @@ export function AppPage({
   history,
   watched,
   now,
+  onRetryHistory,
   onSelectListing,
   onToggleWatch,
   onBack,
@@ -465,7 +480,12 @@ export function AppPage({
                   </span>
                 ) : null}
               </div>
-              <VersionHistory key={listing.id} history={history} listing={listing} />
+              <VersionHistory
+                key={listing.id}
+                history={history}
+                listing={listing}
+                onRetry={onRetryHistory}
+              />
             </section>
           )}
         </div>

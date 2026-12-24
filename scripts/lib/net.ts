@@ -108,7 +108,13 @@ export class HttpError extends Error {
   }
 }
 
-async function request(url: string, accept: string, options: FetchJsonOptions): Promise<Response> {
+/** GET something and `read` it. The time limit covers both, so a stalled download ends too. */
+async function request<T>(
+  url: string,
+  accept: string,
+  options: FetchJsonOptions,
+  read: (response: Response) => Promise<T>,
+): Promise<T> {
   const { timeoutMs = 15_000, fetchFn = fetch, headers = {} } = options;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -121,7 +127,7 @@ async function request(url: string, accept: string, options: FetchJsonOptions): 
     if (!response.ok) {
       throw new HttpError(response.status, new URL(url).host, response.headers ?? null);
     }
-    return response;
+    return await read(response);
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') {
       throw new TimeoutError(`GET ${new URL(url).host}`, timeoutMs);
@@ -134,12 +140,14 @@ async function request(url: string, accept: string, options: FetchJsonOptions): 
 
 /** GET a URL and parse the response as JSON, with a hard timeout and UA header. */
 export async function fetchJson(url: string, options: FetchJsonOptions = {}): Promise<unknown> {
-  const response = await request(url, options.headers?.accept ?? 'application/json', options);
-  return (await response.json()) as unknown;
+  return request<unknown>(url, options.headers?.accept ?? 'application/json', options, (response) =>
+    response.json(),
+  );
 }
 
 /** GET a URL as text, with the same timeout and headers as fetchJson. */
 export async function fetchText(url: string, options: FetchJsonOptions = {}): Promise<string> {
-  const response = await request(url, options.headers?.accept ?? 'text/plain, */*', options);
-  return response.text();
+  return request(url, options.headers?.accept ?? 'text/plain, */*', options, (response) =>
+    response.text(),
+  );
 }

@@ -72,21 +72,15 @@ export function shortUpdateTitle(title: string, appName: string): string {
 }
 
 /**
- * Platform identity: a colored dot plus the platform's name, so it is never
+ * Platform identity: a colored dot plus the listing's name, so it is never
  * conveyed by color alone (App Store blue, Google Play green, Windows cyan,
  * Mac orange).
  */
-export function StoreBadge({
-  platform,
-  compact = false,
-}: {
-  platform: Platform;
-  compact?: boolean;
-}) {
+export function StoreBadge({ listing }: { listing: ListingRef }) {
   return (
-    <span class={`store-badge store-badge--${platform}${compact ? ' store-badge--compact' : ''}`}>
+    <span class={`store-badge store-badge--${listing.platform}`}>
       <span class="store-badge__dot" aria-hidden="true" />
-      {LABELS[platform]}
+      {listingLabel(listing)}
     </span>
   );
 }

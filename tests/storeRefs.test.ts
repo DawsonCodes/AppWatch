@@ -2,6 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { parseStoreInput, parseStoreUrl, storeUrlFor } from '../src/shared/storeRefs.ts';
 
 describe('parseStoreUrl', () => {
+  it('takes the ID after the name, even when the name has "id" and a number in it', () => {
+    expect(parseStoreUrl('https://apps.apple.com/us/app/covid19-tracker/id1500000001')).toEqual({
+      platform: 'apple',
+      storeId: '1500000001',
+      country: 'us',
+    });
+  });
+
   it('parses App Store URLs with and without a country segment', () => {
     expect(parseStoreUrl('https://apps.apple.com/us/app/wikipedia/id324715238')).toEqual({
       platform: 'apple',

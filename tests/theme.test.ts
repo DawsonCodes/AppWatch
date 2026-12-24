@@ -1,38 +1,13 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   applyTheme,
   currentTheme,
   isThemeId,
-  loadSavedTheme,
   persistTheme,
-  resolveInitialTheme,
   THEME_STORAGE_KEY,
 } from '../src/lib/theme.ts';
-
-describe('resolveInitialTheme', () => {
-  it('honors a saved AppWatch theme', () => {
-    expect(resolveInitialTheme('gray-dark', true)).toBe('gray-dark');
-    expect(resolveInitialTheme('light', false)).toBe('light');
-    expect(resolveInitialTheme('ms-paint', false)).toBe('ms-paint');
-  });
-
-  it('migrates the legacy v1.0 "dark" value to gray-dark', () => {
-    expect(resolveInitialTheme('dark', true)).toBe('gray-dark');
-  });
-
-  it('falls back to the OS preference when nothing is saved', () => {
-    expect(resolveInitialTheme(null, true)).toBe('light');
-    expect(resolveInitialTheme(null, false)).toBe('gray-dark');
-    expect(resolveInitialTheme('garbage', true)).toBe('light');
-  });
-
-  it('never selects MS Paint automatically', () => {
-    expect(resolveInitialTheme(null, false)).not.toBe('ms-paint');
-    expect(resolveInitialTheme(null, true)).not.toBe('ms-paint');
-    expect(resolveInitialTheme('dark', false)).not.toBe('ms-paint');
-  });
-});
 
 describe('isThemeId', () => {
   it('accepts only the three real themes', () => {
@@ -63,13 +38,48 @@ describe('applyTheme / currentTheme / persistence', () => {
   it('round-trips the persisted choice', () => {
     persistTheme('ms-paint');
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('ms-paint');
-    expect(loadSavedTheme()).toBe('ms-paint');
-    expect(resolveInitialTheme(loadSavedTheme(), false)).toBe('ms-paint');
   });
 
   it('falls back to gray-dark when the attribute is missing or bogus', () => {
     expect(currentTheme()).toBe('gray-dark');
     document.documentElement.setAttribute('data-theme', 'nonsense');
     expect(currentTheme()).toBe('gray-dark');
+  });
+});
+
+describe('public/theme-init.js, which runs before the first paint', () => {
+  const script = readFileSync('public/theme-init.js', 'utf8');
+  const start = (saved: string | null, prefersLight: boolean) => {
+    localStorage.clear();
+    if (saved) localStorage.setItem(THEME_STORAGE_KEY, saved);
+    document.documentElement.removeAttribute('data-theme');
+    document.head.innerHTML = '<meta name="theme-color" content="#000000" />';
+    vi.stubGlobal('matchMedia', () => ({ matches: prefersLight }));
+    new Function('window', script)(globalThis);
+    vi.unstubAllGlobals();
+    return currentTheme();
+  };
+
+  it('keeps the saved theme', () => {
+    expect(start('gray-dark', true)).toBe('gray-dark');
+    expect(start('light', false)).toBe('light');
+    expect(start('ms-paint', false)).toBe('ms-paint');
+    expect(start('dark', true)).toBe('gray-dark'); // saved by v1.0
+  });
+
+  it('otherwise goes by the system setting, and never picks MS Paint', () => {
+    expect(start(null, true)).toBe('light');
+    expect(start(null, false)).toBe('gray-dark');
+    expect(start('garbage', true)).toBe('light');
+  });
+
+  it('gives the browser bar the same color as the app does', () => {
+    const color = () => document.querySelector('meta')?.getAttribute('content');
+    for (const theme of ['gray-dark', 'light', 'ms-paint'] as const) {
+      start(theme, false);
+      const before = color();
+      applyTheme(theme);
+      expect(color()).toBe(before);
+    }
   });
 });

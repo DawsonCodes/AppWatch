@@ -265,6 +265,7 @@ export function filterGroups(
   return result;
 }
 
+/** Whether anything but the category narrows or reorders the list. */
 export function hasActiveGroupFilters(filters: GroupFilters): boolean {
   return (
     filters.query.trim() !== '' ||

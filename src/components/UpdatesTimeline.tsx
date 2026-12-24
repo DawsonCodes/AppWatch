@@ -13,9 +13,9 @@ const PAGE = 60;
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' });
 
-/** Time of day, only when the store gave one (Play dates are often day-only). */
+/** Time of day, only when there is one: a date without a time is stored as noon or midnight. */
 function timeOfDay(iso: string | null): string | null {
-  if (!iso || /T00:00:00(?:\.000)?Z$/.test(iso) || !iso.includes('T')) return null;
+  if (!iso || /T(?:00|12):00:00(?:\.000)?Z$/.test(iso) || !iso.includes('T')) return null;
   const time = Date.parse(iso);
   return Number.isNaN(time) ? null : timeFormat.format(time);
 }
@@ -83,7 +83,10 @@ export function UpdatesTimeline({ events, onClearFilters, filtered }: UpdatesTim
                       <span class="release__top">
                         <span class="release__name">{event.group.name}</span>
                         {[event.listing.platform, ...event.alsoOn].map((platform) => (
-                          <StoreBadge platform={platform} key={platform} />
+                          <StoreBadge
+                            listing={{ platform, storeId: event.listing.storeId }}
+                            key={platform}
+                          />
                         ))}
                         {at ? <span class="release__time">{at}</span> : null}
                       </span>

@@ -6,6 +6,7 @@ import {
   isDateOnlyUpdate,
   mergeFailure,
   mergeSnapshot,
+  tidySteamNotes,
 } from '../scripts/lib/merge.ts';
 import type { AppSnapshot } from '../scripts/lib/providers/types.ts';
 import type { AppRecord, AppsFile, HistoryFile } from '../src/shared/types.ts';
@@ -689,5 +690,72 @@ describe('store entries dated by their last change (Microsoft Store)', () => {
     expect(updated.outcome).toBe('updated');
     expect(updated.record.releaseDate).toBe(next.releaseDate);
     expect(updated.history.map((entry) => entry.version)).toEqual(['2.2650.1.0', '2.2648.101.0']);
+  });
+});
+
+describe('releases with the very same date', () => {
+  const at = (version: string, releaseDate = '2026-12-10T12:00:00.000Z') => ({
+    version,
+    releaseDate,
+    releaseNotes: null,
+    url: null,
+  });
+
+  it('are listed by version, also those recorded the wrong way round', () => {
+    const stored = ['19.9.0', '19.9.1', '19.10.0'].map((version) => ({
+      version,
+      releaseDate: '2026-12-10T12:00:00.000Z',
+      releaseNotes: null,
+      detectedAt: NOW,
+    }));
+    const releases = [at('19.9.0'), at('19.9.1'), at('19.10.0')];
+    const sorted = backfillReleases(stored, releases, LATER);
+    expect(sorted.map((entry) => entry.version)).toEqual(['19.10.0', '19.9.1', '19.9.0']);
+    // And then it stays that way, without counting as a change again.
+    expect(backfillReleases(sorted, releases, LATER)).toBe(sorted);
+  });
+
+  it('leaves the date in charge otherwise', () => {
+    const next = backfillReleases(
+      [],
+      [at('4.5.18', '2026-12-15T12:00:00.000Z'), at('5.3.1', '2026-12-08T12:00:00.000Z')],
+      NOW,
+    );
+    expect(next.map((entry) => entry.version)).toEqual(['4.5.18', '5.3.1']);
+  });
+});
+
+describe('tidySteamNotes', () => {
+  const entry = (releaseNotes: string | null) => ({
+    version: null,
+    releaseDate: NOW,
+    releaseNotes,
+    detectedAt: NOW,
+  });
+
+  it('removes markup that was saved with old notes', () => {
+    const notes = '\\[ MAPS ]\n• Fixed a bug[/*]\n• And [another]';
+    expect(tidySteamNotes([entry(notes), entry(null)])).toEqual([
+      entry('[ MAPS ]\n• Fixed a bug\n• And [another]'),
+      entry(null),
+    ]);
+  });
+
+  it('leaves clean notes as they are', () => {
+    const history = [entry('[ MAPS ]\nFixed.'), entry(null)];
+    expect(tidySteamNotes(history)).toBe(history);
+  });
+
+  it('runs on Steam listings only', () => {
+    const old = { ...entry('Fixed[/*]'), releaseDate: '2025-01-01T00:00:00.000Z' };
+    const game = { ...snapshot, platform: 'windows' as const, storeId: 'steam:730', version: null };
+    const first = mergeSnapshot(undefined, [], game, NOW);
+    expect(mergeSnapshot(first.record, [old], game, LATER).history.at(-1)!.releaseNotes).toBe(
+      'Fixed',
+    );
+    const app = mergeSnapshot(undefined, [], snapshot, NOW);
+    expect(mergeSnapshot(app.record, [old], snapshot, LATER).history.at(-1)!.releaseNotes).toBe(
+      'Fixed[/*]',
+    );
   });
 });

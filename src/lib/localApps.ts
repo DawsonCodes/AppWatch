@@ -32,7 +32,7 @@ export interface LocalApp {
   refreshedAt: string | null;
 }
 
-const STORAGE_KEY = 'appwatch:local-apps:v1';
+export const LOCAL_APPS_KEY = 'appwatch:local-apps:v1';
 
 function isLocalApp(value: unknown): value is LocalApp {
   if (typeof value !== 'object' || value === null) return false;
@@ -54,28 +54,37 @@ export interface LocalAppsStore {
   /** Adds or replaces (same id updates in place). Returns the stored list. */
   save(app: LocalApp): LocalApp[];
   remove(id: string): LocalApp[];
+  /** Take over what another tab has changed. */
+  reload(): void;
 }
 
 export function createLocalAppsStore(): LocalAppsStore {
   let apps: LocalApp[] = [];
-  const raw = readJsonPref(STORAGE_KEY);
-  if (Array.isArray(raw)) {
-    apps = raw.filter(isLocalApp);
+
+  // Also before every change, like the watchlist. Without storage there is
+  // nothing to read, and the list only lives here.
+  function reload(): void {
+    const raw = readJsonPref(LOCAL_APPS_KEY);
+    if (Array.isArray(raw)) apps = raw.filter(isLocalApp);
   }
+  reload();
 
   function persist(): void {
-    writeJsonPref(STORAGE_KEY, apps);
+    writeJsonPref(LOCAL_APPS_KEY, apps);
   }
 
   return {
     list: () => [...apps],
     has: (id) => apps.some((app) => app.id === id),
+    reload,
     save(app) {
+      reload();
       apps = [...apps.filter((existing) => existing.id !== app.id), app];
       persist();
       return [...apps];
     },
     remove(id) {
+      reload();
       apps = apps.filter((app) => app.id !== id);
       persist();
       return [...apps];

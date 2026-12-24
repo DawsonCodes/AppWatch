@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AppGroup, Listing } from '../src/lib/groups.ts';
-import { buildTimeline, groupByDay } from '../src/lib/timeline.ts';
+import { buildTimeline, groupByDay, versionBefore } from '../src/lib/timeline.ts';
 import type { HistoryFile } from '../src/shared/types.ts';
 
 function listing(id: string, source: 'tracked' | 'local' = 'tracked'): Listing {
@@ -139,5 +139,31 @@ describe('groupByDay', () => {
     const days = groupByDay(events, now, 'en-US');
     expect(days.map((d) => d.label)).toEqual(['Today', 'Yesterday', 'Thursday, Sep 10']);
     expect(days.map((d) => d.events.length)).toEqual([1, 1, 1]);
+  });
+});
+
+describe('versionBefore', () => {
+  const entries = (...versions: (string | null)[]) =>
+    versions.map((version) => ({
+      version,
+      releaseDate: null,
+      releaseNotes: null,
+      detectedAt: '2026-12-01T00:00:00.000Z',
+    }));
+
+  it('is the release before it', () => {
+    expect(versionBefore(entries('1.2', '1.1', '1.0'), 0)).toBe('1.1');
+    expect(versionBefore(entries('1.2', '1.1', '1.0'), 2)).toBeNull();
+    expect(versionBefore(entries(null, '1.1'), 0)).toBe('1.1');
+  });
+
+  it('stays in the same line when an older one gets an update too', () => {
+    const blender = entries('4.5.18', '5.3.1', '4.5.17', '5.3.0');
+    expect(versionBefore(blender, 0)).toBe('4.5.17');
+    expect(versionBefore(blender, 1)).toBe('5.3.0');
+  });
+
+  it('is the release before it when the numbers really went down', () => {
+    expect(versionBefore(entries('1.0', '2026.4', '2026.3'), 0)).toBe('2026.4');
   });
 });

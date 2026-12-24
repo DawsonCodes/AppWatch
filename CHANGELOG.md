@@ -20,6 +20,9 @@ What changed in each version of AppWatch, newest first. The format follows
 - He rubs his hands together to warm them, and then blows on them. On his jetpack he holds a fist up in
   front of him.
 - A snowman can lose an eye or an arm as well as his nose, and Dan puts it back.
+- The home page opens faster and downloads about a fifth of what it did. The version history loads when
+  you go for an app or the updates, and the snow, the fireworks and Dan only when they are in season.
+- Games from Steam say "Steam" in the updates too, like on their cards.
 
 ### Fixed
 
@@ -28,6 +31,21 @@ What changed in each version of AppWatch, newest first. The format follows
 - Dan's pupils no longer run into the dark edge of his eyes.
 - Dan's elbows hang down on their own sides when he is turned to us, instead of sticking out or going in
   front of his face.
+- Updates and app pages no longer go blank and jump to the top when a newer check comes in.
+- The "Dan" switch in the theme menu can be reached with the keyboard, and quick key presses no longer
+  get lost while a menu opens.
+- "All apps" works again after going back to an app that was the first page you opened.
+- The watchlist and saved apps no longer lose changes when AppWatch is open in two tabs.
+- Updates show the time they came out only when it is known, instead of a made-up noon.
+- The "Current" tag is on the right version when an older line gets an update after the newest version,
+  like Blender 4.5, and updates say which version of the same line they replace.
+- On phones, an app's page shows all four of its platforms instead of hiding the last one.
+- Versions released on the same day are in the right order.
+- Old Steam patch notes no longer contain leftover formatting codes.
+- App Store links to apps with "id" and a number in their name open the right app.
+- When forecasts or the version history can't be loaded, the page says so and offers to try again.
+- "Clear filters" no longer shows up above the updates when there is nothing to clear.
+- The checker gives up on downloads that stall, and never writes over a version history it can't read.
 
 ## 2.5.0 - 2026-12-24
 

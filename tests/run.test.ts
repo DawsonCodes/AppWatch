@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, existsSync, statSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, existsSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -99,6 +99,16 @@ describe('runCheck', () => {
     expect(validateForecastModelFile(model)).toEqual([]);
     expect(validateForecastLogFile(log)).toEqual([]);
     expect(model.trainedAt).toBe('2026-07-14T00:00:00.000Z');
+  });
+
+  it('stops instead of writing over a version history it cannot read', async () => {
+    const providers = { apple: providerReturning('1.0'), google: providerReturning('5.0') };
+    const historyFile = join(dataDir, 'history.json');
+    const broken = JSON.stringify({ schemaVersion: 1, entries: { 'apple:100': [{ version: 5 }] } });
+    writeFileSync(historyFile, broken);
+    await expect(runCheck({ config, providers, dataDir })).rejects.toThrow('history.json');
+    expect(readFileSync(historyFile, 'utf8')).toBe(broken);
+    expect(existsSync(join(dataDir, 'apps.json'))).toBe(false);
   });
 
   it('does not rewrite app data when nothing meaningful changed', async () => {

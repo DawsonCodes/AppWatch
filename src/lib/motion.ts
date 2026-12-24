@@ -23,7 +23,10 @@ export function slideHighlight(from: HTMLElement, to: HTMLElement): void {
   if (start.width === 0 || end.width === 0) return;
   to.animate(
     [
-      { transform: `translateX(${start.left - end.left}px)`, width: `${start.width}px` },
+      {
+        transform: `translate(${start.left - end.left}px, ${start.top - end.top}px)`,
+        width: `${start.width}px`,
+      },
       { transform: 'none', width: `${end.width}px` },
     ],
     { duration: 280, easing: isPaintTheme() ? 'steps(6, end)' : 'cubic-bezier(0.3, 0.8, 0.3, 1)' },

@@ -20,14 +20,6 @@ export function writePref(key: string, value: string): void {
   }
 }
 
-export function removePref(key: string): void {
-  try {
-    localStorage.removeItem(key);
-  } catch {
-    // Ignore.
-  }
-}
-
 export function readJsonPref(key: string): unknown {
   const raw = readPref(key);
   if (raw === null) return null;

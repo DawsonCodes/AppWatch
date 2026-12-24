@@ -11,8 +11,9 @@ import type {
   Platform,
   VersionHistoryEntry,
 } from '../../src/shared/types.ts';
+import { STEAM_PREFIX } from '../../src/shared/desktop.ts';
 import { appId, historyEntryKey } from '../../src/shared/types.ts';
-import { isVersionChange } from '../../src/shared/version.ts';
+import { compareVersions, isVersionChange } from '../../src/shared/version.ts';
 import type { AppSnapshot, OfficialRelease } from './providers/types.ts';
 
 export type MergeOutcome = 'new' | 'updated' | 'unchanged' | 'failed';
@@ -76,12 +77,37 @@ export function mergeSameRelease(history: VersionHistoryEntry[]): VersionHistory
   return next.length === history.length ? history : next;
 }
 
+/**
+ * Steam notes saved before the reader knew all of Steam's markup. Steam only
+ * lists a game's latest posts, so older ones are never read again.
+ */
+export function tidySteamNotes(history: VersionHistoryEntry[]): VersionHistoryEntry[] {
+  const leftover = /\[\/\*\]|\\(?=[[\]])/g;
+  let changed = false;
+  const next = history.map((entry) => {
+    const releaseNotes = entry.releaseNotes?.replace(leftover, '') ?? null;
+    if (releaseNotes === entry.releaseNotes) return entry;
+    changed = true;
+    return { ...entry, releaseNotes };
+  });
+  return changed ? next : history;
+}
+
 /** Smaller moves in a record's dates (e.g. time zones, same-day merges) are ignored. */
 const RECORD_DATE_TOLERANCE_MS = 36 * 60 * 60 * 1000;
 
 function releaseTime(entry: VersionHistoryEntry): number {
   const time = Date.parse(entry.releaseDate ?? entry.detectedAt);
   return Number.isNaN(time) ? 0 : time;
+}
+
+/** Sorted by release date. Versions with the very same date go by number, not by who came first. */
+function newestFirst(history: readonly VersionHistoryEntry[]): VersionHistoryEntry[] {
+  return [...history].sort(
+    (a, b) =>
+      releaseTime(b) - releaseTime(a) ||
+      (a.version && b.version ? compareVersions(b.version, a.version) : 0),
+  );
 }
 
 /**
@@ -175,9 +201,8 @@ export function backfillReleases(
       changed = true;
     }
   }
-  if (!changed) return history;
-  // Stable sort keeps same-day entries in their recorded order.
-  return [...next].sort((a, b) => releaseTime(b) - releaseTime(a));
+  const ordered = newestFirst(next);
+  return changed || ordered.some((entry, index) => entry !== history[index]) ? ordered : history;
 }
 
 /** The history entry for a snapshot's current release. */
@@ -297,8 +322,11 @@ export function mergeSnapshot(
 
   const versionChanged = isVersionChange(previous.currentVersion, snapshot.version);
   const updated = versionChanged || isDateOnlyUpdate(previous, snapshot);
+  const stored = snapshot.storeId.startsWith(STEAM_PREFIX)
+    ? tidySteamNotes(previousHistory)
+    : previousHistory;
   const history = backfillReleases(
-    appendHistory(mergeSameRelease(previousHistory), currentEntry(snapshot, now)),
+    appendHistory(mergeSameRelease(stored), currentEntry(snapshot, now)),
     snapshot.releases,
     now,
     previous.firstTrackedAt,

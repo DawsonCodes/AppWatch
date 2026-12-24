@@ -16,7 +16,7 @@ export interface StoreRef {
 export const APPLE_ID_RE = /^\d{4,}$/;
 export const PLAY_PACKAGE_RE = /^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/;
 
-const APPLE_URL_RE = /^https?:\/\/(?:apps|itunes)\.apple\.com\/(?:([a-z]{2})\/)?.*?id(\d+)/i;
+const APPLE_URL_RE = /^https?:\/\/(?:apps|itunes)\.apple\.com\/(?:([a-z]{2})\/)?(?:.*?\/)?id(\d+)/i;
 const PLAY_URL_RE = /^https?:\/\/play\.google\.com\/store\/apps\/details/i;
 
 /** Parse an App Store or Google Play listing URL. Returns null for anything else. */

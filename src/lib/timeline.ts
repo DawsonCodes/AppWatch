@@ -4,8 +4,9 @@
  * history — nothing is inferred or invented.
  */
 
-import type { HistoryFile, Platform } from '../shared/types.ts';
+import type { HistoryFile, Platform, VersionHistoryEntry } from '../shared/types.ts';
 import { historyEntryKey } from '../shared/types.ts';
+import { compareVersions } from '../shared/version.ts';
 import type { AppGroup, Listing } from './groups.ts';
 
 export interface TimelineEvent {
@@ -43,6 +44,29 @@ function parse(iso: string | null): number | null {
   return Number.isNaN(time) ? null : time;
 }
 
+/** How many releases to look back for the one that a version followed. */
+const LOOK_BACK = 12;
+
+/**
+ * The version that an entry replaced. That is usually the one before it, but an
+ * app can keep an older line going next to its newest: Blender 4.5.18 came out
+ * after 5.3.1, and followed 4.5.17.
+ */
+export function versionBefore(
+  entries: readonly VersionHistoryEntry[],
+  index: number,
+): string | null {
+  const version = entries[index]?.version;
+  const last = entries[index + 1]?.version ?? null;
+  if (!version || !last) return last;
+  let best: string | null = null;
+  for (const older of entries.slice(index + 1, index + 1 + LOOK_BACK)) {
+    if (!older.version || compareVersions(older.version, version) >= 0) continue;
+    if (best === null || compareVersions(older.version, best) > 0) best = older.version;
+  }
+  return best ?? last;
+}
+
 export function buildTimeline(groups: readonly AppGroup[], history: HistoryFile): TimelineEvent[] {
   const events: TimelineEvent[] = [];
   for (const group of groups) {
@@ -54,7 +78,6 @@ export function buildTimeline(groups: readonly AppGroup[], history: HistoryFile)
       entries.forEach((entry, index) => {
         const time = parse(entry.releaseDate) ?? parse(entry.detectedAt);
         if (time === null) return;
-        const older = entries[index + 1];
         const shared = isDesktop(listing.platform)
           ? `${historyEntryKey(entry)}|${entry.releaseDate}`
           : null;
@@ -69,7 +92,7 @@ export function buildTimeline(groups: readonly AppGroup[], history: HistoryFile)
           listing,
           alsoOn: [],
           version: entry.version,
-          previousVersion: older?.version ?? null,
+          previousVersion: versionBefore(entries, index),
           releaseDate: entry.releaseDate,
           detectedAt: entry.detectedAt,
           releaseNotes: entry.releaseNotes,

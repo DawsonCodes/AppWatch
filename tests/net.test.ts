@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createThrottle } from '../scripts/lib/net.ts';
+import { createThrottle, fetchJson, fetchText } from '../scripts/lib/net.ts';
 
 describe('createThrottle', () => {
   it('lets the first call through immediately and spaces the rest', async () => {
@@ -36,5 +36,22 @@ describe('createThrottle', () => {
     );
     await Promise.all([throttle(), throttle(), throttle()]);
     expect(waits).toEqual([100, 100]);
+  });
+});
+
+describe('fetchJson and fetchText', () => {
+  it('give up on a download that stops halfway', async () => {
+    const stalled = (async (_url: string, { signal }: RequestInit) =>
+      new Response(
+        new ReadableStream({
+          start(controller) {
+            controller.enqueue(new TextEncoder().encode('{"a":'));
+            signal!.addEventListener('abort', () => controller.error(signal!.reason));
+          },
+        }),
+      )) as typeof fetch;
+    const options = { timeoutMs: 20, fetchFn: stalled };
+    await expect(fetchJson('https://example.com/x', options)).rejects.toThrow('timed out');
+    await expect(fetchText('https://example.com/x', options)).rejects.toThrow('timed out');
   });
 });

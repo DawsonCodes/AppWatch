@@ -119,10 +119,13 @@ export async function runCheck(options: RunOptions): Promise<RunResult> {
     previousAppsRaw && validateAppsFile(previousAppsRaw).length === 0
       ? (previousAppsRaw as AppsFile)
       : null;
-  const previousHistory =
-    previousHistoryRaw && validateHistoryFile(previousHistoryRaw).length === 0
-      ? (previousHistoryRaw as HistoryFile)
-      : null;
+  // Past releases can't be fetched again, so an unreadable history is never
+  // written over: the run stops, and what is there stays as it is.
+  const historyErrors = previousHistoryRaw ? validateHistoryFile(previousHistoryRaw) : [];
+  if (historyErrors.length > 0) {
+    throw new Error(`The existing history.json is invalid:\n  ${historyErrors.join('\n  ')}`);
+  }
+  const previousHistory = previousHistoryRaw as HistoryFile | null;
   if (previousAppsRaw && !previousApps) {
     log('warning: existing apps.json failed validation and will be regenerated');
   }

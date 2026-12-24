@@ -1,7 +1,8 @@
 import type { StoreRef } from '../shared/storeRefs.ts';
 import { appId } from '../shared/types.ts';
 import type { DiscoveredApp, DiscoveryOutcome } from '../lib/discovery.ts';
-import { externalSearchLinks, externalStoreLink } from '../lib/discovery.ts';
+import { externalSearchLinks } from '../lib/discovery.ts';
+import { storeUrlFor } from '../shared/storeRefs.ts';
 import { formatCount } from '../lib/format.ts';
 import { AppIcon } from './AppIcon.tsx';
 import { CheckIcon, ExternalIcon, PlusIcon } from './Icons.tsx';
@@ -185,7 +186,7 @@ export function DiscoverySection({
             ) : state.outcome.kind === 'not-found' ? (
               <p class="discovery__hint">
                 No App Store listing found for ID {parsedRef.storeId}.{' '}
-                <a href={externalStoreLink(parsedRef)} target="_blank" rel="noopener noreferrer">
+                <a href={storeUrlFor(parsedRef)} target="_blank" rel="noopener noreferrer">
                   Check the store <ExternalIcon size={11} />
                 </a>
               </p>
@@ -201,7 +202,7 @@ export function DiscoverySection({
                 </button>{' '}
                 <a
                   class="button button--ghost"
-                  href={externalStoreLink(parsedRef)}
+                  href={storeUrlFor(parsedRef)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -234,7 +235,7 @@ export function DiscoverySection({
             </button>
             <a
               class="button button--ghost"
-              href={externalStoreLink(parsedRef)}
+              href={storeUrlFor(parsedRef)}
               target="_blank"
               rel="noopener noreferrer"
             >
