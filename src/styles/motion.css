@@ -113,20 +113,12 @@
   transform: scale(0.97);
 }
 
-/* Forecast: the chance-by-day hill grows from the baseline, then the marks appear. */
-.forecast-bar__hill {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: grow-up 560ms var(--ease-out) 60ms backwards;
-}
-
-.forecast-bar__likely,
-.forecast-bar__likely-dot,
-.forecast-bar__label {
+/* Forecast: the chances grow day by day, then the likeliest one is named. */
+.chart__value {
   animation: fade-in 260ms ease-out 380ms backwards;
 }
 
-/* Gap bars grow when "How this forecast works" opens, left to right. */
+/* Columns grow left to right; the gaps when "How this forecast works" opens. */
 .chart__bar {
   transform-box: fill-box;
   transform-origin: 50% 100%;

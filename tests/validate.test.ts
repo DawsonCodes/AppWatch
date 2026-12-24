@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_MODEL } from '../src/shared/forecast.ts';
 import type { AppRecord } from '../src/shared/types.ts';
 import {
   validateAppsFile,
@@ -259,27 +260,37 @@ describe('desktop listings and announcement links', () => {
 
 describe('forecast files', () => {
   const model = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     trainedAt: '2026-11-02T00:00:00.000Z',
-    target: 0.6667,
-    params: { halfLife: 8, bandwidth: 0.45, weekday: 1 },
-    masses: [0.66, 0.58, 0.6, 0.63],
-    listings: { 'apple:1': { params: { halfLife: 4, bandwidth: 0.2, weekday: 0 } } },
-    replay: { tests: 10, hits: 7, medianErrorDays: 1.5 },
+    ...DEFAULT_MODEL,
+    listings: {
+      'windows:winget:app': {
+        follows: [{ id: 'mac:homebrew:app', lift: [1.2, 0] }],
+        replay: { results: '1011', medianErrorDays: 1 },
+        live: { forecasts: 3, hits: 2, medianErrorDays: 1 },
+      },
+    },
+    replay: { forecasts: 10, hits: 7, medianErrorDays: 1.5 },
     live: null,
   };
+  const withListing = (entry: object) => ({ ...model, listings: { 'apple:1': entry } });
 
   it('accepts a valid model and rejects broken ones', () => {
     expect(validateForecastModelFile(model)).toEqual([]);
-    expect(validateForecastModelFile({ ...model, masses: [] })).not.toEqual([]);
-    expect(validateForecastModelFile({ ...model, target: 2 })).not.toEqual([]);
-    expect(
-      validateForecastModelFile({ ...model, params: { halfLife: -1, bandwidth: 0.3, weekday: 1 } }),
-    ).not.toEqual([]);
-    expect(
-      validateForecastModelFile({ ...model, live: { forecasts: 2, hits: 3, medianErrorDays: 1 } }),
-    ).not.toEqual([]);
-    expect(validateForecastModelFile(null)).not.toEqual([]);
+    const broken = [
+      null,
+      { ...model, schemaVersion: 1 },
+      { ...model, effects: { ...model.effects, weekday: 'much' } },
+      { ...model, effects: { base: 1 } },
+      { ...model, weekdays: { ...model.weekdays, apple: [1, 1] } },
+      { ...model, usualGap: { ...model.usualGap, google: 0 } },
+      { ...model, unseen: { ...model.unseen, google: [1, 1.5] } },
+      { ...model, hours: [1] },
+      { ...model, live: { forecasts: 2, hits: 3, medianErrorDays: 1 } },
+      withListing({ follows: [{ id: 'apple:2' }] }),
+      withListing({ replay: { results: 'yes', medianErrorDays: 1 } }),
+    ];
+    for (const value of broken) expect(validateForecastModelFile(value)).not.toEqual([]);
   });
 
   it('accepts a valid forecast log and rejects broken ones', () => {
@@ -289,6 +300,7 @@ describe('forecast files', () => {
       from: '2026-11-03T00:00:00.000Z',
       to: '2026-11-06T00:00:00.000Z',
       point: '2026-11-04T00:00:00.000Z',
+      chance: 0.68,
     };
     const scored = { ...open, actual: '2026-11-05T00:00:00.000Z', hit: true, errorDays: 1 };
     const log = { schemaVersion: 1, listings: { 'apple:1': { open, scored: [scored] } } };
@@ -297,6 +309,12 @@ describe('forecast files', () => {
       validateForecastLogFile({
         schemaVersion: 1,
         listings: { 'apple:1': { open: { ...open, from: 'soon' }, scored: [] } },
+      }),
+    ).not.toEqual([]);
+    expect(
+      validateForecastLogFile({
+        schemaVersion: 1,
+        listings: { 'apple:1': { open: { ...open, chance: 68 }, scored: [] } },
       }),
     ).not.toEqual([]);
     expect(

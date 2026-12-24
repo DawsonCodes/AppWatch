@@ -1,141 +1,535 @@
 /**
- * Release forecasting: when is a listing's next update likely?
+ * Release forecasting: how likely is a listing's next update on each day?
  *
  * Developers don't publish schedules, so AppWatch learns each listing's
- * rhythm from the release dates it has recorded:
+ * rhythm from the release dates it has recorded. For every day ahead it asks:
+ * if nothing came before, what is the chance that it comes on this day?
  *
- *  1. The gaps between recent releases (up to 24) form a smooth distribution
- *     of "days until the next one". Gaps are compared on a log scale (a
- *     3-week pause after 3-day gaps is unusual, not a new normal) and recent
- *     gaps count more than old ones, so a changed rhythm is picked up.
- *  2. That distribution leans toward the weekdays the listing usually ships
- *     on (many apps never release at weekends; some always ship on Tuesday).
- *  3. The forecast is conditioned on the time already waited: if a listing
- *     usually updates every 5 days and it has been 7, the next update is
- *     still ahead, not "due" in a window that has already passed.
- *  4. The expected window is the shortest stretch of days holding the
- *     forecast's chance of the next release (about 2 in 3), and the expected
- *     day is its midpoint by probability.
+ *  1. Two clocks. The gaps between recent releases say how long a listing
+ *     usually waits: once counted in calendar days, once in working days.
+ *     On the second clock, a day the team rarely ships on hardly counts, so
+ *     Friday to Monday is a short wait. Recent gaps count more than old ones.
+ *  2. Weekdays. Some listings always ship on Tuesday, most never on Sunday.
+ *     Listings with few releases borrow from others in the same store.
+ *  3. Quiet days. Hardly anything ships around Christmas and New Year.
+ *  4. Company. When the same app is already out on another platform, and this
+ *     one tends to follow within a day or two, those days get a push.
+ *  5. What isn't visible yet. Stores show some releases late (Google Play
+ *     rolls them out in stages), so "nothing new" doesn't rule out that one
+ *     came out yesterday.
  *
- * The settings (how fast old gaps fade, how smooth the distribution is, how
- * much weekdays matter) and the window sizes are not hand-picked: the update
- * checker re-learns them on every run from the full recorded history, by
- * replaying each listing's past ("what would we have forecast after each
- * release?") and keeping what forecast best. See scripts/lib/forecastTraining.ts.
- * As more releases are recorded, the settings and windows sharpen.
+ * How much each of these counts is not hand-picked: the update checker
+ * re-learns it from the full recorded history. See scripts/lib/forecastTraining.ts.
  */
 
-import type { VersionHistoryEntry } from './types.ts';
+import type { ForecastModelFile, VersionHistoryEntry } from './types.ts';
 
 export const DAY_MS = 86_400_000;
-/** Releases closer together than this are one release (e.g. a same-day re-post). */
-const SAME_RELEASE_MS = 3_600_000;
-/** Forecasts need at least this many gaps (MIN_GAPS + 1 releases). */
-export const MIN_GAPS = 3;
+const HOUR_MS = 3_600_000;
+
+/** Forecasts need at least this many gaps (MIN_GAPS + 1 days with a release). */
+export const MIN_GAPS = 1;
 /** Only the most recent gaps count. */
-export const RECENT_GAPS = 24;
-/** The chance of the next release landing in the expected window. */
+export const RECENT_GAPS = 30;
+/** The expected window holds at least this chance of the next release. */
 export const FORECAST_TARGET = 2 / 3;
-/** Share of probability kept for surprises (a release far outside the usual rhythm). */
-const SURPRISE = 0.02;
-/** Surprises are spread evenly on a log scale between an hour and ~3 years. */
-const SURPRISE_LOG_RANGE = Math.log(1100 * 24);
-/** Below this chance of a release still to come, the rhythm has broken. */
+/** Below this chance of a wait this long, the rhythm has broken. */
 export const OVERDUE_SURVIVAL = 0.04;
 /** Below this chance, the next release is later than usual. */
 export const LATE_SURVIVAL = 0.2;
+/** Forecasts look at most this far ahead. */
+const MAX_DAYS = 1100;
 
-export interface ForecastParams {
-  /** A gap counts half as much as the one this many releases newer. */
-  halfLife: number;
-  /** Smoothing on the log-gap scale (0.3 ≈ ±35%). */
-  bandwidth: number;
-  /** How strongly the forecast leans toward usual release weekdays (0 = not at all). */
-  weekday: number;
-}
-
-export const DEFAULT_PARAMS: ForecastParams = { halfLife: 8, bandwidth: 0.45, weekday: 1 };
-
-/** Every combination the training tries. */
-export const PARAM_GRID: readonly ForecastParams[] = (() => {
-  const grid: ForecastParams[] = [];
-  for (const halfLife of [4, 8, 16, 32]) {
-    for (const bandwidth of [0.2, 0.3, 0.45, 0.6]) {
-      for (const weekday of [0, 1]) grid.push({ halfLife, bandwidth, weekday });
-    }
-  }
-  return grid;
-})();
+/* --------------------------------- Days ---------------------------------- */
 
 /**
- * Time already waited, in multiples of the typical gap, splits forecasts
- * into bands: [0, 0.5), [0.5, 1), [1, 1.5) and 1.5 or more. Each band has its
- * own window size, learned so the stated chance holds in that band.
+ * Days are counted from 07:00 to 07:00 UTC: midnight on the US west coast,
+ * where most of these releases are made. An evening release in California then
+ * belongs to that day, and so does a date without a time (stored as noon UTC).
  */
-export const ELAPSED_BAND_EDGES: readonly number[] = [0.5, 1, 1.5];
+const DAY_SHIFT = 7 * HOUR_MS;
 
-/** Window sizes (share of probability) per band, before any training. */
-export const DEFAULT_MASSES: readonly number[] = [0.67, 0.6, 0.62, 0.66];
-
-export interface ForecastModel {
-  params: ForecastParams;
-  /** Probability mass the window holds, per elapsed band. */
-  masses: readonly number[];
-  /** The chance the windows are sized for (what readers are told). */
-  target: number;
+export function dayOf(time: number): number {
+  return Math.floor((time - DAY_SHIFT) / DAY_MS);
 }
 
-export const DEFAULT_MODEL: ForecastModel = {
-  params: DEFAULT_PARAMS,
-  masses: DEFAULT_MASSES,
-  target: FORECAST_TARGET,
+/** When a day begins (epoch ms). */
+export function startOfDay(day: number): number {
+  return day * DAY_MS + DAY_SHIFT;
+}
+
+/** 0 = Sunday. */
+export function weekdayOf(day: number): number {
+  return (((day + 4) % 7) + 7) % 7;
+}
+
+export const QUIET_SPELLS = ['christmas', 'newYear', 'holiday', 'independence'] as const;
+export type QuietSpell = (typeof QUIET_SPELLS)[number];
+
+/** Releases on quiet days, as a share of the usual: how fast the working clock runs. */
+const QUIET_PACE: Record<QuietSpell, number> = {
+  christmas: 0.1,
+  newYear: 0.35,
+  holiday: 0.5,
+  independence: 0.8,
 };
 
-export function sameParams(a: ForecastParams, b: ForecastParams): boolean {
-  return a.halfLife === b.halfLife && a.bandwidth === b.bandwidth && a.weekday === b.weekday;
+const quietDays = new Map<number, QuietSpell>();
+const quietYears = new Set<number>();
+
+function addQuietDays(year: number): void {
+  const at = (month: number, date: number) => Math.floor(Date.UTC(year, month - 1, date) / DAY_MS);
+  /** The first `weekday` on or after a day. */
+  const next = (day: number, weekday: number) => day + ((weekday - weekdayOf(day) + 7) % 7);
+  const add = (spell: QuietSpell, from: number, to = from) => {
+    for (let day = from; day <= to; day++) quietDays.set(day, spell);
+  };
+  add('newYear', at(1, 1), at(1, 2));
+  add('holiday', next(at(5, 25), 1)); // Memorial Day: the last Monday of May
+  add('independence', at(7, 3), at(7, 4));
+  add('holiday', next(at(9, 1), 1)); // Labor Day
+  const thanksgiving = next(at(11, 22), 4);
+  add('holiday', thanksgiving, thanksgiving + 1);
+  add('christmas', at(12, 24), at(12, 26));
+  add('newYear', at(12, 27), at(12, 31));
+}
+
+/** Days of the year on which few teams ship. */
+export function quietSpellOn(day: number): QuietSpell | null {
+  const year = new Date(day * DAY_MS).getUTCFullYear();
+  if (!quietYears.has(year)) {
+    quietYears.add(year);
+    addQuietDays(year);
+  }
+  return quietDays.get(day) ?? null;
 }
 
 /* ------------------------------- Releases -------------------------------- */
-
-function entryTime(entry: VersionHistoryEntry): number {
-  return Date.parse(entry.releaseDate ?? entry.detectedAt);
-}
 
 export interface Release {
   time: number;
   version: string | null;
 }
 
-/** Recorded releases, oldest first; releases within an hour of each other merge. */
+/** Recorded releases, oldest first. */
 export function releasesOf(entries: readonly VersionHistoryEntry[]): Release[] {
-  const sorted = entries
-    .map((entry) => ({ time: entryTime(entry), version: entry.version }))
+  return entries
+    .map((entry) => ({
+      time: Date.parse(entry.releaseDate ?? entry.detectedAt),
+      version: entry.version,
+    }))
     .filter((release) => !Number.isNaN(release.time))
     .sort((a, b) => a.time - b.time);
-  return sorted;
 }
 
-/** Release times with near-duplicates merged (the first of each cluster is kept). */
-export function distinctTimes(releases: readonly Release[]): number[] {
-  const times: number[] = [];
-  for (const release of releases) {
-    const last = times[times.length - 1];
-    if (last === undefined || release.time - last >= SAME_RELEASE_MS) times.push(release.time);
-  }
-  return times;
+/** The days with a release, oldest first. Several releases on one day count as one. */
+export function releaseDaysOf(releases: readonly Release[]): number[] {
+  return [...new Set(releases.map((release) => dayOf(release.time)))];
 }
 
-/** Days between consecutive distinct releases, oldest first. */
-export function gapsBetween(times: readonly number[]): number[] {
-  return times.slice(1).map((time, i) => (time - times[i]!) / DAY_MS);
+/** Days between consecutive entries, oldest first. */
+export function gapsBetween(days: readonly number[]): number[] {
+  return days.slice(1).map((day, i) => day - days[i]!);
 }
 
-/* -------------------------------- Shape ---------------------------------- */
+export const SOURCES = ['apple', 'google', 'winget', 'homebrew', 'steam', 'feed'] as const;
+export type Source = (typeof SOURCES)[number];
+
+/** Where a listing's releases are read from, by its id ("mac:homebrew:slack"). */
+export function sourceOfId(id: string): Source {
+  const [platform, kind] = id.split(':');
+  if (platform === 'apple' || platform === 'google') return platform;
+  return kind === 'winget' || kind === 'homebrew' || kind === 'steam' ? kind : 'feed';
+}
+
+/* --------------------------------- Model --------------------------------- */
+
+/** What moves the chance of a day, in log-odds. */
+export const EFFECTS = [
+  'base',
+  /** The chance by the calendar clock, and by the working clock. */
+  'calendar',
+  'working',
+  'weekday',
+  /** The first and second day after a release: follow-up fixes. */
+  'nextDay',
+  'secondDay',
+  /** The log of the days waited. */
+  'waited',
+  ...QUIET_SPELLS,
+  /** The push from a platform that this listing tends to follow. */
+  'follows',
+] as const;
+export type Effect = (typeof EFFECTS)[number];
+
+export interface ForecastModel {
+  effects: Record<Effect, number>;
+  /** Releases per weekday (Sunday first) relative to the average day, by source. */
+  weekdays: Record<Source, readonly number[]>;
+  /** The usual gap in days, by source: a start for listings with few releases. */
+  usualGap: Record<Source, number>;
+  /** The chance that a release still isn't visible after 0, 1, 2... days, by source. */
+  unseen: Record<Source, readonly number[]>;
+  /** Share of releases in each hour of a day (which starts at 07:00 UTC). */
+  hours: readonly number[];
+}
+
+/** Used until the checker has written what it learned. From the history as of December 2026. */
+export const DEFAULT_MODEL: ForecastModel = {
+  effects: {
+    base: 0.19,
+    calendar: 0.62,
+    working: 0.49,
+    weekday: 0.61,
+    nextDay: -0.16,
+    secondDay: 0.09,
+    waited: 0.11,
+    christmas: -0.64,
+    newYear: -0.8,
+    holiday: -0.56,
+    independence: -0.35,
+    follows: 1.89,
+  },
+  weekdays: {
+    apple: [0.6, 2.1, 0.9, 1.4, 1.0, 0.7, 0.3],
+    google: [0.2, 1.5, 1.5, 1.1, 1.1, 1.3, 0.2],
+    winget: [0.2, 1.0, 1.4, 1.4, 1.8, 1.0, 0.2],
+    homebrew: [0.2, 1.2, 1.7, 1.6, 1.5, 0.8, 0.2],
+    steam: [0.1, 0.6, 1.5, 1.4, 2.8, 0.6, 0.1],
+    feed: [0.1, 1.3, 2.1, 1.5, 1.1, 0.8, 0.1],
+  },
+  usualGap: {
+    apple: 7,
+    google: 6,
+    winget: 7,
+    homebrew: 7,
+    steam: 13,
+    feed: 13,
+  },
+  unseen: {
+    apple: [1, 0.16, 0.09, 0.08, 0.04, 0.02, 0.01],
+    google: [1, 0.49, 0.31, 0.22, 0.16, 0.12, 0.07, 0.03, 0.01],
+    winget: [1, 0.38, 0.22, 0.18, 0.14, 0.1, 0.07, 0.06, 0.03, 0.01],
+    homebrew: [1, 0.06, 0.02, 0.02],
+    steam: [1, 0.05],
+    feed: [1],
+  },
+  hours: [
+    0.023, 0.019, 0.034, 0.046, 0.031, 0.034, 0.045, 0.039, 0.046, 0.057, 0.064, 0.076, 0.08, 0.04,
+    0.054, 0.071, 0.041, 0.038, 0.046, 0.025, 0.031, 0.023, 0.015, 0.021,
+  ],
+};
+
+/** The learned settings, or the built-in ones without them. */
+export function modelFrom(file: ForecastModelFile | null): ForecastModel {
+  if (!file) return DEFAULT_MODEL;
+  const { effects, weekdays, usualGap, unseen, hours } = file;
+  return { effects, weekdays, usualGap, unseen, hours };
+}
+
+/** Another platform of the same app, and how much likelier this one is right after it. */
+export interface Company {
+  /** Its release days, oldest first. */
+  days: readonly number[];
+  /** Log of "how many times likelier", one and two days after. */
+  lift: readonly number[];
+}
+
+/** Everything a forecast is made from. */
+export interface Rhythm {
+  source: Source;
+  /** Release days, oldest first. The forecast is for the one after the last. */
+  days: readonly number[];
+  company?: readonly Company[];
+  /** The hours it ships at, when known (see `usualHours`). */
+  hours?: readonly number[];
+}
+
+/* ------------------------------ Day by day ------------------------------- */
+
+/** Each gap counts half as much as the one this many releases newer. */
+const HALF_LIFE = 8;
+/** How far a wait strays from the gaps seen before, on a log scale. */
+const SPREAD = 0.2;
+/** A vague guess that counts like this many gaps, for waits unlike any before. */
+const GUESS_WEIGHT = 2;
+const GUESS_SPREAD = 0.8;
+/** The source's usual gap counts like this many gaps in the vague guess. */
+const USUAL_WEIGHT = 0.5;
+/** Release days that the listing's weekdays are read from. */
+const WEEKDAY_RELEASES = 40;
+/** The source's weekdays count like this many of the listing's own releases. */
+const WEEKDAY_PULL = 8;
+/** Even on the quietest weekday, the working clock moves a little. */
+const SLOWEST_WEEKDAY = 0.05;
+
+export function sigmoid(z: number): number {
+  return 1 / (1 + Math.exp(-z));
+}
+
+function logOdds(p: number): number {
+  const kept = Math.min(0.995, Math.max(5e-4, p));
+  return Math.log(kept / (1 - kept));
+}
 
 /** Recency weights for `n` gaps, oldest first. */
-export function recencyWeights(n: number, halfLife: number): number[] {
+export function recencyWeights(n: number, halfLife = HALF_LIFE): number[] {
   return Array.from({ length: n }, (_, i) => 0.5 ** ((n - 1 - i) / halfLife));
 }
+
+/** The chance of a wait longer than `x`, from the gaps on one clock. */
+function waitingCurve(gaps: readonly number[], usualGap: number): (x: number) => number {
+  const logs = gaps.map((gap) => Math.log(gap));
+  const weights = recencyWeights(gaps.length);
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  const middle =
+    (logs.reduce((sum, log, i) => sum + log * weights[i]!, 0) + USUAL_WEIGHT * Math.log(usualGap)) /
+    (total + USUAL_WEIGHT);
+  return (x) => {
+    const log = Math.log(x);
+    let sum = GUESS_WEIGHT * sigmoid((middle - log) / GUESS_SPREAD);
+    for (let i = 0; i < logs.length; i++) {
+      sum += weights[i]! * sigmoid((logs[i]! - log) / SPREAD);
+    }
+    return sum / (total + GUESS_WEIGHT);
+  };
+}
+
+/** How much a listing ships on each weekday, relative to its average day. */
+export function weekdayPace(days: readonly number[], usual: readonly number[]): number[] {
+  const recent = days.slice(-WEEKDAY_RELEASES);
+  const counts = new Array<number>(7).fill(0);
+  for (const day of recent) counts[weekdayOf(day)]! += 1;
+  return counts.map((count, i) =>
+    Math.max(
+      SLOWEST_WEEKDAY,
+      ((count + (WEEKDAY_PULL * usual[i]!) / 7) / (recent.length + WEEKDAY_PULL)) * 7,
+    ),
+  );
+}
+
+/** The push on `day` from platforms that released after this listing's last release. */
+export function pushFrom(company: readonly Company[], last: number, day: number): number {
+  let push = 0;
+  for (const { days, lift } of company) {
+    for (let i = days.length - 1; i >= 0; i--) {
+      const since = day - days[i]!;
+      if (since <= 0) continue;
+      if (days[i]! > last) push = Math.max(push, lift[since - 1] ?? 0);
+      break;
+    }
+  }
+  return push;
+}
+
+/**
+ * Walks through the days after the last release. Each call moves on by a day
+ * and fills `row` with what speaks for and against a release on it, in the
+ * order of EFFECTS.
+ */
+export function dayByDay(
+  { source, days, company = [] }: Rhythm,
+  model: Pick<ForecastModel, 'weekdays' | 'usualGap'>,
+): (row: Float64Array) => void {
+  const last = days[days.length - 1]!;
+  const recent = days.slice(-RECENT_GAPS - 1);
+  const pace = weekdayPace(days, model.weekdays[source]);
+  const worked = (day: number) => {
+    const spell = quietSpellOn(day);
+    return pace[weekdayOf(day)]! * (spell ? QUIET_PACE[spell] : 1);
+  };
+  const workedGaps = recent.slice(1).map((day, i) => {
+    let sum = -worked(day) / 2;
+    for (let d = recent[i]! + 1; d <= day; d++) sum += worked(d);
+    return Math.max(0.2, sum);
+  });
+  const usual = model.usualGap[source];
+  const longerByCalendar = waitingCurve(gapsBetween(recent), usual);
+  const longerByWork = waitingCurve(workedGaps, usual);
+
+  let waited = 0;
+  let work = 0;
+  let calendarLeft = longerByCalendar(0.5);
+  let workLeft = 1;
+  return (row) => {
+    waited += 1;
+    const day = last + waited;
+    work += worked(day);
+    const calendarNext = longerByCalendar(waited + 0.5);
+    const workNext = longerByWork(work);
+    const spell = quietSpellOn(day);
+    row[0] = 1;
+    row[1] = logOdds(1 - calendarNext / calendarLeft);
+    row[2] = logOdds(1 - workNext / workLeft);
+    row[3] = Math.log(pace[weekdayOf(day)]!);
+    row[4] = waited === 1 ? 1 : 0;
+    row[5] = waited === 2 ? 1 : 0;
+    row[6] = Math.log(waited);
+    for (let i = 0; i < QUIET_SPELLS.length; i++) row[7 + i] = spell === QUIET_SPELLS[i] ? 1 : 0;
+    row[7 + QUIET_SPELLS.length] = company.length > 0 ? pushFrom(company, last, day) : 0;
+    calendarLeft = calendarNext;
+    workLeft = workNext;
+  };
+}
+
+/** The chance of a release on a day, if none came before it. */
+export function chanceOf(row: ArrayLike<number>, effects: readonly number[]): number {
+  let sum = 0;
+  for (let i = 0; i < effects.length; i++) sum += effects[i]! * row[i]!;
+  return Math.min(0.995, Math.max(5e-4, sigmoid(sum)));
+}
+
+/* -------------------------------- Outlook -------------------------------- */
+
+export interface Outlook {
+  /** The day `now` falls on. */
+  today: number;
+  /** The chance that the next release is out already, just not visible yet. */
+  out: number;
+  /** The chance for (what is left of) today, tomorrow, and so on. */
+  chances: number[];
+  /** The chance that it takes longer than that. All three add up to 1. */
+  later: number;
+  /** How common it is that nothing is visible after this long. */
+  survival: number;
+}
+
+/** The share of a day's releases that are out by `share` of the day. */
+export function shareOfDay(hours: readonly number[], share: number): number {
+  const at = Math.min(24, Math.max(0, share * 24));
+  let sum = 0;
+  for (let h = 0; h < Math.floor(at); h++) sum += hours[h]!;
+  return Math.min(1, sum + (hours[Math.floor(at)] ?? 0) * (at % 1));
+}
+
+/** Releases that the listing's own hours are read from. */
+const HOUR_RELEASES = 40;
+/** The hours of all listings together count like this many of its own releases. */
+const HOUR_PULL = 4;
+
+/** A date without a time is stored as noon UTC sharp. */
+export function hasTimeOfDay(time: number): boolean {
+  return time % DAY_MS !== DAY_MS / 2;
+}
+
+/** The hour of the day a release came at (0 is the hour from 07:00 UTC). */
+export function hourOf(time: number): number {
+  return Math.floor((time - startOfDay(dayOf(time))) / HOUR_MS);
+}
+
+/** Share of a listing's releases in each hour of a day, leaning on `usual` while it has few. */
+export function usualHours(releases: readonly Release[], usual: readonly number[]): number[] {
+  const times = releases.map(({ time }) => time).filter(hasTimeOfDay);
+  const recent = times.slice(-HOUR_RELEASES);
+  const hours = usual.map((share) => share * HOUR_PULL);
+  for (const time of recent) {
+    const hour = hourOf(time);
+    // An hour earlier or later is nearly as common.
+    hours[hour]! += 0.5;
+    hours[(hour + 23) % 24]! += 0.25;
+    hours[(hour + 1) % 24]! += 0.25;
+  }
+  const total = hours.reduce((sum, share) => sum + share, 0);
+  return hours.map((share) => share / total);
+}
+
+/** The chance that a release from `age` days ago isn't visible yet. */
+function unseenAfter(unseen: readonly number[], age: number): number {
+  const i = Math.floor(age);
+  const a = unseen[i] ?? 0;
+  return a + ((unseen[i + 1] ?? 0) - a) * (age - i);
+}
+
+/** When the next release comes, given that none is visible by `now`. */
+export function outlookFor(rhythm: Rhythm, now: number, model: ForecastModel): Outlook {
+  const last = rhythm.days[rhythm.days.length - 1]!;
+  const today = Math.max(last, dayOf(now));
+  const share = Math.min(1, Math.max(0, (now - startOfDay(today)) / DAY_MS));
+  const unseen = model.unseen[rhythm.source];
+  const hours = rhythm.hours ?? model.hours;
+  const effects = EFFECTS.map((effect) => model.effects[effect]);
+  const step = dayByDay(rhythm, model);
+  const row = new Float64Array(EFFECTS.length);
+
+  let survival = 1;
+  let left = 1;
+  let out = 0;
+  // Nothing more on the day of the last release itself.
+  const chances: number[] = today === last ? [0] : [];
+  const oldest = today - unseen.length;
+  for (let day = last + 1; day <= today + MAX_DAYS; day++) {
+    step(row);
+    const chance = chanceOf(row, effects);
+    // Releases before `oldest` would be visible by now.
+    if (day < oldest) {
+      survival *= 1 - chance;
+      continue;
+    }
+    const comes = left * chance;
+    left -= comes;
+    if (day < today) {
+      out += comes * unseenAfter(unseen, today - day - 0.5 + share);
+    } else if (day === today) {
+      const gone = comes * shareOfDay(hours, share);
+      out += gone * unseenAfter(unseen, share / 2);
+      chances.push(comes - gone);
+    } else {
+      chances.push(comes);
+      if (left < 0.02) break;
+    }
+  }
+  const total = out + left + chances.reduce((sum, c) => sum + c, 0);
+  return {
+    today,
+    out: out / total,
+    chances: chances.map((c) => c / total),
+    later: left / total,
+    survival: survival * total,
+  };
+}
+
+export interface DayWindow {
+  /** Index of the first and last day. */
+  from: number;
+  to: number;
+  /** The chance that the next release comes in it. */
+  chance: number;
+  /** The day to name: the likeliest, or the middle of a window that is too wide for one. */
+  likely: number;
+}
+
+/** Expected days that span three weeks or more have no single day worth naming. */
+export const WIDE_WINDOW = 21;
+
+/**
+ * The fewest days in a row that hold `target` of the chance (of those, the
+ * likeliest). Null when the days don't add up to that much.
+ */
+export function windowOf(
+  chances: readonly number[],
+  target: number = FORECAST_TARGET,
+): DayWindow | null {
+  let best: { from: number; to: number; chance: number } | null = null;
+  let from = 0;
+  let sum = 0;
+  for (let to = 0; to < chances.length; to++) {
+    sum += chances[to]!;
+    while (from < to && sum - chances[from]! >= target) sum -= chances[from++]!;
+    if (sum < target) continue;
+    const longer = best ? to - from - (best.to - best.from) : -1;
+    if (longer < 0 || (longer === 0 && sum > best!.chance)) best = { from, to, chance: sum };
+  }
+  if (!best) return null;
+  let likely = best.from;
+  if (best.to - best.from >= WIDE_WINDOW) {
+    for (let left = best.chance / 2; (left -= chances[likely]!) > 0;) likely++;
+  } else {
+    for (let i = best.from; i <= best.to; i++) if (chances[i]! > chances[likely]!) likely = i;
+  }
+  return { ...best, likely };
+}
+
+/* --------------------------------- Shape --------------------------------- */
 
 /** Weighted quantile with midpoint interpolation (equal weights give the usual quantile). */
 export function weightedQuantile(
@@ -164,313 +558,17 @@ export function weightedQuantile(
 }
 
 /** Typical gap and the middle half of recent gaps, in days. */
-export function gapShape(
-  gaps: readonly number[],
-  halfLife: number,
-): { typical: number; low: number; high: number } {
-  const weights = recencyWeights(gaps.length, halfLife);
-  const logs = gaps.map((days) => Math.log(Math.max(days, 1 / 24)));
-  return {
-    typical: Math.exp(weightedQuantile(logs, weights, 0.5)),
-    low: Math.exp(weightedQuantile(logs, weights, 0.25)),
-    high: Math.exp(weightedQuantile(logs, weights, 0.75)),
-  };
-}
-
-/* ----------------------------- Distribution ------------------------------ */
-
-/**
- * Chance of the next release per time slot after the last one. Slot k
- * covers days [k·step, (k+1)·step). `tail` is the chance it comes after the
- * last slot.
- */
-export interface Distribution {
-  step: number;
-  mass: Float64Array;
-  tail: number;
-}
-
-/** Slot size and count: fine enough for weekdays, long enough for the slowest gaps. */
-export function gridFor(gaps: readonly number[]): { step: number; slots: number } {
-  const sorted = [...gaps].sort((a, b) => a - b);
-  const typical = sorted[Math.floor(sorted.length / 2)] ?? 1;
-  const longest = sorted[sorted.length - 1] ?? 1;
-  const step = Math.max(1 / 24, Math.min(1, typical / 50));
-  const extent = Math.min(1100, Math.max(4 * longest, 3 * typical, 14 * step + 1));
-  return { step, slots: Math.ceil(extent / step) };
-}
-
-/** The smooth gap distribution alone, before the weekday lean (mass per slot). */
-export function kernelMass(
-  gaps: readonly number[],
-  weights: readonly number[],
-  bandwidth: number,
-  step: number,
-  slots: number,
-): Float64Array {
-  const out = new Float64Array(slots);
-  const centers = gaps.map((days) => Math.log(Math.max(days, 1 / 24)));
-  const weightSum = weights.reduce((sum, w) => sum + w, 0);
-  const norm = 1 / (bandwidth * Math.sqrt(2 * Math.PI) * weightSum);
-  const spread = 1 / (2 * bandwidth * bandwidth);
-  for (let k = 0; k < slots; k++) {
-    const days = (k + 0.5) * step;
-    const at = Math.log(days);
-    let sum = 0;
-    for (let i = 0; i < centers.length; i++) {
-      const d = at - centers[i]!;
-      const e = d * d * spread;
-      if (e < 18) sum += weights[i]! * Math.exp(-e);
-    }
-    // Density on the log scale, converted to days.
-    out[k] = (sum * norm * step) / days;
-  }
-  return out;
-}
-
-/** How much more (or less) likely each UTC weekday is than average, from recent releases. */
-export function weekdayFactors(times: readonly number[], strength: number): number[] {
-  const counts = new Array<number>(7).fill(1); // add-one smoothing
-  const sample = times.slice(-30);
-  for (const time of sample) counts[new Date(time).getUTCDay()]! += 1;
-  const total = sample.length + 7;
-  const raw = counts.map((count) => ((count / total) * 7) ** strength);
-  const mean = raw.reduce((sum, r) => sum + r, 0) / 7;
-  return raw.map((r) => r / mean);
-}
-
-/** Weekday lean needs a handful of releases to mean anything. */
-const MIN_WEEKDAY_RELEASES = 6;
-
-/** Combine the gap distribution with the weekday lean and the allowance for surprises. */
-export function finishDistribution(
-  kernel: Float64Array,
-  step: number,
-  lastTime: number,
-  factors: readonly number[] | null,
-): Distribution {
-  const slots = kernel.length;
-  const mass = new Float64Array(slots);
-  let kernelTotal = 0;
-  let leaned = 0;
-  for (let k = 0; k < slots; k++) {
-    kernelTotal += kernel[k]!;
-    const factor = factors
-      ? factors[new Date(lastTime + (k + 0.5) * step * DAY_MS).getUTCDay()]!
-      : 1;
-    mass[k] = kernel[k]! * factor;
-    leaned += mass[k]!;
-  }
-  // The weekday lean moves probability between days; it doesn't add any.
-  const scale = leaned > 0 ? Math.min(1, kernelTotal) / leaned : 0;
-  let total = 0;
-  for (let k = 0; k < slots; k++) {
-    const lo = Math.max(k * step, 1 / 24);
-    const hi = (k + 1) * step;
-    const surprise = hi > lo ? Math.log(hi / lo) / SURPRISE_LOG_RANGE : 0;
-    mass[k] = (1 - SURPRISE) * mass[k]! * scale + SURPRISE * surprise;
-    total += mass[k]!;
-  }
-  return { step, mass, tail: Math.max(0, 1 - total) };
-}
-
-/**
- * The forecast distribution for the gap after the last of `times`, from the
- * recent `gaps` (oldest first). `times` are all releases so far (for weekdays).
- */
-export function gapDistribution(
-  gaps: readonly number[],
-  times: readonly number[],
-  params: ForecastParams,
-): Distribution {
-  const { step, slots } = gridFor(gaps);
-  const kernel = kernelMass(
-    gaps,
-    recencyWeights(gaps.length, params.halfLife),
-    params.bandwidth,
-    step,
-    slots,
-  );
-  const factors =
-    params.weekday > 0 && times.length >= MIN_WEEKDAY_RELEASES
-      ? weekdayFactors(times, params.weekday)
-      : null;
-  return finishDistribution(kernel, step, times[times.length - 1] ?? 0, factors);
-}
-
-/**
- * How surprised the forecast was by a real gap: minus the log of its
- * probability density on a log-day scale. Lower is better; this is what
- * training minimizes.
- */
-export function logLoss(dist: Distribution, actualDays: number): number {
-  const k = Math.floor(actualDays / dist.step);
-  const density =
-    k < dist.mass.length ? (dist.mass[k]! / dist.step) * actualDays : SURPRISE / SURPRISE_LOG_RANGE;
-  return -Math.log(Math.max(density, 1e-9));
-}
-
-export interface ForecastWindow {
-  /** Days after the last release. */
-  from: number;
-  to: number;
-  /** Equal chance of the release coming before or after this day. */
-  point: number;
-  /** Chance a release is still to come after the time already waited. */
-  survival: number;
-}
-
-/**
- * The shortest window holding `mass` of the chance of the next release,
- * given none has come in the first `elapsed` days.
- */
-export function forecastWindow(
-  dist: Distribution,
-  mass: number,
-  elapsed = 0,
-): ForecastWindow | null {
-  const { step } = dist;
-  const slots = dist.mass;
-  const start = Math.max(0, Math.floor(elapsed / step));
-  if (start >= slots.length) return null;
-  let total = 0;
-  for (let k = start; k < slots.length; k++) total += slots[k]!;
-  if (total <= 0) return null;
-  const target = mass * total;
-  let bestLo = start;
-  let bestHi = slots.length - 1;
-  let lo = start;
-  let sum = 0;
-  for (let hi = start; hi < slots.length; hi++) {
-    sum += slots[hi]!;
-    while (lo < hi && sum - slots[lo]! >= target) {
-      sum -= slots[lo]!;
-      lo++;
-    }
-    if (sum >= target && hi - lo < bestHi - bestLo) {
-      bestLo = lo;
-      bestHi = hi;
-    }
-  }
-  let seen = 0;
-  let point = elapsed;
-  for (let k = start; k < slots.length; k++) {
-    const next = seen + slots[k]!;
-    if (next >= total / 2) {
-      const within = slots[k]! > 0 ? (total / 2 - seen) / slots[k]! : 0.5;
-      point = (k + within) * step;
-      break;
-    }
-    seen = next;
-  }
-  return {
-    from: Math.max(elapsed, bestLo * step),
-    to: Math.max(elapsed, (bestHi + 1) * step),
-    point: Math.max(elapsed, point),
-    survival: total + dist.tail,
-  };
-}
-
-/** Which elapsed band a forecast falls in. */
-export function elapsedBand(elapsedDays: number, typicalDays: number): number {
-  const ratio = typicalDays > 0 ? elapsedDays / typicalDays : 0;
-  let band = 0;
-  while (band < ELAPSED_BAND_EDGES.length && ratio >= ELAPSED_BAND_EDGES[band]!) band++;
-  return band;
-}
-
-/** Representative elapsed ratio for each band (used when learning window sizes). */
-export const BAND_SAMPLE_RATIOS: readonly number[] = [0, 0.75, 1.25, 2];
-
-/** Relative chance of a release across [fromDays, toDays], in `count` equal steps (for drawing). */
-export function densityProfile(
-  dist: Distribution,
-  fromDays: number,
-  toDays: number,
-  count: number,
-): number[] {
-  const out: number[] = [];
-  const width = (toDays - fromDays) / count;
-  for (let i = 0; i < count; i++) {
-    const a = fromDays + i * width;
-    const b = a + width;
-    let sum = 0;
-    const first = Math.max(0, Math.floor(a / dist.step));
-    const last = Math.min(dist.mass.length - 1, Math.floor(b / dist.step));
-    for (let k = first; k <= last; k++) {
-      const lo = Math.max(a, k * dist.step);
-      const hi = Math.min(b, (k + 1) * dist.step);
-      if (hi > lo) sum += (dist.mass[k]! * (hi - lo)) / dist.step;
-    }
-    out.push(sum);
-  }
-  return out;
-}
-
-/* -------------------------------- Replays -------------------------------- */
-
-/** One past release to check a forecast against. */
-export interface ReplayCase {
-  /** Recent gaps known before it (oldest first). */
-  gaps: number[];
-  /** Release times known before it (oldest first; the last is the release it followed). */
-  times: number[];
-  /** The real gap, in days. */
-  actual: number;
-}
-
-/**
- * The listing's past, replayed: for each of its last `max` releases (with at
- * least MIN_GAPS gaps before it), what was known right before it.
- */
-export function replayCases(times: readonly number[], max = 20): ReplayCase[] {
-  const gaps = gapsBetween(times);
-  const cases: ReplayCase[] = [];
-  for (let k = Math.max(MIN_GAPS, gaps.length - max); k < gaps.length; k++) {
-    cases.push({
-      gaps: gaps.slice(Math.max(0, k - RECENT_GAPS), k),
-      times: times.slice(0, k + 1),
-      actual: gaps[k]!,
-    });
-  }
-  return cases;
-}
-
-export interface TrackRecord {
-  /** Past releases the forecast was checked against. */
-  tests: number;
-  /** How many landed inside the expected window. */
-  hits: number;
-  /** Median distance between the expected day and the real release, in days. */
-  medianErrorDays: number;
+export function gapShape(gaps: readonly number[]): { typical: number; low: number; high: number } {
+  const weights = recencyWeights(gaps.length);
+  const logs = gaps.map((days) => Math.log(days));
+  const at = (q: number) => Math.exp(weightedQuantile(logs, weights, q));
+  return { typical: at(0.5), low: at(0.25), high: at(0.75) };
 }
 
 export function median(values: readonly number[]): number {
-  if (values.length === 0) return Number.NaN;
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = (sorted.length - 1) / 2;
-  return (sorted[Math.floor(mid)]! + sorted[Math.ceil(mid)]!) / 2;
-}
-
-/**
- * How the forecast would have done on this listing's recent releases, each
- * forecast made right after the release before it. Null with too little
- * history.
- */
-export function trackRecord(
-  times: readonly number[],
-  model: ForecastModel = DEFAULT_MODEL,
-  max = 20,
-): TrackRecord | null {
-  const errors: number[] = [];
-  let hits = 0;
-  for (const replay of replayCases(times, max)) {
-    const dist = gapDistribution(replay.gaps, replay.times, model.params);
-    const window = forecastWindow(dist, model.masses[0] ?? FORECAST_TARGET, 0);
-    if (!window) continue;
-    if (replay.actual >= window.from && replay.actual <= window.to) hits += 1;
-    errors.push(Math.abs(replay.actual - window.point));
-  }
-  if (errors.length < 3) return null;
-  return { tests: errors.length, hits, medianErrorDays: median(errors) };
+  return weightedQuantile(
+    values,
+    values.map(() => 1),
+    0.5,
+  );
 }

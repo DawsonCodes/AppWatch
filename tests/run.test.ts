@@ -126,6 +126,16 @@ describe('runCheck', () => {
     expect(statSync(join(dataDir, 'forecast-model.json')).mtimeMs).toBe(modelBefore);
   });
 
+  it('replaces a forecast model from an earlier version', async () => {
+    const providers = { apple: providerReturning('1.0'), google: providerReturning('5.0') };
+    await runCheck({ config, providers, dataDir, delayMs: 0 });
+    const file = join(dataDir, 'forecast-model.json');
+    writeFileSync(file, JSON.stringify({ schemaVersion: 1, params: {}, listings: {} }));
+    const result = await runCheck({ config, providers, dataDir, delayMs: 0 });
+    expect(result.changed).toBe(true);
+    expect(validateForecastModelFile(JSON.parse(readFileSync(file, 'utf8')))).toEqual([]);
+  });
+
   it('re-creates missing forecast files even when nothing else changed', async () => {
     const providers = { apple: providerReturning('1.0'), google: providerReturning('5.0') };
     await runCheck({ config, providers, dataDir, delayMs: 0 });

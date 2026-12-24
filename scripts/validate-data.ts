@@ -42,14 +42,18 @@ report('history.json', historyRaw === null ? ['file missing'] : validateHistoryF
 report('status.json', statusRaw === null ? ['file missing'] : validateStatusFile(statusRaw));
 
 // The learned forecast files are optional (the site falls back to built-in
-// settings) but must be valid when present.
+// settings) but must be valid when present. After a change of their format,
+// the old ones stay until the next check has written new ones.
 for (const [file, validate] of [
   [FORECAST_MODEL_FILE, validateForecastModelFile],
   [FORECAST_LOG_FILE, validateForecastLogFile],
 ] as const) {
   const raw = readJsonFile(join(dataDir, file));
+  const version = (raw as { schemaVersion?: unknown } | null)?.schemaVersion;
   if (raw === null) console.log(`- ${file} not generated yet`);
-  else report(file, validate(raw));
+  else if (file === FORECAST_MODEL_FILE && version === 1) {
+    console.log(`- ${file} is from an earlier version; the next check replaces it`);
+  } else report(file, validate(raw));
 }
 
 // Cross-file consistency: every history key must belong to a tracked app.

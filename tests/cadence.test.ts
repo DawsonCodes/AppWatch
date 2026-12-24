@@ -1,172 +1,156 @@
 import { describe, expect, it } from 'vitest';
 import {
-  computeCadence,
+  cadenceOf,
+  chanceWithin,
   describeDays,
   describeRange,
-  liveRecordFor,
-  modelForListing,
   nextSortTime,
   relativeDay,
-  trackRecordFor,
+  roughDate,
+  soonWord,
   whenLabel,
 } from '../src/lib/cadence.ts';
-import { DEFAULT_MODEL, DEFAULT_PARAMS } from '../src/shared/forecast.ts';
+import { DEFAULT_MODEL } from '../src/shared/forecast.ts';
 import type { ForecastModelFile, VersionHistoryEntry } from '../src/shared/types.ts';
 
 const DAY = 86_400_000;
-const BASE = Date.parse('2026-08-03T16:00:00Z'); // a Monday
+/** A Monday, around noon wherever the tests run. */
+const BASE = new Date(2026, 7, 3, 11, 20).getTime();
+const at = (days: number) => new Date(BASE + days * DAY);
 
-/** Entries released `daysAfterBase` days after BASE, newest first like history.json. */
-function entries(...daysAfterBase: number[]): VersionHistoryEntry[] {
-  return daysAfterBase
+/** Releases on the given days after BASE, newest first like history.json. */
+function entries(...days: number[]): VersionHistoryEntry[] {
+  return days
     .map((d, i) => ({
       version: `1.${i}`,
-      releaseDate: new Date(BASE + d * DAY).toISOString(),
+      releaseDate: at(d).toISOString(),
       releaseNotes: null,
-      detectedAt: new Date(BASE + d * DAY + 3600_000).toISOString(),
+      detectedAt: at(d + 0.04).toISOString(),
     }))
     .reverse();
 }
 
-const at = (days: number) => new Date(BASE + days * DAY);
-const days = (time: number) => (time - BASE) / DAY;
+const range = (count: number, every: number, from = 0) =>
+  Array.from({ length: count }, (_, i) => from + i * every);
+const MAC = 'mac:homebrew:app';
+const cadence = (list: VersionHistoryEntry[], now: Date, id = MAC) =>
+  cadenceOf(id, { [id]: list }, now);
+/** The start of a day, `days` after BASE, for the reader. */
+const midnight = (days: number) => at(days).setHours(0, 0, 0, 0);
 
-describe('computeCadence', () => {
-  it('needs at least three gaps before forecasting', () => {
-    const c = computeCadence(entries(0, 7, 14), at(15));
-    expect(c.state).toBe('insufficient');
-    expect(c.next).toBeNull();
-    expect(c.distribution).toBeNull();
-    expect(c.gaps).toHaveLength(2);
-    expect(c.last?.version).toBe('1.2');
+const WEEKLY = entries(...range(15, 7)); // Mondays, the last one on day 98
+
+describe('cadenceOf', () => {
+  it('needs two days with a release', () => {
+    expect(cadence([], at(1))).toMatchObject({ state: 'insufficient', next: null, last: null });
+    const one = cadence(entries(0, 0.01), at(1));
+    expect(one).toMatchObject({ state: 'insufficient', next: null });
+    expect(one.releases).toHaveLength(2);
+    expect(cadence(entries(0, 7), at(8)).next).not.toBeNull();
   });
 
-  it('forecasts a weekly rhythm', () => {
-    const c = computeCadence(entries(0, 7, 14, 21, 28), at(30));
+  it('forecasts a weekly rhythm to the day', () => {
+    const c = cadence(WEEKLY, at(100));
+    expect(c.state).toBe('expected');
     expect(c.typicalDays).toBeCloseTo(7, 5);
-    expect(c.state).toBe('upcoming');
-    expect(days(c.next!.likely)).toBeCloseTo(35, 0);
-    expect(days(c.next!.from)).toBeGreaterThan(30);
-    expect(days(c.next!.from)).toBeLessThan(35);
-    expect(days(c.next!.to)).toBeGreaterThan(35);
-    expect(c.chance).toBeCloseTo(2 / 3, 5);
+    expect(c.rangeDays!.map(Math.round)).toEqual([7, 7]);
+    expect(c.next!.likely).toBe(midnight(105));
+    expect(c.next!.chance).toBeGreaterThanOrEqual(2 / 3);
+    expect(c.next!.from).toBeGreaterThanOrEqual(c.next!.days[0]!.start);
+    expect(c.weekdays).toEqual([at(0).getDay()]);
   });
 
-  it('keeps the window ahead of now while waiting, then calls it late and overdue', () => {
-    const history = entries(0, 7, 14, 21, 28);
-    const waiting = computeCadence(history, at(35));
-    expect(waiting.state).toBe('due');
-    expect(waiting.next!.from).toBeGreaterThanOrEqual(at(35).getTime());
-    expect(waiting.next!.likely).toBeGreaterThan(at(35).getTime());
-    expect(computeCadence(history, at(40)).state).toBe('late');
-    const overdue = computeCadence(history, at(60));
-    expect(overdue.state).toBe('overdue');
-    expect(overdue.next).toBeNull();
-    expect(overdue.typicalDays).toBeCloseTo(7, 5);
+  it("starts with today, one entry per day of the reader's calendar", () => {
+    const { days, later } = cadence(WEEKLY, at(100)).next!;
+    days.forEach(({ start }, i) => expect(start).toBe(midnight(100 + i)));
+    expect(days.reduce((sum, { chance }) => sum + chance, 0) + later).toBeCloseTo(1, 9);
+    for (const { chance } of days) expect(chance).toBeGreaterThanOrEqual(0);
   });
 
-  it('reports the middle half of recent gaps, weighted to the newest', () => {
-    const c = computeCadence(entries(0, 3, 10, 14, 24, 28, 35), at(36));
-    // gaps: 3, 7, 4, 10, 4, 7 (newest last); a plain median would be 5.5
-    expect(c.typicalDays).toBeCloseTo(5.9, 1);
-    expect(c.rangeDays![0]).toBeCloseTo(4, 5);
-    expect(c.rangeDays![1]).toBeCloseTo(7.33, 2);
-    expect(c.next!.likely).toBeGreaterThanOrEqual(c.next!.from);
-    expect(c.next!.likely).toBeLessThanOrEqual(c.next!.to);
+  it('keeps the forecast ahead of now while waiting, then says it is late', () => {
+    for (const day of [104, 105, 106, 110, 125]) {
+      const { next } = cadence(WEEKLY, at(day));
+      expect(next!.days[0]!.start).toBe(midnight(day));
+      expect(next!.likely).toBeGreaterThanOrEqual(midnight(day));
+    }
+    expect(cadence(WEEKLY, at(109)).state).toBe('late');
+  });
+
+  it('says when a listing has gone quiet, and still gives its chances', () => {
+    const c = cadence(WEEKLY, at(420));
+    expect(c.state).toBe('quiet');
+    expect(c.typicalDays).toBeCloseTo(7, 5);
+    expect(chanceWithin(c.next!, 30)).toBeLessThan(0.5);
+    expect(chanceWithin(c.next!, 30)).toBeGreaterThan(0.02);
   });
 
   it('follows a change of rhythm', () => {
-    // Monthly for most of a year, then weekly lately.
-    const monthly = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270];
-    const weekly = Array.from({ length: 9 }, (_, i) => 277 + i * 7);
-    const c = computeCadence(entries(...monthly, ...weekly), at(335));
+    const c = cadence(entries(...range(10, 30), ...range(9, 7, 277)), at(335));
     expect(c.typicalDays).toBeCloseTo(7, 5);
-    expect(days(c.next!.likely)).toBeLessThan(335 + 14);
+    expect(c.next!.likely).toBeLessThan(at(335 + 14).getTime());
   });
 
-  it('leans toward the weekday an app usually ships on', () => {
-    // Every Monday, with an occasional extra day: gaps of 7 and 8 days.
-    const c = computeCadence(entries(0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 71, 77, 84), at(85));
-    expect(new Date(c.next!.likely).getUTCDay()).toBe(new Date(BASE).getUTCDay());
-    expect(c.weekday?.day).toBe(new Date(BASE).getDay());
+  it('counts several releases on one day as one, and lists them all', () => {
+    const c = cadence(entries(0, 7, 14, 14.01, 14.02, 21), at(22));
+    expect(c.releases).toHaveLength(6);
+    expect(c.gaps.map((gap) => gap.days)).toEqual([7, 7, 7]);
   });
 
-  it('merges same-release re-posts and counts the last 30 days', () => {
-    const list = [0, 60, 120, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192];
-    const c = computeCadence(entries(...list, 192.01), at(193));
-    expect(c.releases).toHaveLength(list.length + 1); // every release is listed…
-    expect(c.gaps).toHaveLength(list.length - 1); // …but the re-post adds no gap
-    expect(c.typicalDays).toBeCloseTo(1, 5);
-    expect(c.last30).toBe(14); // releases (re-posts included) since day 163
+  it('names the usual weekdays only when they are clear', () => {
+    const local = (...days: number[]) => days.map((d) => at(d).getDay());
+    expect(cadence(entries(...range(12, 3)), at(40)).weekdays).toBeNull();
+    // Mondays and Tuesdays in turn.
+    const two = cadence(entries(...range(12, 7).map((d, i) => d + (i % 2))), at(80)).weekdays;
+    expect(two).toEqual(local(0, 1));
+    expect(cadence(entries(0, 7, 14), at(15)).weekdays).toBeNull();
   });
 
-  it('falls back to detection time when there is no release date', () => {
-    const history = entries(0, 5, 10, 15).map((e) => ({ ...e, releaseDate: null }));
-    const c = computeCadence(history, at(16));
-    expect(c.typicalDays).toBeCloseTo(5);
+  it('says so when Christmas slows things down', () => {
+    // Every five days until December 21, and the same seven weeks earlier.
+    const c = cadence(entries(...range(30, 5, -5)), at(141));
+    expect(c.reason).toEqual({ kind: 'quiet', spell: 'christmas' });
+    const fall = cadence(entries(...range(30, 5, -54)), at(92));
+    expect(fall.reason).toBeNull();
+    expect(chanceWithin(c.next!, 6)).toBeLessThan(chanceWithin(fall.next!, 6) * 0.7);
   });
 
-  it('uses learned settings when given', () => {
-    const history = entries(0, 3, 10, 14, 24, 28, 35);
-    const wide = computeCadence(history, at(36), {
+  it('says so when the store may be behind', () => {
+    const google = cadence(WEEKLY, at(106), 'google:app');
+    expect(google.reason?.kind).toBe('unseen');
+    expect(soonWord(google.next!)).toBe('today');
+    expect(cadence(WEEKLY, at(106)).reason?.kind).not.toBe('unseen');
+  });
+
+  it('says so when another platform is ahead', () => {
+    const windows = 'windows:winget:app';
+    const days = [0, 9, 14, 33, 41, 60, 66, 80];
+    const model: ForecastModelFile = {
+      schemaVersion: 2,
+      trainedAt: '2026-11-01T00:00:00.000Z',
       ...DEFAULT_MODEL,
-      masses: [0.9, 0.9, 0.9, 0.9],
-    });
-    const narrow = computeCadence(history, at(36), {
-      ...DEFAULT_MODEL,
-      masses: [0.4, 0.4, 0.4, 0.4],
-    });
-    expect(wide.next!.to - wide.next!.from).toBeGreaterThan(narrow.next!.to - narrow.next!.from);
+      listings: { [windows]: { follows: [{ id: MAC, lift: [2, 0] }] } },
+      replay: { forecasts: 0, hits: 0, medianErrorDays: 0 },
+      live: null,
+    };
+    const history = {
+      [windows]: entries(...days),
+      [MAC]: entries(...days.map((day) => day - 1), 85),
+    };
+    const c = cadenceOf(windows, history, at(86), model);
+    expect(c.reason).toEqual({ kind: 'follows', id: MAC, days: 1 });
+    const before = cadenceOf(windows, { ...history, [MAC]: entries(79) }, at(86), model);
+    expect(before.reason?.kind).not.toBe('follows');
+    expect(chanceWithin(c.next!, 2)).toBeGreaterThan(chanceWithin(before.next!, 2) * 2);
+  });
+
+  it('does not name a single day when it could be any of many weeks', () => {
+    const c = cadence(entries(0, 120, 330, 420), at(430));
+    expect(c.next!.wide).toBe(true);
+    expect(whenLabel(c, at(430))).toMatch(/^Around (early |mid-|late )/);
   });
 });
 
-describe('learned model lookups', () => {
-  const file: ForecastModelFile = {
-    schemaVersion: 1,
-    trainedAt: '2026-11-01T00:00:00.000Z',
-    target: 0.7,
-    params: { halfLife: 16, bandwidth: 0.3, weekday: 1 },
-    masses: [0.6, 0.6, 0.6, 0.6],
-    listings: {
-      'apple:1': { params: { halfLife: 4, bandwidth: 0.2, weekday: 0 } },
-      'apple:2': { live: { forecasts: 4, hits: 3, medianErrorDays: 1.2 } },
-    },
-    replay: { tests: 10, hits: 7, medianErrorDays: 1 },
-    live: null,
-  };
-
-  it('picks per-listing settings, falling back to the shared ones', () => {
-    expect(modelForListing(file, 'apple:1').params.halfLife).toBe(4);
-    expect(modelForListing(file, 'apple:2').params.halfLife).toBe(16);
-    expect(modelForListing(file, 'apple:2').target).toBe(0.7);
-    expect(modelForListing(null, 'apple:1').params).toEqual(DEFAULT_PARAMS);
-  });
-
-  it('reads the live record', () => {
-    expect(liveRecordFor(file, 'apple:2')?.hits).toBe(3);
-    expect(liveRecordFor(file, 'apple:1')).toBeNull();
-    expect(liveRecordFor(null, 'apple:2')).toBeNull();
-  });
-});
-
-describe('trackRecordFor', () => {
-  it('scores a steady rhythm as accurate', () => {
-    const record = trackRecordFor(entries(...Array.from({ length: 12 }, (_, i) => i * 7)));
-    expect(record).not.toBeNull();
-    expect(record!.tests).toBe(8); // gaps 4..11 each checked against the gaps before
-    expect(record!.hits).toBe(8);
-    expect(record!.medianErrorDays).toBeLessThan(0.5);
-  });
-
-  it('scores an erratic one as inaccurate, and needs some history', () => {
-    const record = trackRecordFor(entries(0, 1, 15, 16, 40, 41, 80, 81, 130));
-    expect(record!.hits).toBeLessThan(record!.tests);
-    expect(record!.medianErrorDays).toBeGreaterThan(5);
-    expect(trackRecordFor(entries(0, 7, 14, 21))).toBeNull();
-  });
-});
-
-describe('wording helpers', () => {
+describe('wording', () => {
   it('describes gaps in friendly units', () => {
     expect(describeDays(0.25)).toBe('6 hours');
     expect(describeDays(1)).toBe('1 day');
@@ -183,33 +167,39 @@ describe('wording helpers', () => {
     expect(relativeDay(Date.parse('2026-10-19T08:00:00'), now)).toBe('2 days ago');
   });
 
+  it('names parts of a month', () => {
+    expect(roughDate(Date.parse('2027-03-03T12:00:00'))).toBe('early March');
+    expect(roughDate(Date.parse('2027-03-15T12:00:00'))).toBe('mid-March');
+    expect(roughDate(Date.parse('2027-03-28T12:00:00'))).toBe('late March');
+  });
+
   it('describes ranges compactly', () => {
     expect(describeRange(4, 7)).toBe('4–7 days');
     expect(describeRange(21, 49)).toBe('3–7 weeks');
     expect(describeRange(6, 21)).toBe('6 days–3 weeks');
+    expect(describeRange(7, 28)).toBe('1–4 weeks');
     expect(describeRange(7, 7.2)).toBe('7 days');
   });
 
   it('labels when an update is expected', () => {
-    const history = entries(0, 7, 14, 21, 28);
-    expect(whenLabel(computeCadence(history, at(30)), at(30))).toBe('In ~5 days');
-    expect(whenLabel(computeCadence(history, at(40)), at(40))).toBe('Later than usual');
-    expect(whenLabel(computeCadence(history, at(60)), at(60))).toBe('Overdue');
-    expect(whenLabel(computeCadence(entries(0, 1)))).toBeNull();
+    const label = (day: number) => whenLabel(cadence(WEEKLY, at(day)), at(day));
+    expect(label(100)).toBe('In ~5 days');
+    expect(label(104)).toBe('Likely tomorrow');
+    expect(label(109)).toBe('Later than usual');
+    expect(label(420)).toBe('Gone quiet');
+    expect(whenLabel(cadence(entries(0), at(1)))).toBeNull();
   });
 
-  it('sorts by the expected day, then overdue, then unknown', () => {
-    const history = entries(0, 7, 14, 21, 28);
-    const soon = computeCadence(history, at(30));
-    const later = computeCadence(entries(0, 7, 14, 21, 30), at(31));
-    const overdue = computeCadence(history, at(60));
-    const keys = [overdue, null, later, soon].map(nextSortTime);
+  it('sorts by the expected day, then quiet ones, then unknown', () => {
+    const soon = cadence(WEEKLY, at(100));
+    const later = cadence(entries(...range(15, 7, 2)), at(100.1));
+    const quiet = cadence(WEEKLY, at(420));
+    const keys = [quiet, null, later, soon].map(nextSortTime);
     expect([...keys].sort((a, b) => a - b)).toEqual([
       nextSortTime(soon),
       nextSortTime(later),
-      nextSortTime(overdue),
+      nextSortTime(quiet),
       Number.POSITIVE_INFINITY,
     ]);
-    expect(nextSortTime(soon)).toBe(soon.next?.likely);
   });
 });

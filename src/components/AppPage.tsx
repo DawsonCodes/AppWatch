@@ -7,7 +7,8 @@ import { configSnippetFor } from '../lib/localApps.ts';
 import { appHref } from '../lib/route.ts';
 import type { DesktopSource } from '../shared/desktop.ts';
 import { desktopSourceFor } from '../shared/desktop.ts';
-import type { ForecastModelFile, VersionHistoryEntry } from '../shared/types.ts';
+import type { Cadence } from '../lib/cadence.ts';
+import type { VersionHistoryEntry } from '../shared/types.ts';
 import { historyEntryKey, isDesktopPlatform } from '../shared/types.ts';
 import { AppIcon } from './AppIcon.tsx';
 import {
@@ -19,6 +20,7 @@ import {
   RefreshIcon,
 } from './Icons.tsx';
 import { ForecastCard } from './ForecastCard.tsx';
+import type { ListingRecord } from './ForecastCard.tsx';
 import { Letters } from './Letters.tsx';
 import { Notes } from './Notes.tsx';
 import { listingLabel, namesUpdates, splitUpdateTitle, storeLabel } from './StoreBadge.tsx';
@@ -29,7 +31,13 @@ import { useDisplayVersion } from '../lib/versionDisplay.ts';
 export type HistoryState =
   | { phase: 'loading' }
   | { phase: 'error' }
-  | { phase: 'ready'; entries: VersionHistoryEntry[]; model: ForecastModelFile | null };
+  | {
+      phase: 'ready';
+      entries: VersionHistoryEntry[];
+      cadence: Cadence;
+      /** How its forecasts turned out, once there are any. */
+      record: ListingRecord | null;
+    };
 
 interface AppPageProps {
   group: AppGroup;
@@ -39,7 +47,7 @@ interface AppPageProps {
   collectionLabel: string | null;
   history: HistoryState;
   watched: boolean;
-  /** One "now" per visit, so estimates don't shift while reading. */
+  /** The same everywhere on the page, so estimates don't shift while reading. */
   now: Date;
   onRetryHistory: () => void;
   onSelectListing: (listingId: string) => void;
@@ -393,9 +401,8 @@ export function AppPage({
 
           {local ? null : history.phase === 'ready' ? (
             <ForecastCard
-              id={listing.id}
-              entries={history.entries}
-              model={history.model}
+              cadence={history.cadence}
+              record={history.record}
               platform={listing.platform}
               now={now}
             />

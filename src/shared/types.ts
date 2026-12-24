@@ -7,6 +7,8 @@
  *   - status.json  -> StatusFile
  */
 
+import type { ForecastModel } from './forecast.ts';
+
 /**
  * Where a listing lives. `apple` and `google` are the app stores; `windows`
  * and `mac` are desktop versions read from winget, Homebrew or a vendor's
@@ -144,15 +146,8 @@ export interface StatusFile {
   updatesDetected: number;
 }
 
-/** Forecast settings for one listing or for all (see src/shared/forecast.ts). */
-export interface ForecastParamsRecord {
-  halfLife: number;
-  bandwidth: number;
-  weekday: number;
-}
-
-/** How real forecasts (recorded before the release happened) turned out. */
-export interface LiveRecord {
+/** How forecasts turned out: how many updates came in the expected window. */
+export interface ForecastRecord {
   forecasts: number;
   hits: number;
   medianErrorDays: number;
@@ -162,21 +157,27 @@ export interface LiveRecord {
  * The learned forecast model, re-trained by the checker whenever the history
  * changes. Optional for the site: without it, built-in defaults are used.
  */
-export interface ForecastModelFile {
-  schemaVersion: 1;
+export interface ForecastModelFile extends ForecastModel {
+  schemaVersion: 2;
   trainedAt: string;
-  /** The chance the expected window is meant to hold (e.g. 2/3). */
-  target: number;
-  /** Settings for listings without their own. */
-  params: ForecastParamsRecord;
-  /** Window size per elapsed band (see ELAPSED_BAND_EDGES). */
-  masses: number[];
-  /** Per listing: settings that suit it better than the shared ones, and its live record. */
-  listings: Record<string, { params?: ForecastParamsRecord; live?: LiveRecord }>;
-  /** Replay of recorded history: forecasts made right after each past release. */
-  replay: { tests: number; hits: number; medianErrorDays: number };
-  /** Real forecasts scored so far, across all listings; null before the first. */
-  live: LiveRecord | null;
+  listings: Record<
+    string,
+    {
+      /** Listings of the same app that this one tends to follow (see Company). */
+      follows?: { id: string; lift: number[] }[];
+      /**
+       * Its last updates, replayed: "1" for each that came in the window
+       * expected right after the one before it, "0" for the others. Oldest first.
+       */
+      replay?: { results: string; medianErrorDays: number };
+      /** Real forecasts, recorded before the update came. */
+      live?: ForecastRecord;
+    }
+  >;
+  /** All replayed updates together. */
+  replay: ForecastRecord;
+  /** All real forecasts scored so far; null before the first. */
+  live: ForecastRecord | null;
 }
 
 /** A forecast as it was made, before the release it predicts. */
@@ -184,14 +185,18 @@ export interface RecordedForecast {
   madeAt: string;
   /** The release it counts from. */
   after: string;
+  /** The first and last day of the expected window, and the day named in it. */
   from: string;
   to: string;
   point: string;
+  /** The chance that was given for the window. */
+  chance?: number;
 }
 
 export interface ScoredForecast extends RecordedForecast {
   /** When the next release really came. */
   actual: string;
+  /** Whether it came on a day in the window. */
   hit: boolean;
   errorDays: number;
 }

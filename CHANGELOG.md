@@ -8,6 +8,15 @@ What changed in each version of AppWatch, newest first. The format follows
 
 ### Changed
 
+- **New forecasts for the next update.** Every day ahead now has its own chance, worked out from how
+  long the app usually waits, the weekdays it ships on, holidays, the time already waited, whether
+  the app is out on another platform already, and how late its store shows updates. Tested on five
+  weeks of real updates, the exact day is right 42% of the time (it was 24%), and the usual miss
+  went from two days to one.
+- The Next update card has a new chart with one column per day. Point at a day, tap it or use the
+  arrow keys to see its chance. It also shows the chance for the next 7 or 30 days, how the last
+  forecasts turned out, and why this time is different when it is.
+- Forecasts start after two updates instead of four, and apps that are long overdue get one too.
 - In December Dan puts the Santa hat on the logo himself: he reaches up for it on the home page, and
   tosses it there on an app's page.
 - Dan finds more to do: he sits down, dozes off when nobody is around, juggles, plays with a yo-yo,
@@ -28,6 +37,11 @@ What changed in each version of AppWatch, newest first. The format follows
 
 ### Fixed
 
+- Forecasts no longer expect updates on Christmas and other holidays like on any other day.
+- Forecasts take into account that Google Play often shows updates a day or more late.
+- Past forecasts are counted by the day, and an update that was out before the forecast was made is
+  no longer counted as a miss.
+- Forecasts move on to the new day when AppWatch stays open overnight.
 - The launcher no longer jumps onto Dan's back when he climbs away from it.
 - The hat and the nose that Dan gives a snowman stay the way he holds them, without a sudden turn.
 - Dan's pupils no longer run into the dark edge of his eyes.

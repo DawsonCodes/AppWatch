@@ -1,27 +1,27 @@
-import { useMemo } from 'preact/hooks';
-import type { Cadence } from '../lib/cadence.ts';
+import type { Cadence, NextRelease } from '../lib/cadence.ts';
 import {
-  computeCadence,
+  chanceWithin,
   describeDays,
   describeRange,
-  liveRecordFor,
   MIN_GAPS,
-  modelForListing,
   relativeDay,
-  trackRecordFor,
+  roughDate,
+  soonWord,
 } from '../lib/cadence.ts';
-import type { ForecastModelFile, Platform, VersionHistoryEntry } from '../shared/types.ts';
-import { ForecastBar, GapColumns } from './RhythmCharts.tsx';
+import type { ForecastModelFile, Platform } from '../shared/types.ts';
+import { ChanceColumns, GapColumns, percent } from './RhythmCharts.tsx';
+import { storeLabel } from './StoreBadge.tsx';
 
-const WEEKDAYS = [
-  'Sundays',
-  'Mondays',
-  'Tuesdays',
-  'Wednesdays',
-  'Thursdays',
-  'Fridays',
-  'Saturdays',
-];
+/** What the checker found out about a listing's forecasts. */
+export type ListingRecord = ForecastModelFile['listings'][string];
+
+const PLACES: Record<Platform, string> = {
+  apple: 'on the App Store',
+  google: 'on Google Play',
+  windows: 'on Windows',
+  mac: 'on Mac',
+};
+const WEEKDAYS = ['Sun', 'Mon', 'Tues', 'Wednes', 'Thurs', 'Fri', 'Satur'];
 const dayFormat = new Intl.DateTimeFormat(undefined, {
   weekday: 'short',
   month: 'short',
@@ -30,197 +30,203 @@ const dayFormat = new Intl.DateTimeFormat(undefined, {
 const shortDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
 const monthYear = new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' });
 
-/** "2 in 3", "3 in 5", "7 in 10" — whichever simple fraction is closest. */
-export function chanceWords(chance: number): string {
-  const options: [number, number][] = [
-    [1, 2],
-    [3, 5],
-    [2, 3],
-    [7, 10],
-    [3, 4],
-    [4, 5],
-    [9, 10],
-  ];
-  let best = options[0]!;
-  for (const option of options) {
-    if (Math.abs(option[0] / option[1] - chance) < Math.abs(best[0] / best[1] - chance)) {
-      best = option;
-    }
-  }
-  return `${best[0]} in ${best[1]}`;
-}
-
 function every(days: number): string {
   return describeDays(days).replace(/^about /, '');
 }
 
+/** "on Tuesdays", "Tue or Wed", "on weekdays". */
+function weekdayWords(days: readonly number[]): string {
+  if (days.length === 1) return `on ${WEEKDAYS[days[0]!]}days`;
+  if (days.length > 2) return 'on weekdays';
+  return days.map((day) => WEEKDAYS[day]!.slice(0, 3)).join(' or ');
+}
+
 /** The big line: when the next update is expected. */
-function headline(cadence: Cadence, now: Date): { title: string; aside: string | null } {
-  switch (cadence.state) {
-    case 'insufficient':
-      return { title: 'Not enough history yet', aside: null };
-    case 'overdue':
-      return { title: 'Overdue', aside: null };
-    case 'late':
-      return { title: 'Later than usual', aside: null };
-    default: {
-      const next = cadence.next!;
-      const day = relativeDay(next.likely, now);
-      if (day === 'today') return { title: 'Likely today', aside: null };
-      if (day === 'tomorrow') return { title: 'Likely tomorrow', aside: null };
-      return { title: `Around ${dayFormat.format(next.likely)}`, aside: day };
-    }
+function headline({ state, next }: Cadence, now: Date): { title: string; aside: string | null } {
+  if (state === 'insufficient' || !next) return { title: 'Not enough history yet', aside: null };
+  if (state === 'quiet') return { title: 'Gone quiet', aside: null };
+  if (state === 'late') return { title: 'Later than usual', aside: null };
+  if (next.wide) {
+    const days = (next.likely - next.days[0]!.start) / 86_400_000;
+    return { title: `Around ${roughDate(next.likely)}`, aside: `in ${describeDays(days)}` };
+  }
+  const soon = soonWord(next);
+  if (soon) return { title: soon === 'soon' ? 'Any day now' : `Likely ${soon}`, aside: null };
+  return {
+    title: `Around ${dayFormat.format(next.likely)}`,
+    aside: relativeDay(next.likely, now),
+  };
+}
+
+/** "72% chance by Sun, Dec 27", or "51% chance today, 72% by Sun, Dec 27". */
+function chanceLine(next: NextRelease): string {
+  const chance = `${percent(next.chance)} chance`;
+  const today = next.days[0]!.start;
+  const soon = next.wide ? null : soonWord(next);
+  if ((soon === 'today' || soon === 'tomorrow') && next.from !== next.to) {
+    const until = next.days.findIndex(({ start }) => start === next.to) + 1;
+    return `${percent(next.likelyChance)} chance ${soon}, ${percent(chanceWithin(next, until))} by ${dayFormat.format(next.to)}`;
+  }
+  if (next.to === today) return `${chance} today`;
+  if (next.from === next.to) return `${chance} on ${dayFormat.format(next.to)}`;
+  if (next.from === today) return `${chance} by ${dayFormat.format(next.to)}`;
+  return `${chance} between ${shortDate.format(next.from)} and ${shortDate.format(next.to)}`;
+}
+
+/** The line under it: the expected days, or why there are none. */
+function detail({ state, next, releases, last, typicalDays }: Cadence, now: Date): string {
+  if (state === 'insufficient' || !next) {
+    const count = releases.length;
+    return `${count} update${count === 1 ? '' : 's'} recorded so far. Forecasts start after ${MIN_GAPS + 1}.`;
+  }
+  if (state === 'expected') return chanceLine(next);
+  const days = (now.getTime() - last!.time) / 86_400_000;
+  const waited = `The last update was ${days < 13.5 ? relativeDay(last!.time, now) : `${describeDays(days)} ago`}`;
+  const usual = typicalDays! < 1.5 ? 'nearly every day' : `every ~${every(typicalDays!)}`;
+  if (state === 'quiet') return `${waited}. Before that, they came ${usual}.`;
+  return `${waited}; they usually come ${usual}. ${chanceLine(next)}.`;
+}
+
+/** What is different this time, when something is. */
+function reasonLine({ reason }: Cadence, platform: Platform): string | null {
+  switch (reason?.kind) {
+    case 'follows':
+      return `Already out ${PLACES[reason.id.split(':')[0] as Platform]}. ${storeLabel(platform)} usually follows within ${reason.days === 1 ? 'a day' : `${reason.days} days`}.`;
+    case 'quiet':
+      return reason.spell === 'holiday'
+        ? 'Few apps update around the holiday, so it may take longer.'
+        : 'Few apps update between Christmas and New Year, so it may take longer.';
+    case 'unseen':
+      return `It may be out already. ${platform === 'google' ? 'Google Play often shows updates' : `${storeLabel(platform)} versions often show up here`} a day or more late.`;
+    default:
+      return null;
   }
 }
 
-/** The line under it: the window, or why there isn't one. */
-function detail(cadence: Cadence, now: Date): string {
-  const count = cadence.releases.length;
-  const usual = cadence.typicalDays ? `every ~${every(cadence.typicalDays)}` : null;
-  const waited = cadence.last ? relativeDay(cadence.last.time, now) : null;
-  switch (cadence.state) {
-    case 'insufficient':
-      return `${count} update${count === 1 ? '' : 's'} recorded so far. Forecasts start after ${MIN_GAPS + 1}.`;
-    case 'overdue':
-      return `The last update was ${waited}, longer than any recent gap (usually ${usual}). A new forecast starts with the next update.`;
-    case 'late':
-      return `The last update was ${waited}; updates usually come ${usual}. If the rhythm holds, likely by ${shortDate.format(cadence.next!.to)} (${chanceWords(cadence.chance)} chance).`;
-    default: {
-      const next = cadence.next!;
-      const chance = `${chanceWords(cadence.chance)} chance`;
-      const sameDay = shortDate.format(next.from) === shortDate.format(next.to);
-      if (sameDay) return `Expected on ${shortDate.format(next.to)} · ${chance}`;
-      if (next.from - now.getTime() < 43_200_000) {
-        return `Likely by ${dayFormat.format(next.to)} · ${chance}`;
-      }
-      return `Likely ${shortDate.format(next.from)} – ${shortDate.format(next.to)} · ${chance}`;
-    }
-  }
-}
-
-function Fact({ label, value }: { label: string; value: string }) {
+function Fact({
+  label,
+  value,
+  results,
+}: {
+  label: string;
+  value: string;
+  /** Hits ("1") and misses ("0"), drawn as a row of marks. */
+  results?: string;
+}) {
   return (
     <div class="forecast__fact">
       <dt>{label}</dt>
-      <dd>{value}</dd>
+      <dd>
+        {value}
+        {results ? (
+          <span class="forecast__results" aria-hidden="true">
+            {[...results].map((result, i) => (
+              <i key={i} class={result === '1' ? 'is-hit' : undefined} />
+            ))}
+          </span>
+        ) : null}
+      </dd>
     </div>
   );
 }
 
-/**
- * When the next update is likely, from this listing's recorded releases and
- * the forecast settings AppWatch has learned so far.
- */
+/** When the next update is likely, day by day, and how good that guess has been. */
 export function ForecastCard({
-  id,
-  entries,
-  model,
+  cadence,
+  record,
   platform,
   now,
 }: {
-  id: string;
-  entries: readonly VersionHistoryEntry[];
-  model: ForecastModelFile | null;
+  cadence: Cadence;
+  record: ListingRecord | null;
   /** Sets the color (each platform keeps its own). */
   platform: Platform;
   now: Date;
 }) {
-  const listingModel = useMemo(() => modelForListing(model, id), [model, id]);
-  const cadence = useMemo(
-    () => computeCadence(entries, now, listingModel),
-    [entries, now, listingModel],
-  );
-  const record = useMemo(() => trackRecordFor(entries, listingModel), [entries, listingModel]);
-  const live = liveRecordFor(model, id);
+  const { next, gaps, releases, rangeDays, typicalDays, weekdays, state } = cadence;
   const { title, aside } = headline(cadence, now);
-  const estimated = cadence.typicalDays !== null;
-  const firstRelease = cadence.releases[0];
+  const reason = reasonLine(cadence, platform);
+  const replay = record?.replay;
+  const live = record?.live;
+  const hits = replay ? replay.results.replaceAll('0', '').length : 0;
+  // Slow listings are better read by the month.
+  const ahead =
+    next && (state === 'quiet' || next.days[14] === undefined || next.to > next.days[14].start)
+      ? 30
+      : 7;
 
   return (
     <section
-      class={`forecast forecast--${platform}${estimated ? '' : ' forecast--quiet'}`}
+      class={`forecast forecast--${platform}${next ? '' : ' forecast--quiet'}`}
       aria-labelledby="forecast-title"
     >
-      <div class="forecast__head">
-        <h2 class="forecast__eyebrow" id="forecast-title">
-          Next update
-        </h2>
-        {cadence.state === 'late' || cadence.state === 'overdue' ? (
-          <span class="forecast__badge">
-            {cadence.state === 'late' ? 'Running late' : 'No forecast'}
-          </span>
-        ) : null}
-      </div>
+      <h2 class="forecast__eyebrow" id="forecast-title">
+        Next update
+      </h2>
       <p class="forecast__title">
         {title}
         {aside ? <span class="forecast__aside">{aside}</span> : null}
       </p>
       <p class="forecast__detail">{detail(cadence, now)}</p>
+      {reason ? <p class="forecast__reason">{reason}</p> : null}
 
-      {estimated && cadence.last ? <ForecastBar cadence={cadence} now={now} /> : null}
-
-      {estimated ? (
-        <dl class="forecast__facts">
-          <Fact
-            label="Usual gap"
-            value={
-              cadence.rangeDays &&
-              Math.round(cadence.rangeDays[1]) > Math.round(cadence.rangeDays[0])
-                ? describeRange(cadence.rangeDays[0], cadence.rangeDays[1])
-                : `~${every(cadence.typicalDays!)}`
-            }
-          />
-          {cadence.weekday ? (
-            <Fact label="Usually ships" value={`on ${WEEKDAYS[cadence.weekday.day]}`} />
-          ) : null}
-          {record ? (
-            <Fact label="Past forecasts" value={`${record.hits} of ${record.tests} on time`} />
-          ) : (
+      {next ? (
+        <>
+          <ChanceColumns next={next} quiet={state === 'quiet'} />
+          <dl class="forecast__facts">
+            <Fact label={`Next ${ahead} days`} value={percent(chanceWithin(next, ahead))} />
             <Fact
-              label="Last 30 days"
-              value={`${cadence.last30} update${cadence.last30 === 1 ? '' : 's'}`}
+              label="Usual gap"
+              value={
+                rangeDays && Math.round(rangeDays[1]) > Math.round(rangeDays[0])
+                  ? describeRange(rangeDays[0], rangeDays[1])
+                  : `~${every(typicalDays!)}`
+              }
             />
-          )}
-        </dl>
-      ) : null}
-
-      {estimated ? (
-        <details class="forecast__more">
-          <summary>How this forecast works</summary>
-          <div class="forecast__more-body">
-            {cadence.gaps.length >= 2 ? <GapColumns cadence={cadence} /> : null}
-            <ul class="forecast__notes">
-              {record ? (
+            {weekdays ? <Fact label="Usually ships" value={weekdayWords(weekdays)} /> : null}
+            {replay ? (
+              <Fact
+                label="Past forecasts"
+                value={`${hits} of ${replay.results.length} on time`}
+                results={replay.results}
+              />
+            ) : null}
+          </dl>
+          <details class="forecast__more">
+            <summary>How this forecast works</summary>
+            <div class="forecast__more-body">
+              {gaps.length >= 2 ? <GapColumns cadence={cadence} /> : null}
+              <ul class="forecast__notes">
                 <li>
-                  Replayed against its last {record.tests} updates (each forecast made right after
-                  the update before it): {record.hits} landed in the window, and the expected day
-                  was usually{' '}
-                  {record.medianErrorDays < 0.5
-                    ? 'right on the day'
-                    : `off by about ${every(record.medianErrorDays)}`}
-                  .
+                  Based on {releases.length} recorded updates since{' '}
+                  {monthYear.format(releases[0]!.time)}. Recent gaps count the most. Weekdays,
+                  holidays and updates that a store shows late are part of it too.
                 </li>
-              ) : null}
-              {live ? (
+                {replay ? (
+                  <li>
+                    Tested on its last {replay.results.length} updates, each forecast right after
+                    the one before: {hits} came on the days expected, and the likeliest day was
+                    usually{' '}
+                    {replay.medianErrorDays < 0.75
+                      ? 'the right one'
+                      : `off by ${every(replay.medianErrorDays)}`}
+                    .
+                  </li>
+                ) : null}
+                {live ? (
+                  <li>
+                    Real forecasts, saved before the update came: {live.hits} of {live.forecasts}{' '}
+                    came on the days expected.
+                  </li>
+                ) : null}
                 <li>
-                  Real forecasts, recorded before the update came: {live.hits} of {live.forecasts}{' '}
-                  landed in the window.
+                  AppWatch learns from every update it records, so this gets sharper over time.
+                  Developers don’t publish schedules, so treat it as a guide.
                 </li>
-              ) : null}
-              <li>
-                Based on {cadence.releases.length} recorded updates
-                {firstRelease ? ` since ${monthYear.format(firstRelease.time)}` : ''}. Recent gaps
-                count more, the usual release weekdays count, and the time already waited is taken
-                into account.
-              </li>
-              <li>
-                AppWatch re-learns its forecasting from every update it records, so these get
-                sharper as history grows. Developers don’t publish schedules, so treat it as a
-                guide.
-              </li>
-            </ul>
-          </div>
-        </details>
+              </ul>
+            </div>
+          </details>
+        </>
       ) : null}
     </section>
   );

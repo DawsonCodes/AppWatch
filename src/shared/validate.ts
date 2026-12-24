@@ -4,6 +4,7 @@
  * trusting fetched data. Kept dependency-free so the browser bundle stays small.
  */
 
+import { EFFECTS, SOURCES } from './forecast.ts';
 import { historyEntryKey, isPlatform, PLATFORMS } from './types.ts';
 
 type Path = string;
@@ -227,17 +228,11 @@ function isFiniteNumber(value: unknown, min = 0, max = Number.POSITIVE_INFINITY)
   return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
 }
 
-function checkParams(errors: string[], value: unknown, path: Path): void {
-  if (!isRecord(value)) {
-    errors.push(`${path}: expected object`);
-    return;
-  }
-  if (!isFiniteNumber(value.halfLife, 0.5, 1000)) errors.push(`${path}.halfLife: out of range`);
-  if (!isFiniteNumber(value.bandwidth, 0.01, 5)) errors.push(`${path}.bandwidth: out of range`);
-  if (!isFiniteNumber(value.weekday, 0, 5)) errors.push(`${path}.weekday: out of range`);
+function isShare(value: unknown): boolean {
+  return isFiniteNumber(value, 0, 1);
 }
 
-function checkLive(errors: string[], value: unknown, path: Path): void {
+function checkRecord(errors: string[], value: unknown, path: Path): void {
   if (!isRecord(value)) {
     errors.push(`${path}: expected object`);
     return;
@@ -255,43 +250,79 @@ function checkLive(errors: string[], value: unknown, path: Path): void {
 export function validateForecastModelFile(value: unknown): string[] {
   const errors: string[] = [];
   if (!isRecord(value)) return ['forecast model: expected object'];
-  if (value.schemaVersion !== 1) errors.push('schemaVersion: expected 1');
+  if (value.schemaVersion !== 2) errors.push('schemaVersion: expected 2');
   if (!isIsoDate(value.trainedAt)) errors.push('trainedAt: expected ISO 8601 date string');
-  if (!isFiniteNumber(value.target, 0.05, 0.99)) errors.push('target: out of range');
-  checkParams(errors, value.params, 'params');
-  if (
-    !Array.isArray(value.masses) ||
-    value.masses.length === 0 ||
-    !value.masses.every((m) => isFiniteNumber(m, 0.05, 0.999))
-  ) {
-    errors.push('masses: expected non-empty array of shares');
-  }
+
+  /** One entry for each of `keys`, all passing `check`. */
+  const checkAll = (
+    name: string,
+    keys: readonly string[],
+    check: (entry: unknown) => boolean,
+    expected: string,
+  ) => {
+    const entries = value[name];
+    if (!isRecord(entries)) {
+      errors.push(`${name}: expected object`);
+      return;
+    }
+    for (const key of keys) {
+      if (!check(entries[key])) errors.push(`${name}.${key}: expected ${expected}`);
+    }
+  };
+  const isList = (entry: unknown, check: (item: unknown) => boolean, length?: number) =>
+    Array.isArray(entry) &&
+    entry.length > 0 &&
+    (length === undefined || entry.length === length) &&
+    entry.every(check);
+  checkAll('effects', EFFECTS, (n) => isFiniteNumber(n, -20, 20), 'a number from -20 to 20');
+  checkAll(
+    'weekdays',
+    SOURCES,
+    (list) => isList(list, (n) => isFiniteNumber(n, 0, 7), 7),
+    'seven numbers from 0 to 7',
+  );
+  checkAll('usualGap', SOURCES, (n) => isFiniteNumber(n, 0.5, 1000), 'a number of days');
+  checkAll('unseen', SOURCES, (list) => isList(list, isShare), 'a list of shares');
+  if (!isList(value.hours, isShare, 24)) errors.push('hours: expected 24 shares');
+
   if (!isRecord(value.listings)) {
     errors.push('listings: expected object');
   } else {
     for (const [id, entry] of Object.entries(value.listings)) {
+      const path = `listings["${id}"]`;
       if (!isRecord(entry)) {
-        errors.push(`listings["${id}"]: expected object`);
+        errors.push(`${path}: expected object`);
         continue;
       }
-      if (entry.params !== undefined) checkParams(errors, entry.params, `listings["${id}"].params`);
-      if (entry.live !== undefined) checkLive(errors, entry.live, `listings["${id}"].live`);
+      const { follows, replay, live } = entry;
+      if (
+        follows !== undefined &&
+        !isList(
+          follows,
+          (other) =>
+            isRecord(other) &&
+            typeof other.id === 'string' &&
+            isList(other.lift, (n) => isFiniteNumber(n, 0, 10)),
+        )
+      ) {
+        errors.push(`${path}.follows: expected listings with their lift`);
+      }
+      if (
+        replay !== undefined &&
+        !(
+          isRecord(replay) &&
+          typeof replay.results === 'string' &&
+          /^[01]+$/.test(replay.results) &&
+          isFiniteNumber(replay.medianErrorDays)
+        )
+      ) {
+        errors.push(`${path}.replay: expected results and medianErrorDays`);
+      }
+      if (live !== undefined) checkRecord(errors, live, `${path}.live`);
     }
   }
-  if (!isRecord(value.replay)) {
-    errors.push('replay: expected object');
-  } else {
-    checkLive(
-      errors,
-      {
-        forecasts: value.replay.tests,
-        hits: value.replay.hits,
-        medianErrorDays: value.replay.medianErrorDays,
-      },
-      'replay',
-    );
-  }
-  if (value.live !== null) checkLive(errors, value.live, 'live');
+  checkRecord(errors, value.replay, 'replay');
+  if (value.live !== null) checkRecord(errors, value.live, 'live');
   return errors;
 }
 
@@ -307,6 +338,9 @@ function checkRecordedForecast(
   }
   for (const key of ['madeAt', 'after', 'from', 'to', 'point'] as const) {
     if (!isIsoDate(value[key])) errors.push(`${path}.${key}: expected ISO 8601 date string`);
+  }
+  if (value.chance !== undefined && !isShare(value.chance)) {
+    errors.push(`${path}.chance: expected a share`);
   }
   if (!scored) return;
   if (!isIsoDate(value.actual)) errors.push(`${path}.actual: expected ISO 8601 date string`);
