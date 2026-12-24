@@ -16,6 +16,9 @@ What changed in each version of AppWatch, newest first. The format follows
 
 - Checks read all the stores side by side instead of one after another, so they finish sooner.
 - The snow and GitHub buttons in the header have a background, like the theme button.
+- The highlight slides over when switching between Apps and Updates, or between an app's platforms.
+- Android apps without a single version now say "By device" instead of "Varies", and their page
+  explains why.
 
 ### Fixed
 

@@ -118,7 +118,7 @@
   box-shadow: var(--bevel-sunken);
 }
 
-[data-theme='ms-paint'] .tabs--pill .tabs__item[data-active='true'] {
+[data-theme='ms-paint'] .tabs__thumb {
   background: #ffffff;
   box-shadow: var(--bevel-raised);
 }

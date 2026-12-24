@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { slideHighlight } from '../lib/motion.ts';
 
 export interface TabItem<T extends string> {
   value: T;
@@ -26,8 +27,9 @@ interface TabsProps<T extends string> {
 }
 
 /**
- * A row of mutually exclusive options. The selected one is simply styled as
- * selected; nothing is measured or animated, so it can't drift or lag.
+ * A row of mutually exclusive options. In a pill, the highlight slides over
+ * from the last one. Each option has its own, which only moves while it slides,
+ * so it can't end up in the wrong place.
  * Keyboard: arrow keys, Home and End move and select (roving tabindex).
  */
 export function Tabs<T extends string>({
@@ -41,6 +43,17 @@ export function Tabs<T extends string>({
   class: className = '',
 }: TabsProps<T>) {
   const listRef = useRef<HTMLDivElement>(null);
+
+  const lastValue = useRef(value);
+  useLayoutEffect(() => {
+    const thumbOf = (option: T) =>
+      listRef.current?.querySelector<HTMLElement>(
+        `[data-value="${CSS.escape(option)}"] > .tabs__thumb`,
+      );
+    const [from, to] = [thumbOf(lastValue.current), thumbOf(value)];
+    lastValue.current = value;
+    if (from && to && from !== to) slideHighlight(from, to);
+  }, [value]);
 
   // Keep the selected tab visible in a horizontally scrolling row, without
   // scrolling the page itself.
@@ -101,6 +114,7 @@ export function Tabs<T extends string>({
             tabIndex={active ? 0 : -1}
             onClick={() => !active && onChange(item.value)}
           >
+            {variant === 'pill' ? <span class="tabs__thumb" aria-hidden="true" /> : null}
             {item.icon}
             <span class="tabs__label">{item.label}</span>
             {item.count !== undefined ? <span class="tabs__count">{item.count}</span> : null}
