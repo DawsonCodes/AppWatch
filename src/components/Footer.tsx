@@ -25,7 +25,9 @@ export function Footer() {
         <p class="site-footer__brand">
           <span class="brand__app">App</span>
           <span class="brand__watch">Watch</span>
-          <span class="site-footer__copy">© 2026 DawsonCodes · MIT License</span>
+          <span class="site-footer__copy">
+            © {new Date().getFullYear()} DawsonCodes · MIT License
+          </span>
         </p>
         <p class="site-footer__links">
           <a

@@ -12,8 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Winter: snow falls behind the page in all three themes, from December 1 to
   midnight on February 1 in the visitor's own time zone. A snowflake button in
   the header turns it on and off, and only shows in season. Snow piles up on the
-  search box and can be rolled into snowballs to throw or stack into a snowman.
+  search box, slowly grows into mounds, and can be rolled into snowballs to push,
+  throw or stack: two make a snowman, and three give them a scarf.
 - The logo wears a Santa hat in December.
+- Gusts of wind blow specks of snow off the pile on the search box.
 - Windows listings for WhatsApp, Perplexity and Outlook (Microsoft Store),
   Steam (Valve's client update posts) and QGroundControl (its GitHub releases).
 - Mac listings for Steam, Dota 2, Rust, Baldur's Gate 3 and Cyberpunk 2077.
@@ -30,6 +32,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Snow thinned out below the search box, because every flake that touched the
+  box vanished. They now fall on behind it, and there are more of them.
+- Moving the pointer hardly moved the snow. It now leaves a breeze that carries
+  flakes along for a moment.
+- Snow showed through the category buttons.
+- The year in the footer is always the current one.
 - Roblox for Windows was stuck on 0.747 from November, because winget stopped
   following it. It now reads Roblox's own version endpoint and deploy log.
 - "Expected soon" ignored the category, platform, search and watchlist filters

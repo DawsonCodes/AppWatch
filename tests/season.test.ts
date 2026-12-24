@@ -8,7 +8,16 @@ import {
   persistSnow,
   SNOW_PREF_KEY,
 } from '../src/lib/season.ts';
-import { flakeCount, makeFlake, stepFlake, STILL_AIR, stirAir, windAt } from '../src/lib/snow.ts';
+import {
+  calmAir,
+  flakeCount,
+  gustAt,
+  makeFlake,
+  stepFlake,
+  stillAir,
+  stirAir,
+  windAt,
+} from '../src/lib/snow.ts';
 
 describe('snow season', () => {
   const zone = process.env.TZ;
@@ -79,9 +88,9 @@ describe('the snow preference', () => {
 
 describe('flakes', () => {
   it('scale with the screen, within limits', () => {
-    expect(flakeCount(320, 480)).toBe(48);
+    expect(flakeCount(320, 480)).toBe(70);
     expect(flakeCount(1280, 800)).toBeGreaterThan(flakeCount(390, 844));
-    expect(flakeCount(7680, 4320)).toBe(280);
+    expect(flakeCount(7680, 4320)).toBe(420);
   });
 
   it('fall, and wrap around instead of leaving', () => {
@@ -96,35 +105,48 @@ describe('flakes', () => {
     }
   });
 
-  it('are stirred by a moving pointer nearby, then settle', () => {
-    const air = { ...STILL_AIR, wind: 0 };
+  it('are carried by a moving pointer nearby, then settle', () => {
+    const air = stillAir(0);
     stirAir(air, 100, 100, 1000); // first sight of the pointer: no breeze yet
-    expect(air.breezeX).toBe(0);
-    stirAir(air, 120, 100, 16);
-    expect(air.breezeX).toBeGreaterThan(0);
-    const at = (x: number) => ({ ...makeFlake(400, 300, () => 0.5), x, y: 100 });
-    const near = at(125);
-    const far = at(380);
-    stepFlake(near, 0.05, 400, 300, air);
-    stepFlake(far, 0.05, 400, 300, air);
-    expect(near.pushX).toBeGreaterThan(1);
+    expect(air.breezes).toHaveLength(0);
+    stirAir(air, 110, 100, 16); // barely moved
+    expect(air.breezes).toHaveLength(0);
+    stirAir(air, 140, 100, 16);
+    expect(air.breezes).toHaveLength(1);
+    const at = (x: number) => ({ ...makeFlake(900, 300, () => 0.5), x, y: 100 });
+    const [near, far] = [at(160), at(600)];
+    stepFlake(near, 0.05, 900, 300, air);
+    stepFlake(far, 0.05, 900, 300, air);
+    expect(near.pushX).toBeGreaterThan(20);
     expect(far.pushX).toBe(0);
-    for (let i = 0; i < 200; i++) stepFlake(near, 0.05, 400, 300, { ...air, breezeX: 0 });
-    expect(Math.abs(near.pushX)).toBeLessThan(0.01);
+    for (let i = 0; i < 100; i++) {
+      calmAir(air, 0.05);
+      stepFlake(near, 0.05, 900, 300, air);
+    }
+    expect(air.breezes).toHaveLength(0);
+    expect(Math.abs(near.pushX)).toBeLessThan(0.5);
   });
 
   it('never blow away, however hard the pointer is thrown', () => {
-    const air = { ...STILL_AIR };
+    const air = stillAir();
+    const flake = { ...makeFlake(400, 300, () => 0.5), x: 200, y: 150 };
     stirAir(air, 200, 150, 1000);
-    for (let i = 0; i < 50; i++) stirAir(air, 200 + i * 900, 150 - i * 900, 1);
-    expect(Math.hypot(air.breezeX, air.breezeY)).toBeLessThan(600);
-    const flake = { ...makeFlake(400, 300, () => 0.5), x: 200, y: 5 };
     for (let i = 0; i < 400; i++) {
-      stepFlake(flake, 0.05, 400, 300, { ...air, x: flake.x, y: flake.y });
+      stirAir(air, (i * 170) % 400, (i * 130) % 300, 1);
+      stepFlake(flake, 0.05, 400, 300, air);
+      expect(Math.hypot(flake.pushX, flake.pushY)).toBeLessThan(200);
       expect(flake.y).toBeGreaterThanOrEqual(-16);
-      expect(flake.x).toBeGreaterThanOrEqual(-40);
-      expect(flake.x).toBeLessThanOrEqual(440);
+      expect(flake.x).toBeGreaterThanOrEqual(-17);
+      expect(flake.x).toBeLessThanOrEqual(417);
     }
+    expect(air.breezes.length).toBeLessThan(30);
+  });
+
+  it('are joined by gusts that follow the wind and pause in between', () => {
+    const seconds = Array.from({ length: 600 }, (_, i) => i / 2);
+    expect(seconds.some((second) => Math.abs(gustAt(second)) === 0)).toBe(true);
+    expect(seconds.some((second) => Math.abs(gustAt(second)) > 40)).toBe(true);
+    for (const second of seconds) expect(gustAt(second) * windAt(second)).toBeGreaterThanOrEqual(0);
   });
 
   it('drift in a wind that turns, but stays light', () => {

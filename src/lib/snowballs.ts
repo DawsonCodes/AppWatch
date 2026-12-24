@@ -1,12 +1,14 @@
 /**
- * Snowballs made from the pile on the search box. Sweeping the pointer
- * through the snow rolls it into a ball, which grows as it rolls on. Balls can
- * be picked up, thrown and stacked; three in a stack make a snowman.
+ * Snowballs made from the pile on the search box. Sweeping the pointer through
+ * the snow rolls up a small ball that stays just ahead of it and grows. Balls
+ * can be picked up, thrown and stacked: two make a snowman, a third gives them
+ * a scarf.
  *
  * Positions are relative to the box, like the pile's (y is negative above it).
  */
 
 import type { PileStyle, SnowPile } from './snowPile.ts';
+import { COLUMN_PX } from './snowPile.ts';
 
 export interface Ball {
   x: number;
@@ -15,37 +17,83 @@ export interface Ball {
   vy: number;
   r: number;
   angle: number;
-  /** The ball this one rests on, if it's part of a stack. */
+  /** The ball this one sits on, if it's part of a stack. */
   on: Ball | null;
+  /** In the air: dropped, thrown, or over the side of the box. */
+  falling: boolean;
+  /** How far off center it came down on the ball below, in radians, and how long ago. */
+  lean: number;
+  seconds: number;
+  /** How much it still rocks from side to side: 1 at first, down to 0. */
+  rock: number;
+  /** Where a snowman looks: -1 to 1 each way. */
+  gazeX: number;
+  gazeY: number;
 }
 
-const MIN_R = 6;
-export const MAX_R = 16;
-const MAX_BALLS = 6;
+/** What falls off a snowman who is knocked over. */
+interface Part {
+  kind: 'twig' | 'carrot' | 'scarf';
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  angle: number;
+  spin: number;
+  /** 1 on a small snowman, more on a big one. */
+  size: number;
+  /** Seconds left before it is gone. */
+  life: number;
+}
+
+const MIN_R = 4.5;
+export const MAX_R = 20;
+/** On boxes narrower than this, where there is less room above. */
+const NARROW = 480;
+const NARROW_MAX_R = 14;
+const MAX_BALLS = 10;
 const MAX_STACK = 3;
+/**
+ * A stack's lowest ball is at least this big, and each next one this much
+ * smaller, so a bigger base makes a bigger snowman.
+ */
+const BASE_R = 9.5;
+const TAPER = 0.79;
 const GRAVITY = 900;
-/** Below this height above the box the pointer sweeps snow; above it, it can grab. */
-const SWEEP_ZONE = 7;
+/** Share of the swept snow that ends up in a ball; the rest flies off. */
+const PACKED = 0.4;
+/** Swept snow only starts a new ball this far from the edge of the others. */
+const ELBOW_ROOM = 16;
+/** A ball swallows one with less than this share of its size. */
+const SWALLOW = 0.35;
+const MAX_PUSH = 900;
+const MAX_THROW = 800;
 /** Landing or being thrown faster than this breaks a ball. */
 const SPLAT_SPEED = 620;
-const MAX_THROW = 800;
-/** A stack falls over when its lowest ball rolls faster than this. */
-const TUMBLE_SPEED = 130;
+/** A ball flying faster than this breaks on what it hits, and knocks it over. */
+const KNOCK_SPEED = 260;
+const WAVE_S = 1.8;
+const BLINK_EVERY_S = 4.3;
 
 const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
+/** Share of the way to go in one step, to get close within about 1 / `rate` seconds. */
+const ease = (rate: number, seconds: number) => 1 - Math.exp(-rate * seconds);
 
 export interface Snowballs {
   readonly all: readonly Ball[];
   readonly holding: boolean;
-  /** Roll `area` square px of swept-up snow into the ball ahead, or into a new one. */
+  readonly parts: readonly Part[];
+  /** Roll `area` square px of swept-up snow into the pushed ball, or into a new one. */
   gather(x: number, direction: number, area: number): void;
-  /** Push the ball in front of a pointer sweeping along the box at `vx`. */
-  push(x: number, y: number, vx: number): void;
+  /** The pointer moved by (dx, dy) to (x, y): keep pushing a ball, or start to. */
+  push(x: number, y: number, dx: number, dy: number): void;
   /** The ball that a pointer here could pick up; `slack` widens it for fingers. */
   under(x: number, y: number, slack?: number): Ball | null;
   grab(ball: Ball, x: number, y: number): void;
   drag(x: number, y: number, seconds: number): void;
   drop(): void;
+  /** Make the snowmen wobble their heads. */
+  nudge(): void;
   /** Move everything; balls that pass `floor` or the sides are gone. */
   step(seconds: number, bounds: { left: number; right: number; floor: number }): void;
   draw(ctx: CanvasRenderingContext2D, style: PileStyle): void;
@@ -60,46 +108,98 @@ export function stackHeight(ball: Ball): number {
 export function createSnowballs(pile: SnowPile): Snowballs {
   let balls: Ball[] = [];
   let held: Ball | null = null;
+  let pushed: Ball | null = null;
+  let parts: Part[] = [];
+  let pushWay = 1;
+  /** Where the pointer is. */
+  let hand = { x: 0, y: -1000 };
   /** Swept snow that isn't enough for a ball yet, and the way it was going. */
   let loose = 0;
-  let looseDirection = 0;
+  let looseWay = 0;
 
-  const restY = (ball: Ball) => -ball.r * 0.94;
   const overBox = (ball: Ball) => ball.x >= 0 && ball.x <= pile.width;
-  const isResting = (ball: Ball) =>
-    ball !== held && !ball.on && overBox(ball) && ball.vy === 0 && ball.y === restY(ball);
-  const isCovered = (ball: Ball) => balls.some((other) => other.on === ball);
+  const above = (ball: Ball) => balls.find((other) => other.on === ball);
+  const isResting = (ball: Ball) => ball !== held && !ball.on && !ball.falling;
+  /** Rolls freely: on the snow, with nothing on top. */
+  const isFree = (ball: Ball) => isResting(ball) && !above(ball);
+  /** Balls sink a little into the snow, instead of being buried by it. */
+  const groundY = (ball: Ball) => {
+    const depth = pile.heights[Math.round(ball.x / COLUMN_PX)] ?? 0;
+    return -ball.r * 0.94 - depth + Math.min(depth * 0.45, ball.r * 0.6);
+  };
+  const seat = (ball: Ball, below: Ball) => (ball.r + below.r) * 0.84;
+
+  const maxR = () => (pile.width < NARROW ? NARROW_MAX_R : MAX_R);
 
   function grow(ball: Ball, area: number): void {
-    const resting = isResting(ball);
-    ball.r = Math.min(MAX_R, Math.sqrt(ball.r ** 2 + area / Math.PI));
-    if (resting) ball.y = restY(ball);
+    ball.r = Math.max(ball.r, Math.min(maxR(), Math.sqrt(ball.r ** 2 + area / Math.PI)));
   }
 
-  function letGo(below: Ball, vx = 0): void {
-    for (const ball of balls) {
-      if (ball.on !== below) continue;
-      ball.on = null;
-      ball.vx = vx;
-      ball.vy = -40;
-    }
+  /** Roll swept snow into a ball; the bigger it is, the less sticks. */
+  const pack = (ball: Ball, area: number) =>
+    grow(ball, area * PACKED * Math.max(0, 1 - ball.r / (maxR() + 1)));
+
+  /** Stop pushing; the ball rolls on a little. */
+  function release(): void {
+    if (pushed) pushed.vx = clamp(pushed.vx, 140);
+    pushed = null;
+  }
+
+  /** Drop a snowman's face, arms and scarf. */
+  function shed(head: Ball, body: Ball, vx: number): void {
+    const kinds: Part['kind'][] = ['twig', 'carrot', 'twig'];
+    if (body.on) kinds.push('scarf');
+    kinds.forEach((kind, index) => {
+      const side = kind === 'twig' ? index - 1 : 0;
+      const from = kind === 'twig' ? body : head;
+      parts.push({
+        kind,
+        x: from.x + side * (from.r + 3),
+        y: from.y,
+        vx: vx + side * 45 + (Math.random() - 0.5) * 50,
+        vy: -90 - Math.random() * 70,
+        angle: side * 0.6,
+        spin: (Math.random() - 0.5) * 16,
+        size: Math.max(1, head.r / 7),
+        life: 1.3,
+      });
+    });
+  }
+
+  /** Let everything on top of a ball come down. */
+  function topple(below: Ball, vx = 0): void {
+    const ball = above(below);
+    if (!ball) return;
+    if (!above(ball)) shed(ball, below, vx);
+    topple(ball, vx * 1.3);
+    Object.assign(ball, { on: null, falling: true, vx, vy: -50 });
   }
 
   function smash(ball: Ball): void {
-    letGo(ball);
-    pile.scatter(ball.x, ball.y, clamp(ball.vx, 160), Math.round(ball.r * 1.3));
+    topple(ball);
+    if (overBox(ball)) pile.add(ball.x, ball.r ** 2 * Math.PI * 0.6);
+    pile.scatter(ball.x, ball.y, clamp(ball.vx, 160), Math.round(ball.r * 1.8));
     balls = balls.filter((other) => other !== ball);
+    if (pushed === ball) pushed = null;
   }
 
   function roll(ball: Ball, seconds: number): void {
+    const before = ball.x;
+    if (ball === pushed) {
+      const behind = (hand.x - ball.x) * pushWay + ball.r + 2;
+      const speed = pushWay * Math.min(MAX_PUSH, Math.max(0, behind) * 18);
+      ball.vx += (speed - ball.vx) * ease(22, seconds);
+    } else ball.vx *= Math.exp(-2.2 * seconds);
+    if (Math.abs(ball.vx) < 3) ball.vx = 0;
+    if (above(ball)) ball.vx = 0;
     ball.x += ball.vx * seconds;
-    ball.angle += (ball.vx / ball.r) * seconds;
-    ball.vx *= Math.exp(-1.5 * seconds);
-    if (Math.abs(ball.vx) < 4) ball.vx = 0;
-    else if (ball.r < MAX_R) {
-      grow(ball, pile.take(ball.x + Math.sign(ball.vx) * ball.r * 0.5, ball.r * 0.7, seconds * 12));
-    }
-    if (!overBox(ball)) letGo(ball, ball.vx);
+    ball.angle += (ball.x - before) / ball.r;
+    if (ball.vx !== 0) pack(ball, pile.take(ball.x, ball.r, ease(9, seconds)));
+    ball.y += (groundY(ball) - ball.y) * ease(16, seconds);
+    if (overBox(ball)) return;
+    topple(ball, ball.vx);
+    if (ball === pushed) release();
+    Object.assign(ball, { falling: true, vy: 0 });
   }
 
   function fall(ball: Ball, seconds: number): void {
@@ -108,46 +208,89 @@ export function createSnowballs(pile: SnowPile): Snowballs {
     ball.x += ball.vx * seconds;
     ball.y += ball.vy * seconds;
     ball.angle += (ball.vx / ball.r / 2) * seconds;
-    const base = balls.find((other) => canStack(ball, other));
-    if (base) {
-      if (ball.vy > SPLAT_SPEED) return smash(ball);
-      Object.assign(ball, { on: base, vx: 0, vy: 0 });
+    const speed = Math.hypot(ball.vx, ball.vy);
+    const target = balls.find((other) => other !== ball && other !== held && touches(ball, other));
+    if (target) {
+      if (Math.abs(ball.vx) > KNOCK_SPEED || speed > SPLAT_SPEED) {
+        const vx = clamp(ball.vx * 0.35, 150);
+        topple(target, vx);
+        if (target.on && !above(target)) shed(target, target.on, vx);
+        if (target.on) Object.assign(target, { on: null, falling: true, vx, vy: -50 });
+        return smash(ball);
+      }
+      if (canSit(ball, target)) {
+        const lean = Math.atan2(ball.x - target.x, target.y - ball.y);
+        Object.assign(ball, {
+          on: target,
+          falling: false,
+          vx: 0,
+          vy: 0,
+          lean,
+          seconds: 0,
+          rock: 1,
+        });
+        if (pushed === target) release();
+        return;
+      }
+    }
+    const ground = groundY(ball);
+    if (!overBox(ball) || ball.y < ground || before > ground + ball.r) return;
+    if (speed > SPLAT_SPEED) return smash(ball);
+    ball.y = ground;
+    if (ball.vy > 120) ball.vy *= -0.25;
+    else Object.assign(ball, { falling: false, vy: 0 });
+  }
+
+  const touches = (a: Ball, b: Ball) => Math.hypot(a.x - b.x, a.y - b.y) < (a.r + b.r) * 0.92;
+
+  /** Whether a ball coming down on `below` stays there. */
+  function canSit(ball: Ball, below: Ball): boolean {
+    if (below.falling || above(below) || ball.vy < 0) return false;
+    if (stackHeight(below) >= MAX_STACK) return false;
+    return Math.abs(ball.x - below.x) < below.r && below.y - ball.y > below.r * 0.4;
+  }
+
+  /** Keep a stacked ball in its place; it rocks a little after it was put there. */
+  function sit(ball: Ball, below: Ball, seconds: number): void {
+    ball.seconds += seconds;
+    ball.r += (below.r * TAPER - ball.r) * ease(6, seconds);
+    ball.rock *= Math.exp(-3 * seconds);
+    if (ball.rock < 0.01) ball.rock = 0;
+    // The logarithm turns what is left of the rocking back into time.
+    const lean = ball.rock && ball.lean * ball.rock * Math.cos(-4 * Math.log(ball.rock));
+    ball.x = below.x + Math.sin(lean) * seat(ball, below);
+    ball.y = below.y - Math.cos(lean) * seat(ball, below);
+    ball.angle *= Math.exp(-6 * seconds);
+    const away = Math.hypot(hand.x - ball.x, hand.y - ball.y) || 1;
+    // Look straight ahead once the pointer is far away.
+    const interest = Math.min(1, away / 40) * Math.max(0, 1 - Math.max(0, away - 250) / 250);
+    ball.gazeX += (((hand.x - ball.x) / away) * interest - ball.gazeX) * ease(8, seconds);
+    ball.gazeY += (((hand.y - ball.y) / away) * interest - ball.gazeY) * ease(8, seconds);
+  }
+
+  /** Two balls that roll into each other: the bigger swallows a tiny one, or they bump. */
+  function meet(a: Ball, b: Ball): void {
+    const apart = b.x - a.x;
+    const overlap = (a.r + b.r) * 0.96 - Math.abs(apart);
+    if (overlap <= 0) return;
+    const side = Math.sign(apart) || 1;
+    const [big, small] = a.r >= b.r ? [a, b] : [b, a];
+    if (isFree(big) && isFree(small) && small.r ** 2 < big.r ** 2 * SWALLOW) {
+      grow(big, small.r ** 2 * Math.PI);
+      pile.scatter(small.x, small.y, clamp(big.vx, 80), 4);
+      balls = balls.filter((ball) => ball !== small);
+      if (pushed === small) pushed = null;
       return;
     }
-    const rest = restY(ball);
-    if (!overBox(ball) || ball.y < rest || before > rest + 1) return;
-    if (Math.hypot(ball.vx, ball.vy) > SPLAT_SPEED) return smash(ball);
-    ball.vy = ball.vy > 120 ? -ball.vy * 0.25 : 0;
-    ball.y = rest;
-  }
-
-  /** Whether a falling ball has come down on top of `base`. */
-  function canStack(ball: Ball, base: Ball): boolean {
-    if (base === ball || base === held || isCovered(base)) return false;
-    if (!base.on && !isResting(base)) return false;
-    if (stackHeight(base) >= MAX_STACK || ball.vy < 0) return false;
-    const up = base.y - ball.y;
-    return (
-      Math.abs(ball.x - base.x) < base.r * 0.95 &&
-      up > base.r * 0.4 &&
-      Math.hypot(ball.x - base.x, up) < (ball.r + base.r) * 0.95
-    );
-  }
-
-  /** Balls side by side on the box bump into each other instead of overlapping. */
-  function bump(): void {
-    const resting = balls.filter(isResting);
-    resting.forEach((a, index) => {
-      for (const b of resting.slice(index + 1)) {
-        const apart = b.x - a.x;
-        const overlap = (a.r + b.r) * 0.96 - Math.abs(apart);
-        if (overlap <= 0) continue;
-        const side = Math.sign(apart) || 1;
-        a.x -= (side * overlap) / 2;
-        b.x += (side * overlap) / 2;
-        if ((a.vx - b.vx) * side > 0) [a.vx, b.vx] = [b.vx * 0.8, a.vx * 0.8];
-      }
-    });
+    // A snowman doesn't budge, and nor does the ball being pushed.
+    const firm = (ball: Ball) => (above(ball) ? 2 : ball === pushed ? 1 : 0);
+    const share = firm(a) === firm(b) ? 0.5 : firm(a) > firm(b) ? 0 : 1;
+    a.x -= side * overlap * share;
+    b.x += side * overlap * (1 - share);
+    if ((a.vx - b.vx) * side <= 0) return;
+    if (above(a) || above(b)) {
+      a.vx = b.vx = 0;
+    } else [a.vx, b.vx] = [b.vx * 0.7, a.vx * 0.7];
   }
 
   return {
@@ -157,60 +300,83 @@ export function createSnowballs(pile: SnowPile): Snowballs {
     get holding() {
       return held !== null;
     },
+    get parts() {
+      return parts;
+    },
 
     gather(x, direction, area) {
-      const ahead = balls.find((ball) => {
-        const distance = (ball.x - x) * direction;
-        return isResting(ball) && distance > -ball.r && distance < ball.r + 18;
-      });
-      if (ahead) return grow(ahead, area * 0.6);
-      if (direction !== looseDirection) loose = 0;
-      looseDirection = direction;
-      loose += area * 0.6;
+      if (held) return;
+      if (pushed) return pack(pushed, area);
+      if (direction !== looseWay) loose = 0;
+      looseWay = direction;
+      // All of it, so a ball also starts in thin snow.
+      loose += area;
       if (loose < Math.PI * MIN_R ** 2 || balls.length >= MAX_BALLS) return;
+      if (balls.some((ball) => Math.abs(ball.x - x) < ball.r + ELBOW_ROOM)) return;
       const ball: Ball = {
-        x: x + direction * MIN_R * 1.5,
-        y: -MIN_R * 0.94,
+        x: x + direction * MIN_R,
+        y: -MIN_R,
         vx: direction * 40,
         vy: 0,
         r: MIN_R,
         angle: Math.random() * 6,
         on: null,
+        falling: false,
+        lean: 0,
+        seconds: 0,
+        rock: 0,
+        gazeX: 0,
+        gazeY: 0,
       };
       loose = 0;
-      if (overBox(ball)) balls.push(ball);
+      if (!overBox(ball)) return;
+      balls.push(ball);
+      pushed = ball;
+      pushWay = direction;
     },
 
-    push(x, y, vx) {
-      if (held || y < -SWEEP_ZONE || y > 8 || Math.abs(vx) < 40) return;
-      const direction = Math.sign(vx);
-      for (const ball of balls) {
-        const ahead = (ball.x - x) * direction;
-        if (!isResting(ball) || ahead < -ball.r || ahead > ball.r + 3) continue;
-        ball.vx = clamp(vx * 0.7, 260);
-        if (Math.abs(ball.vx) > TUMBLE_SPEED) letGo(ball, ball.vx * 0.5);
+    push(x, y, dx, dy) {
+      hand = { x, y };
+      if (held) return;
+      if (pushed) {
+        const ahead = (pushed.x - x) * pushWay;
+        const lifted = y > 10 || y < pushed.y - pushed.r - 12;
+        if (lifted || !isFree(pushed) || ahead > pushed.r + 12 || ahead < -160) release();
       }
+      if (pushed || y > 10 || Math.abs(dx) <= Math.abs(dy)) return;
+      const way = Math.sign(dx);
+      const hit = balls.find((ball) => {
+        const ahead = (ball.x - x) * way;
+        const near = ahead > -Math.abs(dx) && ahead < ball.r + 3;
+        return isFree(ball) && near && y > ball.y - ball.r - 3;
+      });
+      if (!hit) return;
+      pushed = hit;
+      pushWay = way;
     },
 
-    under(x, y, slack = 2) {
-      if (!slack || (slack < 5 && y > -SWEEP_ZONE && x >= 0 && x <= pile.width)) return null;
+    under(x, y, slack = 4) {
       const near = balls
         .map((ball) => ({ ball, distance: Math.hypot(ball.x - x, ball.y - y) - ball.r }))
-        .filter(({ distance }) => distance <= slack)
+        .filter(({ ball, distance }) => distance <= (ball === pushed ? slack + 6 : slack))
         .sort((a, b) => a.distance - b.distance);
       return near[0]?.ball ?? null;
     },
 
     grab(ball, x, y) {
-      letGo(ball);
+      pushed = null;
+      if (ball.on && !above(ball)) shed(ball, ball.on, 0);
+      topple(ball, 20);
       held = ball;
-      Object.assign(ball, { x, y, vx: 0, vy: 0, on: null });
+      hand = { x, y };
+      Object.assign(ball, { vx: 0, vy: 0, on: null, falling: true });
     },
 
     drag(x, y, seconds) {
+      hand = { x, y };
       if (!held) return;
       // Over the box, a held ball stays on top of it.
-      const top = x >= 0 && x <= pile.width ? Math.min(y, restY(held)) : y;
+      const top = x >= 0 && x <= pile.width ? Math.min(y, groundY(held)) : y;
       const step = Math.max(seconds, 0.008);
       held.vx = clamp((held.vx + (x - held.x) / step) / 2, MAX_THROW);
       held.vy = clamp((held.vy + (top - held.y) / step) / 2, MAX_THROW);
@@ -222,35 +388,63 @@ export function createSnowballs(pile: SnowPile): Snowballs {
       held = null;
     },
 
+    nudge() {
+      for (const ball of balls) {
+        if (!ball.on || above(ball) || ball.rock > 0.5) continue;
+        ball.rock = 1;
+        ball.lean = ball.lean < 0 ? 0.22 : -0.22;
+      }
+    },
+
     step(seconds, { left, right, floor }) {
       loose *= Math.exp(-1.2 * seconds);
       // From the bottom of each stack up, so the upper balls follow the lower.
       for (const ball of [...balls].sort((a, b) => stackHeight(a) - stackHeight(b))) {
+        if (!balls.includes(ball)) continue;
+        if (above(ball) && !ball.on) {
+          ball.r += Math.max(0, BASE_R - ball.r) * ease(6, seconds);
+        }
         if (ball === held) {
           // Holding still takes the speed out, so letting go just drops it.
           ball.vx *= Math.exp(-14 * seconds);
           ball.vy *= Math.exp(-14 * seconds);
-        } else if (ball.on) {
-          ball.x = ball.on.x;
-          ball.y = ball.on.y - (ball.on.r + ball.r) * 0.85;
-        } else if (isResting(ball)) roll(ball, seconds);
-        else if (balls.includes(ball)) fall(ball, seconds);
+        } else if (ball.on) sit(ball, ball.on, seconds);
+        else if (ball.falling) fall(ball, seconds);
+        else roll(ball, seconds);
       }
-      bump();
-      const gone = (ball: Ball) =>
-        ball !== held && (ball.y - ball.r > floor || ball.x < left - 60 || ball.x > right + 60);
-      balls.filter(gone).forEach((ball) => letGo(ball));
-      balls = balls.filter((ball) => !gone(ball));
+      for (const a of balls) {
+        for (const b of balls) {
+          if (a.x > b.x || a === b || !balls.includes(a) || !balls.includes(b)) continue;
+          if (isResting(a) && isResting(b)) meet(a, b);
+        }
+      }
+      for (const part of parts) {
+        part.vy += GRAVITY * 0.6 * seconds;
+        part.x += part.vx * seconds;
+        part.y += part.vy * seconds;
+        part.angle += part.spin * seconds;
+        part.life -= seconds;
+      }
+      parts = parts.filter((part) => part.life > 0);
+      balls = balls.filter(
+        (ball) =>
+          ball === held ||
+          !ball.falling ||
+          (ball.y - ball.r < floor && ball.x > left - 60 && ball.x < right + 60),
+      );
     },
 
     draw(ctx, style) {
       for (const ball of balls) drawBall(ctx, ball, style);
-      for (const head of balls) if (stackHeight(head) === MAX_STACK) drawFace(ctx, head, style);
+      for (const head of balls) if (head.on && !above(head)) drawSnowman(ctx, head, head.on, style);
+      for (const part of parts) drawPart(ctx, part, style);
     },
 
     clear() {
       balls = [];
       held = null;
+      pushed = null;
+      parts = [];
       loose = 0;
     },
   };
@@ -268,8 +462,7 @@ function drawBall(ctx: CanvasRenderingContext2D, ball: Ball, style: PileStyle): 
       ctx.fillStyle = style.color;
       ctx.fillRect(left, top, half * 2, 2);
       ctx.fillStyle = style.shade;
-      const shadow = row > 0 ? 4 : 2;
-      ctx.fillRect(left + half * 2 - shadow, top, shadow, 2);
+      ctx.fillRect(left + half * 2 - 2, top, 2, 2);
     }
     return;
   }
@@ -296,38 +489,113 @@ function drawBall(ctx: CanvasRenderingContext2D, ball: Ball, style: PileStyle): 
   }
 }
 
-/** Eyes, a carrot, buttons and arms for the top of a full stack. */
-function drawFace(ctx: CanvasRenderingContext2D, head: Ball, { pixels }: PileStyle): void {
-  const body = head.on!;
+/** What turns a stack into a snowman: arms, buttons, a scarf on a tall one, and a face. */
+function drawSnowman(
+  ctx: CanvasRenderingContext2D,
+  head: Ball,
+  body: Ball,
+  { pixels }: PileStyle,
+): void {
+  const { r, gazeX, gazeY, seconds } = head;
+  // Face and arms spring into place.
+  const since = Math.max(0, seconds - 0.2);
+  const pop = pixels ? Number(since > 0) : 1 - Math.exp(-6 * since) * Math.cos(12 * since);
+  if (pop <= 0) return;
   const dot = (x: number, y: number, size: number) => {
     if (pixels) {
-      const side = Math.max(2, Math.round(size) * 2);
-      ctx.fillRect(Math.round(x - side / 2), Math.round(y - side / 2), side, side);
+      const side = Math.max(1, Math.round(size));
+      ctx.fillRect(Math.round(x) - side, Math.round(y) - side, side * 2, side * 2);
       return;
     }
     ctx.beginPath();
-    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.arc(x, y, size * pop, 0, Math.PI * 2);
     ctx.fill();
   };
+
+  // Twigs for arms; one waves hello at first.
+  const hello = Math.max(0, 1 - seconds / WAVE_S);
+  const wave = hello > 0 ? Math.min(1, hello * 3) * (0.55 + 0.35 * Math.sin(seconds * 14)) : 0;
+  const reach = 2.5 + body.r * 0.55;
   ctx.strokeStyle = '#8a5a3a';
-  ctx.lineWidth = pixels ? 2 : 1.5;
+  ctx.lineWidth = pixels ? 2 : 0.8 + body.r * 0.06;
   ctx.lineCap = pixels ? 'butt' : 'round';
   ctx.beginPath();
   for (const side of [-1, 1]) {
-    ctx.moveTo(body.x + side * body.r * 0.85, body.y - body.r * 0.2);
-    ctx.lineTo(body.x + side * (body.r + 9), body.y - body.r * 0.2 - 7);
+    const angle = 0.55 + (side > 0 ? wave : 0);
+    const [x, y] = [body.x + side * body.r * 0.85, body.y - body.r * 0.2];
+    const at = (length: number, turn: number): [number, number] => [
+      x + side * Math.cos(angle + turn) * length * pop,
+      y - Math.sin(angle + turn) * length * pop,
+    ];
+    ctx.moveTo(x, y);
+    ctx.lineTo(...at(reach, 0));
+    if (!pixels) {
+      ctx.moveTo(...at(reach * 0.62, 0));
+      ctx.lineTo(...at(reach * 0.95, 0.55));
+    }
   }
   ctx.stroke();
+
   ctx.fillStyle = '#23272e';
-  const size = Math.max(1, head.r * 0.12);
-  dot(head.x - head.r * 0.32, head.y - head.r * 0.22, size);
-  dot(head.x + head.r * 0.32, head.y - head.r * 0.22, size);
-  dot(body.x, body.y - body.r * 0.3, size);
-  dot(body.x, body.y + body.r * 0.2, size);
+  const button = Math.max(0.85, body.r * 0.1);
+  dot(body.x + 0.5, body.y - body.r * 0.05, button);
+  dot(body.x + 0.5, body.y + body.r * 0.45, button);
+
+  if (body.on) {
+    const [x, y] = [head.x, head.y + r * 0.86];
+    ctx.fillStyle = scarfColor(pixels);
+    if (pixels) {
+      ctx.fillRect(Math.round(x - r * 0.8), Math.round(y) - 1, Math.round(r * 1.6), 3);
+      ctx.fillRect(Math.round(x + r * 0.2), Math.round(y) + 1, 3, 6);
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(x - r * 0.85, y - r * 0.28);
+      ctx.quadraticCurveTo(x, y + r * 0.2, x + r * 0.85, y - r * 0.28);
+      ctx.lineTo(x + r * 0.9, y + r * 0.1);
+      ctx.quadraticCurveTo(x, y + r * 0.62, x - r * 0.9, y + r * 0.1);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(x + r * 0.15, y + r * 0.1, r * 0.42, r * 1.05, 1);
+      ctx.fill();
+    }
+  }
+
+  // The whole face turns toward the pointer.
+  const [x, y] = [head.x + gazeX * r * 0.22, head.y + gazeY * r * 0.16];
+  ctx.fillStyle = '#23272e';
+  const eye = pixels ? Math.max(2, Math.round(r * 0.34)) : r * 0.34;
+  if (seconds % BLINK_EVERY_S > BLINK_EVERY_S - 0.13) {
+    const lid = Math.max(1.1, r * 0.17);
+    for (const side of [-eye, eye]) ctx.fillRect(x + side - lid, y - r * 0.24, lid * 2, 0.8);
+  } else for (const side of [-eye, eye]) dot(x + side, y - r * 0.24, Math.max(0.8, r * 0.13));
+  const way = gazeX < -0.15 ? -1 : 1;
   ctx.fillStyle = '#f0862e';
   ctx.beginPath();
-  ctx.moveTo(head.x, head.y - head.r * 0.08);
-  ctx.lineTo(head.x + head.r * 0.95, head.y + head.r * 0.14);
-  ctx.lineTo(head.x, head.y + head.r * 0.24);
+  ctx.moveTo(x, y - r * 0.04);
+  ctx.lineTo(x + way * r * (0.5 + 0.5 * Math.abs(gazeX)) * pop, y + r * (0.16 + gazeY * 0.12));
+  ctx.lineTo(x, y + r * 0.3);
   ctx.fill();
+}
+
+const scarfColor = (pixels: boolean) => (pixels ? '#0000ff' : '#3f86ee');
+
+function drawPart(ctx: CanvasRenderingContext2D, part: Part, { pixels }: PileStyle): void {
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, part.life * 3);
+  ctx.translate(part.x, part.y);
+  if (!pixels) ctx.rotate(part.angle);
+  ctx.scale(part.size, part.size);
+  if (part.kind === 'carrot') {
+    ctx.fillStyle = '#f0862e';
+    ctx.beginPath();
+    ctx.moveTo(-3, -1.4);
+    ctx.lineTo(4, 0);
+    ctx.lineTo(-3, 1.4);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = part.kind === 'scarf' ? scarfColor(pixels) : '#8a5a3a';
+    if (part.kind === 'scarf') ctx.fillRect(-5, -1.5, 10, 3);
+    else ctx.fillRect(-3.5, -0.6, 7, pixels ? 2 : 1.2);
+  }
+  ctx.restore();
 }

@@ -249,7 +249,7 @@
 
 .chip.is-on {
   border-color: var(--accent);
-  background: var(--accent-soft);
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
   color: var(--accent);
 }
 
@@ -326,7 +326,7 @@
   padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  background: transparent;
+  background: var(--surface);
   font-size: 13.5px;
 }
 
@@ -336,7 +336,7 @@
 
 .tabs--chips .tabs__item[data-active='true'] {
   border-color: var(--accent);
-  background: var(--accent-soft);
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
   color: var(--accent);
 }
 
