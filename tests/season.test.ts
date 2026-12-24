@@ -11,6 +11,7 @@ import {
 import {
   calmAir,
   flakeCount,
+  gustAt,
   makeFlake,
   stepFlake,
   stillAir,
@@ -139,6 +140,13 @@ describe('flakes', () => {
       expect(flake.x).toBeLessThanOrEqual(417);
     }
     expect(air.breezes.length).toBeLessThan(30);
+  });
+
+  it('are joined by gusts that follow the wind and pause in between', () => {
+    const seconds = Array.from({ length: 600 }, (_, i) => i / 2);
+    expect(seconds.some((second) => Math.abs(gustAt(second)) === 0)).toBe(true);
+    expect(seconds.some((second) => Math.abs(gustAt(second)) > 40)).toBe(true);
+    for (const second of seconds) expect(gustAt(second) * windAt(second)).toBeGreaterThanOrEqual(0);
   });
 
   it('drift in a wind that turns, but stays light', () => {

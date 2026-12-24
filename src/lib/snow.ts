@@ -102,6 +102,12 @@ export function windAt(seconds: number): number {
   return 3 + 9 * Math.sin(seconds / 7) + 5 * Math.sin(seconds / 17 + 2);
 }
 
+/** Short gusts along the ground, blowing the way the wind does, with lulls between. */
+export function gustAt(seconds: number): number {
+  const swell = Math.max(0, Math.sin(seconds * 0.8) + 0.6 * Math.sin(seconds * 0.31 + 1));
+  return Math.sign(windAt(seconds)) * swell * 55;
+}
+
 /** The pointer moved to (x, y), `ms` after it last moved. */
 export function stirAir(air: Air, x: number, y: number, ms: number): void {
   const [dx, dy] = [x - air.x, y - air.y];
@@ -331,6 +337,9 @@ export function createSnowScene(
       pile.catchFlake(flake.x - x, before - y, flake.y - y, 30 + flake.depth * 40);
     }
     if (ledge) {
+      const { x, y } = ledge;
+      const gust = gustAt(clock);
+      pile.blow(seconds, (at) => gust + breezeAt(air.breezes, x + at, y)[0]);
       pile.step(seconds);
       balls.step(seconds, { left: -ledge.x, right: width - ledge.x, floor: height - ledge.y });
     }

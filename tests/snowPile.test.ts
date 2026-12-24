@@ -66,6 +66,19 @@ describe('snow pile', () => {
     expect(pile.bits).toHaveLength(0);
   });
 
+  it('loses specks to the wind, which blow along with it', () => {
+    const pile = fullPile();
+    for (let i = 0; i < 120; i++) pile.blow(TICK, () => 0);
+    expect(pile.bits).toHaveLength(0); // no wind
+    for (let i = 0; i < 600; i++) pile.blow(TICK, () => 80);
+    expect(pile.bits.length).toBeGreaterThan(5);
+    expect(pile.bits.length).toBeLessThanOrEqual(45);
+    for (const bit of pile.bits) expect(bit.vx).toBeGreaterThan(0);
+    pile.clear();
+    for (let i = 0; i < 600; i++) pile.blow(TICK, () => 80);
+    expect(pile.bits).toHaveLength(0); // no snow
+  });
+
   it('keeps its shape when the box is resized, and clears', () => {
     const pile = fullPile();
     const before = highest(pile);

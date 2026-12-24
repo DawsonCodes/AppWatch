@@ -24,6 +24,8 @@ interface Bit {
   vx: number;
   vy: number;
   size: number;
+  /** Share of gravity it feels: blown specks hang in the air. */
+  weight: number;
   /** Seconds left before it is gone. */
   life: number;
 }
@@ -41,6 +43,10 @@ const SPREAD = 9;
 const BRUSH_REACH = 13;
 const MAX_BITS = 80;
 const GRAVITY = 420;
+/** Specks per second that a wind of 100 px per second lifts off the pile. */
+const BLOWN_PER_S = 22;
+/** Leaves room for the bits that sweeping throws up. */
+const MAX_BLOWN = 45;
 
 export interface SnowPile {
   readonly width: number;
@@ -57,6 +63,8 @@ export interface SnowPile {
   take(x: number, reach: number, share: number): number;
   /** Throw loose bits from a spot. */
   scatter(x: number, y: number, vx: number, count: number, random?: () => number): void;
+  /** Let the wind, in px per second at each `x`, lift specks off the high spots. */
+  blow(seconds: number, windAt: (x: number) => number, random?: () => number): void;
   step(seconds: number): void;
   draw(ctx: CanvasRenderingContext2D, style: PileStyle): void;
   clear(): void;
@@ -123,6 +131,7 @@ export function createSnowPile(): SnowPile {
         vx: vx * (0.4 + random() * 0.7) + (random() - 0.5) * 70,
         vy: -30 - random() * 80,
         size: 1.5 + random() * 2,
+        weight: 1,
         life: 0.5 + random() * 0.5,
       });
     }
@@ -179,10 +188,29 @@ export function createSnowPile(): SnowPile {
     take,
     scatter,
 
+    blow(seconds, windAt, random = Math.random) {
+      if (heights.length === 0 || bits.length >= MAX_BLOWN) return;
+      const spots = [0, 1, 2].map(() => Math.floor(random() * heights.length));
+      const column = spots.reduce((best, spot) => (heights[spot]! > heights[best]! ? spot : best));
+      const x = column * COLUMN_PX;
+      const wind = windAt(x);
+      if (heights[column]! < 2.5) return;
+      if (random() > (Math.abs(wind) / 100) * BLOWN_PER_S * seconds) return;
+      bits.push({
+        x,
+        y: drop(x) - heights[column]! - random() * 2,
+        vx: wind * (0.7 + random() * 0.6),
+        vy: -6 - random() * 16,
+        size: 0.5 + random() * 1.1,
+        weight: 0.05,
+        life: 0.7 + random() * 0.9,
+      });
+    },
+
     step(seconds) {
       slide();
       for (const bit of bits) {
-        bit.vy += GRAVITY * seconds;
+        bit.vy += GRAVITY * bit.weight * seconds;
         bit.x += bit.vx * seconds;
         bit.y += bit.vy * seconds;
         bit.life -= seconds;
@@ -229,6 +257,8 @@ export function createSnowPile(): SnowPile {
           }
         }
       }
+      // Too small for an outline: solid specks in its color instead.
+      if (edge) ctx.fillStyle = edge;
       for (const { x, y, size, life } of bits) {
         ctx.globalAlpha = Math.min(1, life * 3);
         if (pixels) {
@@ -238,12 +268,6 @@ export function createSnowPile(): SnowPile {
         ctx.beginPath();
         ctx.arc(x, y, size / 2 + 0.3, 0, Math.PI * 2);
         ctx.fill();
-        if (edge) {
-          ctx.globalAlpha *= 0.5;
-          ctx.strokeStyle = edge;
-          ctx.lineWidth = 0.75;
-          ctx.stroke();
-        }
       }
       ctx.globalAlpha = 1;
     },

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the header turns it on and off, and only shows in season. Snow piles up on the
   search box and can be rolled into snowballs to throw or stack into a snowman.
 - The logo wears a Santa hat in December.
+- Gusts of wind blow specks of snow off the pile on the search box.
 - Windows listings for WhatsApp, Perplexity and Outlook (Microsoft Store),
   Steam (Valve's client update posts) and QGroundControl (its GitHub releases).
 - Mac listings for Steam, Dota 2, Rust, Baldur's Gate 3 and Cyberpunk 2077.

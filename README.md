@@ -307,6 +307,7 @@ midnight, even on a page left open.
 
 - The wind slowly turns, and a moving pointer leaves a breeze that carries the
   flakes around it along.
+- Gusts blow specks of snow off the pile on the search box.
 - Flakes that touch the search box pile up on it, and fall on behind it. Sweeping the pointer along the
   snow rolls it into snowballs, which can be picked up, thrown and stacked;
   three in a stack make a snowman.
