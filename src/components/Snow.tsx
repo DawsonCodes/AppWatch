@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { createSnowScene } from '../lib/snow.ts';
-import type { SnowScene } from '../lib/snow.ts';
-import type { Ledge } from '../lib/snowPile.ts';
+import type { Ledge, SnowScene } from '../lib/snow.ts';
 import type { ThemeId } from '../lib/theme.ts';
 
 /** Where snow piles up: the top edge of the search box, when it's on the page. */

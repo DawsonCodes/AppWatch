@@ -36,6 +36,15 @@
   z-index: 1;
 }
 
+[data-snowball='grab'] {
+  cursor: grab;
+}
+
+[data-snowball='grabbing'],
+[data-snowball='grabbing'] * {
+  cursor: grabbing !important;
+}
+
 .snow-toggle.is-on {
   color: var(--accent);
 }
@@ -78,6 +87,17 @@
   border-radius: var(--radius-sm);
 }
 
+.logo {
+  overflow: visible;
+}
+
+/* White trim, outlined so it shows on the light themes too. */
+.logo__hat {
+  fill: #ffffff;
+  stroke: rgb(40 55 80 / 0.35);
+  stroke-width: 0.7;
+}
+
 .brand__name {
   font-size: 18px;
   font-weight: 700;
@@ -99,80 +119,13 @@
   margin-left: auto;
 }
 
-.health {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  height: 28px;
-  padding: 0 11px 0 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.health__dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--text-faint);
-  flex-shrink: 0;
-}
-
-.health--ok .health__dot {
-  background: var(--ok);
-}
-
-.health--warn .health__dot {
-  background: var(--warn);
-}
-
-.health__text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .theme-label {
   font-weight: 500;
 }
 
-.health__short {
-  display: none;
-}
-
 @media (max-width: 519px) {
-  .health__long,
   .theme-label,
   .dropdown__button--theme .chevron {
-    display: none;
-  }
-  .health__short {
-    display: inline;
-  }
-  .site-header__inner {
-    gap: 8px;
-  }
-  .site-header__actions {
-    gap: 4px;
-  }
-  .health {
-    padding: 0 9px 0 8px;
-  }
-}
-
-/* In December the snow button takes the room the chip needs on small phones. */
-@media (max-width: 389px) {
-  .site-header:has(.snow-toggle) .health {
-    display: none;
-  }
-}
-
-@media (max-width: 359px) {
-  .health {
     display: none;
   }
 }
@@ -733,14 +686,6 @@
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.025em;
-}
-
-.intro__sub {
-  max-width: 62ch;
-  margin-top: 8px;
-  font-size: 15.5px;
-  color: var(--text-muted);
-  text-wrap: pretty;
 }
 
 .toolbar {
@@ -1833,63 +1778,6 @@
   background: var(--text-faint);
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 14px;
-}
-
-@media (max-width: 559px) {
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.stats--wide {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
-}
-
-.stat {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-}
-
-.stat__label {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.stat__value {
-  font-size: 18px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
-  overflow-wrap: anywhere;
-  font-variant-numeric: tabular-nums;
-}
-
-.stat__detail {
-  overflow: hidden;
-  font-size: 12px;
-  color: var(--text-faint);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.insights__summary {
-  cursor: pointer;
-  list-style: none;
-}
-
-.insights__summary::-webkit-details-marker {
-  display: none;
-}
-
 /* Charts: thin marks, hairline grid, text in text colors only. */
 
 .chart {
@@ -2287,52 +2175,6 @@
   margin-top: 10px;
 }
 
-/* ================================== Stats ================================ */
-
-.insights {
-  margin-top: 28px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.insights__summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border-radius: var(--radius);
-  font-size: 14px;
-}
-
-.insights__summary .chevron {
-  flex-shrink: 0;
-  color: var(--text-faint);
-  transform: rotate(-90deg);
-}
-
-.insights[open] .insights__summary .chevron {
-  transform: none;
-}
-
-.insights__title {
-  font-weight: 650;
-}
-
-.insights__line {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.insights .stats {
-  margin: 0;
-  padding: 0 16px 16px;
-}
-
 /* ============================== Empty states ============================= */
 
 .empty {
@@ -2435,10 +2277,6 @@
 
 /* ================================= Footer ================================ */
 
-.site-footer {
-  border-top: 1px solid var(--border);
-}
-
 .site-footer__inner {
   display: flex;
   flex-direction: column;
@@ -2454,7 +2292,6 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 2px;
   font-weight: 700;
   font-size: 15px;
 }
@@ -2464,10 +2301,6 @@
   font-size: 13px;
   font-weight: 500;
   color: var(--text-muted);
-}
-
-.site-footer__note {
-  max-width: 70ch;
 }
 
 .site-footer__links {

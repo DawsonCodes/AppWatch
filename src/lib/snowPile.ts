@@ -1,14 +1,21 @@
 /**
- * Snow that settles on top of the search box. The pile is a row of narrow
- * columns: flakes raise the ones they land on, steep spots slide down to
- * their neighbors, and the pointer brushes snow off as loose bits that fall.
+ * Snow that settles on top of the search box: a row of narrow columns that
+ * landing flakes raise, and that slide level where they get steep. The
+ * pointer sweeps snow away, partly as loose bits that fall (the rest becomes
+ * snowballs, see snowballs.ts).
+ *
+ * Positions are relative to the box: x from its left edge, y down from its
+ * top edge, so snow above the box has a negative y.
  */
 
-export interface Ledge {
-  /** Top-left corner and width, in px on the page's visible area. */
-  x: number;
-  y: number;
-  width: number;
+export interface PileStyle {
+  color: string;
+  /** Darker side of a snowball. */
+  shade: string;
+  /** Outline for themes where white alone wouldn't show; '' for none. */
+  edge: string;
+  /** Hard square pixels (MS Paint) instead of smooth shapes. */
+  pixels: boolean;
 }
 
 interface Bit {
@@ -22,133 +29,158 @@ interface Bit {
 }
 
 export const COLUMN_PX = 4;
-const MAX_HEIGHT = 11;
-/** The pile starts this far in from the box's rounded corners. */
-const INSET = 5;
-/** ...and reaches its full height this much further in. */
-const SHOULDER = 34;
+const MAX_HEIGHT = 9;
+/** Narrower boxes hold no snow. */
+const MIN_WIDTH = 80;
+/** The pile rounds off over this distance at its ends. */
+const SHOULDER = 16;
 /** Largest height difference between neighboring columns before snow slides. */
-const STEEPEST = 1.6;
+const STEEPEST = 0.5;
 /** How far a landed flake spreads to each side, in columns. */
-const SPREAD = 5;
-const BRUSH_REACH = 15;
-const MAX_BITS = 70;
+const SPREAD = 9;
+const BRUSH_REACH = 13;
+const MAX_BITS = 80;
 const GRAVITY = 420;
 
 export interface SnowPile {
+  readonly width: number;
   /** Height of each column, in px. */
   readonly heights: readonly number[];
   readonly bits: readonly Bit[];
-  /** Follow the box as it scrolls or changes size; null while it isn't shown. */
-  moveTo(ledge: Ledge | null): void;
+  /** Follow the box's width and corner radius. */
+  fit(width: number, radius: number): void;
   /** Settle a flake that moved from `fromY` to `toY`; true if it landed. */
-  catchFlake(x: number, fromY: number, toY: number, size: number): boolean;
-  /** Brush off the snow around the pointer, which moved by `dx`. */
-  brush(x: number, y: number, dx: number, random?: () => number): void;
+  catchFlake(x: number, fromY: number, toY: number, amount: number): boolean;
+  /** Sweep snow from around a pointer that moved by `dx`; returns how much, in square px. */
+  brush(x: number, y: number, dx: number, random?: () => number): number;
+  /** Take a share (0 to 1) of the snow within `reach` of `x`; returns how much. */
+  take(x: number, reach: number, share: number): number;
+  /** Throw loose bits from a spot. */
+  scatter(x: number, y: number, vx: number, count: number, random?: () => number): void;
   step(seconds: number): void;
   draw(ctx: CanvasRenderingContext2D, style: PileStyle): void;
   clear(): void;
 }
 
-export interface PileStyle {
-  color: string;
-  /** Outline for themes where white alone wouldn't show; '' for none. */
-  edge: string;
-  /** Hard square steps (MS Paint) instead of a smooth outline. */
-  pixels: boolean;
-}
-
-/** The most snow a column holds: rounded at the ends, slightly uneven between. */
+/** The most snow a column holds: rounded at the ends, barely uneven between. */
 export function pileLimit(column: number, columns: number): number {
   const fromEnd = Math.min(column, columns - 1 - column) * COLUMN_PX;
-  const shoulder = Math.min(1, fromEnd / SHOULDER);
-  const uneven = 0.84 + 0.1 * Math.sin(column / 7) + 0.06 * Math.sin(column / 3.1 + 1);
-  return MAX_HEIGHT * Math.sin((shoulder * Math.PI) / 2) * uneven;
+  const inward = 1 - Math.min(1, fromEnd / SHOULDER);
+  const round = 0.35 + 0.65 * Math.sqrt(1 - inward * inward);
+  const uneven = 0.91 + 0.06 * Math.sin(column / 11) + 0.03 * Math.sin(column / 4.3 + 1);
+  return MAX_HEIGHT * round * uneven;
 }
 
 export function createSnowPile(): SnowPile {
-  let ledge: Ledge | null = null;
+  let boxWidth = 0;
+  let corner = 0;
   let heights: number[] = [];
   let bits: Bit[] = [];
 
-  const left = () => ledge!.x + INSET;
-  const columnAt = (x: number) => Math.round((x - left()) / COLUMN_PX);
+  const columnAt = (x: number) => Math.round(x / COLUMN_PX);
 
-  function moveTo(next: Ledge | null): void {
-    ledge = next && next.width > SHOULDER * 2 ? next : null;
-    if (!ledge) return;
-    const columns = Math.floor((ledge.width - INSET * 2) / COLUMN_PX) + 1;
-    if (columns === heights.length) return;
-    // Keep the shape when the box is resized.
-    const old = heights;
-    heights = Array.from({ length: columns }, (_, column) => {
-      const from = Math.round((column / (columns - 1)) * (old.length - 1));
-      return Math.min(old[from] ?? 0, pileLimit(column, columns));
-    });
+  /** How far the box's rounded corner lies below its top edge at `x`. */
+  function drop(x: number): number {
+    const inward = corner - Math.min(x, boxWidth - x);
+    if (inward <= 0) return 0;
+    return corner - Math.sqrt(Math.max(0, corner * corner - inward * inward));
   }
 
   function slide(): void {
     for (let column = 1; column < heights.length; column++) {
-      const drop = heights[column]! - heights[column - 1]!;
-      const extra = Math.abs(drop) - STEEPEST;
+      const fall = heights[column]! - heights[column - 1]!;
+      const extra = Math.abs(fall) - STEEPEST;
       if (extra <= 0) continue;
-      const moved = (extra / 2) * 0.5 * Math.sign(drop);
+      const moved = (extra / 6) * Math.sign(fall);
       heights[column]! -= moved;
       heights[column - 1]! += moved;
+    }
+    heights.forEach((height, column) => {
+      heights[column] = Math.min(height, pileLimit(column, heights.length));
+    });
+  }
+
+  function take(x: number, reach: number, share: number): number {
+    const middle = columnAt(x);
+    const columns = Math.max(1, Math.ceil(reach / COLUMN_PX));
+    let area = 0;
+    for (let column = middle - columns; column <= middle + columns; column++) {
+      const height = heights[column];
+      if (!height) continue;
+      const near = 1 - Math.abs(column - middle) / (columns + 1);
+      const taken = height * Math.min(1, near * share);
+      heights[column] = height - taken;
+      area += taken * COLUMN_PX;
+    }
+    return area;
+  }
+
+  function scatter(x: number, y: number, vx: number, count: number, random = Math.random): void {
+    for (let i = 0; i < count && bits.length < MAX_BITS; i++) {
+      bits.push({
+        x: x + (random() - 0.5) * 10,
+        y: y + (random() - 0.5) * 6,
+        vx: vx * (0.4 + random() * 0.7) + (random() - 0.5) * 70,
+        vy: -30 - random() * 80,
+        size: 1.5 + random() * 2,
+        life: 0.5 + random() * 0.5,
+      });
     }
   }
 
   return {
+    get width() {
+      return boxWidth;
+    },
     get heights() {
       return heights;
     },
     get bits() {
       return bits;
     },
-    moveTo,
 
-    catchFlake(x, fromY, toY, size) {
-      if (!ledge) return false;
+    fit(width, radius) {
+      corner = radius;
+      if (width === boxWidth) return;
+      boxWidth = width;
+      const columns = width < MIN_WIDTH ? 0 : Math.floor(width / COLUMN_PX) + 1;
+      // Keep the shape when the box is resized.
+      const old = heights;
+      heights = Array.from({ length: columns }, (_, column) => {
+        const from = Math.round((column / (columns - 1)) * (old.length - 1));
+        return Math.min(old[from] ?? 0, pileLimit(column, columns));
+      });
+    },
+
+    catchFlake(x, fromY, toY, amount) {
       const middle = columnAt(x);
       if (middle < 0 || middle >= heights.length) return false;
-      const surface = ledge.y - heights[middle]!;
+      const surface = drop(x) - heights[middle]!;
       if (fromY > surface || toY < surface) return false;
       for (let offset = -SPREAD; offset <= SPREAD; offset++) {
         const column = middle + offset;
         if (column < 0 || column >= heights.length) continue;
         const room = pileLimit(column, heights.length) - heights[column]!;
         if (room <= 0) continue;
-        const share = 1 - Math.abs(offset) / (SPREAD + 1);
-        heights[column]! += Math.min(room, size * 0.3 * share);
+        const share = (SPREAD + 1 - Math.abs(offset)) / (SPREAD + 1) ** 2;
+        heights[column]! += Math.min(room, (amount * share) / COLUMN_PX);
       }
       return true;
     },
 
-    brush(x, y, dx, random = Math.random) {
-      if (!ledge || y < ledge.y - MAX_HEIGHT - 8 || y > ledge.y + 8) return;
-      const middle = columnAt(x);
-      const reach = Math.ceil(BRUSH_REACH / COLUMN_PX);
-      const throwX = Math.max(-140, Math.min(140, dx * 9));
-      for (let column = middle - reach; column <= middle + reach; column++) {
-        const height = heights[column];
-        if (!height || height < 0.4) continue;
-        const near = 1 - Math.abs(column - middle) / (reach + 1);
-        const taken = height * near * 0.75;
-        heights[column] = height - taken;
-        if (taken < 0.8 || bits.length >= MAX_BITS) continue;
-        bits.push({
-          x: left() + column * COLUMN_PX,
-          y: ledge.y - height,
-          vx: throwX * (0.5 + random() * 0.7) + (random() - 0.5) * 40,
-          vy: -30 - random() * 70,
-          size: 1.5 + random() * 2.5,
-          life: 0.6 + random() * 0.5,
-        });
-      }
+    brush(x, y, dx, random) {
+      if (y < -MAX_HEIGHT - 8 || y > 8) return 0;
+      const area = take(x, BRUSH_REACH, 0.7);
+      const speed = Math.max(-120, Math.min(120, dx * 8));
+      if (area > 6) scatter(x, -MAX_HEIGHT / 2, speed, Math.min(3, Math.ceil(area / 30)), random);
+      return area;
     },
 
+    take,
+    scatter,
+
     step(seconds) {
-      if (ledge) slide();
+      slide();
       for (const bit of bits) {
         bit.vy += GRAVITY * seconds;
         bit.x += bit.vx * seconds;
@@ -160,48 +192,51 @@ export function createSnowPile(): SnowPile {
 
     draw(ctx, { color, edge, pixels }) {
       ctx.fillStyle = color;
-      if (ledge && heights.some((height) => height > 0.3)) {
-        const start = left();
-        // One px lower, tucked behind the box's own border.
-        const floor = ledge.y + 1;
+      if (heights.some((height) => height > 0.3)) {
         if (pixels) {
           heights.forEach((height, column) => {
-            const step = Math.round(height / 2) * 2;
-            if (step > 0) {
-              const x = Math.round(start + column * COLUMN_PX);
-              ctx.fillRect(x, Math.round(floor) - step, COLUMN_PX, step);
-            }
+            const tall = Math.round(height / 2) * 2;
+            const x = column * COLUMN_PX;
+            if (tall > 0) ctx.fillRect(x, -tall, Math.min(COLUMN_PX, boxWidth - x), tall);
           });
         } else {
+          const at = (column: number): [number, number] => {
+            const x = Math.min(column * COLUMN_PX, boxWidth);
+            return [x, drop(x) - heights[column]!];
+          };
           const top = new Path2D();
-          top.moveTo(start, floor);
+          top.moveTo(0, drop(0));
+          top.lineTo(...at(0));
           for (let column = 1; column < heights.length; column++) {
             // Curve through the midpoints, so the columns never show.
-            const x = start + column * COLUMN_PX;
-            const before = floor - heights[column - 1]!;
-            const middle = (before + floor - heights[column]!) / 2;
-            top.quadraticCurveTo(x - COLUMN_PX, before, x - COLUMN_PX / 2, middle);
+            const [x0, y0] = at(column - 1);
+            const [x1, y1] = at(column);
+            top.quadraticCurveTo(x0, y0, (x0 + x1) / 2, (y0 + y1) / 2);
           }
-          top.lineTo(start + (heights.length - 1) * COLUMN_PX, floor);
-          ctx.fill(top);
+          top.lineTo(...at(heights.length - 1));
+          const shape = new Path2D(top);
+          // Back along the box's edge, tucked 1px behind its border.
+          for (let x = boxWidth; x >= 0; x -= x > corner && x <= boxWidth - corner ? 8 : 1) {
+            shape.lineTo(x, drop(x) + 1);
+          }
+          ctx.fill(shape);
           if (edge) {
-            ctx.save();
             ctx.globalAlpha = 0.45;
             ctx.strokeStyle = edge;
             ctx.lineWidth = 1;
             ctx.stroke(top);
-            ctx.restore();
+            ctx.globalAlpha = 1;
           }
         }
       }
       for (const { x, y, size, life } of bits) {
         ctx.globalAlpha = Math.min(1, life * 3);
         if (pixels) {
-          ctx.fillRect(Math.round(x), Math.round(y), Math.ceil(size), Math.ceil(size));
+          ctx.fillRect(Math.round(x), Math.round(y), 2, 2);
           continue;
         }
         ctx.beginPath();
-        ctx.arc(x, y, size / 2 + 0.4, 0, Math.PI * 2);
+        ctx.arc(x, y, size / 2 + 0.3, 0, Math.PI * 2);
         ctx.fill();
         if (edge) {
           ctx.globalAlpha *= 0.5;

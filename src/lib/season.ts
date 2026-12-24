@@ -1,7 +1,7 @@
 /**
- * Snow season: December, by the visitor's own clock and time zone. It starts
- * at midnight on December 1 and ends at midnight on January 1. Outside it the
- * snow and its button don't exist at all.
+ * Seasonal touches, by the visitor's own clock and time zone: snow through
+ * December and January, and a Santa hat on the logo in December. They start
+ * and end at midnight; outside its season each doesn't exist at all.
  */
 
 import { useEffect, useState } from 'preact/hooks';
@@ -10,41 +10,44 @@ import { readPref, writePref } from './prefs.ts';
 
 export const SNOW_PREF_KEY = 'appwatch:snow:v1';
 
+const JANUARY = 0;
 const DECEMBER = 11;
 /** Timers are unreliable over long sleeps, so re-check at least this often. */
 const MAX_WAIT_MS = 60 * 60 * 1000;
 
 export function isSnowSeason(now: Date): boolean {
+  return now.getMonth() === DECEMBER || now.getMonth() === JANUARY;
+}
+
+export function isHatSeason(now: Date): boolean {
   return now.getMonth() === DECEMBER;
 }
 
-/** Milliseconds until the season next starts or ends, in local time. */
-export function msUntilSeasonChange(now: Date): number {
-  const year = now.getFullYear();
-  const next = isSnowSeason(now) ? new Date(year + 1, 0, 1) : new Date(year, DECEMBER, 1);
-  return next.getTime() - now.getTime();
+/** Milliseconds until the month turns, in local time: seasons only change then. */
+export function msUntilNextMonth(now: Date): number {
+  return new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime() - now.getTime();
 }
 
-/** Whether it's snow season right now; flips at midnight on an open page. */
-export function useSnowSeason(): boolean {
-  const [inSeason, setInSeason] = useState(() => isSnowSeason(new Date()));
+/** Whether a season is on right now; flips at midnight on an open page. */
+export function useSeason(isOn: (now: Date) => boolean): boolean {
+  const [on, setOn] = useState(() => isOn(new Date()));
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const check = () => {
       clearTimeout(timer);
       const now = new Date();
-      setInSeason(isSnowSeason(now));
-      timer = setTimeout(check, Math.min(msUntilSeasonChange(now), MAX_WAIT_MS));
+      setOn(isOn(now));
+      timer = setTimeout(check, Math.min(msUntilNextMonth(now), MAX_WAIT_MS));
     };
     check();
-    // A laptop waking up on January 1 shouldn't still be snowing.
+    // A laptop waking up in a new month shouldn't still show last month's.
     document.addEventListener('visibilitychange', check);
     return () => {
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', check);
     };
-  }, []);
-  return inSeason;
+  }, [isOn]);
+  return on;
 }
 
 /**

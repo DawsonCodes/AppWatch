@@ -27,10 +27,6 @@ export function Footer() {
           <span class="brand__watch">Watch</span>
           <span class="site-footer__copy">© 2026 DawsonCodes · MIT License</span>
         </p>
-        <p class="site-footer__note">
-          No analytics, cookies or accounts. Your watchlist and theme are saved in this browser
-          only. Apps are checked several times a day.
-        </p>
         <p class="site-footer__links">
           <a
             href="https://github.com/DawsonCodes/AppWatch"

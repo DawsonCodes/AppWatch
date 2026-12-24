@@ -5,12 +5,12 @@ import { readJsonPref, readPref, writeJsonPref, writePref } from '../src/lib/pre
 describe('prefs with working storage', () => {
   beforeEach(() => localStorage.clear());
 
-  it('round-trips string preferences (e.g. the insights panel state)', () => {
-    expect(readPref('appwatch:insights-open:v1')).toBeNull();
-    writePref('appwatch:insights-open:v1', '1');
-    expect(readPref('appwatch:insights-open:v1')).toBe('1');
-    writePref('appwatch:insights-open:v1', '0');
-    expect(readPref('appwatch:insights-open:v1')).toBe('0');
+  it('round-trips string preferences (e.g. an open panel)', () => {
+    expect(readPref('appwatch:example:v1')).toBeNull();
+    writePref('appwatch:example:v1', '1');
+    expect(readPref('appwatch:example:v1')).toBe('1');
+    writePref('appwatch:example:v1', '0');
+    expect(readPref('appwatch:example:v1')).toBe('0');
   });
 
   it('round-trips JSON preferences and rejects corrupt payloads', () => {

@@ -15,7 +15,8 @@
   color-scheme: dark;
 
   --bg: #131518;
-  --snow: #ffffff;
+  --snow: #f1f3f6;
+  --snow-shade: #b4bfcd;
   --surface: #1b1e22;
   --surface-2: #22262b;
   --surface-3: #2b3036;
@@ -153,6 +154,9 @@
 
   --bg: #f5f6f8;
   --snow: #ffffff;
+  --snow-shade: #d3deec;
+  /* White wouldn't show on this background, so flakes are a soft gray-blue. */
+  --snow-flake: #a3b5cd;
   --snow-edge: #5f7fa8;
   --surface: #ffffff;
   --surface-2: #f1f3f6;
@@ -220,6 +224,7 @@
 
   --bg: #c0c0c0;
   --snow: #ffffff;
+  --snow-shade: #a0a0a0;
   --surface: #ffffff;
   --surface-2: #dfdfdf;
   --surface-3: #d0d0d0;

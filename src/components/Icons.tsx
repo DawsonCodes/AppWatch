@@ -168,7 +168,28 @@ export function PulseIcon({ size }: IconProps) {
 }
 
 /** The AppWatch mark: a watch/radar ring with a sweep, in the brand blue. */
-export function LogoIcon({ size = 26 }: IconProps) {
+/** A Santa hat, tipped over the logo's top left corner. */
+function SantaHat() {
+  return (
+    <g class="logo__hat" transform="translate(8.5 3.5) rotate(-20)">
+      <path
+        d="M-8 -1C-7 -9 -2 -14.5 4 -13.5C9 -12.6 12.5 -9 13 -4.5C10.5 -7 8.6 -7.4 7 -6.6L8 -1Z"
+        fill="#d8293a"
+      />
+      <path
+        d="M7 -6.6C5.6 -6 4.6 -5 4 -3.6"
+        fill="none"
+        stroke="#a81526"
+        stroke-width="1"
+        stroke-linecap="round"
+      />
+      <circle cx="13" cy="-3.6" r="2.9" />
+      <rect x="-10" y="-2.6" width="20" height="5.4" rx="2.7" />
+    </g>
+  );
+}
+
+export function LogoIcon({ size = 26, hat = false }: IconProps & { hat?: boolean }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden class="logo">
       <rect
@@ -199,6 +220,7 @@ export function LogoIcon({ size = 26 }: IconProps) {
         stroke-linecap="round"
       />
       <circle cx="16" cy="16" r="2.6" fill="var(--logo-ring)" />
+      {hat ? <SantaHat /> : null}
     </svg>
   );
 }

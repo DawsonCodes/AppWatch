@@ -46,7 +46,7 @@ export function isRecentlyUpdated(
 /**
  * A configured app the checker has never managed to resolve (for example a
  * mistyped ID or a listing removed from the store). It has no name, icon or
- * version worth a card, so the dashboard lists it in Insights instead.
+ * version worth a card, so the dashboard leaves it out.
  */
 export function isUnresolved(
   app: Pick<AppRecord, 'checkStatus' | 'lastCheckedAt' | 'currentVersion'>,
