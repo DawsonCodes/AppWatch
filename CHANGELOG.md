@@ -4,20 +4,24 @@ What changed in each version of AppWatch, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 2.5.0 - 2026-12-24
+
+Dan moves in. AppWatch also gets fireworks on two days of the year, and snow that does more.
 
 ### Added
 
+- **Dan**, a little man with a firework launcher. He walks, jumps and climbs all over the home page
+  and the app pages, and words, buttons and cards give way under his feet. What he does next is up to
+  him, so it is different for everyone. The "Dan" switch in the theme menu turns him off.
+- **Dan in December:** he builds snowmen, gives them a Santa hat, puts their nose back on and throws
+  snowballs. He saves the fireworks for later.
+- **Fireworks on New Year's Day:** they spell the new year first, then go off now and then all day,
+  and light up the snow. Dan fires some of his own.
+- **Fireworks on the Fourth of July**, in red, white and blue, for visitors in the United States. They
+  spell America's age first.
 - Snowballs burst when they get too big, and so does a full snowman when one more is dropped on top.
   The snow lands back on the pile.
 - A snowman's scarf flutters in the wind.
-- Fireworks on New Year's Day: they spell the new year first, then go off now and then all day, and
-  light up the snow.
-- Red, white and blue fireworks on the Fourth of July that spell America's age, for visitors in the
-  United States.
-- On both days, Dan climbs all over the page and fires fireworks from his shoulder. Words, buttons and
-  cards give way under his feet. He makes up his own mind about what to do next, and builds snowmen
-  in the snow. The "Dan" switch in the theme menu turns him off.
 
 ### Changed
 

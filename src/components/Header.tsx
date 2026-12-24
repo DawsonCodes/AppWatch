@@ -20,7 +20,7 @@ interface HeaderProps {
   /** The button for the snow or fireworks, or null when there are none to turn off. */
   season: SeasonToggle | null;
   /** Whether Dan is around, or null on days when he isn't. */
-  dan: boolean | null;
+  dan: { on: boolean; description: string } | null;
   onDanChange: (on: boolean) => void;
 }
 
@@ -107,9 +107,9 @@ export function Header({
                 {dan === null ? null : (
                   <SwitchRow
                     label="Dan"
-                    description="The man with the fireworks"
-                    on={dan}
-                    onToggle={() => onDanChange(!dan)}
+                    description={dan.description}
+                    on={dan.on}
+                    onToggle={() => onDanChange(!dan.on)}
                   />
                 )}
               </>

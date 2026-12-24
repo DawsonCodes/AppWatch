@@ -1,8 +1,9 @@
 /**
  * Seasonal touches, by the visitor's own clock and time zone: snow through
  * December and January, a Santa hat on the logo in December, and fireworks on
- * New Year's Day and, in the United States, on the Fourth of July. They start and end at midnight; outside its season each
- * doesn't exist at all.
+ * New Year's Day and, in the United States, on the Fourth of July. Dan is here
+ * in December and on both days. They start and end at midnight; outside its
+ * season each doesn't exist at all.
  */
 
 import { useEffect, useState } from 'preact/hooks';

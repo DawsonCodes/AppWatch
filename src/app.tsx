@@ -208,10 +208,11 @@ export function App() {
     persistEffect(DAN_PREF_KEY, on);
     setDan(on);
   }, []);
-  /** The day Dan is here for, unless its fireworks are turned off. */
-  const occasion =
-    newYear && snow ? 'new-year' : fourthOfJuly && fireworks ? 'fourth-of-july' : null;
-  const visited = occasion !== null && dan;
+  /** What Dan is here for, unless its snow or fireworks are turned off. */
+  const winterVisit = newYear ? 'new-year' : hatSeason ? 'december' : null;
+  const visit =
+    snow && winterVisit ? winterVisit : fourthOfJuly && fireworks ? 'fourth-of-july' : null;
+  const visited = visit !== null && dan;
   const changeSnow = useCallback((on: boolean) => {
     persistEffect(SNOW_PREF_KEY, on);
     setSnow(on);
@@ -776,7 +777,13 @@ export function App() {
                   }
                 : null
           }
-          dan={occasion === null ? null : dan}
+          dan={
+            visit && {
+              on: dan,
+              description:
+                visit === 'december' ? 'He plays in the snow' : 'The man with the fireworks',
+            }
+          }
           onDanChange={changeDan}
         />
 
@@ -974,7 +981,7 @@ export function App() {
         </main>
 
         <Footer visited={visited} />
-        {visited ? <Dan occasion={occasion} theme={theme} show={show} snow={snowScene} /> : null}
+        {visited ? <Dan visit={visit} theme={theme} show={show} snow={snowScene} /> : null}
       </div>
 
       {toast ? <Toast key={toast.id} toast={toast} onDone={dropToast} /> : null}

@@ -1,13 +1,14 @@
 import type { RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import type { ThemeId } from '../lib/theme.ts';
-import type { FireworksScene, Occasion } from '../lib/seasonal/fireworks.ts';
+import type { FireworksScene } from '../lib/seasonal/fireworks.ts';
+import type { Visit } from '../lib/seasonal/danLooks.ts';
 import { createDanScene } from '../lib/seasonal/danStage.ts';
 import type { DanScene } from '../lib/seasonal/danStage.ts';
 import type { SnowScene } from '../lib/seasonal/snow.ts';
 
 interface DanProps {
-  occasion: Occasion;
+  visit: Visit;
   theme: ThemeId;
   /** The sky he fires into, and the snow he plays in. */
   show: RefObject<FireworksScene>;
@@ -15,7 +16,7 @@ interface DanProps {
 }
 
 /** The man with the fireworks. Purely decorative, and never in the way of a click. */
-export function Dan({ occasion, theme, show, snow }: DanProps) {
+export function Dan({ visit, theme, show, snow }: DanProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const danRef = useRef<HTMLCanvasElement>(null);
   const skyRef = useRef<HTMLCanvasElement>(null);
@@ -27,7 +28,7 @@ export function Dan({ occasion, theme, show, snow }: DanProps) {
       stageRef.current,
       danRef.current,
       skyRef.current,
-      occasion,
+      visit,
       () => show.current,
       () => snow.current,
     );
@@ -35,7 +36,7 @@ export function Dan({ occasion, theme, show, snow }: DanProps) {
       scene.current?.destroy();
       scene.current = null;
     };
-  }, [occasion, show, snow]);
+  }, [visit, show, snow]);
   useEffect(() => scene.current?.refreshTheme(), [theme]);
 
   return (

@@ -34,6 +34,8 @@ export interface Ball {
   flutter: number;
   /** Someone is rolling or carrying it, who decides where it goes (see dan.ts). */
   kept: boolean;
+  /** On its way to where Dan threw it. */
+  thrown: boolean;
   /** A snowman whose nose has come off, and one who was given a hat. */
   noseless: boolean;
   hat: boolean;
@@ -108,6 +110,8 @@ export interface Snowballs {
   readonly all: readonly Ball[];
   readonly holding: boolean;
   readonly parts: readonly Part[];
+  /** The balls that aren't part of a snowman. */
+  readonly strays: readonly Ball[];
   /** The heads of the snowmen. */
   readonly heads: readonly Ball[];
   readonly nose: Nose | null;
@@ -117,6 +121,8 @@ export interface Snowballs {
   start(x: number): Ball | null;
   /** Roll a kept ball over the snow to `x`, or carry it to `y` too. */
   carry(ball: Ball, x: number, y?: number): void;
+  /** Throw a kept ball. It bursts on whatever it hits. */
+  hurl(ball: Ball, vx: number, vy: number): void;
   /** Let go of a kept ball: it drops, or stays where it is on the snow. */
   leave(ball: Ball): void;
   /** Make a snowman's nose drop off, to the side `way` (-1 or 1). */
@@ -275,7 +281,9 @@ export function createSnowballs(pile: SnowPile): Snowballs {
         burstStack(target);
         return burst(ball);
       }
-      if (Math.abs(ball.vx) > KNOCK_SPEED || speed > SPLAT_SPEED) {
+      if (Math.abs(ball.vx) > KNOCK_SPEED || speed > SPLAT_SPEED || ball.thrown) {
+        // A thrown one takes a ball that just lies there with it.
+        if (ball.thrown && isFree(target)) burst(target);
         const vx = clamp(ball.vx * 0.35, 150);
         topple(target, vx);
         if (target.on && !above(target)) shed(target, target.on, vx);
@@ -299,7 +307,7 @@ export function createSnowballs(pile: SnowPile): Snowballs {
     }
     const ground = groundY(ball);
     if (!overBox(ball) || ball.y < ground || before > ground + ball.r) return;
-    if (speed > SPLAT_SPEED) return burst(ball);
+    if (speed > SPLAT_SPEED || ball.thrown) return burst(ball);
     ball.y = ground;
     if (ball.vy > 120) ball.vy *= -0.25;
     else Object.assign(ball, { falling: false, vy: 0 });
@@ -323,6 +331,7 @@ export function createSnowballs(pile: SnowPile): Snowballs {
       gazeY: 0,
       flutter: 0,
       kept: false,
+      thrown: false,
       noseless: false,
       hat: false,
       ...more,
@@ -407,6 +416,9 @@ export function createSnowballs(pile: SnowPile): Snowballs {
       return parts;
     },
 
+    get strays() {
+      return balls.filter(isFree);
+    },
     get heads() {
       return balls.filter((ball) => ball.on && !above(ball));
     },
@@ -433,6 +445,10 @@ export function createSnowballs(pile: SnowPile): Snowballs {
         ball.y += (groundY(ball) - ball.y) * 0.3;
       } else Object.assign(ball, { x, y });
       Object.assign(ball, { vx: 0, vy: 0 });
+    },
+
+    hurl(ball, vx, vy) {
+      Object.assign(ball, { kept: false, falling: true, thrown: true, vx, vy });
     },
 
     leave(ball) {
@@ -507,7 +523,7 @@ export function createSnowballs(pile: SnowPile): Snowballs {
       topple(ball, 20);
       held = ball;
       hand = { x, y };
-      Object.assign(ball, { vx: 0, vy: 0, on: null, falling: true, kept: false });
+      Object.assign(ball, { vx: 0, vy: 0, on: null, falling: true, kept: false, thrown: false });
     },
 
     drag(x, y, seconds) {

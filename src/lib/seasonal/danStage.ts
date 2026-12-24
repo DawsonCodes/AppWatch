@@ -7,7 +7,8 @@
 import { createDan } from './dan.ts';
 import type { Floor, Wall, Yard } from './dan.ts';
 import { OUTFITS } from './danLooks.ts';
-import type { FireworksScene, Occasion, Point } from './fireworks.ts';
+import type { Visit } from './danLooks.ts';
+import type { FireworksScene, Point } from './fireworks.ts';
 import type { Feel, Give, Piece, Row } from './ground.ts';
 import { atRest, createRow, FEELS } from './ground.ts';
 import type { SnowScene } from './snow.ts';
@@ -110,7 +111,7 @@ export function createDanScene(
   stage: HTMLElement,
   canvas: HTMLCanvasElement,
   sky: HTMLCanvasElement,
-  occasion: Occasion,
+  visit: Visit,
   findShow: () => FireworksScene | null,
   findSnow: () => SnowScene | null,
 ): DanScene | null {
@@ -399,7 +400,7 @@ export function createDanScene(
     const [left, top] = [Math.round(dan.x - CANVAS.x), Math.round(dan.y - CANVAS.y)];
     canvas.style.transform = `translate(${left}px, ${top}px)`;
     ctx!.setTransform(ratio, 0, 0, ratio, -left * ratio, -top * ratio);
-    dan.draw(ctx!, OUTFITS[occasion]);
+    dan.draw(ctx!, OUTFITS[visit]);
     if (pixels) harden();
   }
 
@@ -439,6 +440,7 @@ export function createDanScene(
       floors,
       view: { top: -top, bottom: -top + window.innerHeight },
       findTarget: show && !show.spelling ? findTarget : null,
+      quiet: visit === 'december',
       scrolling,
       pointer:
         pointer && time - pointer.time < POINTER_MS

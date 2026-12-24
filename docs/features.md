@@ -92,20 +92,23 @@ firework button takes the snowflake's place in the header for the day.
 
 ## Dan, the man with the fireworks
 
-On both days Dan is all over the home page and the app pages with his firework launcher. When the page
-opens, he leans on its title with the launcher next to him. Then he takes it, waves, and gets to work.
-What he does next is up to him, and different for everyone.
+Dan is here all December, on New Year's Day and on the Fourth of July: all over the home page and the
+app pages, with his firework launcher. When the page opens, he leans on its title with the launcher
+next to him. Then he takes it, waves, and gets going. What he does next is up to him, and different
+for everyone. In December he saves his fireworks: the launcher stays on his back, or stands next to
+him.
 
 - He stands on whatever is there: the title, the search box, the category buttons, the cards of apps
   and updates, and the footer. Everything gives way under his feet and bounces back.
 - He walks, runs (and sometimes trips), jumps and climbs from one thing to the next, and keeps up when
   the page scrolls. When what he stands on goes away, he falls and grabs hold of something else.
-- He fires from his shoulder, over the page. The other fireworks go on behind it.
+- On New Year's Day and the Fourth of July he fires from his shoulder, over the page. The other
+  fireworks go on behind it.
 - He carries the launcher in his hands or on his back by its strap, or puts it down for a while.
 - His hat hops at every shot. Now and then it falls off, and he goes to pick it up.
-- He wears a Santa hat and a scarf on New Year's Day, and a striped top hat on the Fourth of July.
+- He wears a Santa hat and a scarf in winter, and a striped top hat on the Fourth of July.
 - In the snow he leaves footprints. He builds snowmen, gives them a hat, and puts their nose back when
-  it has fallen off.
+  it has fallen off. He throws snowballs, too, and not always past the snowmen.
 - He never gets in the way of a click, and moves aside for the pointer.
 - The "Dan" switch in the theme menu turns him off and on. The header button sends him home too, and he
   never comes with `prefers-reduced-motion`.
