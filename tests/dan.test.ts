@@ -606,7 +606,12 @@ describe('Dan', () => {
         const [far, near] = arms.map(([, elbow]) => elbow!) as [number[], number[]];
         expect(far[0]).toBeLessThan(0);
         expect(near[0]).toBeGreaterThan(0);
-        if (dan.doing === 'drink') expect(near[1]).toBeGreaterThan(-58);
+        if (dan.doing === 'jacks' || dan.doing === 'photo') return;
+        // They hang down next to him, instead of sticking out.
+        for (const elbow of [far, near]) {
+          expect(Math.abs(elbow[0]!)).toBeLessThan(17);
+          expect(elbow[1]).toBeGreaterThan(-47);
+        }
       });
     }
     expect(seen.size).toBe(5);

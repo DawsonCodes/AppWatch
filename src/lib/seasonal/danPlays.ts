@@ -122,6 +122,11 @@ export const jackAt = (time: number) => ({
   hop: 5 * Math.abs(Math.sin((time / JACK_S) * Math.PI * 2)),
 });
 
+/** He rubs his hands, and then blows on them. */
+const WARM_S = 2.6;
+const blowing = (time: number) =>
+  rise(wrap(time, WARM_S), 1.45, 1.7) - rise(wrap(time, WARM_S), 2.35, 2.6);
+
 /** How far he lifts his hat. */
 export const hatLift = (time: number) => 12 * (rise(time, 0.35, 0.65) - rise(time, 1.3, 1.6));
 
@@ -349,21 +354,51 @@ export const GAMES: Record<Play, Game> = {
     }),
   },
   warm: {
-    seconds: [2.6, 3.8],
+    seconds: [WARM_S * 2, WARM_S * 2],
     hands: (time) => {
-      const rub = Math.sin(time * 21) * 1.7;
+      const blows = blowing(time);
+      // Palm to palm in front of his chest, and then up to his mouth.
+      const rub = Math.sin(time * 23) * 4.2 * (1 - blows);
       return [
-        { x: -2.6, y: -52 + rub },
-        { x: 3.4, y: -52 - rub },
+        mix({ x: -2.8, y: -43 + rub }, { x: -3.6, y: -53.5 }, blows),
+        mix({ x: 2.8, y: -43 - rub }, { x: 3.8, y: -53.5 }, blows),
       ];
     },
-    face: () => ({ look: 0, gaze: -0.7, eyes: 0.65, brows: 0.6, open: 0.45, wide: 0.45, smile: 0 }),
-    draw(ctx, time, _hands, grown) {
+    face: (time) => {
+      const blows = blowing(time);
+      return {
+        ...{ look: 0, gaze: -0.6, eyes: 0.85 - 0.5 * blows, brows: 0.4 + 0.3 * blows },
+        ...{ frown: -0.3, open: 0.12 + 0.3 * blows, wide: 0.95 - 0.55 * blows, smile: 1 - blows },
+      };
+    },
+    draw(ctx, time, [far, near], grown) {
+      const blows = blowing(time);
+      // Little lines next to his hands while he rubs them.
+      ctx.strokeStyle = '#c4cfdd';
+      ctx.lineWidth = 1.1;
+      ctx.lineCap = 'round';
+      const quick = 0.5 + 0.5 * Math.sin(time * 23);
+      ctx.globalAlpha = 0.85 * grown * (1 - blows);
+      for (const side of [-1, 1]) {
+        for (const [out, high] of [
+          [9.5, 3.2],
+          [12.5, 2],
+        ] as const) {
+          const y = -43 + side * (quick - 0.5) * 5;
+          ctx.beginPath();
+          ctx.moveTo(side * out, y - high);
+          ctx.quadraticCurveTo(side * (out + 1.6), y, side * out, y + high);
+          ctx.stroke();
+        }
+      }
+      // His breath comes out between them.
       ctx.fillStyle = '#c4cfdd';
-      for (let i = 0; i < 3; i++) {
-        const part = wrap(time * 0.8 + i / 3, 1);
-        ctx.globalAlpha = 0.6 * Math.sin(part * Math.PI) * grown;
-        circle(ctx, 8 + part * 12, -55 - part * 9 - i, 1.3 + part * 2.6);
+      const from = { x: (far.x + near.x) / 2, y: Math.min(far.y, near.y) - 2 };
+      for (let i = 0; i < 6; i++) {
+        const part = wrap(time * 1.1 + i / 6, 1);
+        const side = i % 2 === 0 ? 1 : -1;
+        ctx.globalAlpha = 0.55 * Math.sin(part * Math.PI) * grown * blows;
+        circle(ctx, from.x + side * (6 + part * 13), from.y - part * 8, 1.2 + part * 2.8);
       }
       ctx.globalAlpha = 1;
     },

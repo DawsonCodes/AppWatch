@@ -174,7 +174,7 @@ export function dropOf({ crouch, stride, walking, clock, sink, sit, hop }: Pose)
 }
 
 /** How high his hips are: he leans from there. */
-const HIPS = -28;
+export const HIPS = -28;
 /** How much lower he is when he sits, and how far his feet hang down then. */
 const SEAT = 23;
 const DANGLE = 17;
@@ -230,14 +230,21 @@ function elbowOf(from: readonly number[], to: readonly number[], side: number): 
 }
 
 /**
- * Which way that elbow bends. Seen from the side, both point behind him. When he
- * is turned to us, each one points out on its own side (-1 is the left), or down.
+ * The elbow when he is turned to us. His hands are in front of him then, so his
+ * arm also comes towards us, and his elbow hangs down on its `own` side (-1 is the
+ * left).
  */
-function bendOf(from: readonly number[], to: readonly number[], own: number, turn: number): number {
+function elbowAhead(from: readonly number[], to: readonly number[], own: number): [number, number] {
   const [dx, dy] = [to[0]! - from[0]!, to[1]! - from[1]!];
-  const out = (dx * 0.6 - dy * own) / (Math.hypot(dx, dy) || 1);
-  const sideways = Math.min(1, Math.max(0, (Math.abs(turn) - 0.35) / 0.4));
-  return mix(Math.min(1, Math.max(-1, out * 4)), turn < 0 ? -1 : 1, sideways);
+  const flat = Math.hypot(dx, dy);
+  const long = Math.max(flat, ARM * STRETCHED);
+  const near = Math.sqrt(long ** 2 - flat ** 2);
+  // Down, a bit to the side and a bit back, but square to his arm.
+  const hangs = [0.5 * own, 1, -0.3] as const;
+  const along = (dx * hangs[0] + dy * hangs[1] + near * hangs[2]) / long ** 2;
+  const [x, y, z] = [hangs[0] - along * dx, hangs[1] - along * dy, hangs[2] - along * near];
+  const out = Math.sqrt(Math.max(0, (ARM / 2) ** 2 - (long / 2) ** 2)) / (Math.hypot(x, y, z) || 1);
+  return [from[0]! + dx / 2 + x * out, from[1]! + dy / 2 + y * out];
 }
 
 /** How many straight bits the strap is drawn with. */
@@ -247,6 +254,8 @@ const BUCKLE = '#fff2c9';
 
 /** How long his arms are. */
 const ARM = 31;
+/** How much of that he uses when his hands are close to him: the rest is his bent elbow. */
+const STRETCHED = 0.86;
 
 /** A limb or anything else that is a thick line. */
 function limb(
@@ -469,13 +478,13 @@ export function drawMan(
     mix((mix(8, 14, shoulder) - 22 * Math.max(wave, flail)) * turn, hand[0] / 2 - 7 * turn, reach),
     mix(-43 - 12 * wave, (hand[1] - 48) / 2, reach),
   ];
+  // From the side, his elbows point behind him.
+  const sideways = Math.min(1, Math.max(0, (Math.abs(turn) - 0.35) / 0.4));
+  const elbowOn = (from: readonly number[], to: readonly number[], own: number) =>
+    spot(elbowAhead(from, to, own), elbowOf(from, to, turn < 0 ? -1 : 1), sideways);
   const farArm = [-3 * turn - facing * 0.6, -48] as const;
   const elbow = spot(
-    spot(
-      bend,
-      elbowOf(farArm, hand, bendOf(farArm, hand, -1, turn)),
-      Math.max(free * (1 - wave), pose.gripA),
-    ),
+    spot(bend, elbowOn(farArm, hand, -1), Math.max(free * (1 - wave), pose.gripA)),
     [-11, -39],
     fold * (1 - pose.gripA),
   );
@@ -503,7 +512,7 @@ export function drawMan(
   const bent = spot(
     spot(
       [mix(8, 11, shoulder) * turn, mix(-35, -39, shoulder)],
-      elbowOf(nearArm, trigger, bendOf(nearArm, trigger, 1, turn)),
+      elbowOn(nearArm, trigger, 1),
       Math.max(free, pose.gripB),
     ),
     [11, -38],

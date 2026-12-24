@@ -27,6 +27,7 @@ import type { Play } from './danPlays.ts';
 import {
   circle,
   drawHat,
+  HIPS,
   drawLeft,
   drawMan,
   dropOf,
@@ -2060,7 +2061,11 @@ export function createDan(
     }
     // One fist ahead, like a superhero.
     if (doing === 'fly' && !here && flight.vy < -20) {
-      return [{ x: x + facing * 14 * size, y: y - 79 * size }, null];
+      // It leans along with him.
+      const [ahead, up] = [20, -71 - HIPS];
+      const [cos, sin] = [Math.cos(pose.lean), Math.sin(pose.lean)];
+      const at = { x: ahead * cos - up * sin, y: ahead * sin + up * cos + HIPS + dropOf(pose) };
+      return [null, { x: x + facing * at.x * size, y: y + at.y * size }];
     }
     if ((doing === 'hang' || doing === 'hoist') && here) {
       // He lets go once he is up.
@@ -2167,6 +2172,8 @@ export function createDan(
       if (since < IGNITE_S) bent = 1.3 * smooth(since / IGNITE_S);
       else tuck = flight.vy < 0 ? 0.15 : 0.5;
     } else if (doing === 'slide') bent = 0.8;
+    // Shivering.
+    else if (doing === 'warm') bent = 0.35 + 0.13 * Math.sin(since * 23);
     if (landed < 0.1 + 0.1 * (hard - 1)) bent = Math.max(bent, 0.9 * hard);
     // He leans into a run. When he trips he goes far forward, then back, then settles.
     let lean = Math.max(0, Math.abs(speed) / size / PACE - 0.9) * 0.16;
