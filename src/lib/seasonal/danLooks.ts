@@ -45,6 +45,8 @@ export interface Pose {
   fold: number;
   /** All of him leaning over, in radians: to the right from his feet, or swinging from his hands. */
   tilt: number;
+  /** Lying down: from 0 on his feet to 1 flat on his back, with his head on the right (or -1, left). */
+  lie: number;
   /** How much each hand holds on to something, and where that is from where he stands. */
   gripA: number;
   gripB: number;
@@ -174,7 +176,7 @@ export function dropOf({ crouch, stride, walking, clock, sink, sit, hop }: Pose)
 }
 
 /** How high his hips are: he leans from there. */
-const HIPS = -28;
+export const HIPS = -28;
 /** How much lower he is when he sits, and how far his feet hang down then. */
 const SEAT = 23;
 const DANGLE = 17;
@@ -230,20 +232,37 @@ function elbowOf(from: readonly number[], to: readonly number[], side: number): 
 }
 
 /**
- * Which way that elbow bends. Seen from the side, both point behind him. When he
- * is turned to us, each one points out on its own side (-1 is the left), or down.
+ * The elbow when he is turned to us. His hands are in front of him then, so his
+ * arm also comes towards us, and his elbow hangs down on its `own` side (-1 is the
+ * left). `stretched` is how much of its length the arm uses.
  */
-function bendOf(from: readonly number[], to: readonly number[], own: number, turn: number): number {
+function elbowAhead(
+  from: readonly number[],
+  to: readonly number[],
+  own: number,
+  stretched: number,
+): [number, number] {
   const [dx, dy] = [to[0]! - from[0]!, to[1]! - from[1]!];
-  const out = (dx * 0.6 - dy * own) / (Math.hypot(dx, dy) || 1);
-  const sideways = Math.min(1, Math.max(0, (Math.abs(turn) - 0.35) / 0.4));
-  return mix(Math.min(1, Math.max(-1, out * 4)), turn < 0 ? -1 : 1, sideways);
+  const flat = Math.hypot(dx, dy);
+  const long = Math.max(flat, ARM * stretched);
+  const near = Math.sqrt(long ** 2 - flat ** 2);
+  // Down, a bit to the side and a bit back, but square to his arm.
+  const hangs = [0.5 * own, 1, -0.3] as const;
+  const along = (dx * hangs[0] + dy * hangs[1] + near * hangs[2]) / long ** 2;
+  const [x, y, z] = [hangs[0] - along * dx, hangs[1] - along * dy, hangs[2] - along * near];
+  const out = Math.sqrt(Math.max(0, (ARM / 2) ** 2 - (long / 2) ** 2)) / (Math.hypot(x, y, z) || 1);
+  return [from[0]! + dx / 2 + x * out, from[1]! + dy / 2 + y * out];
 }
 
 /** How many straight bits the strap is drawn with. */
 const STRAP_PARTS = 26;
 const BUCKLE_AT = 0.5;
 const BUCKLE = '#fff2c9';
+
+/** How high the middle of him is when he lies down. */
+export const LIES = 8;
+/** How flat things on the ground look, seen from where we are. */
+export const FLAT = 0.42;
 
 /** How long his arms are. */
 const ARM = 31;
@@ -373,6 +392,12 @@ export function drawMan(
   ctx.translate(0, pivot);
   ctx.rotate(pose.tilt);
   ctx.translate(0, -pivot);
+  if (pose.lie !== 0) {
+    // Around his feet, which are on top of the snow.
+    ctx.translate(0, pose.sink - LIES * Math.abs(pose.lie));
+    ctx.rotate((pose.lie * Math.PI) / 2);
+    ctx.translate(0, -pose.sink);
+  }
   if (pose.flip !== 0) {
     ctx.translate(0, MIDDLE);
     ctx.rotate(pose.flip);
@@ -469,13 +494,14 @@ export function drawMan(
     mix((mix(8, 14, shoulder) - 22 * Math.max(wave, flail)) * turn, hand[0] / 2 - 7 * turn, reach),
     mix(-43 - 12 * wave, (hand[1] - 48) / 2, reach),
   ];
+  // From the side, his elbows point behind him.
+  const sideways = Math.min(1, Math.max(0, (Math.abs(turn) - 0.35) / 0.4));
+  const stretched = mix(0.86, 1, Math.min(1, Math.abs(pose.lie) * 2));
+  const elbowOn = (from: readonly number[], to: readonly number[], own: number) =>
+    spot(elbowAhead(from, to, own, stretched), elbowOf(from, to, turn < 0 ? -1 : 1), sideways);
   const farArm = [-3 * turn - facing * 0.6, -48] as const;
   const elbow = spot(
-    spot(
-      bend,
-      elbowOf(farArm, hand, bendOf(farArm, hand, -1, turn)),
-      Math.max(free * (1 - wave), pose.gripA),
-    ),
+    spot(bend, elbowOn(farArm, hand, -1), Math.max(free * (1 - wave), pose.gripA)),
     [-11, -39],
     fold * (1 - pose.gripA),
   );
@@ -503,7 +529,7 @@ export function drawMan(
   const bent = spot(
     spot(
       [mix(8, 11, shoulder) * turn, mix(-35, -39, shoulder)],
-      elbowOf(nearArm, trigger, bendOf(nearArm, trigger, 1, turn)),
+      elbowOn(nearArm, trigger, 1),
       Math.max(free, pose.gripB),
     ),
     [11, -38],

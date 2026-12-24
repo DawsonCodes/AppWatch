@@ -22,11 +22,12 @@ import type { Row } from './ground.ts';
 import { nearestPiece } from './ground.ts';
 import type { Ball, Bit, Shape, Snowballs } from './snowballs.ts';
 import { BITS, drawShape, hatFlop, shapeOf } from './snowballs.ts';
-import { GAMES, hatLift, isPlay, jackAt } from './danPlays.ts';
+import { ANGEL_S, angelAt, GAMES, hatLift, isPlay, jackAt } from './danPlays.ts';
 import type { Play } from './danPlays.ts';
 import {
   circle,
   drawHat,
+  HIPS,
   drawLeft,
   drawMan,
   dropOf,
@@ -75,6 +76,8 @@ export type Doing =
   /** Up and over to something with his launcher for a jetpack, and sliding along after a run. */
   | 'fly'
   | 'slide'
+  /** Lying in the snow, and sweeping it with his arms and legs. */
+  | 'angel'
   | Play;
 
 /** The side of something he can climb: -1 is its left side. */
@@ -459,6 +462,7 @@ export function createDan(
     flail: 0,
     fold: 0,
     tilt: 0,
+    lie: 0,
     gripA: 0,
     gripB: 0,
     holdAX: 0,
@@ -488,6 +492,7 @@ export function createDan(
     apart: createSpring(0, 13),
     fold: createSpring(0, 12),
     tilt: createSpring(0, 12),
+    lie: createSpring(0, 40),
     gripA: createSpring(0, 24),
     gripB: createSpring(0, 24),
     perch: createSpring(0, 18),
@@ -551,6 +556,7 @@ export function createDan(
     mend: 3.5,
     hat: 2.5,
     throw: between(1.5, 3),
+    angel: between(4, 7),
     flip: between(0.6, 1.6),
     slide: between(0.6, 1.8),
     sit: between(0.8, 2),
@@ -607,6 +613,9 @@ export function createDan(
       if (idea === 'build') return yard && yard.depth > ENOUGH_SNOW && heads.length < 2;
       if (idea === 'throw') return yard && yard.depth > 1.5 && lastIdea !== 'throw';
       if (idea === 'mend') return !yard?.balls.loose && heads.some((head) => !head.missing);
+      if (idea === 'angel') {
+        return world.quiet && (stand || mayPutDown(floor)) && spotForAngel(floor) !== null;
+      }
       if (idea === 'hat') return heads.some((head) => !head.hat);
       if (idea === 'flip') return handsFree() && lastIdea !== 'flip';
       if (idea === 'slide') return roomToSlide(floor) > 0 && lastIdea !== 'slide';
@@ -636,6 +645,7 @@ export function createDan(
       [wanted, idea] = [idea, 'takeup'];
     }
     if (idea === 'takeup') fetchStand(floor);
+    else if (idea === 'angel') startAngel(floor);
     else if (idea === 'putdown') {
       slung = false;
       begin('putdown', PUT_DOWN_S);
@@ -676,6 +686,66 @@ export function createDan(
       begin('walk', 7);
     } else if (isPlay(idea)) startPlay(idea);
     else startJob(idea, floor);
+  }
+
+  /** The closest spot with room for him to lie down in fresh snow, and the way his head goes. */
+  function spotForAngel(floor: Floor): { x: number; way: number } | null {
+    const { yard } = floor;
+    if (!yard || yard.depth < ENOUGH_SNOW || yard.balls.angel) return null;
+    const [first, last] = [yard.x, yard.x + yard.width];
+    const isFree = (at: number, way: number, spare: number) => {
+      const ends = [at - way * (14 * size + spare), at + way * (102 * size + spare)];
+      const [from, to] = [Math.min(...ends), Math.max(...ends)];
+      if (from < first || to > last) return false;
+      if (stand && isOn(floor) && stand.x > from - 9 && stand.x < to + 9) return false;
+      return yard.balls.all.every(
+        (ball) => yard.x + ball.x + ball.r < from || yard.x + ball.x - ball.r > to,
+      );
+    };
+    for (const way of [facing, -facing]) if (isFree(x, way, 0)) return { x, way };
+    for (let off = 0; off < last - first; off += 8) {
+      for (const at of [x - off, x + off]) {
+        for (const way of [facing, -facing]) {
+          if (within(at, floor) === at && isFree(at, way, 5)) return { x: at, way };
+        }
+      }
+    }
+    return null;
+  }
+
+  /** He puts his launcher down for it, and goes where there is room. */
+  function startAngel(floor: Floor): void {
+    if (!stand) {
+      wanted = 'angel';
+      slung = false;
+      return begin('putdown', PUT_DOWN_S);
+    }
+    const spot = spotForAngel(floor);
+    if (!spot) return begin('look', 0.5);
+    if (Math.abs(spot.x - x) > 1) {
+      wanted = 'angel';
+      goal = spot.x;
+      return begin('walk', 9);
+    }
+    facing = spot.way;
+    begin('angel', ANGEL_S);
+  }
+
+  /** What he sweeps aside stays like that for a while. */
+  function makeAngel(floor: Floor): void {
+    const ready = pose.apart === 1 && Math.abs(pose.turn) < 0.3 && pose.sit < 0.1;
+    if (since < 0.1 && !ready) since = 0;
+    const { yard } = floor;
+    const { down, sweep } = angelAt(since);
+    if (down && yard) {
+      const feet = { x: x - yard.x, y: y + pose.sink * size - yard.y };
+      yard.balls.imprint(feet, facing, size, sweep);
+    }
+    if (since < lasts) return;
+    // It has to be admired, or shared.
+    lastIdea = 'angel';
+    if (random() < 0.6) startPlay('photo');
+    else begin('dance', 1.9);
   }
 
   /** How far he can slide from here, or 0 if there isn't enough room for it. */
@@ -1918,6 +1988,19 @@ export function createDan(
         ? { ...calm, eyes: 1.15, brows: 0.9, gaze: 0.6, open: 0.7, wide: 1.1, smile: 1.1 }
         : { ...calm, eyes: 0.9, brows: 0.4, gaze: -0.8, open: 0.2, smile: 1 };
     }
+    if (doing === 'angel') {
+      return angelAt(since).down
+        ? {
+            ...calm,
+            look: 0,
+            eyes: 0.12,
+            brows: 0.8,
+            open: 0.5 + 0.2 * talk,
+            wide: 1.2,
+            smile: 1.2,
+          }
+        : { ...calm, look: 0, eyes: 1.15, brows: 0.9, open: 0.6, wide: 1.1, smile: 1.2 };
+    }
     if (doing === 'slide') return { ...calm, eyes: 1.15, brows: 0.9, open: 0.8, wide: 1.1 };
     if (job?.kind === 'crown' && item) {
       return { ...calm, gaze: 1, open: 0.35, wide: 0.8, brows: 0.6, eyes: 1.1 };
@@ -2045,9 +2128,9 @@ export function createDan(
         { x: wall, y: y - (68 - reach) * size },
       ];
     }
-    if (isPlay(doing)) {
+    if (isPlay(doing) || doing === 'angel') {
       if (since === 0) return [null, null];
-      const spots = GAMES[doing].hands(since);
+      const spots = doing === 'angel' ? angelAt(since).hands : GAMES[doing].hands(since);
       const onPage = (spot: Point | null) =>
         spot && { x: x + spot.x * size, y: y + (spot.y + dropOf(pose)) * size };
       return [onPage(spots[0]), onPage(spots[1])];
@@ -2060,7 +2143,11 @@ export function createDan(
     }
     // One fist ahead, like a superhero.
     if (doing === 'fly' && !here && flight.vy < -20) {
-      return [{ x: x + facing * 14 * size, y: y - 79 * size }, null];
+      // It leans along with him.
+      const [ahead, up] = [20, -71 - HIPS];
+      const [cos, sin] = [Math.cos(pose.lean), Math.sin(pose.lean)];
+      const at = { x: ahead * cos - up * sin, y: ahead * sin + up * cos + HIPS + dropOf(pose) };
+      return [null, { x: x + facing * at.x * size, y: y + at.y * size }];
     }
     if ((doing === 'hang' || doing === 'hoist') && here) {
       // He lets go once he is up.
@@ -2120,6 +2207,7 @@ export function createDan(
     // Towards us when he leans on something, or hangs in front of it.
     const inFront =
       isPlay(doing) ||
+      doing === 'angel' ||
       doing === 'lounge' ||
       ((doing === 'hang' || doing === 'hoist') && !hold.side);
     const side = inFront ? Math.PI / 2 - 0.25 * facing : facing > 0 ? 0 : Math.PI;
@@ -2167,6 +2255,13 @@ export function createDan(
       if (since < IGNITE_S) bent = 1.3 * smooth(since / IGNITE_S);
       else tuck = flight.vy < 0 ? 0.15 : 0.5;
     } else if (doing === 'slide') bent = 0.8;
+    // Shivering.
+    else if (doing === 'warm') bent = 0.35 + 0.13 * Math.sin(since * 23);
+    else if (doing === 'angel') {
+      const { lie } = angelAt(since);
+      bent = since < 0.55 ? 0.5 * Math.sin((since / 0.55) * Math.PI) : 4 * lie * (1 - lie);
+      if (since < 1.5) bent *= Number(since < 0.55);
+    }
     if (landed < 0.1 + 0.1 * (hard - 1)) bent = Math.max(bent, 0.9 * hard);
     // He leans into a run. When he trips he goes far forward, then back, then settles.
     let lean = Math.max(0, Math.abs(speed) / size / PACE - 0.9) * 0.16;
@@ -2212,8 +2307,14 @@ export function createDan(
       apart: Number(stand !== null && !(doing === 'takeup' && turnedToMe())),
       fold: Number(doing === 'lounge'),
       tilt,
+      lie: doing === 'angel' ? angelAt(since).lie * facing : 0,
       sit: Number(seated && since > 0),
-      spread: doing === 'jacks' ? jackAt(since).out : Number(doing === 'slide') * 0.6,
+      spread:
+        doing === 'jacks'
+          ? jackAt(since).out
+          : doing === 'angel'
+            ? 0.75 * Math.abs(angelAt(since).sweep)
+            : Number(doing === 'slide') * 0.6,
       hop: doing === 'jacks' ? jackAt(since).hop : 0,
       jet: doing === 'fly' ? (here ? 0.45 : flight.vy < 0 ? 1 : 0.65) : 0,
       gripA: Number(holds[0] !== null),
@@ -2340,6 +2441,10 @@ export function createDan(
       return;
     }
     if (!grounded) return;
+    if (doing === 'angel' && angelAt(since).down) {
+      row.press(x + facing * 38 * size, 1 + 6 * Math.exp((1 - since) * 13));
+      return;
+    }
     // More of it when he lands or bends his knees, and on the foot that is down.
     const weight = 1 + 1.1 * pose.crouch + 3.5 * hard * Math.exp(-landed * 13);
     const ahead = (1 - Math.cos(pose.stride) * Math.min(1, pose.walking)) / 2;
@@ -2373,6 +2478,7 @@ export function createDan(
       if (since > lasts) begin('hoist');
     } else if (doing === 'hoist') hoist(floor);
     else if (isPlay(doing)) goOnPlaying(floor);
+    else if (doing === 'angel') makeAngel(floor);
     else if (doing === 'call') {
       if (stand && !stand.flight && !isOn(floor) && since > WHISTLE_S) sendBack(stand);
       if (since > lasts || isOn(floor) || !stand) decide(floor);

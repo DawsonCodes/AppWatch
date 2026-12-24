@@ -542,6 +542,7 @@ describe('Dan', () => {
         ...{ brows: 0.27, frown: 0.27, quirk: 0.2, scarf: 0.35, scarfTip: 0.5, tilt: 0.04 },
         ...{ gripA: 0.16, gripB: 0.16, perch: 0.12, apart: 0.1, swing: 0.09, bounce: 2.2 },
         ...{ strapX: 1.6, strapY: 2.6, sit: 0.09, spread: 0.12, hop: 0.9, jet: 0.08 },
+        ...{ lie: 0.12 },
       };
       const limits = Object.entries(most) as [keyof typeof most, number][];
       const jumps = new Map<string, number>();
@@ -606,7 +607,12 @@ describe('Dan', () => {
         const [far, near] = arms.map(([, elbow]) => elbow!) as [number[], number[]];
         expect(far[0]).toBeLessThan(0);
         expect(near[0]).toBeGreaterThan(0);
-        if (dan.doing === 'drink') expect(near[1]).toBeGreaterThan(-58);
+        if (dan.doing === 'jacks' || dan.doing === 'photo') return;
+        // They hang down next to him, instead of sticking out.
+        for (const elbow of [far, near]) {
+          expect(Math.abs(elbow[0]!)).toBeLessThan(17);
+          expect(elbow[1]).toBeGreaterThan(-47);
+        }
       });
     }
     expect(seen.size).toBe(5);
@@ -747,6 +753,41 @@ describe('Dan', () => {
       expect([...lost].sort()).toEqual([...BITS].sort());
       expect([...mended].sort()).toEqual([...BITS].sort());
       expect(hats).toBeGreaterThan(3);
+    });
+
+    it('makes a snow angel where there is room, without his launcher', () => {
+      let made = 0;
+      for (const seed of [5, 6, 7, 8]) {
+        const { balls, world, dan, run } = inTheSnow(seed);
+        world.findTarget = null;
+        world.quiet = true;
+        let before: Doing = dan.doing;
+        let [lay, stayed] = [0, 0];
+        run(400, () => {
+          if (dan.doing === 'angel') {
+            if (before !== 'angel') {
+              made++;
+              expect(balls.angel).toBeNull();
+              expect(dan.left).not.toBeNull();
+            }
+            if (Math.abs(dan.pose.lie) > 0.99) lay++;
+          } else if (balls.angel) stayed++;
+          before = dan.doing;
+          const { angel } = balls;
+          if (angel && angel.age === 0) {
+            const { yard } = world.floors.find((floor) => floor.yard)!;
+            expect(angel.x - 14).toBeGreaterThanOrEqual(0);
+            expect(angel.x + 14).toBeLessThanOrEqual(yard!.width);
+            expect(angel.x + angel.way * 101 * angel.size).toBeGreaterThanOrEqual(0);
+            expect(angel.x + angel.way * 101 * angel.size).toBeLessThanOrEqual(yard!.width);
+          }
+        });
+        if (lay > 0) {
+          expect(lay).toBeGreaterThan(200);
+          expect(stayed).toBeGreaterThan(60);
+        }
+      }
+      expect(made).toBeGreaterThan(2);
     });
 
     it('throws snowballs, also at a snowman once there are two', () => {
