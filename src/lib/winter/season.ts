@@ -5,8 +5,8 @@
  */
 
 import { useEffect, useState } from 'preact/hooks';
-import { prefersReducedMotion } from './motion.ts';
-import { readPref, writePref } from './prefs.ts';
+import { prefersReducedMotion } from '../motion.ts';
+import { readPref, writePref } from '../prefs.ts';
 
 export const SNOW_PREF_KEY = 'appwatch:snow:v1';
 

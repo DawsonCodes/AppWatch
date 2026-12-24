@@ -1,12 +1,12 @@
 {
   "name": "AppWatch",
   "short_name": "AppWatch",
-  "description": "Track App Store and Google Play app updates, versions, release notes and version history.",
+  "description": "Track app and game updates, release notes and version history across the App Store, Google Play, Windows, Mac and Steam.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0a0e17",
-  "theme_color": "#0a0e17",
+  "background_color": "#131518",
+  "theme_color": "#131518",
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -19,10 +19,15 @@
       "type": "image/png"
     },
     {
-      "src": "favicon.svg",
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/favicon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "type": "image/svg+xml"
     }
   ]
 }

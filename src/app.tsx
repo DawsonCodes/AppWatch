@@ -59,7 +59,13 @@ import type { Route } from './lib/route.ts';
 import { appHref, parseRoute } from './lib/route.ts';
 import { applyTheme, currentTheme, persistTheme } from './lib/theme.ts';
 import type { ThemeId } from './lib/theme.ts';
-import { initialSnow, isHatSeason, isSnowSeason, persistSnow, useSeason } from './lib/season.ts';
+import {
+  initialSnow,
+  isHatSeason,
+  isSnowSeason,
+  persistSnow,
+  useSeason,
+} from './lib/winter/season.ts';
 import { buildTimeline } from './lib/timeline.ts';
 import { createWatchlist } from './lib/watchlist.ts';
 import { parseStoreInput, storeUrlFor } from './shared/storeRefs.ts';
