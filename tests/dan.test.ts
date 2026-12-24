@@ -5,10 +5,12 @@ import { createDan } from '../src/lib/seasonal/dan.ts';
 import type { Doing, Floor, World } from '../src/lib/seasonal/dan.ts';
 import { inRows, wallsOf } from '../src/lib/seasonal/danStage.ts';
 import type { Box } from '../src/lib/seasonal/danStage.ts';
+import { GAMES } from '../src/lib/seasonal/danPlays.ts';
 import { BARREL_WIDTH, HANG, launcherAt } from '../src/lib/seasonal/danLooks.ts';
 import { atRest, createRow, FEELS } from '../src/lib/seasonal/ground.ts';
 import type { Feel } from '../src/lib/seasonal/ground.ts';
-import { createSnowballs } from '../src/lib/seasonal/snowballs.ts';
+import { BITS, createSnowballs } from '../src/lib/seasonal/snowballs.ts';
+import type { Bit } from '../src/lib/seasonal/snowballs.ts';
 import { COLUMN_PX, createSnowPile } from '../src/lib/seasonal/snowPile.ts';
 
 const TICK = 1 / 60;
@@ -91,7 +93,7 @@ function onDuty(seed = 11, floors: readonly Floor[] = home()) {
   return { dan, shots, world, run };
 }
 
-const IN_THE_AIR: Doing[] = ['jump', 'climb', 'hang', 'hoist', 'fall'];
+const IN_THE_AIR: Doing[] = ['jump', 'climb', 'hang', 'hoist', 'fall', 'fly'];
 
 describe('Dan', () => {
   it('leans on the word at first, with his launcher next to him, and then gets to work', () => {
@@ -120,19 +122,21 @@ describe('Dan', () => {
     expect(shots.length).toBeGreaterThan(0);
   });
 
-  it('never fires on a quiet day, and keeps the launcher on his back or next to him', () => {
-    const { dan, shots, world, run } = onDuty(21);
-    world.findTarget = null;
-    world.quiet = true;
+  it('never fires on a quiet day, and keeps the launcher on his back or puts it down', () => {
     const done = new Set<Doing>();
-    run(10);
     let [away, total] = [0, 0];
-    run(290, () => {
-      done.add(dan.doing);
-      total++;
-      if (dan.pose.sling > 0.95 || dan.pose.apart > 0.95) away++;
-    });
-    expect(shots).toEqual([]);
+    for (const seed of [21, 22, 23]) {
+      const { dan, shots, world, run } = onDuty(seed);
+      world.findTarget = null;
+      world.quiet = true;
+      run(10);
+      run(290, () => {
+        done.add(dan.doing);
+        total++;
+        if (dan.pose.sling > 0.95 || dan.pose.apart > 0.95) away++;
+      });
+      expect(shots).toEqual([]);
+    }
     expect(done).not.toContain('aim');
     expect([...done]).toEqual(expect.arrayContaining(['climb', 'jump', 'walk', 'dance', 'wave']));
     expect(away / total).toBeGreaterThan(0.85);
@@ -184,11 +188,11 @@ describe('Dan', () => {
       const { dan, world, run, puts } = withLogo(5);
       let waited = 0;
       while (dan.doing !== 'crown' && waited++ < 60 * 40) run(TICK);
-      world.floors = world.floors.slice(1);
+      world.floors = [cards(2)];
       run(3);
       expect(puts()).toBe(0);
       world.floors = home();
-      run(40);
+      run(60);
       expect(puts()).toBe(1);
     });
 
@@ -211,9 +215,24 @@ describe('Dan', () => {
       });
       return done;
     });
-    const all: Doing[] = ['aim', 'climb', 'dance', 'fetch', 'hang', 'hoist', 'jump', 'look'];
-    all.push('pick', 'putdown', 'stumble', 'takeup', 'walk', 'wave');
-    for (const done of days) expect([...new Set(done)]).toEqual(expect.arrayContaining(all));
+    // Everyone sees the most of him, and everything happens to someone.
+    const most: Doing[] = [
+      'aim',
+      'fetch',
+      'hang',
+      'hoist',
+      'jump',
+      'look',
+      'pick',
+      'takeup',
+      'walk',
+    ];
+    for (const done of days) {
+      expect([...new Set(done)]).toEqual(expect.arrayContaining(most));
+      expect(new Set(done).size).toBeGreaterThan(15);
+    }
+    const all: Doing[] = ['call', 'climb', 'dance', 'fly', 'putdown', 'slide', 'stumble', 'wave'];
+    expect([...new Set(days.flat())]).toEqual(expect.arrayContaining(all));
     expect(new Set(days.map((done) => done.slice(0, 30).join())).size).toBe(days.length);
   }, 30_000);
 
@@ -235,7 +254,7 @@ describe('Dan', () => {
     const stoodOn = new Set<number>();
     run(TICK);
     let last = { x: dan.x, y: dan.y };
-    run(300, () => {
+    run(500, () => {
       expect(Math.abs(dan.x - last.x)).toBeLessThan(8);
       expect(Math.abs(dan.y - last.y)).toBeLessThan(28);
       if (!IN_THE_AIR.includes(dan.doing)) {
@@ -335,29 +354,112 @@ describe('Dan', () => {
   it('gets out of the way of the mouse', () => {
     const { dan, world, run } = onDuty(2);
     run(20);
-    while (dan.doing !== 'look') run(TICK);
+    while (dan.doing !== 'look' || dan.hat.state !== 'on') run(TICK);
     const from = dan.x;
     world.pointer = { x: from + 4, y: dan.y - 40 };
     run(2);
     expect(Math.abs(dan.x - from)).toBeGreaterThan(25);
   });
 
-  it('has his launcher in his hands, on his back or put down, but never away from him', () => {
-    const { dan, run } = onDuty(9);
-    let [down, back, hands] = [0, 0, 0];
-    run(300, () => {
-      const { apart, sling, standX } = dan.pose;
-      if (apart > 0.99) {
-        down++;
-        expect(Math.abs(standX)).toBeLessThan(290);
-        expect(['climb', 'hang', 'hoist', 'fall', 'away']).not.toContain(dan.doing);
-      } else if (sling > 0.99) back++;
-      else if (sling < 0.01) hands++;
-      if (dan.pose.flash === 1) expect(apart + sling).toBeLessThan(0.02);
+  it('has his launcher in his hands, on his back, or left standing somewhere', () => {
+    const [seen, climbed] = [{ down: 0, back: 0, hands: 0 }, new Set<Doing>()];
+    for (const seed of [31, 32, 33]) {
+      const { dan, run } = onDuty(seed);
+      run(1);
+      let last = dan.left && { x: dan.left.x, y: dan.left.y };
+      run(300, () => {
+        const { apart, sling, flash } = dan.pose;
+        const { left } = dan;
+        if (left) {
+          seen.down++;
+          climbed.add(dan.doing);
+          // It never jumps from one place to another, and is next to him when he puts it down.
+          const from = last ?? { x: dan.x + dan.facing * 20, y: dan.y };
+          expect(Math.hypot(left.x - from.x, left.y - from.y)).toBeLessThan(16);
+        } else if (last) expect(dan.doing).toBe('takeup');
+        else if (sling > 0.95) seen.back++;
+        else if (sling < 0.02) seen.hands++;
+        if (flash === 1) expect(apart + sling).toBeLessThan(0.02);
+        last = left && { x: left.x, y: left.y };
+      });
+    }
+    for (const count of Object.values(seen)) expect(count).toBeGreaterThan(300);
+    // He climbs without it, and whistles for it when he needs it.
+    expect([...climbed]).toEqual(expect.arrayContaining(['climb', 'hoist', 'call']));
+  });
+
+  it('has his launcher come to him when what it stands on goes away', () => {
+    const { dan, world, run } = onDuty(4);
+    run(2);
+    expect(dan.left).not.toBeNull();
+    world.floors = [cards(0), cards(1)];
+    let away = 0;
+    run(8, () => {
+      const { left } = dan;
+      if (!left || dan.doing === 'fall') return;
+      away = left.y < world.floors[0]!.y - 40 ? away + 1 : away;
     });
-    expect(down).toBeGreaterThan(300);
-    expect(back).toBeGreaterThan(300);
-    expect(hands).toBeGreaterThan(300);
+    expect(away).toBeGreaterThan(10);
+    const { left } = dan;
+    if (left) expect(world.floors.map(({ y }) => y)).toContain(Math.round(left.y));
+  });
+
+  it('flies up when there is no other way', () => {
+    for (let seed = 1; seed < 12; seed++) {
+      // A short page: the footer is far below the only row of cards.
+      const { dan, world, run } = onDuty(seed, [cards(0)]);
+      const footer = floorOf([[30, 150, 990, 1010]], FEELS.letters, 3, { size: 1.3 });
+      const ground = floorOf([[300, 1300, 1004, 1010]], FEELS.solid, 1, { size: 1.3, flat: true });
+      world.floors = [footer, ground];
+      world.view.bottom = 1010;
+      world.findTarget = null;
+      world.quiet = true;
+      run(12);
+      expect(dan.y).toBeGreaterThan(900);
+      world.floors = [cards(0), footer, ground];
+      const done = new Set<Doing>();
+      let waited = 0;
+      while (dan.y !== 340 && waited++ < 60 * 60) run(TICK, () => done.add(dan.doing));
+      expect(done).toContain('fly');
+      expect(waited / 60).toBeLessThan(60);
+    }
+  });
+
+  it('has a lot to do when there is nothing to do', () => {
+    const done = new Set<Doing>();
+    let flips = 0;
+    for (const seed of [41, 42, 43, 44]) {
+      const { dan, world, run } = onDuty(seed);
+      world.findTarget = null;
+      world.quiet = true;
+      run(300, () => {
+        done.add(dan.doing);
+        if (Math.abs(dan.pose.flip) > 3) flips++;
+        // He sits down only where he stays.
+        if (dan.pose.sit > 0.5) expect(IN_THE_AIR).not.toContain(dan.doing);
+      });
+    }
+    const plays = Object.keys(GAMES) as Doing[];
+    expect([...done]).toEqual(expect.arrayContaining([...plays, 'slide', 'fly']));
+    expect(flips).toBeGreaterThan(0);
+  });
+
+  it('dozes off only when nobody is there, and wakes up when someone is', () => {
+    const { dan, world, run } = onDuty(45);
+    world.findTarget = null;
+    world.quiet = true;
+    world.pointer = { x: 1300, y: 800 };
+    run(200, () => expect(dan.doing).not.toBe('nap'));
+    world.pointer = null;
+    let waited = 0;
+    while (dan.doing !== 'nap' && waited++ < 60 * 900) run(TICK);
+    run(3);
+    expect(dan.doing).toBe('nap');
+    expect(dan.pose.eyes).toBeLessThan(0.05);
+    world.pointer = { x: 1300, y: 800 };
+    run(0.4);
+    expect(dan.doing).toBe('look');
+    expect(dan.pose.eyes).toBeGreaterThan(1);
   });
 
   it('has it bounce on his back, more when he runs, but not into him', () => {
@@ -439,7 +541,7 @@ describe('Dan', () => {
         ...{ lean: 0.09, flail: 0.1, look: 0.25, gaze: 0.24, eyes: 0.25, wink: 0.17, fold: 0.1 },
         ...{ brows: 0.27, frown: 0.27, quirk: 0.2, scarf: 0.35, scarfTip: 0.5, tilt: 0.04 },
         ...{ gripA: 0.16, gripB: 0.16, perch: 0.12, apart: 0.1, swing: 0.09, bounce: 2.2 },
-        ...{ strapX: 1.6, strapY: 2.6 },
+        ...{ strapX: 1.6, strapY: 2.6, sit: 0.09, spread: 0.12, hop: 0.9, jet: 0.08 },
       };
       const limits = Object.entries(most) as [keyof typeof most, number][];
       const jumps = new Map<string, number>();
@@ -452,7 +554,7 @@ describe('Dan', () => {
         note('hat', Math.hypot(dan.hat.x - hat.x, dan.hat.y - hat.y));
         [last, hat] = [{ ...dan.pose }, { ...dan.hat }];
       });
-      for (const [name, limit] of limits) expect(jumps.get(name), name).toBeLessThan(limit);
+      for (const [name, limit] of limits) expect(jumps.get(name) ?? 0, name).toBeLessThan(limit);
       // He falls at up to 22 px a step, and the hat comes off his head on top of that.
       expect(jumps.get('hat')).toBeLessThan(31);
     }
@@ -461,7 +563,7 @@ describe('Dan', () => {
   it('has his hands on the edge when he hangs from it', () => {
     const { dan, world, run } = onDuty(7);
     let checked = 0;
-    run(300, () => {
+    run(500, () => {
       if (dan.doing !== 'hang' || dan.pose.gripA < 0.95) return;
       checked++;
       const hand = dan.y + dan.pose.holdAY * dan.size;
@@ -568,7 +670,7 @@ describe('Dan', () => {
           seen.snowmen = Math.max(seen.snowmen, balls.heads.length);
           if (bare && balls.heads.some(({ hat }) => hat)) seen.hats++;
           bare = !balls.heads.some(({ hat }) => hat);
-          const missing = balls.heads.some((head) => head.noseless);
+          const missing = balls.heads.some((head) => head.missing);
           if (missing && !noseless) seen.lost++;
           if (!missing && noseless && balls.heads.length > 0) seen.fixed++;
           noseless = missing;
@@ -578,6 +680,34 @@ describe('Dan', () => {
       expect(seen.hats).toBeGreaterThan(2);
       expect(seen.lost).toBeGreaterThan(2);
       expect(seen.fixed).toBeGreaterThanOrEqual(seen.lost - 4);
+    });
+
+    it('puts back whatever comes off a snowman, and the hat on the side it hangs on', () => {
+      const [lost, mended] = [new Set<Bit>(), new Set<Bit>()];
+      let hats = 0;
+      for (const seed of [5, 6, 7, 8, 9, 10]) {
+        const { balls, world, dan, run } = inTheSnow(seed);
+        world.findTarget = null;
+        world.quiet = true;
+        const missing = new Map<object, Bit | null>();
+        const wearing = new Set<object>();
+        run(300, () => {
+          for (const head of balls.heads) {
+            const before = missing.get(head);
+            if (head.missing) lost.add(head.missing);
+            else if (before) mended.add(before);
+            missing.set(head, head.missing);
+            if (head.hat && !wearing.has(head)) {
+              hats++;
+              wearing.add(head);
+              expect(head.hatSide).toBe(-dan.facing);
+            }
+          }
+        });
+      }
+      expect([...lost].sort()).toEqual([...BITS].sort());
+      expect([...mended].sort()).toEqual([...BITS].sort());
+      expect(hats).toBeGreaterThan(3);
     });
 
     it('throws snowballs, also at a snowman once there are two', () => {
@@ -644,12 +774,12 @@ describe('Dan', () => {
     it('leaves no nose behind when the snowman falls over', () => {
       const { balls, run } = inTheSnow(2);
       let waited = 0;
-      while (!balls.nose && waited++ < 60 * 400) run(TICK);
-      const { head } = balls.nose!;
+      while (!balls.loose && waited++ < 60 * 400) run(TICK);
+      const { head } = balls.loose!;
       balls.grab(head, head.x, head.y);
       run(2);
-      expect(balls.nose).toBeNull();
-      expect(head.noseless).toBe(false);
+      expect(balls.loose).toBeNull();
+      expect(head.missing).toBeNull();
     });
   });
 

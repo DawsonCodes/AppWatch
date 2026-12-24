@@ -36,19 +36,38 @@ export interface Ball {
   kept: boolean;
   /** On its way to where Dan threw it. */
   thrown: boolean;
-  /** A snowman whose nose has come off, and one who was given a hat. */
-  noseless: boolean;
+  /** What has come off a snowman, and whether he was given a hat. */
+  missing: Bit | null;
   hat: boolean;
+  /** The side its tip hangs on: 1 is the right. */
+  hatSide: number;
 }
 
-/** A nose that fell off a snowman who is still standing. */
-export interface Nose {
+/** What can come off a snowman who is still standing. */
+export type Bit = 'nose' | 'left eye' | 'right eye' | 'left arm' | 'right arm';
+export const BITS: readonly Bit[] = ['nose', 'left eye', 'right eye', 'left arm', 'right arm'];
+
+/** What it looks like: from where it is stuck in the snow to its tip. An eye is just a dot. */
+export interface Shape {
+  kind: 'nose' | 'eye' | 'arm';
   x: number;
   y: number;
+  /** From there. */
+  tipX: number;
+  tipY: number;
+  thick: number;
+  /** The side of an arm that its little twig is on: -1 is up when it points right. */
+  bend: number;
+}
+
+/** One that fell off. */
+export interface Loose extends Shape {
   vx: number;
   vy: number;
   angle: number;
-  size: number;
+  /** How long it is now, and when it is seen from the side. */
+  long: number;
+  full: number;
   head: Ball;
   lying: boolean;
 }
@@ -66,6 +85,8 @@ interface Part {
   size: number;
   /** Seconds left before it is gone. */
   life: number;
+  /** For a hat: the side its tip hangs on. */
+  hangs?: number;
 }
 
 const MIN_R = 4.5;
@@ -114,7 +135,7 @@ export interface Snowballs {
   readonly strays: readonly Ball[];
   /** The heads of the snowmen. */
   readonly heads: readonly Ball[];
-  readonly nose: Nose | null;
+  readonly loose: Loose | null;
   /** The biggest ball that doesn't burst. */
   readonly largest: number;
   /** Start a ball for someone to roll, or null if there are too many already. */
@@ -125,11 +146,11 @@ export interface Snowballs {
   hurl(ball: Ball, vx: number, vy: number): void;
   /** Let go of a kept ball: it drops, or stays where it is on the snow. */
   leave(ball: Ball): void;
-  /** Make a snowman's nose drop off, to the side `way` (-1 or 1). */
-  loseNose(head: Ball, way: number): void;
-  /** Someone picks that nose up, and puts it back. */
-  takeNose(): void;
-  fixNose(head: Ball): void;
+  /** Make something of a snowman drop off, to the side `way` (-1 or 1). */
+  lose(head: Ball, bit: Bit, way: number): void;
+  /** Someone picks it up, and puts it back. */
+  take(): void;
+  mend(head: Ball): void;
   /** Roll `area` square px of swept-up snow into the pushed ball, or into a new one. */
   gather(x: number, direction: number, area: number): void;
   /** The pointer moved by (dx, dy) to (x, y): keep pushing a ball, or start to. */
@@ -164,7 +185,7 @@ export function createSnowballs(pile: SnowPile): Snowballs {
   let held: Ball | null = null;
   let pushed: Ball | null = null;
   let parts: Part[] = [];
-  let nose: Nose | null = null;
+  let dropped: Loose | null = null;
   let pushWay = 1;
   /** Where the pointer is. */
   let hand = { x: 0, y: -1000 };
@@ -202,16 +223,17 @@ export function createSnowballs(pile: SnowPile): Snowballs {
 
   /** Drop a snowman's face, arms and scarf. */
   function shed(head: Ball, body: Ball, vx: number): void {
+    const { missing } = head;
     const kinds: Part['kind'][] = ['twig', 'carrot', 'twig'];
     if (body.on) kinds.push('scarf');
     if (head.hat) kinds.push('hat');
-    if (nose?.head === head) nose = null;
-    const bare = head.noseless;
-    Object.assign(head, { hat: false, noseless: false });
+    if (dropped?.head === head) dropped = null;
+    Object.assign(head, { hat: false, missing: null });
     kinds.forEach((kind, index) => {
       const side = kind === 'twig' ? index - 1 : 0;
       const from = kind === 'twig' ? body : head;
-      if (kind === 'carrot' && bare) return;
+      if (kind === 'carrot' && missing === 'nose') return;
+      if (kind === 'twig' && missing === (side < 0 ? 'left arm' : 'right arm')) return;
       parts.push({
         kind,
         x: from.x + side * (from.r + 3),
@@ -222,6 +244,7 @@ export function createSnowballs(pile: SnowPile): Snowballs {
         spin: (Math.random() - 0.5) * 16,
         size: Math.max(1, head.r / 7),
         life: 1.3,
+        hangs: head.hatSide,
       });
     });
   }
@@ -332,25 +355,36 @@ export function createSnowballs(pile: SnowPile): Snowballs {
       flutter: 0,
       kept: false,
       thrown: false,
-      noseless: false,
+      missing: null,
       hat: false,
+      hatSide: 1,
       ...more,
     };
   }
 
-  function dropNose(seconds: number): void {
-    if (!nose) return;
-    if (!balls.includes(nose.head)) nose = null;
-    else if (!nose.lying) {
-      nose.vy += GRAVITY * 0.6 * seconds;
-      nose.x = Math.max(4, Math.min(pile.width - 4, nose.x + nose.vx * seconds));
-      nose.y += nose.vy * seconds;
-      nose.angle += nose.vx * 0.12 * seconds;
+  function dropLoose(seconds: number): void {
+    if (!dropped) return;
+    if (!balls.includes(dropped.head)) {
+      dropped = null;
+      return;
     }
-    if (!nose) return;
-    const depth = pile.heights[Math.round(nose.x / COLUMN_PX)] ?? 0;
-    const ground = -depth - nose.size;
-    if (nose.y >= ground || nose.lying) Object.assign(nose, { y: ground, lying: true });
+    const bit = dropped;
+    if (!bit.lying) {
+      bit.vy += GRAVITY * 0.6 * seconds;
+      bit.x = Math.max(4, Math.min(pile.width - 4, bit.x + bit.vx * seconds));
+      bit.y += bit.vy * seconds;
+      bit.angle += bit.vx * 0.12 * seconds;
+    } else {
+      // It comes to rest flat on the snow.
+      const flat = Math.round(bit.angle / Math.PI) * Math.PI;
+      bit.angle += (flat - bit.angle) * ease(14, seconds);
+    }
+    bit.long += (bit.full - bit.long) * ease(12, seconds);
+    bit.tipX = Math.cos(bit.angle) * bit.long;
+    bit.tipY = Math.sin(bit.angle) * bit.long;
+    const depth = pile.heights[Math.round(bit.x / COLUMN_PX)] ?? 0;
+    const ground = -depth - Math.max(1, bit.thick);
+    if (bit.y >= ground || bit.lying) Object.assign(bit, { y: ground, lying: true });
   }
 
   const touches = (a: Ball, b: Ball) => Math.hypot(a.x - b.x, a.y - b.y) < (a.r + b.r) * 0.92;
@@ -422,8 +456,8 @@ export function createSnowballs(pile: SnowPile): Snowballs {
     get heads() {
       return balls.filter((ball) => ball.on && !above(ball));
     },
-    get nose() {
-      return nose;
+    get loose() {
+      return dropped;
     },
     get largest() {
       return maxR() * 0.86;
@@ -456,22 +490,21 @@ export function createSnowballs(pile: SnowPile): Snowballs {
       Object.assign(ball, { kept: false, falling: ball.y < groundY(ball) - 3 });
     },
 
-    loseNose(head, way) {
-      if (head.noseless || nose) return;
-      head.noseless = true;
-      const size = Math.max(1, head.r / 7);
-      const from = { x: head.x + way * head.r * 0.6, y: head.y };
-      nose = { ...from, vx: way * 60, vy: -110, angle: 0, size, head, lying: false };
+    lose(head, bit, way) {
+      if (head.missing || dropped || !head.on) return;
+      const shape = shapeOf(head, bit);
+      head.missing = bit;
+      const long = Math.hypot(shape.tipX, shape.tipY);
+      const full = { nose: head.r * 0.95, eye: 0, arm: long }[shape.kind];
+      const angle = Math.atan2(shape.tipY, shape.tipX);
+      dropped = { ...shape, vx: way * 60, vy: -110, angle, long, full, head, lying: false };
     },
-    takeNose() {
-      nose = null;
+    take() {
+      dropped = null;
     },
-    fixNose(head) {
-      head.noseless = false;
-      // It tickles.
-      Object.assign(head, { rock: 1, lean: head.lean < 0 ? 0.18 : -0.18 });
+    mend(head) {
+      head.missing = null;
     },
-
     gather(x, direction, area) {
       if (held) return;
       if (pushed) return pack(pushed, area);
@@ -577,7 +610,7 @@ export function createSnowballs(pile: SnowPile): Snowballs {
         }
       }
       for (const ball of balls) if (isFree(ball) && ball.r >= maxR()) burst(ball);
-      dropNose(seconds);
+      dropLoose(seconds);
       for (const part of parts) {
         part.vy += GRAVITY * 0.6 * seconds;
         part.x += part.vx * seconds;
@@ -599,7 +632,7 @@ export function createSnowballs(pile: SnowPile): Snowballs {
       for (const ball of balls) drawBall(ctx, ball, style);
       for (const head of balls) if (head.on && !above(head)) drawSnowman(ctx, head, head.on, style);
       for (const part of parts) drawPart(ctx, part, style);
-      if (nose) drawPart(ctx, { ...nose, kind: 'carrot', spin: 0, life: 1 }, style);
+      if (dropped) drawShape(ctx, dropped, style.pixels);
     },
 
     clear() {
@@ -607,7 +640,7 @@ export function createSnowballs(pile: SnowPile): Snowballs {
       held = null;
       pushed = null;
       parts = [];
-      nose = null;
+      dropped = null;
       loose = 0;
     },
   };
@@ -652,6 +685,13 @@ function drawBall(ctx: CanvasRenderingContext2D, ball: Ball, style: PileStyle): 
   }
 }
 
+/** How the tip of a snowman's hat hangs: it swings slowly, and flies up in the wind. */
+export function hatFlop({ seconds, flutter, hatSide }: Ball): number {
+  const sway = 0.05 * Math.sin(seconds * 1.6);
+  const wind = flutter + 0.12 * flutter * Math.sin(seconds * 9);
+  return hatSide * (1 + sway - 0.75 * Math.abs(wind));
+}
+
 /** What turns a stack into a snowman: arms, buttons, a scarf on a tall one, and a face. */
 function drawSnowman(
   ctx: CanvasRenderingContext2D,
@@ -659,7 +699,7 @@ function drawSnowman(
   body: Ball,
   { pixels }: PileStyle,
 ): void {
-  const { r, gazeX, gazeY, seconds } = head;
+  const { r, gazeX, seconds } = head;
   // Face and arms spring into place.
   const since = Math.max(0, seconds - 0.2);
   const pop = pixels ? Number(since > 0) : 1 - Math.exp(-6 * since) * Math.cos(12 * since);
@@ -675,29 +715,9 @@ function drawSnowman(
     ctx.fill();
   };
 
-  // Twigs for arms; one waves hello at first.
-  const hello = Math.max(0, 1 - seconds / WAVE_S);
-  const wave = hello > 0 ? Math.min(1, hello * 3) * (0.55 + 0.35 * Math.sin(seconds * 14)) : 0;
-  const reach = 2.5 + body.r * 0.55;
-  ctx.strokeStyle = '#8a5a3a';
-  ctx.lineWidth = pixels ? 2 : 0.8 + body.r * 0.06;
-  ctx.lineCap = pixels ? 'butt' : 'round';
-  ctx.beginPath();
-  for (const side of [-1, 1]) {
-    const angle = 0.55 + (side > 0 ? wave : 0);
-    const [x, y] = [body.x + side * body.r * 0.85, body.y - body.r * 0.2];
-    const at = (length: number, turn: number): [number, number] => [
-      x + side * Math.cos(angle + turn) * length * pop,
-      y - Math.sin(angle + turn) * length * pop,
-    ];
-    ctx.moveTo(x, y);
-    ctx.lineTo(...at(reach, 0));
-    if (!pixels) {
-      ctx.moveTo(...at(reach * 0.62, 0));
-      ctx.lineTo(...at(reach * 0.95, 0.55));
-    }
+  for (const bit of ['left arm', 'right arm'] as const) {
+    if (head.missing !== bit) drawShape(ctx, shapeOf(head, bit, pop), pixels);
   }
-  ctx.stroke();
 
   ctx.fillStyle = '#23272e';
   const button = Math.max(0.85, body.r * 0.1);
@@ -720,36 +740,94 @@ function drawSnowman(
     drawScarfEnd(ctx, x + r * 0.36, y + r * 0.15, head, pixels);
   }
 
-  // The whole face turns toward the pointer.
-  const [x, y] = [head.x + gazeX * r * 0.22, head.y + gazeY * r * 0.16];
-  ctx.fillStyle = '#23272e';
-  const eye = pixels ? Math.max(2, Math.round(r * 0.34)) : r * 0.34;
-  if (seconds % BLINK_EVERY_S > BLINK_EVERY_S - 0.13) {
-    const lid = Math.max(1.1, r * 0.17);
-    for (const side of [-eye, eye]) ctx.fillRect(x + side - lid, y - r * 0.24, lid * 2, 0.8);
-  } else for (const side of [-eye, eye]) dot(x + side, y - r * 0.24, Math.max(0.8, r * 0.13));
+  for (const bit of ['left eye', 'right eye'] as const) {
+    if (head.missing === bit) continue;
+    const { x, y, thick, ...eye } = shapeOf(head, bit, pop);
+    if (seconds % BLINK_EVERY_S > BLINK_EVERY_S - 0.13) {
+      const lid = Math.max(1.1, r * 0.17);
+      ctx.fillStyle = COAL;
+      ctx.fillRect(x - lid, y, lid * 2, 0.8);
+    } else drawShape(ctx, { x, y, thick, ...eye }, pixels);
+  }
   if (head.hat) {
     ctx.save();
     ctx.translate(head.x - gazeX * r * 0.05, head.y - r * 0.82);
     ctx.scale(r / 10, r / 10);
-    // Its tip swings slowly, and flies up in the wind.
-    const sway = 0.05 * Math.sin(seconds * 1.6);
-    const wind = head.flutter + 0.12 * head.flutter * Math.sin(seconds * 9);
-    drawHat(ctx, OUTFITS['new-year'], 1 + sway - 0.75 * Math.abs(wind));
+    drawHat(ctx, OUTFITS['new-year'], hatFlop(head));
     ctx.restore();
   }
-  if (head.noseless) return;
-  // The carrot is a cone: round from the front, longer the more they look aside.
-  const [noseY, thick] = [y + r * 0.13, r * 0.17];
-  const [tipX, tipY] = [gazeX * r * pop, (0.06 + gazeY * 0.3) * r * pop];
+  if (head.missing !== 'nose') drawShape(ctx, shapeOf(head, 'nose', pop), pixels);
+}
+
+const COAL = '#23272e';
+
+/** Where a snowman wears something, and how. `pop` is how far it has grown out of him. */
+export function shapeOf(head: Ball, bit: Bit, pop = 1): Shape {
+  const { r, gazeX, gazeY, seconds } = head;
+  if (bit === 'left arm' || bit === 'right arm') {
+    const body = head.on ?? head;
+    const side = bit === 'left arm' ? -1 : 1;
+    // One waves hello at first.
+    const hello = Math.max(0, 1 - seconds / WAVE_S);
+    const wave = hello > 0 ? Math.min(1, hello * 3) * (0.55 + 0.35 * Math.sin(seconds * 14)) : 0;
+    const angle = 0.55 + (side > 0 ? wave : 0);
+    const reach = (2.5 + body.r * 0.55) * pop;
+    return {
+      kind: 'arm',
+      x: body.x + side * body.r * 0.85,
+      y: body.y - body.r * 0.2,
+      tipX: side * Math.cos(angle) * reach,
+      tipY: -Math.sin(angle) * reach,
+      thick: 0.8 + body.r * 0.06,
+      bend: -side,
+    };
+  }
+  // The whole face turns toward the pointer.
+  const [x, y] = [head.x + gazeX * r * 0.22, head.y + gazeY * r * 0.16];
+  if (bit === 'nose') {
+    // The carrot is longer the more they look aside.
+    const [tipX, tipY] = [gazeX * r * pop, (0.06 + gazeY * 0.3) * r * pop];
+    return { kind: 'nose', x, y: y + r * 0.13, tipX, tipY, thick: r * 0.17 * pop, bend: 0 };
+  }
+  const aside = r * 0.34 * (bit === 'left eye' ? -1 : 1);
+  const thick = Math.max(0.8, r * 0.13) * pop;
+  return { kind: 'eye', x: x + aside, y: y - r * 0.24, tipX: 0, tipY: 0, thick, bend: 0 };
+}
+
+export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape, pixels = false): void {
+  const { kind, x, y, tipX, tipY, thick, bend } = shape;
+  if (kind === 'arm') {
+    ctx.strokeStyle = '#8a5a3a';
+    ctx.lineWidth = pixels ? 2 : thick;
+    ctx.lineCap = pixels ? 'butt' : 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + tipX, y + tipY);
+    if (!pixels) {
+      const [cos, sin] = [Math.cos(0.55), Math.sin(0.55) * bend];
+      ctx.moveTo(x + tipX * 0.62, y + tipY * 0.62);
+      ctx.lineTo(x + (tipX * cos - tipY * sin) * 0.95, y + (tipX * sin + tipY * cos) * 0.95);
+    }
+    ctx.stroke();
+    return;
+  }
+  ctx.fillStyle = kind === 'eye' ? COAL : '#f0862e';
+  if (pixels) {
+    const side = Math.max(1, Math.round(thick));
+    ctx.fillRect(Math.round(x) - side, Math.round(y) - side, side * 2, side * 2);
+  } else {
+    ctx.beginPath();
+    ctx.arc(x, y, thick, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (kind === 'eye') return;
+  // The carrot is a cone: round from the front.
   const long = Math.hypot(tipX, tipY) || 1;
   const [acrossX, acrossY] = [(-tipY / long) * thick, (tipX / long) * thick];
-  ctx.fillStyle = '#f0862e';
-  dot(x, noseY, thick);
   ctx.beginPath();
-  ctx.moveTo(x + acrossX, noseY + acrossY);
-  ctx.lineTo(x + tipX, noseY + tipY);
-  ctx.lineTo(x - acrossX, noseY - acrossY);
+  ctx.moveTo(x + acrossX, y + acrossY);
+  ctx.lineTo(x + tipX, y + tipY);
+  ctx.lineTo(x - acrossX, y - acrossY);
   ctx.fill();
 }
 
@@ -784,7 +862,7 @@ function drawScarfEnd(
 
 const scarfColor = (pixels: boolean) => (pixels ? '#0000ff' : '#3f86ee');
 
-export function drawCarrot(ctx: CanvasRenderingContext2D): void {
+function drawCarrot(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = '#f0862e';
   ctx.beginPath();
   ctx.moveTo(-3, -1.4);
@@ -800,7 +878,7 @@ function drawPart(ctx: CanvasRenderingContext2D, part: Part, { pixels }: PileSty
   if (!pixels) ctx.rotate(part.angle);
   ctx.scale(part.size, part.size);
   if (part.kind === 'carrot') drawCarrot(ctx);
-  else if (part.kind === 'hat') drawHat(ctx, OUTFITS['new-year'], 1);
+  else if (part.kind === 'hat') drawHat(ctx, OUTFITS['new-year'], part.hangs ?? 1);
   else {
     ctx.fillStyle = part.kind === 'scarf' ? scarfColor(pixels) : '#8a5a3a';
     if (part.kind === 'scarf') ctx.fillRect(-5, -1.5, 10, 3);

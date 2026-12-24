@@ -30,6 +30,14 @@ export interface Pose {
   /** His knees bent, and his legs pulled up. */
   crouch: number;
   tuck: number;
+  /** Sitting on the edge of something, and his legs apart. */
+  sit: number;
+  spread: number;
+  /** How far he is off the ground, and turned head over heels, in radians. */
+  hop: number;
+  flip: number;
+  /** How hard the launcher on his back pushes him up. */
+  jet: number;
   /** Leaning forward (or back, below 0), in radians, and his arm waving about to keep his balance. */
   lean: number;
   flail: number;
@@ -120,6 +128,7 @@ export const OUTFITS: Record<Visit, Outfit> = {
 };
 
 const SKIN = '#e5b083';
+const SKIN_SHADE = '#b47d55';
 const HAIR = '#5b3a22';
 const INK = '#23272e';
 /** Where he holds the back end of the launcher in his hands: clear of him at any angle. */
@@ -159,13 +168,18 @@ export function launcherAt(
 }
 
 /** How much lower than standing straight his body is. */
-export function dropOf({ crouch, stride, walking, clock, sink }: Pose): number {
+export function dropOf({ crouch, stride, walking, clock, sink, sit, hop }: Pose): number {
   const bob = (1 - Math.cos(stride * 2)) * 0.9 * walking + Math.sin(clock * 2.4) * 0.4;
-  return crouch * 7 - bob + sink;
+  return crouch * 7 - bob + sink + sit * SEAT - hop;
 }
 
 /** How high his hips are: he leans from there. */
 const HIPS = -28;
+/** How much lower he is when he sits, and how far his feet hang down then. */
+const SEAT = 23;
+const DANGLE = 17;
+/** What he turns around in a flip. */
+const MIDDLE = -40;
 
 /** Where his hat belongs, from where he stands. */
 export function headTop(pose: Pose): Point & { angle: number } {
@@ -180,19 +194,24 @@ export function headTop(pose: Pose): Point & { angle: number } {
 
 /** Where a foot is, to the side of him, and how far it is off the ground. */
 export function footOf(pose: Pose, front: boolean): { x: number; raised: number } {
-  const { stride, walking, tuck, turn, fold, perch, climbed } = pose;
+  const { stride, walking, tuck, turn, fold, perch, climbed, sit, spread, clock } = pose;
   const phase = front ? stride : stride + Math.PI;
   // In a jump he pulls his legs up, one more than the other.
   const forward = Math.sin(phase) * 11 * walking + tuck * (front ? 5 : -6);
-  const apart = (front ? 4.5 : -4.5) * Math.max(0, 1 - walking) * (1 - 1.9 * fold);
+  const apart = (front ? 1 : -1) * (4.5 + 8 * spread) * Math.max(0, 1 - walking) * (1 - 1.9 * fold);
+  // Sitting down, he swings his legs.
+  const dangle = Math.sin(clock * 2.7 + (front ? 0 : 2)) * sit;
   const step = 0.5 + 0.5 * Math.sin(climbed + (front ? 0 : Math.PI));
   return {
-    x: mix(forward * turn + apart, 7 * turn, perch),
-    raised: mix(
-      Math.max(0, Math.cos(phase)) * 5 * walking + tuck * (front ? 11 : 5),
-      3 + 11 * step,
-      perch,
-    ),
+    x: mix(forward * turn + apart, 7 * turn, perch) + dangle * 1.6,
+    raised:
+      mix(
+        Math.max(0, Math.cos(phase)) * 5 * walking + tuck * (front ? 11 : 5),
+        3 + 11 * step,
+        perch,
+      ) +
+      pose.hop -
+      sit * (DANGLE + dangle * 1.5),
   };
 }
 
@@ -213,6 +232,7 @@ function elbowOf(from: readonly number[], to: readonly number[], side: number): 
 /** How many straight bits the strap is drawn with. */
 const STRAP_PARTS = 26;
 const BUCKLE_AT = 0.5;
+const BUCKLE = '#fff2c9';
 
 /** How long his arms are. */
 const ARM = 31;
@@ -277,8 +297,8 @@ export function drawMan(
   const [low, top] = [on(9, 3), on(mix(38, 45, sling), 3)];
   const loop = on(18, 15);
   const slack = [
-    mix(mix(-13, 1, shoulder) * turn, loop[0], apart) + pose.strapX * 1.6,
-    mix(mix(-55, -22, shoulder), loop[1], apart) + pose.strapY * 1.6,
+    mix(mix(-13, 1, shoulder) * turn + pose.strapX * 1.6, loop[0], apart),
+    mix(mix(-55, -22, shoulder) + pose.strapY * 1.6, loop[1], apart),
   ] as const;
   const toUs = Math.sqrt(1 - turn ** 2);
   const wrapped = sling * (1 - apart);
@@ -322,7 +342,7 @@ export function drawMan(
     ctx.stroke();
     const buckle = strapAt(BUCKLE_AT);
     if (buckle.near >= 0 !== inFront) return;
-    ctx.fillStyle = '#fff2c9';
+    ctx.fillStyle = BUCKLE;
     circle(ctx, buckle.x, buckle.y, 1.9);
   };
   // On his far shoulder it is behind his head. It changes over while it is clear of him.
@@ -342,9 +362,15 @@ export function drawMan(
   ctx.translate(0, pivot);
   ctx.rotate(pose.tilt);
   ctx.translate(0, -pivot);
+  if (pose.flip !== 0) {
+    ctx.translate(0, MIDDLE);
+    ctx.rotate(pose.flip);
+    ctx.translate(0, -MIDDLE);
+  }
 
   const alone = apart > 0.002;
-  if (alone) {
+  // Once it stands there it is drawn by itself (see drawLeft).
+  if (alone && apart < 1) {
     // By itself, it doesn't lean or swing along with him.
     ctx.save();
     ctx.translate(0, pivot);
@@ -353,9 +379,11 @@ export function drawMan(
     if (behind) launcher();
     strap(true);
     ctx.restore();
-  } else {
+  } else if (!alone) {
     lean();
     strap(false);
+    // It is a jetpack, too.
+    if (pose.jet > 0.02) drawJet(ctx, on(0, 0), -ahead * 0.35, pose.jet, clock);
     if (behind) launcher();
     ctx.restore();
   }
@@ -369,7 +397,10 @@ export function drawMan(
       outfit.pants,
       6.5,
       [0, hips],
-      [knee, (hips + sole) / 2 - 1.5 + crouch * 0.4],
+      [
+        mix(knee, foot.x, pose.sit),
+        mix((hips + sole) / 2 - 1.5 + crouch * 0.4, hips + 3, pose.sit),
+      ],
       [foot.x, -4 + sole],
     );
     limb(ctx, INK, 5, [foot.x, -2.5 + sole], [foot.x + 4.5 * turn, -2.5 + sole]);
@@ -517,37 +548,54 @@ function drawFace(ctx: CanvasRenderingContext2D, pose: Pose): void {
 /** An eye with its eyebrow. `side` is -1 for the one on the left. */
 function drawEye(ctx: CanvasRenderingContext2D, pose: Pose, side: number, turned: number): void {
   // The one further away from us looks narrower.
-  const wide = 2.5 * (1 - 0.22 * Math.max(0, side * turned));
+  const wide = 2.7 * (1 - 0.22 * Math.max(0, side * turned));
   const x = side * 3.9 + 2.6 * turned;
   const y = HEAD.y + 1.8;
   // He winks with the eye that is nearest to us.
   const near = Math.min(1, Math.max(0, 0.5 - side * turned));
   const open = Math.max(0, pose.eyes * (1 - pose.blink) * (1 - pose.wink * near));
-  const high = 2.7 * open;
+  const high = 2.9 * open;
 
   ctx.save();
   ctx.lineCap = 'round';
-  ctx.strokeStyle = INK;
   if (high > 0.5) {
+    // A soft edge in the shade of his skin: a dark one would run into his pupils.
+    ctx.beginPath();
+    ctx.ellipse(x, y, wide + 0.45, high + 0.45, 0, 0, Math.PI * 2);
+    ctx.fillStyle = SKIN_SHADE;
+    ctx.fill();
     ctx.beginPath();
     ctx.ellipse(x, y, wide, high, 0, 0, Math.PI * 2);
     ctx.fillStyle = '#ffffff';
     ctx.fill();
     ctx.save();
     ctx.clip();
+    // There is always some white around the pupil, wherever he looks.
+    const pupil = Math.min(1.45, Math.max(0.85, high * 0.62));
+    const far = Math.max(1, Math.hypot(pose.look, pose.gaze));
     ctx.fillStyle = INK;
-    circle(ctx, x + pose.look * 1.1, y - pose.gaze * 1.2, 1.5);
+    circle(
+      ctx,
+      x + (pose.look / far) * Math.max(0, wide - pupil - 0.55),
+      y - (pose.gaze / far) * Math.max(0, high - pupil - 0.5),
+      pupil,
+    );
     ctx.restore();
   }
-  // The upper lid. When it is shut, it hangs down a little.
-  const lid = high > 0.5 ? -high : 0.9;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(x - wide, y);
-  ctx.bezierCurveTo(x - wide * 0.7, y + lid * 1.3, x + wide * 0.7, y + lid * 1.3, x + wide, y);
-  ctx.stroke();
+  // Shut, all that is left is a line that hangs down a little.
+  const shut = Math.min(1, Math.max(0, (1.1 - high) / 0.6));
+  if (shut > 0) {
+    ctx.globalAlpha = shut;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(x - wide * 0.9, y);
+    ctx.quadraticCurveTo(x, y + 1.9, x + wide * 0.9, y);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
   const lift = pose.brows * 1.7 + pose.quirk * side * 1.2 + Math.max(0, open - 1) * 1.5;
-  const brow = y - 4.6 - lift;
+  const brow = y - 4.9 - lift;
   const slant = pose.frown * 1.1;
   ctx.strokeStyle = HAIR;
   ctx.lineWidth = 1.7;
@@ -574,6 +622,76 @@ function drawMouth(ctx: CanvasRenderingContext2D, pose: Pose, x: number): void {
   ctx.lineWidth = 1.1;
   ctx.lineJoin = 'round';
   ctx.stroke();
+}
+
+/**
+ * The launcher when he has left it somewhere: around the middle of its lower
+ * end, just as he puts it down. `turn` is the side its strap hangs on, and
+ * `power` is above 0 when it flies.
+ */
+export function drawLeft(
+  ctx: CanvasRenderingContext2D,
+  outfit: Outfit,
+  { turn, power, lean, clock }: { turn: number; power: number; lean: number; clock: number },
+): void {
+  ctx.save();
+  ctx.rotate(lean);
+  if (power > 0.02) drawJet(ctx, [0, 0], -lean, power, clock);
+  drawLauncher(ctx, outfit, [0, 0], [0, -BARREL], 0);
+  const [low, loop, top] = [
+    [3 * turn, -9],
+    [15 * turn, -18],
+    [3 * turn, -38],
+  ] as const;
+  ctx.strokeStyle = outfit.strap;
+  ctx.lineWidth = 2.8;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(...low);
+  ctx.quadraticCurveTo(...loop, ...top);
+  ctx.stroke();
+  ctx.fillStyle = BUCKLE;
+  circle(ctx, (low[0] + 2 * loop[0] + top[0]) / 4, (low[1] + 2 * loop[1] + top[1]) / 4, 1.9);
+  ctx.restore();
+}
+
+/** The flames out of the lower end of the launcher. `aside` is how much they go to the side. */
+function drawJet(
+  ctx: CanvasRenderingContext2D,
+  [x, y]: [number, number],
+  aside: number,
+  power: number,
+  clock: number,
+): void {
+  const flicker = 1 + 0.13 * Math.sin(clock * 53) + 0.09 * Math.sin(clock * 37);
+  for (const [color, wide, long] of [
+    ['#ef6a2c', 5.6, 25],
+    ['#ffc043', 3.9, 17],
+    ['#fff6d6', 2, 9],
+  ] as const) {
+    const reach = long * power * flicker;
+    const half = wide * Math.min(1, power * 1.6);
+    const tip = [x + aside * reach, y + reach] as const;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x - half, y);
+    ctx.bezierCurveTo(
+      x - half * 1.15,
+      y + reach * 0.45,
+      x + aside * reach,
+      y + reach * 0.7,
+      ...tip,
+    );
+    ctx.bezierCurveTo(
+      x + aside * reach,
+      y + reach * 0.7,
+      x + half * 1.15,
+      y + reach * 0.45,
+      x + half,
+      y,
+    );
+    ctx.fill();
+  }
 }
 
 /** The launcher from its back end to its front. `open` is how much of the opening we look into. */
