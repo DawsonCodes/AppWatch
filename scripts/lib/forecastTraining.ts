@@ -2,288 +2,382 @@
  * Teaches the release forecast (src/shared/forecast.ts) from AppWatch's own
  * records, on every checker run that records something new:
  *
- *  1. Replay: for each listing's recent releases, build the forecast that
- *     would have been made right after the release before it, under every
- *     candidate setting, and measure how surprised it was by the real date.
- *  2. Settings: the setting that forecast best across all listings becomes
- *     the shared one; a listing with enough history of its own gets its own
- *     setting when it clearly suits it better (a strong pull toward the
- *     shared one keeps a few lucky guesses from counting).
- *  3. Window sizes: for each "time already waited" band, the window size is
- *     set so the stated chance (2 in 3) really holds when replayed, using
- *     only settings chosen from releases before each one (no hindsight).
+ *  1. Stores: on which weekdays each source releases, how long its listings
+ *     usually wait, and how late it shows a release.
+ *  2. Replay: every wait between two releases is played back day by day, with
+ *     only what was known then. How much each clue counts is set so that the
+ *     days that did bring a release were given the best possible chances
+ *     (a logistic regression). A dozen numbers, shared by all listings.
+ *  3. Company: where a listing kept following the same app on another
+ *     platform more often than its own rhythm explains, it learns to expect that.
  *  4. Live check: real forecasts are logged before the release they predict
- *     and scored when it lands (forecast log). If real results drift from the
- *     stated chance, window sizes are nudged toward it.
+ *     and scored when it lands (forecast log).
  *
- * More recorded releases mean better-chosen settings and better-sized
- * windows, so the forecasts sharpen over time without anyone tuning them.
+ * Every recorded release adds to what this learns from, so the forecasts
+ * sharpen over time without anyone tuning them.
  */
 
 import type {
   ForecastLogFile,
   ForecastModelFile,
-  LiveRecord,
+  ForecastRecord,
   ScoredForecast,
   VersionHistoryEntry,
 } from '../../src/shared/types.ts';
-import type {
-  Distribution,
-  ForecastModel,
-  ForecastParams,
-  ReplayCase,
-} from '../../src/shared/forecast.ts';
+import type { Company, ForecastModel, Rhythm, Source } from '../../src/shared/forecast.ts';
 import {
-  BAND_SAMPLE_RATIOS,
+  chanceOf,
   DAY_MS,
-  DEFAULT_MASSES,
-  DEFAULT_PARAMS,
-  distinctTimes,
-  elapsedBand,
-  finishDistribution,
-  FORECAST_TARGET,
-  forecastWindow,
-  gapDistribution,
-  gapShape,
+  dayByDay,
+  dayOf,
+  DEFAULT_MODEL,
+  EFFECTS,
   gapsBetween,
-  gridFor,
-  kernelMass,
-  logLoss,
+  hasTimeOfDay,
+  hourOf,
   median,
   MIN_GAPS,
-  OVERDUE_SURVIVAL,
-  PARAM_GRID,
-  RECENT_GAPS,
-  recencyWeights,
+  outlookFor,
+  pushFrom,
+  releaseDaysOf,
   releasesOf,
-  replayCases,
-  sameParams,
-  weekdayFactors,
+  SOURCES,
+  sourceOfId,
+  startOfDay,
+  usualHours,
+  weekdayOf,
+  windowOf,
 } from '../../src/shared/forecast.ts';
 
-/** Replayed releases per listing. */
-const REPLAYS_PER_LISTING = 30;
-/** How many replayed releases the shared setting counts as, against a listing's own. */
-const SHARED_PULL = 30;
-/** Bands need this many replayed forecasts before their window size is learned. */
-const MIN_BAND_CASES = 30;
-/** Real forecasts needed before they adjust window sizes. */
-const MIN_LIVE_FORECASTS = 40;
+type History = Readonly<Record<string, readonly VersionHistoryEntry[]>>;
+
+/** Waits are followed for at most this many days. */
+const LONGEST_WAIT = 400;
+/** The built-in settings count like this much evidence against what the history says. */
+const DEFAULTS_PULL = 5;
+/** Sources need this many releases before their own numbers are used. */
+const MIN_SOURCE_RELEASES = 30;
+/** A release seen later than this was filled in afterwards, not shown late. */
+const LATEST_SEEN_DAYS = 10;
+/** Company counts from this many releases right after the other platform's... */
+const MIN_FOLLOWED = 5;
+/** ...when chance alone would hardly ever bring that many (in standard deviations). */
+const FOLLOW_CERTAINTY = 4;
+const FOLLOW_PULL = 2;
+/** One and two days after the other platform. */
+const FOLLOW_DAYS = 2;
+/** Replayed releases kept per listing. */
+const REPLAYS_KEPT = 20;
+/** Fewer say little about how well a listing can be forecast. */
+const MIN_REPLAYS = 3;
 /** Scored forecasts kept per listing. */
 const SCORED_KEPT = 20;
-const MASS_RANGE = [0.3, 0.95] as const;
 
-interface Replay extends ReplayCase {
-  listing: string;
-  typical: number;
-  /** Loss per PARAM_GRID entry. */
-  losses: number[];
-}
+const K = EFFECTS.length;
+const FOLLOWS = EFFECTS.indexOf('follows');
 
 function round(value: number, digits = 3): number {
   const f = 10 ** digits;
   return Math.round(value * f) / f;
 }
 
-function timesOf(entries: readonly VersionHistoryEntry[]): number[] {
-  return distinctTimes(releasesOf(entries));
-}
+const bySource = <T>(of: (source: Source) => T) =>
+  Object.fromEntries(SOURCES.map((source) => [source, of(source)])) as Record<Source, T>;
 
-/** Loss of every candidate setting on one replayed release. */
-function replayLosses(replay: ReplayCase): number[] {
-  const { step, slots } = gridFor(replay.gaps);
-  const last = replay.times[replay.times.length - 1]!;
-  const kernels = new Map<string, Float64Array>();
-  const factors = new Map<number, number[] | null>();
-  return PARAM_GRID.map((params) => {
-    const key = `${params.halfLife}/${params.bandwidth}`;
-    let kernel = kernels.get(key);
-    if (!kernel) {
-      kernel = kernelMass(
-        replay.gaps,
-        recencyWeights(replay.gaps.length, params.halfLife),
-        params.bandwidth,
-        step,
-        slots,
-      );
-      kernels.set(key, kernel);
+/* -------------------------------- Stores --------------------------------- */
+
+function learnStores(
+  history: History,
+  daysOf: ReadonlyMap<string, number[]>,
+): Omit<ForecastModel, 'effects'> {
+  const releases = bySource(() => new Array<number>(7).fill(0));
+  const gaps = bySource<number[]>(() => []);
+  const delays = bySource<number[]>(() => []);
+  const hours = new Array<number>(24).fill(1);
+  for (const [id, entries] of Object.entries(history)) {
+    const source = sourceOfId(id);
+    const days = daysOf.get(id)!;
+    for (const day of days) releases[source][weekdayOf(day)]! += 1;
+    gaps[source].push(...gapsBetween(days));
+
+    // Versions that were recorded together were filled in from an archive.
+    const together = new Map<string, number>();
+    for (const { detectedAt } of entries) {
+      together.set(detectedAt, (together.get(detectedAt) ?? 0) + 1);
     }
-    let factor = factors.get(params.weekday);
-    if (factor === undefined) {
-      factor =
-        params.weekday > 0 && replay.times.length >= 6
-          ? weekdayFactors(replay.times, params.weekday)
-          : null;
-      factors.set(params.weekday, factor);
+    for (const { releaseDate, detectedAt } of entries) {
+      const time = releaseDate ? Date.parse(releaseDate) : Number.NaN;
+      if (Number.isNaN(time)) continue;
+      if (hasTimeOfDay(time)) hours[hourOf(time)]! += 1;
+      const delay = (Date.parse(detectedAt) - time) / DAY_MS;
+      if (together.get(detectedAt) === 1 && delay >= 0 && delay <= LATEST_SEEN_DAYS) {
+        delays[source].push(delay);
+      }
     }
-    return logLoss(finishDistribution(kernel, step, last, factor), replay.actual);
-  });
-}
-
-function argmin(values: readonly number[]): number {
-  let best = 0;
-  for (let i = 1; i < values.length; i++) if (values[i]! < values[best]!) best = i;
-  return best;
-}
-
-/** Hit rate of windows holding `mass`, viewed `ratio` typical gaps after each release. */
-function hitRate(
-  cases: readonly { replay: Replay; dist: Distribution }[],
-  mass: number,
-  ratio: number,
-): { rate: number; count: number } {
-  let hits = 0;
-  let count = 0;
-  for (const { replay, dist } of cases) {
-    const elapsed = ratio * replay.typical;
-    if (replay.actual <= elapsed) continue;
-    const window = forecastWindow(dist, mass, elapsed);
-    if (!window) continue;
-    count += 1;
-    if (replay.actual >= window.from && replay.actual <= window.to) hits += 1;
   }
-  return { rate: count > 0 ? hits / count : 0, count };
-}
-
-/** The smallest window size whose replayed hit rate reaches the target. */
-function calibrate(
-  cases: readonly { replay: Replay; dist: Distribution }[],
-  ratio: number,
-  target: number,
-  fallback: number,
-): number {
-  if (hitRate(cases, MASS_RANGE[1], ratio).count < MIN_BAND_CASES) return fallback;
-  let lo: number = MASS_RANGE[0];
-  let hi: number = MASS_RANGE[1];
-  if (hitRate(cases, lo, ratio).rate >= target) return lo;
-  if (hitRate(cases, hi, ratio).rate < target) return hi;
-  for (let i = 0; i < 14; i++) {
-    const mid = (lo + hi) / 2;
-    if (hitRate(cases, mid, ratio).rate >= target) hi = mid;
-    else lo = mid;
-  }
-  return hi;
-}
-
-function liveRecordOf(scored: readonly ScoredForecast[]): LiveRecord | null {
-  if (scored.length === 0) return null;
+  const allHours = hours.reduce((sum, n) => sum + n, 0);
   return {
-    forecasts: scored.length,
-    hits: scored.filter((s) => s.hit).length,
-    medianErrorDays: round(median(scored.map((s) => s.errorDays)), 2),
+    weekdays: bySource((source) => {
+      const total = releases[source].reduce((sum, n) => sum + n, 0);
+      if (total < MIN_SOURCE_RELEASES) return DEFAULT_MODEL.weekdays[source];
+      return releases[source].map((n) => round(((n + 1) / (total + 7)) * 7));
+    }),
+    usualGap: bySource((source) =>
+      gaps[source].length < MIN_SOURCE_RELEASES
+        ? DEFAULT_MODEL.usualGap[source]
+        : round(median(gaps[source]), 1),
+    ),
+    unseen: bySource((source) => {
+      const seen = delays[source];
+      if (seen.length < MIN_SOURCE_RELEASES) return DEFAULT_MODEL.unseen[source];
+      const after = Array.from({ length: LATEST_SEEN_DAYS + 1 }, (_, days) =>
+        days === 0 ? 1 : round(seen.filter((delay) => delay > days).length / seen.length),
+      );
+      return after.slice(0, after.filter((share) => share >= 0.01).length);
+    }),
+    hours: hours.map((n) => round(n / allHours, 4)),
+  };
+}
+
+/* -------------------------------- Replay --------------------------------- */
+
+/** The days after one release, up to and including the next one. */
+interface Wait {
+  id: string;
+  rhythm: Rhythm;
+  length: number;
+  /** False when the next release is still to come. */
+  ended: boolean;
+  /** What spoke for and against a release on each day (EFFECTS, day after day). */
+  rows: Float64Array;
+}
+
+function waitsOf(
+  daysOf: ReadonlyMap<string, number[]>,
+  stores: Omit<ForecastModel, 'effects'>,
+  today: number,
+): Wait[] {
+  const waits: Wait[] = [];
+  for (const [id, days] of daysOf) {
+    const source = sourceOfId(id);
+    // The last few days may still hold releases that aren't visible yet.
+    const known = today - stores.unseen[source].filter((share) => share >= 0.1).length;
+    for (let i = MIN_GAPS; i < days.length; i++) {
+      const next = days[i + 1];
+      const wait = (next ?? known) - days[i]!;
+      const length = Math.min(LONGEST_WAIT, wait);
+      if (length < 1) continue;
+      const rhythm: Rhythm = { source, days: days.slice(0, i + 1) };
+      const rows = new Float64Array(length * K);
+      const step = dayByDay(rhythm, stores);
+      for (let day = 0; day < length; day++) step(rows.subarray(day * K, (day + 1) * K));
+      waits.push({ id, rhythm, length, ended: next !== undefined && wait === length, rows });
+    }
+  }
+  return waits;
+}
+
+/** Solves `a · x = b` for a symmetric matrix that only has its lower half filled in. */
+function solve(a: number[][], b: number[]): number[] {
+  const n = b.length;
+  const m = b.map((value, r) => [...b.map((_, c) => (c <= r ? a[r]![c]! : a[c]![r]!)), value]);
+  for (let i = 0; i < n; i++) {
+    let pivot = i;
+    for (let r = i + 1; r < n; r++) {
+      if (Math.abs(m[r]![i]!) > Math.abs(m[pivot]![i]!)) pivot = r;
+    }
+    [m[i], m[pivot]] = [m[pivot]!, m[i]!];
+    for (let r = 0; r < n; r++) {
+      if (r === i) continue;
+      const f = m[r]![i]! / m[i]![i]!;
+      for (let c = i; c <= n; c++) m[r]![c]! -= f * m[i]![c]!;
+    }
+  }
+  return m.map((row, i) => row[n]! / row[i]!);
+}
+
+/** The effects under which the releases came least as a surprise (Newton's method). */
+function fitEffects(waits: readonly Wait[]): number[] {
+  const start = EFFECTS.map((effect) => DEFAULT_MODEL.effects[effect]);
+  let effects = start;
+  for (let round = 0; round < 8; round++) {
+    const slope = effects.map((value, i) => DEFAULTS_PULL * (start[i]! - value));
+    const curve = effects.map((_, r) => effects.map((_, c) => (r === c ? DEFAULTS_PULL : 0)));
+    for (const { rows, length, ended } of waits) {
+      for (let day = 0; day < length; day++) {
+        const at = day * K;
+        const chance = chanceOf(rows.subarray(at, at + K), effects);
+        const miss = (ended && day === length - 1 ? 1 : 0) - chance;
+        const weight = chance * (1 - chance);
+        for (let r = 0; r < K; r++) {
+          const x = rows[at + r]!;
+          if (x === 0) continue;
+          slope[r]! += miss * x;
+          for (let c = 0; c <= r; c++) curve[r]![c]! += weight * x * rows[at + c]!;
+        }
+      }
+    }
+    const change = solve(curve, slope);
+    effects = effects.map((value, i) => value + change[i]!);
+    if (Math.max(...change.map(Math.abs)) < 1e-4) break;
+  }
+  return effects;
+}
+
+/* -------------------------------- Company -------------------------------- */
+
+/**
+ * Learns which platforms each listing follows, and fills in the push they gave
+ * on every replayed day, each time from what came before that day's wait.
+ */
+function learnCompany(
+  waits: readonly Wait[],
+  daysOf: ReadonlyMap<string, number[]>,
+  platforms: ReadonlyMap<string, readonly string[]>,
+  effects: readonly number[],
+): Map<string, { id: string; lift: number[] }[]> {
+  /** Per listing and other platform: releases 1, 2... days after it, and how many to expect. */
+  const seen = new Map<string, Map<string, { came: number[]; expected: number[] }>>();
+  const companyOf = (id: string): { id: string; lift: number[] }[] =>
+    [...(seen.get(id) ?? [])]
+      .map(([other, { came, expected }]) => ({
+        id: other,
+        lift: came.map((count, i) => {
+          const usual = expected[i]!;
+          const certain = count - usual >= FOLLOW_CERTAINTY * Math.sqrt(usual);
+          if (count < MIN_FOLLOWED || !certain) return 0;
+          return round(Math.log((count + FOLLOW_PULL) / (usual + FOLLOW_PULL)));
+        }),
+      }))
+      .filter(({ lift }) => lift.some((value) => value > 0));
+
+  for (const { id, rhythm, length, ended, rows } of waits) {
+    const others = platforms.get(id) ?? [];
+    if (others.length === 0) continue;
+    const last = rhythm.days[rhythm.days.length - 1]!;
+    const company: Company[] = companyOf(id).map(({ id, lift }) => ({
+      days: daysOf.get(id)!,
+      lift,
+    }));
+    const pairs = seen.get(id) ?? new Map<string, { came: number[]; expected: number[] }>();
+    seen.set(id, pairs);
+    // First the push (from earlier waits only), then what this wait adds.
+    const chances: number[] = [];
+    for (let day = 0; day < length; day++) {
+      const row = rows.subarray(day * K, (day + 1) * K);
+      chances.push(chanceOf(row, effects));
+      row[FOLLOWS] = pushFrom(company, last, last + day + 1);
+    }
+    for (const other of others) {
+      const pair = pairs.get(other) ?? {
+        came: new Array<number>(FOLLOW_DAYS).fill(0),
+        expected: new Array<number>(FOLLOW_DAYS).fill(0),
+      };
+      pairs.set(other, pair);
+      const days = daysOf.get(other) ?? [];
+      for (const [i, day] of days.entries()) {
+        if (day <= last || day >= last + length) continue;
+        for (let after = 1; after <= FOLLOW_DAYS; after++) {
+          const at = day + after - last;
+          if (at > length || (days[i + 1] ?? Infinity) < day + after) break;
+          pair.expected[after - 1]! += chances[at - 1]!;
+          if (ended && at === length) pair.came[after - 1]! += 1;
+        }
+      }
+    }
+  }
+  return new Map([...seen.keys()].map((id) => [id, companyOf(id)]));
+}
+
+/* --------------------------------- Model --------------------------------- */
+
+function recordOf(results: readonly { hit: boolean; errorDays: number }[]): ForecastRecord | null {
+  if (results.length === 0) return null;
+  return {
+    forecasts: results.length,
+    hits: results.filter(({ hit }) => hit).length,
+    medianErrorDays: round(median(results.map(({ errorDays }) => errorDays)), 1),
   };
 }
 
 export interface TrainingOptions {
-  target?: number;
   trainedAt: string;
+  /** The listings of each app, for those on more than one platform. */
+  apps?: readonly (readonly string[])[];
 }
 
-/** Learn forecast settings and window sizes from the recorded history and forecast log. */
+/** Learn the forecast model from the recorded history and the forecast log. */
 export function trainForecastModel(
-  entries: Readonly<Record<string, readonly VersionHistoryEntry[]>>,
+  history: History,
   log: ForecastLogFile | null,
-  options: TrainingOptions,
+  { trainedAt, apps = [] }: TrainingOptions,
 ): ForecastModelFile {
-  const target = options.target ?? FORECAST_TARGET;
-
-  // 1. Replay every listing's recent releases under every setting.
-  const replays: Replay[] = [];
-  const byListing = new Map<string, Replay[]>();
-  for (const [id, list] of Object.entries(entries)) {
-    const own: Replay[] = [];
-    for (const replay of replayCases(timesOf(list), REPLAYS_PER_LISTING)) {
-      const item: Replay = {
-        ...replay,
-        listing: id,
-        typical: gapShape(replay.gaps, DEFAULT_PARAMS.halfLife).typical,
-        losses: replayLosses(replay),
-      };
-      own.push(item);
-      replays.push(item);
+  const ids = Object.keys(history).sort();
+  const daysOf = new Map(ids.map((id) => [id, releaseDaysOf(releasesOf(history[id]!))]));
+  const platforms = new Map<string, readonly string[]>();
+  for (const app of apps) {
+    for (const id of app) {
+      platforms.set(
+        id,
+        app.filter((other) => other !== id && daysOf.has(other)),
+      );
     }
-    if (own.length > 0) byListing.set(id, own);
   }
 
-  // 2. Shared setting, then per-listing settings pulled toward it.
-  const meanLoss = PARAM_GRID.map(
-    (_, c) => replays.reduce((sum, r) => sum + r.losses[c]!, 0) / Math.max(1, replays.length),
-  );
-  const shared = replays.length > 0 ? PARAM_GRID[argmin(meanLoss)]! : DEFAULT_PARAMS;
-  const listingParams = new Map<string, ForecastParams>();
-  // Settings chosen from earlier releases only, for honest window sizing.
-  const walkForward: { replay: Replay; params: ForecastParams }[] = [];
-  for (const [id, own] of byListing) {
-    const running = PARAM_GRID.map(() => 0);
-    for (const replay of own) {
-      const pick = argmin(running.map((sum, c) => sum + SHARED_PULL * meanLoss[c]!));
-      walkForward.push({ replay, params: PARAM_GRID[pick]! });
-      replay.losses.forEach((loss, c) => (running[c]! += loss));
-    }
-    const best = PARAM_GRID[argmin(running.map((sum, c) => sum + SHARED_PULL * meanLoss[c]!))]!;
-    if (!sameParams(best, shared)) listingParams.set(id, best);
-  }
+  const stores = learnStores(history, daysOf);
+  const waits = waitsOf(daysOf, stores, dayOf(Date.parse(trainedAt)));
+  const follows = learnCompany(waits, daysOf, platforms, fitEffects(waits));
+  const learned = fitEffects(waits);
+  const effects = Object.fromEntries(
+    EFFECTS.map((effect, i) => [effect, round(learned[i]!)]),
+  ) as ForecastModel['effects'];
+  const model: ForecastModel = { effects, ...stores };
 
-  // 3. Window sizes per band, so the stated chance holds without hindsight.
-  const cases = walkForward.map(({ replay, params }) => ({
-    replay,
-    dist: gapDistribution(replay.gaps, replay.times, params),
-  }));
-  let masses = BAND_SAMPLE_RATIOS.map((ratio, band) =>
-    round(calibrate(cases, ratio, target, DEFAULT_MASSES[band] ?? target)),
-  );
-
-  // 4. Real forecasts: nudge window sizes if real results drift from the target.
-  const allScored = Object.values(log?.listings ?? {}).flatMap((l) => l.scored);
-  const live = liveRecordOf(allScored);
-  if (live && live.forecasts >= MIN_LIVE_FORECASTS) {
-    const drift = Math.max(-0.1, Math.min(0.1, 0.5 * (target - live.hits / live.forecasts)));
-    masses = masses.map((m) => round(Math.max(MASS_RANGE[0], Math.min(MASS_RANGE[1], m + drift))));
-  }
-
-  // Replay summary at release time, with the learned window size.
-  let hits = 0;
-  const errors: number[] = [];
-  for (const { replay, dist } of cases) {
-    const window = forecastWindow(dist, masses[0]!, 0);
+  // How each listing's last updates would have been forecast, right after the
+  // one before. The effects are shared by thousands of releases, so knowing
+  // how one of them turned out makes no difference.
+  const replays = new Map<string, { hit: boolean; errorDays: number }[]>();
+  for (const { id, rhythm, length, ended } of waits) {
+    if (!ended) continue;
+    const release = startOfDay(rhythm.days[rhythm.days.length - 1]!);
+    const window = windowOf(outlookFor(rhythm, release, model).chances);
     if (!window) continue;
-    if (replay.actual >= window.from && replay.actual <= window.to) hits += 1;
-    errors.push(Math.abs(replay.actual - window.point));
+    const results = replays.get(id) ?? [];
+    results.push({
+      hit: length >= window.from && length <= window.to,
+      errorDays: Math.abs(length - window.likely),
+    });
+    replays.set(id, results);
   }
 
   const listings: ForecastModelFile['listings'] = {};
-  for (const id of Object.keys(entries).sort()) {
-    const params = listingParams.get(id);
-    const liveRecord = liveRecordOf(log?.listings[id]?.scored ?? []);
-    if (!params && !liveRecord) continue;
-    listings[id] = {
-      ...(params ? { params: { ...params } } : {}),
-      ...(liveRecord ? { live: liveRecord } : {}),
-    };
+  for (const id of ids) {
+    const entry: ForecastModelFile['listings'][string] = {};
+    const company = follows.get(id) ?? [];
+    if (company.length > 0) entry.follows = company;
+    const replay = (replays.get(id) ?? []).slice(-REPLAYS_KEPT);
+    if (replay.length >= MIN_REPLAYS) {
+      entry.replay = {
+        results: replay.map(({ hit }) => (hit ? '1' : '0')).join(''),
+        medianErrorDays: recordOf(replay)!.medianErrorDays,
+      };
+    }
+    const live = recordOf(log?.listings[id]?.scored ?? []);
+    if (live) entry.live = live;
+    if (Object.keys(entry).length > 0) listings[id] = entry;
   }
 
   return {
-    schemaVersion: 1,
-    trainedAt: options.trainedAt,
-    target: round(target, 4),
-    params: { ...shared },
-    masses,
+    schemaVersion: 2,
+    trainedAt,
+    ...model,
     listings,
-    replay: {
-      tests: errors.length,
-      hits,
-      medianErrorDays: errors.length > 0 ? round(median(errors), 2) : 0,
+    replay: recordOf([...replays.values()].flat()) ?? {
+      forecasts: 0,
+      hits: 0,
+      medianErrorDays: 0,
     },
-    live,
-  };
-}
-
-/** The model the site uses for one listing. */
-export function modelFor(file: ForecastModelFile, id: string): ForecastModel {
-  return {
-    params: file.listings[id]?.params ?? file.params,
-    masses: file.masses,
-    target: file.target,
+    live: recordOf(Object.values(log?.listings ?? {}).flatMap((listing) => listing.scored)),
   };
 }
 
@@ -292,40 +386,60 @@ export function modelFor(file: ForecastModelFile, id: string): ForecastModel {
 const iso = (time: number) => new Date(time).toISOString();
 
 /**
+ * Whether a release came in the window, counted in days, like people read it.
+ * A release from before the forecast that only became visible afterwards
+ * counts as coming on the day of the forecast.
+ */
+function score(forecast: Omit<ScoredForecast, 'hit' | 'errorDays'>): ScoredForecast {
+  const on = (time: string) => dayOf(Date.parse(time));
+  const day = Math.max(on(forecast.actual), on(forecast.madeAt));
+  return {
+    ...forecast,
+    hit: day >= on(forecast.from) && day <= on(forecast.to),
+    errorDays: Math.abs(day - on(forecast.point)),
+  };
+}
+
+/**
  * Score open forecasts whose release has landed. Listings no longer tracked
  * are dropped; a forecast whose starting release disappeared from the
  * history (a corrected date) is discarded.
  */
 export function scoreForecasts(
   previous: ForecastLogFile | null,
-  entries: Readonly<Record<string, readonly VersionHistoryEntry[]>>,
+  history: History,
 ): ForecastLogFile {
   const listings: ForecastLogFile['listings'] = {};
-  for (const id of Object.keys(entries).sort()) {
+  for (const id of Object.keys(history).sort()) {
     const before = previous?.listings[id];
     if (!before) continue;
-    const times = timesOf(entries[id]!);
-    const scored = [...before.scored];
+    const releases = releasesOf(history[id]!);
+    const scored = before.scored.map(score);
     let open = before.open;
     if (open) {
-      const after = Date.parse(open.after);
-      const next = times.find((t) => t - after >= 3_600_000);
-      const known = times.some((t) => Math.abs(t - after) < 3_600_000);
-      if (next !== undefined && known) {
-        scored.push({
-          ...open,
-          actual: iso(next),
-          hit: next >= Date.parse(open.from) && next <= Date.parse(open.to),
-          errorDays: round(Math.abs(next - Date.parse(open.point)) / DAY_MS, 2),
-        });
-        open = null;
-      } else if (!known) {
-        open = null;
-      }
+      const after = dayOf(Date.parse(open.after));
+      const next = releases.find(({ time }) => dayOf(time) > after);
+      const known = releases.some(({ time }) => dayOf(time) === after);
+      if (next && known) scored.push(score({ ...open, actual: iso(next.time) }));
+      if (next || !known) open = null;
     }
     if (open || scored.length > 0) listings[id] = { open, scored: scored.slice(-SCORED_KEPT) };
   }
   return { schemaVersion: 1, listings };
+}
+
+/** What the forecast of a listing is made from. */
+function rhythmOf(id: string, history: History, model: ForecastModelFile): Rhythm {
+  const releases = releasesOf(history[id] ?? []);
+  return {
+    source: sourceOfId(id),
+    days: releaseDaysOf(releases),
+    hours: usualHours(releases, model.hours),
+    company: (model.listings[id]?.follows ?? []).map((other) => ({
+      days: releaseDaysOf(releasesOf(history[other.id] ?? [])),
+      lift: other.lift,
+    })),
+  };
 }
 
 /**
@@ -335,37 +449,35 @@ export function scoreForecasts(
  */
 export function recordForecasts(
   log: ForecastLogFile,
-  entries: Readonly<Record<string, readonly VersionHistoryEntry[]>>,
+  history: History,
   model: ForecastModelFile,
   now: Date,
 ): ForecastLogFile {
-  const nowMs = now.getTime();
-  const listings: ForecastLogFile['listings'] = { ...log.listings };
-  for (const id of Object.keys(entries).sort()) {
-    if (listings[id]?.open) continue;
-    const times = timesOf(entries[id]!);
-    const last = times[times.length - 1];
-    if (last === undefined || last > nowMs) continue;
-    const gaps = gapsBetween(times).slice(-RECENT_GAPS);
-    if (gaps.length < MIN_GAPS) continue;
-    const { params, masses } = modelFor(model, id);
-    const elapsed = (nowMs - last) / DAY_MS;
-    const dist = gapDistribution(gaps, times, params);
-    const band = elapsedBand(elapsed, gapShape(gaps, params.halfLife).typical);
-    const window = forecastWindow(dist, masses[band] ?? FORECAST_TARGET, elapsed);
-    if (!window || window.survival < OVERDUE_SURVIVAL) continue;
+  const listings: ForecastLogFile['listings'] = {};
+  for (const id of Object.keys(history).sort()) {
+    const before = log.listings[id];
+    if (before) listings[id] = before;
+    if (before?.open) continue;
+    const rhythm = rhythmOf(id, history, model);
+    const last = rhythm.days[rhythm.days.length - 1];
+    if (last === undefined || rhythm.days.length <= MIN_GAPS || last > dayOf(now.getTime())) {
+      continue;
+    }
+    const { today, out, chances } = outlookFor(rhythm, now.getTime(), model);
+    const window = windowOf([chances[0]! + out, ...chances.slice(1)]);
+    if (!window) continue;
+    const releases = releasesOf(history[id]!);
     listings[id] = {
       open: {
-        madeAt: iso(nowMs),
-        after: iso(last),
-        from: iso(last + window.from * DAY_MS),
-        to: iso(last + window.to * DAY_MS),
-        point: iso(last + window.point * DAY_MS),
+        madeAt: now.toISOString(),
+        after: iso(releases[releases.length - 1]!.time),
+        from: iso(startOfDay(today + window.from)),
+        to: iso(startOfDay(today + window.to)),
+        point: iso(startOfDay(today + window.likely)),
+        chance: round(window.chance, 2),
       },
-      scored: listings[id]?.scored ?? [],
+      scored: before?.scored ?? [],
     };
   }
-  const sorted: ForecastLogFile['listings'] = {};
-  for (const id of Object.keys(listings).sort()) sorted[id] = listings[id]!;
-  return { schemaVersion: 1, listings: sorted };
+  return { schemaVersion: 1, listings };
 }

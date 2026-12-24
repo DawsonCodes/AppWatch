@@ -28,7 +28,7 @@ import { Toast } from './components/Toast.tsx';
 import type { ToastMessage } from './components/Toast.tsx';
 import { UpdatesTimeline } from './components/UpdatesTimeline.tsx';
 import type { Cadence } from './lib/cadence.ts';
-import { computeCadence, modelForListing, nextSortTime, whenLabel } from './lib/cadence.ts';
+import { cadenceOf, nextSortTime, whenLabel } from './lib/cadence.ts';
 import { CATALOG } from './lib/catalogData.ts';
 import {
   DataLoadError,
@@ -119,6 +119,8 @@ function rememberOrigin(fromList: boolean): void {
   }
 }
 
+/** How old "now" may get while the page is open. */
+const NOW_KEPT_MS = 3_600_000;
 const VIEW_PREF_KEY = 'appwatch:view:v1';
 const BASE_TITLE = typeof document === 'undefined' ? 'AppWatch' : document.title;
 
@@ -129,9 +131,18 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: 'collection', label: 'Category' },
 ];
 
-function historyFor(load: HistoryLoad, id: string): HistoryState {
-  if (load.phase === 'ready') {
-    return { phase: 'ready', entries: load.file.entries[id] ?? [], model: load.model };
+function historyFor(
+  load: HistoryLoad,
+  id: string,
+  cadenceFor: ((id: string) => Cadence) | null,
+): HistoryState {
+  if (load.phase === 'ready' && cadenceFor) {
+    return {
+      phase: 'ready',
+      entries: load.file.entries[id] ?? [],
+      cadence: cadenceFor(id),
+      record: load.model?.listings[id] ?? null,
+    };
   }
   if (load.phase === 'error') return { phase: 'error' };
   return { phase: 'loading' };
@@ -274,6 +285,10 @@ export function App() {
     return () => removeEventListener('storage', onStorage);
   }, [watchlist, localStore]);
 
+  // One "now" for everything on the page, so forecasts don't shift while
+  // reading. It moves on when the page stays open for long.
+  const [now, setNow] = useState(() => new Date());
+
   const showToast = useCallback((text: string, action?: ToastMessage['action']) => {
     setToast({ id: Date.now(), text, action });
   }, []);
@@ -294,6 +309,7 @@ export function App() {
       Promise.all([loadDashboardData(), withHistory ? loadHistoryFiles().catch(() => null) : null])
         .then(([{ apps, status }, files]) => {
           setLoad({ phase: 'ready', apps: apps.apps, status });
+          setNow(new Date());
           if (files) setHistoryLoad({ phase: 'ready', ...files });
           else if (soft && historyPhase.current === 'error') setHistoryLoad({ phase: 'idle' });
           if (soft) {
@@ -350,6 +366,7 @@ export function App() {
     let cancelled = false;
     const check = async () => {
       if (document.visibilityState !== 'visible') return;
+      setNow((before) => (Date.now() - before.getTime() > NOW_KEPT_MS ? new Date() : before));
       const polled = await pollStatus();
       if (!cancelled && polled && hasNewerRun(loadedRunAt, polled.lastRunAt)) fetchData(true);
     };
@@ -461,57 +478,58 @@ export function App() {
     [trackedIds, localListings],
   );
 
-  // Update estimate per tracked listing, and per app the listing whose next
-  // update is expected soonest. One "now" per history load keeps the card
-  // line and the app page saying the same thing.
-  const rhythmNow = useMemo(() => new Date(), [historyLoad]);
-  const cadences = useMemo(() => {
+  // When each listing's next update is likely, worked out when first needed.
+  // Shared, so the cards, the Updates view and the app page all say the same.
+  const cadenceFor = useMemo(() => {
     if (historyLoad.phase !== 'ready') return null;
-    const map = new Map<string, Cadence>();
-    for (const listing of trackedListings) {
-      map.set(
-        listing.id,
-        computeCadence(
-          historyLoad.file.entries[listing.id] ?? [],
-          rhythmNow,
-          modelForListing(historyLoad.model, listing.id),
-        ),
-      );
-    }
-    return map;
-  }, [historyLoad, trackedListings, rhythmNow]);
-  /** The listing of an app expected to update soonest, among those given. */
+    const { file, model } = historyLoad;
+    const known = new Map<string, Cadence>();
+    return (id: string): Cadence => {
+      const cadence = known.get(id) ?? cadenceOf(id, file.entries, now, model);
+      known.set(id, cadence);
+      return cadence;
+    };
+  }, [historyLoad, now]);
+  /**
+   * The listing of an app expected to update soonest, among those given;
+   * with `dueOnly`, leaving out the ones that are late or have gone quiet.
+   */
   const soonest = useCallback(
-    (group: AppGroup): { listing: Listing; cadence: Cadence } | null => {
+    (group: AppGroup, dueOnly = false): { listing: Listing; cadence: Cadence } | null => {
       let best: { listing: Listing; cadence: Cadence } | null = null;
+      if (!cadenceFor || group.source !== 'tracked') return null;
       for (const listing of group.listings) {
-        const cadence = cadences?.get(listing.id);
-        if (cadence && (!best || nextSortTime(cadence) < nextSortTime(best.cadence))) {
+        const cadence = cadenceFor(listing.id);
+        if (dueOnly && cadence.state !== 'expected') continue;
+        if (!best || nextSortTime(cadence) < nextSortTime(best.cadence)) {
           best = { listing, cadence };
         }
       }
       return best;
     },
-    [cadences],
+    [cadenceFor],
   );
   // Per listing, so "Next update" with a platform filter sorts by that platform.
+  const byNext = filters.sort === 'next';
   const nextTimes = useMemo(
     () =>
       new Map(
-        cadences ? [...cadences].map(([id, cadence]) => [id, nextSortTime(cadence)] as const) : [],
+        cadenceFor && byNext
+          ? trackedListings.map(({ id }) => [id, nextSortTime(cadenceFor(id))] as const)
+          : [],
       ),
-    [cadences],
+    [cadenceFor, byNext, trackedListings],
   );
   /** "Next: likely tomorrow · App Store" for a card, from its soonest shown listing. */
   const nextHint = useCallback(
     (group: AppGroup): string | null => {
-      if (!cadences) return null;
+      if (!cadenceFor) return null;
       const best = soonest(group);
-      const when = best ? whenLabel(best.cadence, rhythmNow) : null;
+      const when = best ? whenLabel(best.cadence, now) : null;
       if (!best || !when) return 'No forecast yet';
       return `Next: ${when.charAt(0).toLowerCase()}${when.slice(1)} · ${listingLabel(best.listing)}`;
     },
-    [cadences, soonest, rhythmNow],
+    [cadenceFor, soonest, now],
   );
   const filteredGroups = useMemo(
     () => filterGroups(groups, filters, watchedIds, collectionOrder, undefined, nextTimes),
@@ -533,12 +551,10 @@ export function App() {
   const expected = useMemo<ExpectedItem[]>(() => {
     const items: ExpectedItem[] = [];
     for (const group of updatesScope) {
-      const next = soonest(group);
-      if (next?.cadence.next && next.cadence.state !== 'late') items.push({ group, ...next });
+      const next = soonest(group, true);
+      if (next?.cadence.next) items.push({ group, ...next });
     }
-    return items
-      .sort((a, b) => (a.cadence.next?.likely ?? 0) - (b.cadence.next?.likely ?? 0))
-      .slice(0, 8);
+    return items.sort((a, b) => nextSortTime(a.cadence) - nextSortTime(b.cadence)).slice(0, 8);
   }, [updatesScope, soonest]);
   const timeline = useMemo(
     () => (historyLoad.phase === 'ready' ? buildTimeline(updatesScope, historyLoad.file) : []),
@@ -769,9 +785,9 @@ export function App() {
           visited={visited}
           listing={found.listing}
           collectionLabel={collectionLabels.get(found.group.collection) ?? null}
-          history={historyFor(historyLoad, found.listing.id)}
+          history={historyFor(historyLoad, found.listing.id, cadenceFor)}
           watched={isGroupWatched(found.group, watchedIds)}
-          now={rhythmNow}
+          now={now}
           onRetryHistory={retryHistory}
           onSelectListing={selectListing}
           onToggleWatch={() => toggleWatch(found.group)}
@@ -1025,7 +1041,7 @@ export function App() {
                 {ready && view === 'updates' ? (
                   historyLoad.phase === 'ready' ? (
                     <>
-                      <ExpectedSoon items={expected} now={rhythmNow} />
+                      <ExpectedSoon items={expected} now={now} />
                       <UpdatesTimeline
                         events={timeline}
                         onClearFilters={clearFilters}

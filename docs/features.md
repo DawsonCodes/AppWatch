@@ -124,9 +124,9 @@ Motion is kept small on purpose, so nothing can get stuck, overlap or hide conte
 - Pages rise in quickly, switching an app's platform fades its content, and menus drop in. Cards
   lift a little under the pointer (not on touch screens), and buttons and chips give a little when
   pressed.
-- On an app page, the forecast's chance-by-day chart grows up from its baseline before its markers
-  appear, and the days-between-releases bars grow in, left to right, when "How this forecast works"
-  opens.
+- On an app page, the forecast's columns grow up from their baseline, left to right, before the
+  likeliest day gets its number, and the days-between-releases columns do the same when "How this
+  forecast works" opens.
 - The highlight of a switch (Apps and Updates, or an app's platforms) slides to the option picked.
 - Nothing that animates moves the rest of the page.
 - App icons show the app's first letter (on a tile tinted from the app's name) straight away and

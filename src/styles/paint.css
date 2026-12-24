@@ -261,18 +261,8 @@
   box-shadow: 4px 4px 0 #000000;
 }
 
-[data-theme='ms-paint'] .forecast__badge {
-  border-radius: 0;
-  background: #ffff00;
-  color: #000000;
-}
-
 [data-theme='ms-paint'] .forecast__facts {
   border-top: 1px dashed #808080;
-}
-
-[data-theme='ms-paint'] .forecast-bar__likely-dot {
-  stroke: #ffffff;
 }
 
 /* Menus and messages are little windows. */

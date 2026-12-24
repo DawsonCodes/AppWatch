@@ -1,13 +1,9 @@
-import type { ComponentChildren, RefObject } from 'preact';
+import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { Cadence } from '../lib/cadence.ts';
+import type { Cadence, NextRelease } from '../lib/cadence.ts';
 import { describeDays } from '../lib/cadence.ts';
-import { densityProfile } from '../shared/forecast.ts';
 
-const DAY = 86_400_000;
 const dateFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
-const shortDate = dateFormat;
-const longDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
 /** Track an element's content width (charts are drawn at real pixel size). */
 function useWidth(): [RefObject<HTMLDivElement>, number] {
@@ -34,7 +30,7 @@ interface Tip {
   label: ComponentChildren;
 }
 
-/** Hover/focus readout: value first (strong), label second. Clamped inside the chart. */
+/** Readout for the picked mark: value first (strong), label second. Clamped inside the chart. */
 function Tooltip({ tip, width }: { tip: Tip | null; width: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [left, setLeft] = useState(0);
@@ -43,20 +39,26 @@ function Tooltip({ tip, width }: { tip: Tip | null; width: number }) {
     const w = ref.current.offsetWidth;
     setLeft(Math.min(Math.max(tip.x - w / 2, 0), Math.max(0, width - w)));
   }, [tip, width]);
-  if (!tip) return null;
+  // The live region stays on the page, or screen readers would miss the first readout.
   return (
-    <div class="chart-tip" ref={ref} style={{ left: `${left}px`, top: `${tip.y}px` }} role="status">
-      <strong class="chart-tip__value">{tip.value}</strong>
-      <span class="chart-tip__label">{tip.label}</span>
+    <div role="status">
+      {tip ? (
+        <div class="chart-tip" ref={ref} style={{ left: `${left}px`, top: `${tip.y}px` }}>
+          <strong class="chart-tip__value">{tip.value}</strong>{' '}
+          <span class="chart-tip__label">{tip.label}</span>
+        </div>
+      ) : null}
     </div>
   );
 }
 
 /**
  * Keyboard + pointer selection shared by both charts: one tab stop, arrow
- * keys move between marks, Escape clears; the pointer snaps to the nearest.
+ * keys move between marks (beginning at `start`), Escape clears; the pointer
+ * picks the mark at its place (`markAt`, from an x inside the plot). A tapped
+ * mark stays picked until something else is tapped.
  */
-function useActive(count: number) {
+function useActive(count: number, start: number, markAt: (x: number) => number) {
   const [active, setActive] = useState<number | null>(null);
   useEffect(() => {
     if (active !== null && active >= count) setActive(null);
@@ -65,9 +67,8 @@ function useActive(count: number) {
     if (count === 0) return;
     let next: number | null;
     if (event.key === 'ArrowRight')
-      next = active === null ? count - 1 : Math.min(count - 1, active + 1);
-    else if (event.key === 'ArrowLeft')
-      next = active === null ? count - 1 : Math.max(0, active - 1);
+      next = active === null ? start : Math.min(count - 1, active + 1);
+    else if (event.key === 'ArrowLeft') next = active === null ? start : Math.max(0, active - 1);
     else if (event.key === 'Home') next = 0;
     else if (event.key === 'End') next = count - 1;
     else if (event.key === 'Escape') next = null;
@@ -75,222 +76,247 @@ function useActive(count: number) {
     event.preventDefault();
     setActive(next);
   };
+  const pick = (event: JSX.TargetedPointerEvent<HTMLElement>) => {
+    const mark = markAt(event.clientX - event.currentTarget.getBoundingClientRect().left);
+    setActive(mark >= 0 && mark < count ? mark : null);
+  };
   return {
     active,
-    setActive,
-    focusProps: {
+    plotProps: {
       tabIndex: 0,
       onKeyDown,
-      onFocus: () => setActive((a) => a ?? count - 1),
+      onFocus: () => setActive((a) => a ?? start),
       onBlur: () => setActive(null),
+      onPointerDown: pick,
+      onPointerMove: pick,
+      onPointerLeave: (event: JSX.TargetedPointerEvent<HTMLElement>) => {
+        if (event.pointerType !== 'touch') setActive(null);
+      },
+      // The touch turned out to be a scroll.
+      onPointerCancel: () => setActive(null),
     },
   };
 }
 
-/* ------------------------------ Forecast bar ------------------------------ */
+/* ------------------------------ Chance columns ---------------------------- */
 
-const BAR_H = 104;
-const HILL_TOP = 12;
-const TRACK_Y = 64;
-const LABEL_Y = 86;
+const CHANCE_H = 142;
+const CHANCE_TOP = 20;
+const CHANCE_AXIS = 104;
+/** Room between the last day and "Later". */
+const LATER_GAP = 14;
 
-interface BarLabel {
-  x: number;
-  text: string;
-  priority: number;
-  anchor?: 'start' | 'middle' | 'end';
-  strong?: boolean;
+const weekdayShort = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
+const weekdayLetter = new Intl.DateTimeFormat(undefined, { weekday: 'narrow' });
+const dayNumber = new Intl.DateTimeFormat(undefined, { day: 'numeric' });
+const monthShort = new Intl.DateTimeFormat(undefined, { month: 'short' });
+const fullDay = new Intl.DateTimeFormat(undefined, {
+  weekday: 'long',
+  month: 'short',
+  day: 'numeric',
+});
+
+/** "34%"; small chances don't round to nothing. */
+export function percent(chance: number): string {
+  if (chance > 0 && chance < 0.01) return '<1%';
+  if (chance > 0.99 && chance < 1) return '>99%';
+  return `${Math.round(chance * 100)}%`;
 }
 
-/** Drop labels that would overlap a more important one (approximate text widths). */
-function placeLabels(labels: BarLabel[], width: number): BarLabel[] {
-  const placed: { left: number; right: number; label: BarLabel }[] = [];
-  for (const label of [...labels].sort((a, b) => b.priority - a.priority)) {
-    const w = label.text.length * 6.4 + 10;
-    let anchor = label.anchor ?? 'middle';
-    let left = anchor === 'start' ? label.x : anchor === 'end' ? label.x - w : label.x - w / 2;
-    if (left < 0) {
-      anchor = 'start';
-      left = Math.max(0, label.x - 2);
-    }
-    if (left + w > width) {
-      anchor = 'end';
-      left = Math.min(width, label.x + 2) - w;
-    }
-    const right = left + w;
-    if (placed.some((p) => left < p.right && right > p.left)) continue;
-    placed.push({
-      left,
-      right,
-      label: { ...label, anchor, x: Math.min(Math.max(label.x, 0), width) },
-    });
-  }
-  return placed.map((p) => p.label);
+interface Column {
+  /** The days it stands for. */
+  first: number;
+  last: number;
+  chance: number;
+  /** Whether it is part of the expected days. */
+  expected: boolean;
+  likely: boolean;
 }
 
-/** Gaussian smoothing over neighbouring samples (sigma in samples; < 0.5 leaves it as is). */
-function smooth(values: readonly number[], sigma: number): number[] {
-  if (sigma < 0.5) return [...values];
-  const reach = Math.ceil(sigma * 2.5);
-  const kernel = Array.from({ length: reach * 2 + 1 }, (_, i) =>
-    Math.exp(-0.5 * ((i - reach) / sigma) ** 2),
-  );
-  return values.map((_, i) => {
-    let sum = 0;
-    let weight = 0;
-    for (let k = -reach; k <= reach; k++) {
-      const v = values[i + k];
-      if (v === undefined) continue;
-      sum += v * kernel[k + reach]!;
-      weight += kernel[k + reach]!;
+/** One column per day, or per week or month for listings that update rarely. */
+function columnsFor(
+  next: NextRelease,
+  width: number,
+  quiet: boolean,
+): { unit: 'day' | 'week' | 'month'; columns: Column[]; later: number } {
+  const { days } = next;
+  const lastExpected = days.findIndex(({ start }) => start === next.to);
+  // A little past the expected days, and at least two weeks where there is room.
+  const wanted = Math.max(Math.min(14, Math.floor(width / 28)), Math.ceil(lastExpected * 1.2) + 2);
+  const daily = !quiet && wanted <= Math.max(21, Math.floor(width / 36));
+  const unit = daily ? 'day' : quiet || wanted <= 126 ? 'week' : 'month';
+  const shown = days.slice(0, quiet ? 56 : unit === 'week' ? Math.ceil(wanted / 7) * 7 : wanted);
+  const columns: Column[] = [];
+  let key = -1;
+  shown.forEach(({ start, chance }, i) => {
+    const at =
+      unit === 'day' ? i : unit === 'week' ? Math.floor(i / 7) : new Date(start).getMonth();
+    const expected = quiet || (start >= next.from && start <= next.to);
+    const likely = !quiet && !next.wide && start === next.likely;
+    const column = columns[columns.length - 1];
+    if (at !== key || !column) {
+      key = at;
+      columns.push({ first: start, last: start, chance, expected, likely });
+      return;
     }
-    return weight > 0 ? sum / weight : 0;
+    column.last = start;
+    column.chance += chance;
+    column.expected ||= expected;
+    column.likely ||= likely;
   });
+  const total = columns.reduce((sum, column) => sum + column.chance, 0);
+  return { unit, columns, later: Math.max(0, 1 - total) };
+}
+
+/** What a column stands for: "Tuesday, Dec 29", "Dec 28 – Jan 3" or "December". */
+function columnName({ first, last }: Column, i: number): string {
+  if (first === last) return i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : fullDay.format(first);
+  return `${dateFormat.format(first)} – ${dateFormat.format(last)}`;
 }
 
 /**
- * The forecast at a glance: the last update, today, and how likely the next
- * update is on each day ahead (the hill), with the expected window shaded
- * and the expected day marked.
+ * The chance of the next update on each day ahead. The expected days stand
+ * out, the likeliest one the most (unless they span weeks), and whatever is
+ * left comes "later", so the columns always add up to 100%.
  */
-export function ForecastBar({ cadence, now }: { cadence: Cadence; now: Date }) {
+export function ChanceColumns({ next, quiet = false }: { next: NextRelease; quiet?: boolean }) {
   const [ref, width] = useWidth();
-  const nowMs = now.getTime();
-  const last = cadence.last?.time ?? nowMs;
-  const next = cadence.next;
-  const end = useMemo(() => {
-    const target = next
-      ? Math.max(next.to, next.likely)
-      : last + Math.max((cadence.typicalDays ?? 7) * DAY, nowMs - last);
-    const span = Math.max(target, nowMs) - last;
-    return last + span * 1.1 + DAY / 2;
-  }, [next, last, nowMs, cadence.typicalDays]);
+  const { unit, columns, later } = useMemo(
+    () => columnsFor(next, width, quiet),
+    [next, width, quiet],
+  );
+  const showLater = later >= 0.005;
+  const count = columns.length + (showLater ? 1 : 0);
+  const likely = columns.findIndex((column) => column.likely);
+  const slot = Math.max(1, (width - (showLater ? LATER_GAP : 0)) / Math.max(1, count));
+  const barW = Math.max(3, Math.min(32, slot - 3));
+  const left = (i: number) => slot * i + (i === columns.length ? LATER_GAP : 0);
+  // "Later" can be the tallest by far. It must not flatten the days, so it
+  // stops at their height; its number says how much it is.
+  const peak = Math.max(0.01, ...columns.map(({ chance }) => chance));
+  const heightOf = (chance: number) =>
+    Math.max(2, Math.min(1, chance / peak) * (CHANCE_AXIS - CHANCE_TOP));
 
-  const left = 6;
-  const right = Math.max(left + 1, width - 6);
-  const x = (t: number) => left + ((t - last) / Math.max(1, end - last)) * (right - left);
+  const { active, plotProps } = useActive(count, Math.max(0, likely), (x) =>
+    showLater && x >= left(columns.length)
+      ? columns.length
+      : Math.min(columns.length - 1, Math.floor(x / slot)),
+  );
 
-  const hill = useMemo(() => {
-    if (!cadence.distribution || !next || width <= 0) return null;
-    const fromDays = (nowMs - last) / DAY;
-    const toDays = (end - last) / DAY;
-    if (toDays <= fromDays) return null;
-    const count = Math.max(24, Math.min(240, Math.round((right - x(nowMs)) / 3)));
-    // Over long spans, smooth out day-to-day weekday spikes so the shape reads at a glance.
-    const smoothDays = Math.min(3.5, (toDays - fromDays) / 25);
-    const profile = smooth(
-      densityProfile(cadence.distribution, fromDays, toDays, count),
-      (smoothDays / (toDays - fromDays)) * count,
-    );
-    const peak = Math.max(...profile, 1e-12);
-    const x0 = x(nowMs);
-    const x1 = right;
-    const stepX = (x1 - x0) / count;
-    let d = `M${x0},${TRACK_Y}`;
-    profile.forEach((v, i) => {
-      const y = TRACK_Y - (v / peak) * (TRACK_Y - HILL_TOP);
-      d += `L${x0 + stepX * (i + 0.5)},${y}`;
-    });
-    d += `L${x1},${TRACK_Y}Z`;
-    const likelyIndex = Math.min(count - 1, Math.max(0, Math.floor((x(next.likely) - x0) / stepX)));
-    const likelyY = TRACK_Y - ((profile[likelyIndex] ?? 0) / peak) * (TRACK_Y - HILL_TOP);
-    return { d, likelyY };
-    // x depends on width, last and end only
-  }, [cadence.distribution, next, width, nowMs, last, end]);
+  const column = active === null ? undefined : columns[active];
+  const chance = column ? column.chance : later;
+  const tip: Tip | null =
+    active === null
+      ? null
+      : {
+          x: left(active) + slot / 2,
+          y: Math.max(-34, CHANCE_AXIS - heightOf(chance) - 56),
+          value: percent(chance),
+          label: column
+            ? columnName(column, active)
+            : `After ${dateFormat.format(columns[columns.length - 1]?.last ?? 0)}`,
+        };
 
-  const clipId = useMemo(() => `win-${Math.random().toString(36).slice(2, 9)}`, []);
-
-  const labels: BarLabel[] = [
-    { x: x(last), text: shortDate.format(last), priority: 1, anchor: 'start' },
-    { x: x(nowMs), text: 'Today', priority: 3, strong: true },
-  ];
-  if (next) {
-    if (next.from - nowMs > DAY / 2) {
-      labels.push({ x: x(next.from), text: shortDate.format(next.from), priority: 2 });
-    }
-    labels.push({ x: x(next.to), text: shortDate.format(next.to), priority: 2 });
-  } else if (cadence.typicalDays) {
-    const usual = last + cadence.typicalDays * DAY;
-    if (usual < end) labels.push({ x: x(usual), text: 'Usual gap', priority: 2 });
-  }
-
-  const describe = next
-    ? `Last update ${longDate.format(last)}. Next update expected around ${longDate.format(next.likely)}, likely between ${longDate.format(next.from)} and ${longDate.format(next.to)}.`
-    : `Last update ${longDate.format(last)}.`;
+  const roomy = slot >= 40;
+  const labelled = slot >= 17 ? 1 : slot >= 9 ? 2 : 3;
+  /** Two short lines under a column. */
+  const axisLabel = ({ first }: Column, i: number): [string, string] => {
+    if (unit === 'month') return [monthShort.format(first), ''];
+    const newMonth = i > 0 && monthShort.format(first) !== monthShort.format(columns[i - 1]!.first);
+    if (unit === 'week') return [roomy ? dateFormat.format(first) : dayNumber.format(first), ''];
+    return [
+      roomy ? (i === 0 ? 'Today' : weekdayShort.format(first)) : weekdayLetter.format(first),
+      roomy && (i === 0 || newMonth) ? dateFormat.format(first) : dayNumber.format(first),
+    ];
+  };
+  const best = likely >= 0 ? columns[likely] : undefined;
 
   return (
-    <div class="forecast-bar" ref={ref} role="img" aria-label={describe}>
-      {width > 0 ? (
-        <svg width={width} height={BAR_H} aria-hidden="true">
-          {next ? (
-            <defs>
-              <clipPath id={clipId}>
-                <rect
-                  x={x(next.from)}
-                  y={0}
-                  width={Math.max(2, x(next.to) - x(next.from))}
-                  height={TRACK_Y + 1}
+    <figure class="chart forecast__chart">
+      <figcaption class="chart__title">Chance for each {unit}</figcaption>
+      <div
+        class="chart__plot"
+        ref={ref}
+        role="group"
+        aria-label={`The chance of the next update for each ${unit} ahead. Use the arrow keys to step through them.`}
+        {...plotProps}
+      >
+        {width > 0 ? (
+          <svg width={width} height={CHANCE_H} aria-hidden="true">
+            <line class="chart__axis" x1={0} x2={width} y1={CHANCE_AXIS} y2={CHANCE_AXIS} />
+            {columns.map((item, i) => {
+              const h = heightOf(item.chance);
+              const kind = item.likely ? 'likely' : item.expected ? 'expected' : 'other';
+              const [upper, lower] = i % labelled === 0 ? axisLabel(item, i) : ['', ''];
+              const x = left(i) + slot / 2;
+              return (
+                <g key={item.first}>
+                  <path
+                    style={{ '--i': String(i) }}
+                    class={`chart__bar chart__bar--${kind}${i === active ? ' is-active' : ''}`}
+                    d={columnPath(x - barW / 2, CHANCE_AXIS - h, barW, h)}
+                  />
+                  <text
+                    class={`chart__tick${i === 0 ? ' is-strong' : ''}`}
+                    x={x}
+                    y={CHANCE_AXIS + 17}
+                    text-anchor="middle"
+                  >
+                    {upper}
+                  </text>
+                  <text class="chart__tick" x={x} y={CHANCE_AXIS + 32} text-anchor="middle">
+                    {lower}
+                  </text>
+                </g>
+              );
+            })}
+            {showLater ? (
+              <g>
+                <path
+                  style={{ '--i': String(columns.length) }}
+                  class={`chart__bar chart__bar--later${active === columns.length ? ' is-active' : ''}`}
+                  d={columnPath(
+                    left(columns.length) + (slot - barW) / 2,
+                    CHANCE_AXIS - heightOf(later),
+                    barW,
+                    heightOf(later),
+                  )}
                 />
-              </clipPath>
-            </defs>
-          ) : null}
-          <line class="forecast-bar__track" x1={left} x2={right} y1={TRACK_Y} y2={TRACK_Y} />
-          <line class="forecast-bar__waited" x1={x(last)} x2={x(nowMs)} y1={TRACK_Y} y2={TRACK_Y} />
-          {hill ? (
-            <>
-              <path class="forecast-bar__hill" d={hill.d} />
-              <path
-                class="forecast-bar__hill forecast-bar__hill--window"
-                d={hill.d}
-                clip-path={`url(#${clipId})`}
-              />
-            </>
-          ) : null}
-          {next ? (
-            <>
-              <line
-                class="forecast-bar__likely"
-                x1={x(next.likely)}
-                x2={x(next.likely)}
-                y1={(hill?.likelyY ?? HILL_TOP) - 2}
-                y2={TRACK_Y}
-              />
-              <circle class="forecast-bar__likely-dot" cx={x(next.likely)} cy={TRACK_Y} r={5} />
-            </>
-          ) : null}
-          {!next && cadence.typicalDays ? (
-            <line
-              class="forecast-bar__usual"
-              x1={x(last + cadence.typicalDays * DAY)}
-              x2={x(last + cadence.typicalDays * DAY)}
-              y1={TRACK_Y - 10}
-              y2={TRACK_Y + 6}
-            />
-          ) : null}
-          <line
-            class="forecast-bar__today"
-            x1={x(nowMs)}
-            x2={x(nowMs)}
-            y1={TRACK_Y - 12}
-            y2={TRACK_Y + 6}
-          />
-          <circle class="forecast-bar__last" cx={x(last)} cy={TRACK_Y} r={4} />
-          {placeLabels(labels, width).map((label) => (
-            <text
-              key={label.text + label.priority}
-              class={`forecast-bar__label${label.strong ? ' is-strong' : ''}`}
-              x={label.x}
-              y={LABEL_Y}
-              text-anchor={label.anchor ?? 'middle'}
-            >
-              {label.text}
-            </text>
-          ))}
-        </svg>
-      ) : (
-        <div style={{ height: `${BAR_H}px` }} />
-      )}
-    </div>
+                <text
+                  class="chart__tick"
+                  x={slot >= 30 ? left(columns.length) + slot / 2 : width}
+                  y={CHANCE_AXIS + 17}
+                  text-anchor={slot >= 30 ? 'middle' : 'end'}
+                >
+                  Later
+                </text>
+                <text
+                  class="chart__tick"
+                  x={slot >= 30 ? left(columns.length) + slot / 2 : width}
+                  y={CHANCE_AXIS + 32}
+                  text-anchor={slot >= 30 ? 'middle' : 'end'}
+                >
+                  {percent(later)}
+                </text>
+              </g>
+            ) : null}
+            {best && active === null ? (
+              <text
+                class="chart__value"
+                x={Math.min(width - 14, Math.max(14, left(likely) + slot / 2))}
+                y={CHANCE_AXIS - heightOf(best.chance) - 7}
+                text-anchor="middle"
+              >
+                {percent(best.chance)}
+              </text>
+            ) : null}
+          </svg>
+        ) : (
+          <div style={{ height: `${CHANCE_H}px` }} />
+        )}
+        <Tooltip tip={tip} width={width} />
+      </div>
+    </figure>
   );
 }
 
@@ -329,7 +355,6 @@ function columnPath(x: number, y: number, w: number, h: number): string {
 export function GapColumns({ cadence }: { cadence: Cadence }) {
   const [ref, width] = useWidth();
   const gaps = cadence.gaps.slice(-24);
-  const { active, setActive, focusProps } = useActive(gaps.length);
   const maxGap = Math.max(...gaps.map((g) => g.days), cadence.typicalDays ?? 0, 1);
   const step = niceStep(maxGap * 1.05);
   const top = Math.ceil((maxGap * 1.05) / step) * step;
@@ -340,6 +365,9 @@ export function GapColumns({ cadence }: { cadence: Cadence }) {
   const ticks: number[] = [];
   for (let v = 0; v <= top; v += step) ticks.push(v);
 
+  const { active, plotProps } = useActive(gaps.length, gaps.length - 1, (x) =>
+    Math.floor((x - GAP_LEFT) / slot),
+  );
   const current = active !== null ? gaps[active] : undefined;
   const tip: Tip | null = current
     ? {
@@ -349,11 +377,6 @@ export function GapColumns({ cadence }: { cadence: Cadence }) {
         label: `${current.from.version ?? 'release'} → ${current.to.version ?? 'release'} · ${dateFormat.format(current.from.time)} – ${dateFormat.format(current.to.time)}`,
       }
     : null;
-
-  function pick(clientX: number, rect: DOMRect) {
-    const index = Math.floor((clientX - rect.left - GAP_LEFT) / slot);
-    setActive(index >= 0 && index < gaps.length ? index : null);
-  }
 
   const typicalY = cadence.typicalDays !== null ? y(cadence.typicalDays) : null;
   const first = gaps[0];
@@ -375,9 +398,7 @@ export function GapColumns({ cadence }: { cadence: Cadence }) {
         ref={ref}
         role="group"
         aria-label={`Days between the last ${gaps.length} releases. Use the arrow keys to step through them.`}
-        {...focusProps}
-        onPointerMove={(e) => pick(e.clientX, e.currentTarget.getBoundingClientRect())}
-        onPointerLeave={() => setActive(null)}
+        {...plotProps}
       >
         {width > 0 ? (
           <svg width={width} height={GAP_H} aria-hidden="true">

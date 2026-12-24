@@ -1,35 +1,38 @@
 /**
- * Release rhythm for the site: how often a listing updates and when the next
- * update is likely, from its recorded releases and the learned forecast
- * settings (src/shared/forecast.ts; re-trained by the checker on every run
- * that records something new).
+ * Release rhythm for the site: how often a listing updates and how likely its
+ * next update is on each day ahead, from its recorded releases and the learned
+ * forecast model (src/shared/forecast.ts; re-trained by the checker on every
+ * run that records something new).
  */
 
-import type { Distribution, ForecastModel, Release, TrackRecord } from '../shared/forecast.ts';
+import type { ForecastModel, Outlook, QuietSpell, Release } from '../shared/forecast.ts';
 import {
   DAY_MS,
-  DEFAULT_MODEL,
-  distinctTimes,
-  elapsedBand,
-  FORECAST_TARGET,
-  forecastWindow,
-  gapDistribution,
+  dayOf,
   gapShape,
-  gapsBetween,
   LATE_SURVIVAL,
   MIN_GAPS,
+  modelFrom,
+  outlookFor,
   OVERDUE_SURVIVAL,
+  quietSpellOn,
   RECENT_GAPS,
+  releaseDaysOf,
   releasesOf,
-  trackRecord,
+  shareOfDay,
+  sourceOfId,
+  startOfDay,
+  usualHours,
+  WIDE_WINDOW,
+  windowOf,
 } from '../shared/forecast.ts';
-import type { ForecastModelFile, LiveRecord, VersionHistoryEntry } from '../shared/types.ts';
+import type { ForecastModelFile, HistoryFile } from '../shared/types.ts';
 
-export { MIN_GAPS, weightedQuantile } from '../shared/forecast.ts';
-export type { Release, TrackRecord } from '../shared/forecast.ts';
+export { MIN_GAPS } from '../shared/forecast.ts';
+export type { Release } from '../shared/forecast.ts';
 
 export interface Gap {
-  /** Days between `from` and `to`. */
+  /** Days between the two. */
   days: number;
   from: Release;
   to: Release;
@@ -37,152 +40,225 @@ export interface Gap {
 
 /**
  * - insufficient: too few releases to forecast
- * - upcoming: the expected window is ahead
- * - due: the expected window has started
- * - late: it has been longer than most gaps, but the rhythm still holds
- * - overdue: longer than any recent gap; no forecast until the next release
+ * - expected: the next release is due in the usual time
+ * - late: it has been longer than most gaps
+ * - quiet: far longer than any recent gap, and not likely to change soon
  */
-export type RhythmState = 'insufficient' | 'upcoming' | 'due' | 'late' | 'overdue';
+export type RhythmState = 'insufficient' | 'expected' | 'late' | 'quiet';
+
+/** The chance of the next release on one day. */
+export interface ForecastDay {
+  /** When the day begins for the reader (epoch ms). */
+  start: number;
+  chance: number;
+}
+
+export interface NextRelease {
+  /** Every day ahead, today first. */
+  days: ForecastDay[];
+  /** The chance that it takes longer than that. */
+  later: number;
+  /** The start of the first and last day of the expected window, and its chance. */
+  from: number;
+  to: number;
+  chance: number;
+  /** The start of the day to name, and its chance: the likeliest one... */
+  likely: number;
+  likelyChance: number;
+  /** ...or just the middle, when the expected days span weeks or months. */
+  wide: boolean;
+}
+
+/** What makes this forecast different from the usual rhythm. */
+export type Reason =
+  /** It tends to come out this many days after another listing of the app. */
+  | { kind: 'follows'; id: string; days: number }
+  | { kind: 'quiet'; spell: QuietSpell }
+  /** The chance that it is out already, but not visible yet. */
+  | { kind: 'unseen'; chance: number };
 
 export interface Cadence {
   /** All recorded releases, oldest first. */
   releases: Release[];
-  /** Gaps between distinct releases, oldest first. */
+  /** Gaps between days with a release, oldest first. */
   gaps: Gap[];
   /** Typical gap in days (recent gaps weighted more). */
   typicalDays: number | null;
   /** The middle half of recent gaps, in days. */
   rangeDays: [number, number] | null;
   last: Release | null;
-  /** The expected window and day for the next release (epoch ms). */
-  next: { from: number; likely: number; to: number } | null;
-  /** The chance the next release lands in `next` (e.g. 2/3), as calibrated by training. */
-  chance: number;
+  next: NextRelease | null;
+  reason: Reason | null;
   state: RhythmState;
-  /** Releases in the 30 days before `now`. */
-  last30: number;
-  /** Local weekday (0 = Sunday) most releases land on, when there's a clear one. */
-  weekday: { day: number; share: number } | null;
-  /** Days since the last release. */
-  elapsedDays: number;
-  /** The full forecast (for drawing), or null with too little history. */
-  distribution: Distribution | null;
-}
-
-/** Turn the learned model file into the settings for one listing. */
-export function modelForListing(file: ForecastModelFile | null, id: string): ForecastModel {
-  if (!file) return DEFAULT_MODEL;
-  return {
-    params: file.listings[id]?.params ?? file.params,
-    masses: file.masses,
-    target: file.target,
-  };
-}
-
-export function liveRecordFor(file: ForecastModelFile | null, id: string): LiveRecord | null {
-  return file?.listings[id]?.live ?? null;
+  /** The local weekdays (0 = Sunday) that releases land on, when that is clear. */
+  weekdays: number[] | null;
 }
 
 function gapsOf(releases: readonly Release[]): Gap[] {
   const gaps: Gap[] = [];
-  let anchor: Release | null = null;
+  let before: Release | null = null;
   for (const release of releases) {
-    if (anchor && release.time - anchor.time >= 3_600_000) {
-      gaps.push({ days: (release.time - anchor.time) / DAY_MS, from: anchor, to: release });
-    }
-    if (!anchor || release.time - anchor.time >= 3_600_000) anchor = release;
+    const days = before ? dayOf(release.time) - dayOf(before.time) : 0;
+    if (before && days > 0) gaps.push({ days, from: before, to: release });
+    before = release;
   }
   return gaps;
 }
 
-function dominantWeekday(times: readonly number[]): Cadence['weekday'] {
-  const sample = times.slice(-30);
-  if (sample.length < 6) return null;
+/** The fewest weekdays that nearly all releases land on: one, two in a row, or Monday to Friday. */
+function usualWeekdays(releases: readonly Release[]): number[] | null {
+  const byDay = new Map(releases.map(({ time }) => [dayOf(time), time]));
+  const recent = [...byDay.values()].slice(-30);
+  if (recent.length < 6) return null;
   const counts = new Array<number>(7).fill(0);
-  // Local weekdays: this is what readers see ("usually ships on Tuesdays").
-  for (const time of sample) counts[new Date(time).getDay()]! += 1;
-  let day = 0;
-  for (let d = 1; d < 7; d++) if (counts[d]! > counts[day]!) day = d;
-  const share = counts[day]! / sample.length;
-  return share >= 0.35 ? { day, share } : null;
+  // Local weekdays: that is what readers see.
+  for (const time of recent) counts[new Date(time).getDay()]! += 1;
+  const share = (days: readonly number[]) =>
+    days.reduce((sum, day) => sum + counts[day]!, 0) / recent.length;
+  const best = (options: number[][]) =>
+    options.reduce((a, b) => (share(b) > share(a) ? b : a), options[0]!);
+  const one = best([0, 1, 2, 3, 4, 5, 6].map((day) => [day]));
+  if (share(one) >= 0.6) return one;
+  const two = best([0, 1, 2, 3, 4, 5, 6].map((day) => [day, (day + 1) % 7]));
+  if (share(two) >= 0.75) return two;
+  const working = [1, 2, 3, 4, 5];
+  return share(working) >= 0.95 ? working : null;
 }
 
-export function computeCadence(
-  entries: readonly VersionHistoryEntry[],
+/**
+ * The outlook by the reader's own days. Forecast days begin at midnight in
+ * California, so for most readers each one falls on two of theirs.
+ */
+function byLocalDay(outlook: Outlook, now: number, hours: readonly number[]): ForecastDay[] {
+  const midnight = (offset: number) => {
+    const date = new Date(now);
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset).getTime();
+  };
+  const days: ForecastDay[] = [{ start: midnight(0), chance: outlook.out }];
+  let end = midnight(1);
+  for (const [i, chance] of outlook.chances.entries()) {
+    const start = startOfDay(outlook.today + i);
+    const shareBy = (time: number) => shareOfDay(hours, (time - start) / DAY_MS);
+    // Of today, only what is left counts.
+    const from = i === 0 ? shareBy(now) : 0;
+    let given = 0;
+    while (end < start + DAY_MS) {
+      const share = from < 1 ? Math.max(0, (shareBy(end) - from) / (1 - from)) : 0;
+      days[days.length - 1]!.chance += chance * (share - given);
+      given = share;
+      days.push({ start: end, chance: 0 });
+      end = midnight(days.length);
+    }
+    days[days.length - 1]!.chance += chance * (1 - given);
+  }
+  return days;
+}
+
+/** A store is slow when at least this share of its updates shows a day or more late. */
+const SLOW_STORE = 0.3;
+/** How much another listing must add to the chance for the next two days to be worth a mention. */
+const FOLLOW_GAIN = 0.1;
+
+/** The rhythm of one listing, and when its next release is likely. */
+export function cadenceOf(
+  id: string,
+  history: HistoryFile['entries'],
   now: Date = new Date(),
-  model: ForecastModel = DEFAULT_MODEL,
+  file: ForecastModelFile | null = null,
+  model: ForecastModel = modelFrom(file),
 ): Cadence {
-  const releases = releasesOf(entries);
+  const releases = releasesOf(history[id] ?? []);
   const gaps = gapsOf(releases);
-  const times = distinctTimes(releases);
-  const nowMs = now.getTime();
-  const last = releases[releases.length - 1] ?? null;
-  const elapsedDays = last ? Math.max(0, (nowMs - last.time) / DAY_MS) : 0;
   const base = {
     releases,
     gaps,
-    last,
-    chance: model.target,
-    last30: releases.filter((r) => r.time <= nowMs && nowMs - r.time <= 30 * DAY_MS).length,
-    weekday: dominantWeekday(times),
-    elapsedDays,
+    last: releases[releases.length - 1] ?? null,
+    weekdays: usualWeekdays(releases),
   };
-
-  const recent = gapsBetween(times).slice(-RECENT_GAPS);
-  if (recent.length < MIN_GAPS || !last) {
+  if (gaps.length < MIN_GAPS) {
     return {
       ...base,
       typicalDays: null,
       rangeDays: null,
       next: null,
+      reason: null,
       state: 'insufficient',
-      distribution: null,
     };
   }
 
-  const shape = gapShape(recent, model.params.halfLife);
-  const distribution = gapDistribution(recent, times, model.params);
-  const lastTime = times[times.length - 1]!;
-  const elapsed = Math.max(0, (nowMs - lastTime) / DAY_MS);
-  const band = elapsedBand(elapsed, shape.typical);
-  const mass = model.masses[band] ?? FORECAST_TARGET;
-  const window = forecastWindow(distribution, mass, elapsed);
-  const rangeDays: [number, number] = [shape.low, shape.high];
-
-  if (!window || window.survival < OVERDUE_SURVIVAL) {
-    return {
-      ...base,
-      typicalDays: shape.typical,
-      rangeDays,
-      next: null,
-      state: 'overdue',
-      distribution,
-    };
-  }
-
-  const next = {
-    from: lastTime + window.from * DAY_MS,
-    likely: lastTime + window.point * DAY_MS,
-    to: lastTime + window.to * DAY_MS,
+  const shape = gapShape(gaps.slice(-RECENT_GAPS).map((gap) => gap.days));
+  const days = releaseDaysOf(releases);
+  const last = days[days.length - 1]!;
+  const company = (file?.listings[id]?.follows ?? []).map((other) => ({
+    id: other.id,
+    days: releaseDaysOf(releasesOf(history[other.id] ?? [])),
+    lift: other.lift,
+  }));
+  const source = sourceOfId(id);
+  const hours = usualHours(releases, model.hours);
+  const outlook = outlookFor({ source, days, company, hours }, now.getTime(), model);
+  const ahead = byLocalDay(outlook, now.getTime(), hours);
+  const window = windowOf(ahead.map((day) => day.chance));
+  const next: NextRelease | null = window && {
+    days: ahead,
+    later: outlook.later,
+    from: ahead[window.from]!.start,
+    to: ahead[window.to]!.start,
+    chance: window.chance,
+    likely: ahead[window.likely]!.start,
+    likelyChance: ahead[window.likely]!.chance,
+    wide: window.to - window.from >= WIDE_WINDOW,
   };
-  const state: RhythmState =
-    window.survival < LATE_SURVIVAL ? 'late' : next.from - nowMs > DAY_MS / 2 ? 'upcoming' : 'due';
+
+  let reason: Reason | null = null;
+  // Another listing of the app is ahead: does that change the next days much?
+  const leaders = company.filter((other) => (other.days[other.days.length - 1] ?? last) > last);
+  const soonChance = ({ out, chances }: Outlook) => out + (chances[0] ?? 0) + (chances[1] ?? 0);
+  const followed = leaders.find(
+    (other) =>
+      soonChance(outlook) -
+        soonChance(
+          outlookFor(
+            { source, days, company: company.filter((one) => one !== other), hours },
+            now.getTime(),
+            model,
+          ),
+        ) >=
+      FOLLOW_GAIN,
+  );
+  if (followed) {
+    reason = {
+      kind: 'follows',
+      id: followed.id,
+      days: followed.lift.findIndex((value) => value > 0) + 1,
+    };
+  } else if (outlook.out >= 0.25 && (model.unseen[source][1] ?? 0) >= SLOW_STORE) {
+    reason = { kind: 'unseen', chance: outlook.out };
+  } else if (window && window.likely > 1) {
+    for (let i = 0; i <= window.to && window.to < WIDE_WINDOW && !reason; i++) {
+      const spell = quietSpellOn(outlook.today + i);
+      if (spell && spell !== 'independence') reason = { kind: 'quiet', spell };
+    }
+  }
+
   return {
     ...base,
     typicalDays: shape.typical,
-    rangeDays,
+    rangeDays: [shape.low, shape.high],
     next,
-    state,
-    distribution,
+    reason,
+    state:
+      outlook.survival < OVERDUE_SURVIVAL && (!next || chanceWithin(next, 30) < 0.5)
+        ? 'quiet'
+        : outlook.survival < LATE_SURVIVAL
+          ? 'late'
+          : 'expected',
   };
 }
 
-/** How the forecast would have done on this listing's recent releases. */
-export function trackRecordFor(
-  entries: readonly VersionHistoryEntry[],
-  model: ForecastModel = DEFAULT_MODEL,
-): TrackRecord | null {
-  return trackRecord(distinctTimes(releasesOf(entries)), model);
+/** The chance of a release within the next `days` days, today included. */
+export function chanceWithin(next: NextRelease, days: number): number {
+  return next.days.slice(0, days).reduce((sum, day) => sum + day.chance, 0);
 }
 
 /* --------------------------------- Words --------------------------------- */
@@ -205,7 +281,7 @@ export function describeDays(days: number): string {
   return `about ${m} month${m === 1 ? '' : 's'}`;
 }
 
-/** "5–9 days", "3–7 weeks", "6 days–about 3 weeks". */
+/** "5–9 days", "3–7 weeks", "6 days–3 weeks". */
 export function describeRange(low: number, high: number): string {
   const a = describeDays(low).replace(/^about /, '');
   const b = describeDays(high).replace(/^about /, '');
@@ -214,6 +290,7 @@ export function describeRange(low: number, high: number): string {
   if (au && bu && au.replace(/s$/, '') === bu.replace(/s$/, '')) {
     return an === bn ? b : `${an}–${bn} ${bu}`;
   }
+  if (a === '7 days' && bu === 'weeks') return `1–${b}`;
   return `${a}–${b}`;
 }
 
@@ -231,23 +308,47 @@ export function relativeDay(time: number, now: Date = new Date()): string {
   return diff > 0 ? `in ${diff} days` : `${-diff} days ago`;
 }
 
-/** Short "when" for lists: "Likely today", "In ~3 days", "Later than usual". */
+const monthName = new Intl.DateTimeFormat(undefined, { month: 'long' });
+
+/** "early March", "mid-March", "late March". */
+export function roughDate(time: number): string {
+  const date = new Date(time).getDate();
+  const part = date <= 10 ? 'early ' : date <= 20 ? 'mid-' : 'late ';
+  return `${part}${monthName.format(time)}`;
+}
+
+/** "today" or "tomorrow" when that is likely enough to say, "soon" if not, or null. */
+export function soonWord(next: NextRelease): 'today' | 'tomorrow' | 'soon' | null {
+  const day = next.days.findIndex(({ start }) => start === next.likely);
+  if (day > 1) return null;
+  return next.likelyChance < 0.3 ? 'soon' : day === 0 ? 'today' : 'tomorrow';
+}
+
+/** Short "when" for lists: "Likely today", "Any day now", "In ~3 days", "Later than usual". */
 export function whenLabel(cadence: Cadence, now: Date = new Date()): string | null {
-  if (!cadence.next) return cadence.state === 'overdue' ? 'Overdue' : null;
+  if (cadence.state === 'quiet') return 'Gone quiet';
   if (cadence.state === 'late') return 'Later than usual';
-  const day = relativeDay(cadence.next.likely, now);
-  if (day === 'today') return 'Likely today';
-  if (day === 'tomorrow') return 'Likely tomorrow';
-  return day.replace(/^in /, 'In ~');
+  if (!cadence.next) return null;
+  if (cadence.next.wide) return `Around ${roughDate(cadence.next.likely)}`;
+  const soon = soonWord(cadence.next);
+  if (soon) return soon === 'soon' ? 'Any day now' : `Likely ${soon}`;
+  return relativeDay(cadence.next.likely, now).replace(/^in /, 'In ~');
 }
 
 /**
- * Sort key for "Next update": by the expected day (every forecast is ahead
- * of now), then overdue listings, then unknown.
+ * Sort key for "Next update": by the likeliest day (the surer first), or the
+ * day by which it is more likely than not when no day stands out. Then
+ * listings that have gone quiet, then unknown.
  */
 export function nextSortTime(cadence: Cadence | null | undefined): number {
   if (!cadence) return Number.POSITIVE_INFINITY;
-  if (cadence.next) return cadence.next.likely;
-  if (cadence.state === 'overdue' && cadence.last) return 1e14 + cadence.last.time;
-  return Number.POSITIVE_INFINITY;
+  if (cadence.state === 'quiet' && cadence.last) return 1e14 - cadence.last.time;
+  if (!cadence.next) return Number.POSITIVE_INFINITY;
+  const { days, likely, likelyChance } = cadence.next;
+  if (cadence.state === 'expected' && soonWord(cadence.next) !== 'soon') {
+    return likely + (1 - likelyChance) * (DAY_MS / 2);
+  }
+  let left = 0.5;
+  const middle = days.find(({ chance }) => (left -= chance) <= 0);
+  return (middle ?? days[days.length - 1]!).start + DAY_MS / 2;
 }

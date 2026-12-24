@@ -6,6 +6,7 @@
  */
 
 import type { Platform } from '../../src/shared/types.ts';
+import { appId } from '../../src/shared/types.ts';
 import { CatalogError, catalogListings, parseCatalog } from '../../src/shared/catalog.ts';
 
 export interface TrackTarget {
@@ -19,6 +20,8 @@ export interface TrackTarget {
 
 export interface CheckerConfig {
   targets: TrackTarget[];
+  /** Listing ids of each app that is on more than one platform. */
+  apps?: string[][];
 }
 
 /** Configuration problems carry actionable messages for whoever edits the file. */
@@ -33,5 +36,8 @@ export function parseConfig(raw: unknown): CheckerConfig {
       country,
       language,
     })),
+    apps: catalog.apps
+      .filter((app) => app.listings.length > 1)
+      .map((app) => app.listings.map(({ platform, storeId }) => appId(platform, storeId))),
   };
 }

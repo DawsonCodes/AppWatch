@@ -42,37 +42,49 @@ instead.
 
 ## Forecasting the next update
 
-Every app's history doubles as a record of how often it ships. For each listing AppWatch forecasts
-when the next update will land:
+Every app's history doubles as a record of how often it ships. For each listing AppWatch goes day by
+day and asks: if nothing came before, how likely is an update on this day? What it looks at:
 
-- The gaps between its recent releases (up to the last 24) form a smooth distribution of "days until
-  the next one". Gaps are compared on a log scale, so one long pause doesn't skew things, and recent
-  gaps count more, so a change of rhythm is picked up.
-- The forecast leans toward the weekdays the app usually ships on (many apps never release at
-  weekends; some always ship on a Tuesday).
-- It counts the time already waited. If an app usually updates every 5 days and it has been 7, the
-  next update is still ahead; the forecast moves forward instead of showing a window that has
-  already passed.
-- The expected window is the shortest stretch of days holding a 2 in 3 chance of the next release;
-  the expected day is its midpoint by probability.
+- **The gaps between its recent releases** (up to 30, the newest count the most), on two clocks: one
+  counts calendar days, the other working days, where a weekend or a holiday hardly counts.
+- **The weekdays it ships on.** Many apps never release at weekends, some always on a Tuesday. A
+  listing with few releases borrows from others in the same store.
+- **The time of day it ships at.** An app that always ships in the morning is not coming today anymore
+  in the evening.
+- **The time already waited.** If an app usually updates every 5 days and it has been 7, the next
+  update is still ahead, and its days are likelier than they were.
+- **Holidays.** Hardly anything ships from December 24 to 26, and little until January 2 and on the
+  big US holidays.
+- **Other platforms.** Some listings keep following another one of the same app: Windows a day after
+  the Mac, for example. When that one is out, the next days get likelier.
+- **Stores that show updates late.** Google Play rolls updates out in stages, so half of them show up
+  there a day or more after their release date. "Nothing new" then doesn't mean nothing came out,
+  and the update may turn up any time.
 
-**It learns from its own record.** Nothing above is hand-tuned. On every checker run that records
-something new, AppWatch replays each listing's past ("what would we have forecast right after each
-release?"), picks the settings that forecast best (how fast old gaps fade, how smooth the
-distribution is, how much weekdays matter), lets a listing with enough history use its own settings
-when they clearly suit it better, and sizes the windows so the stated 2 in 3 chance really holds. It
-also logs a real forecast for every listing before its next release and scores it when the release
-lands; if real results drift from the stated chance, the windows are adjusted. More history means
-better-chosen settings, so the forecasts sharpen over time. The learned settings are in
+The expected days are the shortest stretch that holds at least a 2 in 3 chance, and the headline
+names the likeliest of them.
+
+**It learns from its own record.** How much each of these counts is not hand-picked. On every checker
+run that records something new, AppWatch replays every recorded release day by day, with only what
+was known then, and sets about a dozen numbers so that the days that did bring an update got the
+best possible chances (a logistic regression). All listings share those numbers, so an app with two
+releases benefits from the thousands of others. It also saves a real forecast for every listing
+before its next release and scores it by the day when the release lands. The learned settings are in
 `public/data/forecast-model.json` and the forecast log in `public/data/forecast-log.json`.
+
+**How good is it?** Played back over November and early December 2026, with only what the site could
+know on each day: it named the exact day 42% of the time and was at most one day off 58% of the
+time. On the days it gave a chance of about 70%, the update came 66% of the time.
 
 Where it shows:
 
-- **On the app page** — a Next update card: the expected day ("Around Wed, Nov 4 · in 2 days"), the
-  window and its chance, a small chart of how likely each day ahead is (with the last update, today
-  and the expected day marked), the usual gap, the usual release weekday and how past forecasts did
-  for that app. "How this forecast works" opens the days-between-releases chart and the app's
-  replayed and live record.
+- **On the app page**, a Next update card: the likeliest day ("Around Tue, Dec 29 · in 5 days"), the
+  expected days and their chance, what is different this time (a holiday, another platform that is
+  ahead, a store that is slow to show updates), and a chart with the chance for each day ahead.
+  Point at a day, tap it or use the arrow keys to read its chance. Apps that rarely update get a
+  column per week or month. Below are the chance for the next 7 or 30 days, the usual gap and
+  weekdays, and how the last forecasts turned out. "How this forecast works" opens the
+  days-between-releases chart and the app's record.
 - **Sort → Next update** (each card then says when, e.g. "Next: likely tomorrow · Windows", and with
   a platform filter only that platform's forecast counts), and an **Expected soon** row at the top
   of the Updates view.
@@ -80,8 +92,8 @@ Where it shows:
 **Sort → Recently updated** and the **Updated this week** filter go by each app's release date (what
 its card shows), not by when AppWatch noticed the update.
 
-Apps with fewer than four recorded releases say there isn't enough history yet. Developers don't
-publish schedules, so treat forecasts as a guide.
+Forecasts start after two recorded releases. Developers don't publish schedules, so treat them as a
+guide.
 
 ## How fresh is the data?
 
@@ -146,10 +158,10 @@ The checker writes these files into `public/data/` (do not edit by hand):
 - **`status.json`** — last run time, success/failure counts, updates detected. Rewritten on every
   run and deployed straight to the site; it is only committed alongside real app changes, so the git
   history stays meaningful.
-- **`forecast-model.json`** — the learned forecast settings: shared settings, per-listing settings
-  where they clearly forecast better, window sizes by time already waited, the replayed accuracy and
-  the live record. Re-trained whenever the history changes. Optional for the site (built-in defaults
-  are used without it).
+- **`forecast-model.json`** — what the forecast learned: how much each clue counts, the weekdays, the
+  usual gap and the delay of each source, which listings follow which, how each listing's last
+  updates would have been forecast, and the live record. Re-trained whenever the history changes.
+  Optional for the site (built-in defaults are used without it).
 - **`forecast-log.json`** — one open forecast per listing (made before its next release) and its
   latest scored forecasts (hit or miss, days off).
 

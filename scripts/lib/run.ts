@@ -271,7 +271,10 @@ export async function runCheck(options: RunOptions): Promise<RunResult> {
     const previousLog =
       logRaw && validateForecastLogFile(logRaw).length === 0 ? (logRaw as ForecastLogFile) : null;
     const scoredLog = scoreForecasts(previousLog, history.entries);
-    const model = trainForecastModel(history.entries, scoredLog, { trainedAt: nowIso });
+    const model = trainForecastModel(history.entries, scoredLog, {
+      trainedAt: nowIso,
+      apps: config.apps,
+    });
     const forecastLog = recordForecasts(scoredLog, history.entries, model, now());
     for (const [label, value, validate] of [
       [FORECAST_MODEL_FILE, model, validateForecastModelFile],
@@ -286,7 +289,7 @@ export async function runCheck(options: RunOptions): Promise<RunResult> {
     writeJsonFile(forecastLogPath, forecastLog);
     const { replay, live } = model;
     log(
-      `forecast re-trained: ${replay.hits}/${replay.tests} replayed releases in the window, ` +
+      `forecast re-trained: ${replay.hits}/${replay.forecasts} replayed releases in the window, ` +
         `median error ${replay.medianErrorDays} days` +
         (live ? `; live ${live.hits}/${live.forecasts}` : ''),
     );

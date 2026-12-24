@@ -1656,31 +1656,12 @@
   letter-spacing: -0.01em;
 }
 
-.forecast__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .forecast__eyebrow {
   font-size: 12.5px;
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--series-text);
-}
-
-.forecast__badge {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 9px;
-  border-radius: var(--radius-pill);
-  background: var(--warn-soft);
-  color: var(--warn);
-  font-size: 12px;
-  font-weight: 600;
 }
 
 .forecast__title {
@@ -1709,77 +1690,36 @@
   text-wrap: pretty;
 }
 
-.forecast-bar {
-  margin: 14px 0 2px;
-  min-height: 104px;
+/* What is different this time: the holidays, or another platform that is ahead. */
+.forecast__reason {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  text-wrap: pretty;
 }
 
-.forecast-bar svg {
-  display: block;
-  overflow: visible;
+.forecast__reason::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--series);
+  transform: translateY(-1px);
 }
 
-.forecast-bar__track {
-  stroke: var(--chart-grid);
-  stroke-width: 2;
-  stroke-linecap: round;
+.chart.forecast__chart {
+  margin: 20px 0 6px;
 }
 
-.forecast-bar__waited {
-  stroke: var(--text-faint);
-  stroke-width: 2;
-  stroke-linecap: round;
-  opacity: 0.55;
-}
-
-.forecast-bar__hill {
-  fill: var(--series);
-  opacity: 0.16;
-}
-
-.forecast-bar__hill--window {
-  opacity: 0.5;
-}
-
-.forecast-bar__likely {
-  stroke: var(--series);
-  stroke-width: 2;
-}
-
-.forecast-bar__likely-dot {
-  fill: var(--series);
-  stroke: var(--surface);
-  stroke-width: 3;
-}
-
-.forecast-bar__last {
-  fill: var(--surface);
-  stroke: var(--text-faint);
-  stroke-width: 2;
-}
-
-.forecast-bar__today {
-  stroke: var(--text);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-}
-
-.forecast-bar__usual {
-  stroke: var(--text-muted);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 3;
-}
-
-.forecast-bar__label {
-  font-family: var(--font-ui);
-  font-size: 11.5px;
-  fill: var(--text-faint);
-  font-variant-numeric: tabular-nums;
-}
-
-.forecast-bar__label.is-strong {
-  fill: var(--text);
-  font-weight: 600;
+.forecast__chart .chart__title {
+  margin-bottom: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-faint);
 }
 
 .forecast__facts {
@@ -1808,6 +1748,29 @@
   font-weight: 600;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+}
+
+/* One mark per past forecast: tall when the update came on the days expected. */
+.forecast__results {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+  margin-top: 6px;
+}
+
+.forecast__results i {
+  flex: 0 1 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--text-faint);
+  opacity: 0.6;
+}
+
+.forecast__results .is-hit {
+  height: 10px;
+  background: var(--series);
+  opacity: 1;
 }
 
 .forecast__more {
@@ -1949,12 +1912,42 @@
   shape-rendering: crispEdges;
 }
 
+.chart__tick.is-strong {
+  fill: var(--text);
+  font-weight: 600;
+}
+
+.chart__value {
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 650;
+  fill: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
 .chart__bar {
   fill: var(--series);
 }
 
+.chart__bar--expected {
+  fill-opacity: 0.55;
+}
+
+.chart__bar--other {
+  fill-opacity: 0.22;
+}
+
+.chart__bar--later {
+  fill: var(--text-faint);
+  fill-opacity: 0.35;
+}
+
 .chart__plot:has(.chart__bar.is-active) .chart__bar:not(.is-active) {
   opacity: 0.45;
+}
+
+.chart__bar.is-active {
+  fill-opacity: 1;
 }
 
 .chart-tip {
@@ -1963,7 +1956,8 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
-  max-width: 260px;
+  width: max-content;
+  max-width: min(260px, 100%);
   padding: 7px 10px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -1997,7 +1991,7 @@
 
 .expected__list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
   gap: 8px;
 }
 
