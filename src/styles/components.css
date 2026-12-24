@@ -114,6 +114,16 @@
   margin-left: auto;
 }
 
+/* Framed like the theme button between them. */
+.site-header .icon-button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.site-header .icon-button:hover {
+  background: var(--surface-2);
+}
+
 .theme-label {
   font-weight: 500;
 }

@@ -4,6 +4,13 @@ What changed in each version of AppWatch, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Changed
+
+- Checks read all the stores side by side instead of one after another, so they finish sooner.
+- The snow and GitHub buttons in the header have a background, like the theme button.
+
 ## 2.0.0 - 2026-12-24
 
 AppWatch grew from an App Store and Google Play list into a tracker for apps and games on five

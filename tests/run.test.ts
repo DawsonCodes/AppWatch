@@ -161,6 +161,37 @@ describe('runCheck', () => {
     expect(prime).toHaveBeenCalledWith([config.targets[0]]);
   });
 
+  it('reads the sources side by side, each one app at a time, and keeps the order', async () => {
+    const targets = [
+      { platform: 'google', storeId: 'com.a' },
+      { platform: 'windows', storeId: 'winget:A.A' },
+      { platform: 'google', storeId: 'com.b' },
+      { platform: 'windows', storeId: 'steam:570' },
+      { platform: 'windows', storeId: 'winget:B.B' },
+    ].map((target) => ({ ...target, country: 'us', language: 'en' })) as CheckerConfig['targets'];
+    const busy: Record<string, number> = {};
+    let together = 0;
+    const provider: ProviderFetch = async (target) => {
+      const source = target.storeId.split(/[:.]/)[0]!;
+      busy[source] = (busy[source] ?? 0) + 1;
+      expect(busy[source]).toBe(1);
+      together = Math.max(together, Object.values(busy).filter(Boolean).length);
+      await new Promise((resolve) => setTimeout(resolve, source === 'com' ? 15 : 5));
+      busy[source]--;
+      return { ...snapshotFor(target.platform, '1.0'), storeId: target.storeId };
+    };
+    const result = await runCheck({
+      config: { targets },
+      providers: { google: provider, windows: provider },
+      dataDir,
+    });
+    expect(together).toBe(3);
+    expect(result.summaries.map(({ id }) => id)).toEqual(
+      targets.map(({ platform, storeId }) => `${platform}:${storeId}`),
+    );
+    expect(result.okCount).toBe(5);
+  });
+
   it('treats a failed bulk warm-up as non-fatal', async () => {
     const apple = Object.assign(providerReturning('1.0'), {
       prime: async () => {
