@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "trainedAt": "2026-12-24T00:20:27.682Z",
+  "trainedAt": "2026-12-24T08:50:42.641Z",
   "target": 0.6667,
   "params": {
     "halfLife": 16,
@@ -10,7 +10,7 @@
   "masses": [
     0.634,
     0.559,
-    0.566,
+    0.57,
     0.612
   ],
   "listings": {
@@ -856,9 +856,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 8,
-        "hits": 5,
-        "medianErrorDays": 1.5
+        "forecasts": 9,
+        "hits": 6,
+        "medianErrorDays": 1.6
       }
     },
     "google:com.canva.editor": {
@@ -899,9 +899,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 9,
-        "hits": 6,
-        "medianErrorDays": 1.49
+        "forecasts": 10,
+        "hits": 7,
+        "medianErrorDays": 1.15
       }
     },
     "google:com.discord": {
@@ -1112,9 +1112,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 6,
-        "hits": 5,
-        "medianErrorDays": 3.48
+        "forecasts": 7,
+        "hits": 6,
+        "medianErrorDays": 2.84
       }
     },
     "google:com.microsoft.office.officehubrow": {
@@ -1148,9 +1148,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 3,
-        "hits": 2,
-        "medianErrorDays": 3.28
+        "forecasts": 4,
+        "hits": 3,
+        "medianErrorDays": 4.77
       }
     },
     "google:com.mojang.minecraftpe": {
@@ -1416,9 +1416,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 18,
-        "hits": 14,
-        "medianErrorDays": 0.56
+        "forecasts": 19,
+        "hits": 15,
+        "medianErrorDays": 0.54
       }
     },
     "google:me.lyft.android": {
@@ -2130,13 +2130,13 @@
     },
     "windows:steam:2767030": {
       "params": {
-        "halfLife": 8,
+        "halfLife": 4,
         "bandwidth": 0.3,
         "weekday": 1
       },
       "live": {
-        "forecasts": 7,
-        "hits": 7,
+        "forecasts": 8,
+        "hits": 8,
         "medianErrorDays": 0.08
       }
     },
@@ -2420,9 +2420,9 @@
         "weekday": 1
       },
       "live": {
-        "forecasts": 19,
+        "forecasts": 20,
         "hits": 10,
-        "medianErrorDays": 0.72
+        "medianErrorDays": 0.75
       }
     },
     "windows:winget:OpenWhisperSystems.Signal": {
@@ -2590,13 +2590,13 @@
     }
   },
   "replay": {
-    "tests": 4138,
-    "hits": 2769,
+    "tests": 4144,
+    "hits": 2772,
     "medianErrorDays": 2.12
   },
   "live": {
-    "forecasts": 1586,
-    "hits": 1050,
+    "forecasts": 1593,
+    "hits": 1056,
     "medianErrorDays": 1.25
   }
 }
