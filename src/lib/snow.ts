@@ -2,9 +2,13 @@
  * Falling snow on a canvas behind the page: plain white dots. Flakes are just
  * numbers moved a little each frame and drawn from one small pre-rendered
  * dot, so a full screen of snow costs next to nothing. The wind wanders from
- * side to side, and moving the pointer stirs the flakes around it. Nothing
+ * side to side, moving the pointer stirs the flakes around it, and snow piles
+ * up on the search box (see snowPile.ts). Nothing
  * runs while the tab is hidden or the snow is off.
  */
+
+import { createSnowPile } from './snowPile.ts';
+import type { Ledge } from './snowPile.ts';
 
 export interface Flake {
   x: number;
@@ -118,6 +122,8 @@ export function stepFlake(
   else if (flake.x < -MARGIN) flake.x += width + MARGIN * 2;
 }
 
+const flakeSize = (flake: Flake) => 3 + flake.depth * 6;
+
 const DOT_PX = 48;
 
 /** A soft round dot, with a faint edge where white alone wouldn't show (Light). */
@@ -148,7 +154,11 @@ export interface SnowScene {
   destroy(): void;
 }
 
-export function createSnowScene(canvas: HTMLCanvasElement): SnowScene | null {
+/** `findLedge` tells where snow can settle right now, if anywhere. */
+export function createSnowScene(
+  canvas: HTMLCanvasElement,
+  findLedge: () => Ledge | null = () => null,
+): SnowScene | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
@@ -157,6 +167,7 @@ export function createSnowScene(canvas: HTMLCanvasElement): SnowScene | null {
   let flakes: Flake[] = [];
   let dot: HTMLCanvasElement | null = null;
   let color = '#fff';
+  let edge = '';
   /** MS Paint draws hard square pixels instead of soft dots. */
   let pixels = false;
   let active = false;
@@ -165,30 +176,34 @@ export function createSnowScene(canvas: HTMLCanvasElement): SnowScene | null {
   let clock = Math.random() * 100;
   let movedAt = 0;
   const air: Air = { ...STILL_AIR };
+  const pile = createSnowPile();
   let stopTimer: ReturnType<typeof setTimeout> | undefined;
 
   function draw(): void {
     ctx!.clearRect(0, 0, width, height);
     ctx!.fillStyle = color;
-    for (const { x, y, depth } of flakes) {
+    for (const flake of flakes) {
+      const { x, y, depth } = flake;
       // Bright enough to see, faint enough to read text over.
       ctx!.globalAlpha = 0.4 + depth * 0.4;
       if (pixels) {
         const size = 2 + Math.round(depth * 3);
         ctx!.fillRect(Math.round(x), Math.round(y), size, size);
       } else if (dot) {
-        const size = 3 + depth * 6;
+        const size = flakeSize(flake);
         ctx!.drawImage(dot, x - size / 2, y - size / 2, size, size);
       }
     }
     ctx!.globalAlpha = 1;
+    pile.draw(ctx!, { color, edge, pixels });
   }
 
   function refreshTheme(): void {
     const style = getComputedStyle(canvas);
     color = style.color || '#fff';
     pixels = document.documentElement.getAttribute('data-theme') === 'ms-paint';
-    dot = pixels ? null : dotSprite(color, style.getPropertyValue('--snow-edge').trim());
+    edge = pixels ? '' : style.getPropertyValue('--snow-edge').trim();
+    dot = pixels ? null : dotSprite(color, edge);
     if (frame) draw();
   }
 
@@ -228,7 +243,18 @@ export function createSnowScene(canvas: HTMLCanvasElement): SnowScene | null {
     const fade = Math.exp(-seconds / BREEZE_FADE_S);
     air.breezeX *= fade;
     air.breezeY *= fade;
-    for (const flake of flakes) stepFlake(flake, seconds, width, height, air);
+    pile.moveTo(findLedge());
+    for (const flake of flakes) {
+      const before = flake.y;
+      stepFlake(flake, seconds, width, height, air);
+      if (pile.catchFlake(flake.x, before, flake.y, flakeSize(flake))) {
+        flake.x = Math.random() * width;
+        flake.y = -MARGIN;
+        flake.pushX = 0;
+        flake.pushY = 0;
+      }
+    }
+    pile.step(seconds);
     draw();
     frame = requestAnimationFrame(tick);
   }
@@ -256,6 +282,9 @@ export function createSnowScene(canvas: HTMLCanvasElement): SnowScene | null {
   window.addEventListener('resize', onResize);
   const onPointerMove = (event: PointerEvent) => {
     if (!frame) return;
+    if (event.timeStamp - movedAt < BREEZE_PAUSE_MS) {
+      pile.brush(event.clientX, event.clientY, event.clientX - air.x);
+    }
     stirAir(air, event.clientX, event.clientY, event.timeStamp - movedAt);
     movedAt = event.timeStamp;
   };
@@ -274,6 +303,7 @@ export function createSnowScene(canvas: HTMLCanvasElement): SnowScene | null {
       // Keep falling while the canvas fades out (see .snow in motion.css).
       stopTimer = setTimeout(() => {
         halt();
+        pile.clear();
         ctx.clearRect(0, 0, width, height);
       }, FADE_OUT_MS);
     },
