@@ -1,9 +1,11 @@
 /**
- * The man with the fireworks: on New Year's Day and the Fourth of July he walks
- * up and down at the very bottom of the page, with a launcher in his hands,
- * and jumps on and off the words there. He waves when he comes into view, then
- * goes back to work. What he fires are real rockets, which go off anywhere on
- * the visible page (see fireworks.ts).
+ * The man with the fireworks: on New Year's Day and the Fourth of July he is at
+ * the very bottom of the page with a launcher, and waves when he comes into
+ * view. After that he makes up his own mind, differently for everyone: he
+ * wanders, runs until he trips, jumps on and off the words there, dances, looks
+ * around, and fires real rockets, which go off anywhere on the visible page (see
+ * fireworks.ts). The words give way under his feet (see letters.ts).
+ * Now and then a shot knocks his hat off, and he has to go and get it.
  *
  * Positions are relative to the lower left corner of where he can go, so
  * everything above the bottom of the page has a negative y.
@@ -11,14 +13,30 @@
 
 import type { FireworksScene, Occasion, Point } from './fireworks.ts';
 import { angleOfFire } from './fireworks.ts';
+import type { Outfit, Pose } from './showmanLooks.ts';
+import type { Ground, Letter } from './letters.ts';
+import { createLetters } from './letters.ts';
+import {
+  circle,
+  drawMan,
+  dropOf,
+  footOf,
+  HAT_Y,
+  headTop,
+  launcherAt,
+  OUTFITS,
+} from './showmanLooks.ts';
 
-export type Doing = 'wave' | 'walk' | 'jump' | 'aim';
+export type Doing =
+  'wave' | 'walk' | 'stumble' | 'jump' | 'aim' | 'look' | 'dance' | 'fetch' | 'pick';
 
 /** Something he can walk on. */
 export interface Floor {
   left: number;
   right: number;
   y: number;
+  /** What it is made of, if it isn't flat and solid. */
+  ground?: Ground;
 }
 
 interface Puff extends Point {
@@ -28,24 +46,10 @@ interface Puff extends Point {
   age: number;
 }
 
-/** How he looks right now. All of it changes gradually, so that he never snaps from one to another. */
-export interface Pose {
-  /** Which way he is turned: 1 is right, -1 left, and 0 straight towards us. */
-  turn: number;
-  /** Where he is in his stride, and how much of one it is: 0 when he stands still. */
-  stride: number;
-  walking: number;
-  /** The angle of the launcher above level. */
-  lift: number;
-  /** How far the last shot has pushed him back, and how bright its flash still is. */
-  recoil: number;
-  flash: number;
-  /** From 0 to 1: his arm up to wave, his eyes up, his knees bent, and his legs pulled up. */
-  wave: number;
-  gaze: number;
-  crouch: number;
-  tuck: number;
-  clock: number;
+interface Hat extends Point {
+  angle: number;
+  /** On his head, on its way down, on the floor, or in his hand on its way back. */
+  state: 'on' | 'falling' | 'lying' | 'carried';
 }
 
 export interface Showman {
@@ -55,6 +59,7 @@ export interface Showman {
   /** Which way he faces: 1 is right. */
   readonly facing: number;
   readonly pose: Readonly<Pose>;
+  readonly hat: Readonly<Hat>;
   /** Someone has just scrolled down to him. */
   greet(): void;
   /** Go on with it, on these floors. He may fire if there is something to aim at. */
@@ -62,68 +67,24 @@ export interface Showman {
   draw(ctx: CanvasRenderingContext2D, outfit: Outfit): void;
 }
 
-interface Outfit {
-  shirt: string;
-  pants: string;
-  tube: string;
-  stripes: string;
-  rim: string;
-  hat: 'top' | 'party';
-  /** For winter. */
-  scarf: string | null;
-}
-
-export const OUTFITS: Record<Occasion, Outfit> = {
-  'new-year': {
-    shirt: '#7a4bd0',
-    pants: '#2b3550',
-    tube: '#e9a93a',
-    stripes: '#fff1cf',
-    rim: '#8a5d10',
-    hat: 'party',
-    scarf: '#2fae85',
-  },
-  'fourth-of-july': {
-    shirt: '#3f74e6',
-    pants: '#22336b',
-    tube: '#d9323f',
-    stripes: '#ffffff',
-    rim: '#27408b',
-    hat: 'top',
-    scarf: null,
-  },
-};
-
-const SKIN = '#e5b083';
-const INK = '#23272e';
+/** How fast he walks at most, and from when he may trip. */
 const PACE = 72;
-/** How fast he gets up to that pace, and slows down again, per second. */
+const TOO_FAST = 118;
+/** How often he trips, per second at that speed, and when he lands on something wobbly. */
+const TRIPS = 0.55;
+const WOBBLES = 0.25;
+/** How fast he gets up to his pace, and slows down again, per second. */
 const SPEED_UP = 300;
 const SLOW_DOWN = 170;
 const TURN_S = 0.38;
-/** On a long walk he stops to fire this often. */
-const WALK_S = 3;
 const WAVE_S = 2.6;
-/** From raising the launcher until it goes off. */
-const AIM_S = 0.65;
-const RELOAD_S = 0.6;
+/** He never goes longer than this without firing. */
+const RESTLESS_S = 5;
+const RELOAD_S = 0.5;
 /** How he carries the launcher, in radians above level. */
 const CARRY = 0.55;
-/** The back end of the launcher, held out in front so that it is clear of him at any angle. */
-const HELD: Point = { x: 21, y: -42 };
-const BARREL = 41;
-export const BARREL_WIDTH = 12.5;
-
-/** Where the launcher is: `kick` is 1 right after a shot. He faces right. */
-export function launcherAt(lift: number, kick: number): { back: Point; front: Point } {
-  const back = { x: HELD.x - Math.cos(lift) * kick * 4, y: HELD.y + Math.sin(lift) * kick * 4 };
-  return {
-    back,
-    front: { x: back.x + Math.cos(lift) * BARREL, y: back.y - Math.sin(lift) * BARREL },
-  };
-}
 /** He doesn't aim at anything closer to him sideways than this. */
-const NEAREST = 75;
+const NEAREST = 90;
 /** He bends his knees before a jump, and again when he lands. */
 const CROUCH_S = 0.17;
 const JUMP_S = 0.62;
@@ -132,6 +93,13 @@ const JUMP_ABOVE = 24;
 /** How long a rocket flies: this, and longer the further it goes. */
 const FLIGHT_S = 0.75;
 const FLIGHT_PER_PX = 1 / 1100;
+/** How often a shot knocks his hat off, and how it falls. */
+const HAT_LOST = 0.17;
+const HAT_GRAVITY = 420;
+const HAT_THROW = 130;
+/** Bending down for it, and putting it back on. */
+const BEND_S = 0.45;
+const PUT_ON_S = 0.6;
 
 const ease = (rate: number, seconds: number) => 1 - Math.exp(-rate * seconds);
 
@@ -151,6 +119,31 @@ function createSpring(at: number, stiffness: number) {
   };
 }
 
+type Face = Pick<
+  Pose,
+  'look' | 'gaze' | 'eyes' | 'wink' | 'brows' | 'frown' | 'quirk' | 'open' | 'wide' | 'smile'
+>;
+
+const BLINK_S = 0.16;
+/** What may cross his face when nothing much is going on. */
+const WHIMS: Partial<Face>[] = [
+  // One eyebrow up.
+  { quirk: 1, brows: 0.4, eyes: 0.9 },
+  { quirk: -1, brows: 0.4, eyes: 0.9 },
+  // Both of them, twice as surprised.
+  { brows: 1, eyes: 1.3, open: 0.3, wide: 0.6 },
+  // He squints at something.
+  { eyes: 0.35, brows: -0.6, frown: 0.5, look: 1 },
+  { eyes: 0.35, brows: -0.6, frown: 0.5, look: -1 },
+  // A wink at us, and a big grin.
+  { wink: 1, look: 0, brows: 0.5, smile: 1.2 },
+  { eyes: 0.5, open: 0.6, wide: 1.15, brows: 0.6, smile: 1.1 },
+  // A look around, and up at the sky.
+  { look: -1, gaze: 0.2 },
+  { look: 1, gaze: 0.2 },
+  { gaze: 1, brows: 0.7, eyes: 1.1 },
+];
+
 export function createShowman(
   fire: (from: Point, to: Point, seconds: number) => void,
   random: () => number = Math.random,
@@ -160,10 +153,13 @@ export function createShowman(
   let floor = -1;
   let facing = 1;
   let doing: Doing = 'walk';
-  /** Seconds he has been doing it. */
+  /** Seconds he has been doing it, and how long he means to. */
   let since = 0;
-  /** Where he is off to. */
+  let lasts = 0;
+  let sinceShot = 0;
+  /** Where he is off to, and how fast. */
   let goal = { floor: 0, x: 0 };
+  let pace = PACE;
   let jump = { from: { x: 0, y: 0 }, to: { x: 0, y: 0 } };
   /** Along the floor, per second. */
   let speed = 0;
@@ -171,75 +167,197 @@ export function createShowman(
   let yaw = 0;
   /** Seconds since he came down. */
   let landed = 1;
+  let shots = 0;
+  let target: Point = { x: 0, y: 0 };
   /** How he held the launcher at the last shot. */
   let shotLift = CARRY;
+  /** How much of a shout is left. */
+  let shout = 0;
+  /** A look that crosses his face for a moment, and when the next one comes. */
+  let whim: Partial<Face> = {};
+  let whimLeft = 0;
+  let nextWhim = 2;
+  let nextBlink = 1;
+  /** How fast his scarf swings, and the wind that blows it now and then. */
+  const swing = { near: 0, far: 0 };
+  let gust = { wind: 0, left: 0, next: 2 };
+  let puffs: Puff[] = [];
+  let greeted = false;
   const pose: Pose = {
     turn: 1,
     stride: 0,
     walking: 0,
     lift: CARRY,
+    shoulder: 0,
     recoil: 0,
     flash: 0,
     wave: 0,
+    reach: 0,
+    look: 0,
     gaze: 0,
+    eyes: 1,
+    wink: 0,
+    blink: 0,
+    brows: 0,
+    frown: 0,
+    quirk: 0,
     crouch: 0,
     tuck: 0,
+    lean: 0,
+    flail: 0,
+    scarf: 0.5,
+    scarfTip: 0.4,
+    sink: 0,
+    frontFoot: 0,
+    backFoot: 0,
+    open: 0,
+    wide: 1,
+    smile: 1,
     clock: 0,
   };
   const springs = {
     lift: createSpring(CARRY, 14),
+    shoulder: createSpring(0, 16),
     recoil: createSpring(0, 45),
     wave: createSpring(0, 11),
+    reach: createSpring(0, 14),
+    look: createSpring(0, 16),
     gaze: createSpring(0, 14),
+    eyes: createSpring(1, 24),
+    wink: createSpring(0, 24),
+    brows: createSpring(0, 18),
+    frown: createSpring(0, 18),
+    quirk: createSpring(0, 18),
     crouch: createSpring(0, 26),
+    lean: createSpring(0, 16),
+    flail: createSpring(0, 15),
+    sink: createSpring(0, 32),
+    frontFoot: createSpring(0, 60),
+    backFoot: createSpring(0, 60),
+    open: createSpring(0, 26),
+    wide: createSpring(1, 18),
+    smile: createSpring(1, 14),
   };
-  let shots = 0;
-  let target: Point = { x: 0, y: 0 };
-  let puffs: Puff[] = [];
-  let greeted = false;
+  const hat: Hat = { x: 0, y: 0, angle: 0, state: 'on' };
+  /** How far it is above his head, how fast it moves, and how long it has been falling. */
+  let hatMoves = { up: 0, vx: 0, vy: 0, lean: 0, time: 0 };
+  let hatFrom: Point = { x: 0, y: 0 };
 
   const between = (low: number, high: number) => low + random() * (high - low);
   const within = (at: number, { left, right }: Floor) => Math.min(right, Math.max(left, at));
+  /** What he likes doing is different for everyone. */
+  const likes = {
+    fire: between(5.5, 9),
+    walk: between(1.5, 3.5),
+    run: between(0.8, 2.5),
+    cross: between(1, 3.5),
+    hop: between(0.3, 1.5),
+    dance: between(0.3, 1.5),
+    look: between(0.4, 1.5),
+    wave: between(0.2, 0.8),
+  };
+  type Idea = keyof typeof likes;
+  let lastIdea: Idea = 'wave';
+  /** How many more hops on the spot. */
+  let hops = 0;
 
-  function begin(next: Doing): void {
+  function begin(next: Doing, seconds = 0): void {
     doing = next;
     since = 0;
+    lasts = seconds;
   }
 
-  function muzzle(): Point {
-    const { front } = launcherAt(springs.lift.at, 0);
-    return { x: x + facing * front.x, y: y + front.y };
+  /** What to do next? Anything but the same again. */
+  function decide(floors: readonly Floor[], findTarget: (() => Point) | null): void {
+    if (hat.state === 'falling') return begin('look', 0.2);
+    if (hat.state === 'lying') return begin('fetch');
+    const ideas = (Object.keys(likes) as Idea[]).filter(
+      (idea) =>
+        idea !== lastIdea &&
+        (idea !== 'fire' || findTarget !== null) &&
+        (idea !== 'cross' || floors.length > 1),
+    );
+    const here = floors[floor]!;
+    // On something bouncy he likes to jump up and down.
+    const appeal = (idea: Idea) => likes[idea] * (idea === 'hop' && here.ground ? 3 : 1);
+    let left = random() * ideas.reduce((sum, idea) => sum + appeal(idea), 0);
+    let idea = ideas.find((one) => (left -= appeal(one)) <= 0) ?? 'walk';
+    if (findTarget && sinceShot > RESTLESS_S) idea = 'fire';
+    lastIdea = idea;
+    pace = PACE * between(0.65, 1);
+    if (idea === 'fire') {
+      shots = 2 + Math.floor(random() * 5);
+      takeAim(findTarget!);
+    } else if (idea === 'walk' || idea === 'run') {
+      const [near, far] = idea === 'walk' ? [60, 330] : [180, 600];
+      let to = within(x + between(near, far) * (random() < 0.5 ? -1 : 1), here);
+      // The other way, if this one leads straight into the end.
+      if (Math.abs(to - x) < near) to = within(2 * x - to + Math.sign(x - to) * near, here);
+      goal = { floor, x: to };
+      if (idea === 'run') pace = PACE * between(1.75, 2.3);
+      begin('walk', between(2, 7));
+    } else if (idea === 'cross') {
+      const next = (floor + 1) % floors.length;
+      goal = { floor: next, x: between(floors[next]!.left, floors[next]!.right) };
+      begin('walk', between(2, 7));
+    } else if (idea === 'hop') {
+      hops = here.ground ? Math.floor(between(1, 5)) : Math.floor(between(0, 2));
+      hop(here);
+    } else if (idea === 'dance') begin('dance', between(1.6, 3.2));
+    else if (idea === 'look') {
+      if (random() < 0.6) facing = -facing;
+      begin('look', between(0.8, 2.2));
+    } else begin('wave', between(1.4, WAVE_S));
+  }
+
+  function hop(here: Floor): void {
+    goal = { floor, x: within(x + between(-30, 30), here) };
+    jumpTo({ x: goal.x, y: here.y });
+  }
+
+  function jumpTo(to: Point): void {
+    jump = { from: { x, y }, to };
+    if (Math.abs(to.x - x) > 3) facing = to.x < x ? -1 : 1;
+    speed = 0;
+    begin('jump');
+  }
+
+  /** Where rockets come out. */
+  function muzzle(lift: number): Point {
+    const { front } = launcherAt(lift, 0, 1);
+    return { x: x + facing * front.x, y: y + dropOf(pose) + front.y };
   }
 
   /** How to hold the launcher, for the rocket to leave straight along it. */
   function aimed(): number {
-    let angle = springs.lift.at;
     // Where it leaves from depends on the angle too, so close in on it.
-    for (let i = 0; i < 6; i++) {
-      const { front } = launcherAt(angle, 0);
-      angle = angleOfFire({ x: x + facing * front.x, y: y + front.y }, target);
+    let [low, high] = [0, Math.PI / 2];
+    for (let i = 0; i < 18; i++) {
+      const angle = (low + high) / 2;
+      if (angleOfFire(muzzle(angle), target) > angle) low = angle;
+      else high = angle;
     }
-    return angle;
+    return low;
   }
 
-  function takeAim(findTarget: () => Point): void {
+  function takeAim(findTarget: () => Point, again = false): void {
     target = findTarget();
+    // Several in a row mostly go the same way, or he would keep turning around.
+    for (let tries = 0; again && tries < 3 && (target.x - x) * facing < 0; tries++) {
+      target = findTarget();
+    }
     facing = target.x < x ? -1 : 1;
     // Not back over his own head.
     if (Math.abs(target.x - x) < NEAREST) target.x = x + facing * NEAREST;
-    begin('aim');
+    begin('aim', between(0.45, 1));
   }
 
-  /** Off to somewhere else: often to another floor, if there is one. */
-  function stroll(floors: readonly Floor[]): void {
-    const next = floors.length > 1 && random() < 0.6 ? (floor + 1) % floors.length : floor;
-    const { left, right } = floors[next]!;
-    let to = between(left, right);
-    // On a wide page he doesn't walk all the way across.
-    if (next === floor) to = Math.min(x + 260, Math.max(x - 260, to));
-    goal = { floor: next, x: to };
-    begin('walk');
-  }
+  /** Whether he is turned the right way, with the launcher on his shoulder and pointed. */
+  const ready = () =>
+    pose.turn === facing &&
+    pose.shoulder > 0.985 &&
+    Math.abs(pose.lean) < 0.01 &&
+    Math.abs(pose.lift - aimed()) < 0.02;
 
   /** How fast to go to get to that spot and stop there, or null once he is there. */
   function towards(to: number): number | null {
@@ -248,7 +366,7 @@ export function createShowman(
     if (Math.abs(left) > 3) facing = Math.sign(left);
     // He turns around first.
     const turned = Math.max(0, pose.turn * facing);
-    return Math.sign(left) * Math.min(PACE * turned, Math.sqrt(2 * SLOW_DOWN * Math.abs(left)));
+    return Math.sign(left) * Math.min(pace * turned, Math.sqrt(2 * SLOW_DOWN * Math.abs(left)));
   }
 
   /** Gradually get to this speed, and go there. */
@@ -256,18 +374,25 @@ export function createShowman(
     const change = SPEED_UP * seconds;
     speed += Math.min(change, Math.max(-change, wanted - speed));
     const next = within(x + speed * seconds, here);
-    pose.stride += Math.abs(next - x) / 10;
+    // Longer steps when he runs.
+    pose.stride += Math.abs(next - x) / (10 + Math.max(0, Math.abs(speed) - PACE) * 0.08);
     x = next;
   }
 
-  function shoot(): void {
+  function shoot(here: Floor): void {
     const lift = aimed();
     springs.lift.at = lift;
     shotLift = lift;
-    const from = muzzle();
+    const from = muzzle(lift);
     fire(from, target, FLIGHT_S + Math.hypot(target.x - from.x, target.y - from.y) * FLIGHT_PER_PX);
     pose.flash = 1;
+    shout = 1;
+    sinceShot = 0;
     shots -= 1;
+    if (hat.state === 'on') {
+      if (random() < HAT_LOST) loseHat(here);
+      else hatMoves = { ...hatMoves, vy: -between(75, 125), lean: between(-0.35, 0.35) };
+    }
     for (let i = 0; i < 9; i++) {
       puffs.push({
         ...from,
@@ -277,6 +402,81 @@ export function createShowman(
         age: 0,
       });
     }
+  }
+
+  /** Off it goes, backwards if there is room, to come down on this floor. */
+  function loseHat(here: Floor): void {
+    shots = 0;
+    const far = between(35, 80);
+    const behind = x - facing * far;
+    const spot = within(behind, here) === behind ? behind : within(x + facing * far, here);
+    const time = fallTime(hatMoves.up);
+    hat.state = 'falling';
+    hatMoves = { up: 0, vx: (spot - hat.x) / (time * 1.2), vy: -HAT_THROW, lean: 0, time: 0 };
+    hatFrom = { x: hat.x, y: hat.y };
+  }
+
+  /** How long the hat takes to reach the floor. */
+  const fallTime = (up: number) =>
+    (HAT_THROW + Math.sqrt(HAT_THROW ** 2 + 2 * HAT_GRAVITY * (up - HAT_Y))) / HAT_GRAVITY;
+
+  const heightOf = (on: Floor, at: number) => on.ground?.heightAt(at) ?? on.y;
+
+  function stepHat(seconds: number, here: Floor): void {
+    const top = headTop(pose);
+    const head = { x: x - pose.turn * pose.recoil * 3 + top.x, y: y + top.y };
+    const surface = heightOf(here, hat.x);
+    const moves = hatMoves;
+    if (hat.state === 'on') {
+      if (moves.vy < 0 || moves.up > 0) {
+        moves.vy += HAT_GRAVITY * seconds;
+        moves.up = Math.max(0, moves.up - moves.vy * seconds);
+        if (moves.up === 0) moves.vy = 0;
+      }
+      hat.x = head.x;
+      hat.y = head.y - moves.up;
+      hat.angle = top.angle + moves.lean * Math.min(1, moves.up / 12);
+    } else if (hat.state === 'falling') {
+      moves.time += seconds;
+      moves.vy += HAT_GRAVITY * seconds;
+      hat.x = within(hat.x + moves.vx * seconds, here);
+      hat.y += moves.vy * seconds;
+      // Once around, to come down the right way up.
+      const down = fallTime(y - hatFrom.y + HAT_Y);
+      hat.angle = Math.sign(moves.vx) * Math.PI * 2 * Math.min(1, moves.time / down);
+      if (hat.y < surface) return;
+      hat.y = surface;
+      hat.angle = 0;
+      // It bounces once.
+      if (moves.vy > 150) {
+        moves.vy *= -0.35;
+        moves.vx *= 0.4;
+        moves.time = down;
+      } else hat.state = 'lying';
+    } else if (hat.state === 'lying') {
+      hat.x = within(hat.x, here);
+      hat.y = surface;
+    } else {
+      const part = Math.min(1, (since - BEND_S) / PUT_ON_S);
+      const done = part * part * (3 - 2 * part);
+      // Up past his far side, so that it doesn't cover his face.
+      const by = { x: x - facing * 26, y: y - 42 };
+      const along = (from: number, over: number, to: number) =>
+        from * (1 - done) ** 2 + 2 * over * done * (1 - done) + to * done ** 2;
+      hat.x = along(hatFrom.x, by.x, head.x);
+      hat.y = along(hatFrom.y, by.y, head.y);
+      hat.angle = -facing * 0.5 * Math.sin(done * Math.PI);
+      if (part === 1) {
+        hat.state = 'on';
+        hatMoves = { up: 0, vx: 0, vy: 0, lean: 0, time: 0 };
+      }
+    }
+  }
+
+  /** He loses his balance, and catches himself just in time. */
+  function trip(): void {
+    hops = 0;
+    begin('stumble', between(1, 1.5));
   }
 
   function leap(floors: readonly Floor[]): void {
@@ -293,31 +493,240 @@ export function createShowman(
     y = floors[floor]!.y;
     pose.tuck = 0;
     landed = 0;
+    if (hat.state === 'on') hatMoves = { ...hatMoves, vy: -55, lean: between(-0.2, 0.2) };
     // He runs on out of the jump, if there is room for it.
     const room = Math.sqrt(2 * SLOW_DOWN * Math.abs(goal.x - x));
     speed = Math.sign(to.x - from.x) * Math.min(Math.abs(to.x - from.x) / JUMP_S, room);
-    begin('walk');
+    if (hops > 0 && from.y === to.y) {
+      hops -= 1;
+      hop(floors[floor]!);
+    } else if (floors[floor]!.ground && random() < WOBBLES) trip();
+    else begin('walk', between(2, 7));
+  }
+
+  /** What his face should look like, with whatever he is doing. */
+  function face(): Face {
+    const { clock } = pose;
+    const talk = Math.max(0, Math.sin(clock * 13) * 0.6 + Math.sin(clock * 7.3) * 0.4);
+    const calm: Face = {
+      ...{ look: 0.6 * facing, gaze: 0, eyes: 1, wink: 0, brows: 0, frown: 0, quirk: 0 },
+      ...{ open: 0, wide: 1, smile: 1 },
+    };
+    const shocked = { eyes: 1.35, brows: 1, frown: -1, open: 0.8, wide: 0.65, smile: -0.5 };
+    if (hat.state === 'falling' || doing === 'fetch') {
+      // He can't keep his eyes off it.
+      const [dx, dy] = [hat.x - x, y - 65 - hat.y];
+      const far = Math.hypot(dx, dy) || 1;
+      return { ...calm, ...shocked, look: dx / far, gaze: dy / far };
+    }
+    if (doing === 'pick') {
+      const bent = since < BEND_S + PUT_ON_S / 2;
+      if (!bent) return { ...calm, eyes: 0.55, brows: 0.6, look: 0 };
+      return {
+        ...calm,
+        eyes: 0.6,
+        frown: 0.6,
+        brows: -0.5,
+        gaze: -1,
+        open: 0.2,
+        wide: 0.5,
+        smile: 0,
+      };
+    }
+    if (doing === 'stumble') {
+      if (since < lasts * 0.7) return { ...calm, ...shocked, open: 1, gaze: -0.5 };
+      // Phew.
+      return { ...calm, eyes: 0.4, brows: 0.8, frown: -0.5, open: 0.25, look: 0 };
+    }
+    // The bang makes him squint, and then he is delighted.
+    if (shout > 0.6) return { ...calm, eyes: 0.25, frown: 0.7, open: 0.9, wide: 0.9, gaze: 1 };
+    if (shout > 0.25) return { ...calm, eyes: 1.25, brows: 1, open: 0.8, wide: 0.85, gaze: 1 };
+    if (doing === 'aim' && shots > 0) {
+      // One eye shut, to aim with the other.
+      const aiming = pose.shoulder > 0.5;
+      const eyes = { eyes: aiming ? 0.7 : 1, wink: Number(aiming), brows: -0.4, frown: 0.9 };
+      return { ...calm, ...eyes, gaze: 0.8, wide: 0.6, smile: 0.1 };
+    }
+    if (doing === 'wave') {
+      return { ...calm, look: 0, eyes: 1.1, brows: 0.8, open: 0.15 + 0.7 * talk, ...whim };
+    }
+    if (doing === 'dance') {
+      return { ...calm, eyes: 0.45, brows: 0.7, open: 0.55 + 0.25 * talk, wide: 1.1, ...whim };
+    }
+    if (doing === 'jump') return { ...calm, eyes: 1.2, brows: 0.8, open: 0.6, wide: 0.8 };
+    if (doing === 'look') {
+      const around = Math.sin(clock * 2.4);
+      return { ...calm, look: around, gaze: 0.4, open: 0.5 * talk, wide: 0.85, ...whim };
+    }
+    if (doing === 'walk' && pace > PACE) {
+      return { ...calm, eyes: 0.8, brows: -0.3, frown: 0.6, open: 0.4, ...whim };
+    }
+    // On some walks he whistles.
+    if (doing === 'walk' && pace > PACE * 0.88) {
+      return { ...calm, brows: 0.5, open: 0.3 + 0.15 * talk, wide: 0.35, smile: 0, ...whim };
+    }
+    return { ...calm, ...whim };
+  }
+
+  /** Now and then something goes through his mind, and he blinks. */
+  function wonder(seconds: number): void {
+    whimLeft -= seconds;
+    if (whimLeft < 0) whim = {};
+    nextWhim -= seconds;
+    if (nextWhim < 0) {
+      whim = WHIMS[Math.floor(random() * WHIMS.length)]!;
+      whimLeft = between(0.6, 1.6);
+      nextWhim = whimLeft + between(0.8, 3.5);
+    }
+    nextBlink -= seconds;
+    if (nextBlink < 0) nextBlink = random() < 0.2 ? 0.3 : between(1.5, 4.5);
+    // Shut and open again, in the last bit before the next one is due.
+    pose.blink = Math.max(0, 1 - Math.abs(nextBlink - BLINK_S / 2) / (BLINK_S / 2));
   }
 
   /** Bring how he looks closer to what he is doing. */
   function adjust(seconds: number): void {
     const turning = (Math.PI / TURN_S) * seconds;
     const side = facing > 0 ? 0 : Math.PI;
-    yaw += Math.min(turning, Math.max(-turning, side - yaw));
+    // The launcher has to come off his shoulder before he can turn around with it.
+    if (pose.shoulder < 0.05) yaw += Math.min(turning, Math.max(-turning, side - yaw));
     pose.turn = Math.cos(yaw);
     pose.clock += seconds;
     pose.flash *= Math.exp(-9 * seconds);
-    pose.walking += (Math.min(1, Math.abs(speed) / PACE) - pose.walking) * ease(18, seconds);
+    shout *= Math.exp(-3.5 * seconds);
+    pose.walking += (Math.min(1.45, Math.abs(speed) / PACE) - pose.walking) * ease(18, seconds);
     landed += seconds;
-    const bent = (doing === 'jump' && since < CROUCH_S) || landed < 0.1;
     // He keeps the launcher up for a moment after the last shot.
     const firing = shots > 0 ? aimed() : shotLift;
-    const lift = doing === 'aim' ? firing : doing === 'wave' ? 1.1 : CARRY;
-    pose.lift = springs.lift.step(lift, seconds);
-    pose.recoil = springs.recoil.step(pose.flash, seconds);
-    pose.wave = springs.wave.step(Number(doing === 'wave'), seconds);
-    pose.gaze = springs.gaze.step(Number(doing === 'aim'), seconds);
-    pose.crouch = springs.crouch.step(Number(bent), seconds);
+    const beat = Math.abs(Math.sin(since * 6.5));
+    let [lift, bent] = [CARRY, 0];
+    if (doing === 'aim') lift = firing;
+    else if (doing === 'wave') lift = 1.1;
+    else if (doing === 'dance') [lift, bent] = [0.5 + 0.7 * beat, 0.9 * (1 - beat)];
+    else if (doing === 'pick' && since < BEND_S) bent = 1.9;
+    if ((doing === 'jump' && since < CROUCH_S) || landed < 0.1) bent = 1;
+    // He leans into a run. When he trips he goes far forward, then back, then settles.
+    let lean = Math.max(0, Math.abs(speed) / PACE - 0.9) * 0.16;
+    if (doing === 'stumble') {
+      const part = since / lasts;
+      lean = 0.75 * Math.cos(part * Math.PI * 2.6) * (1 - part) ** 1.2;
+      bent = 0.5 * (1 - part);
+    }
+    const up = doing === 'aim' && pose.turn === facing;
+    wonder(seconds);
+    const goals = {
+      lift,
+      shoulder: Number(up),
+      recoil: pose.flash,
+      wave: Number(doing === 'wave'),
+      reach: Number(doing === 'pick'),
+      crouch: bent,
+      lean,
+      flail: Number(doing === 'stumble' && since < lasts * 0.75),
+      ...face(),
+    };
+    for (const name of Object.keys(goals) as (keyof typeof goals)[]) {
+      pose[name] = springs[name].step(goals[name], seconds);
+    }
+  }
+
+  /** His scarf hangs down, but the blast of a shot, the wind and his own speed blow it back. */
+  function blowScarf(seconds: number): void {
+    gust.next -= seconds;
+    gust.left -= seconds;
+    if (gust.next < 0) {
+      gust = { wind: between(0.4, 1.1), left: between(0.6, 1.6), next: between(2.5, 6) };
+    }
+    const blast = pose.flash * 2.6;
+    // It lags behind him when he goes up or down, too.
+    const airborne = doing === 'jump' && since > CROUCH_S ? (since - CROUCH_S) / JUMP_S - 0.35 : 0;
+    const wind = (speed * facing) / PACE + blast + airborne * 1.8 + (gust.left > 0 ? gust.wind : 0);
+    // The harder it blows, the more it flutters.
+    const flutter = 0.06 + 0.16 * Math.min(2, Math.abs(wind));
+    const rest = 0.35 + 1.25 * Math.tanh(wind * 0.8);
+    const { clock } = pose;
+    const near = rest + Math.sin(clock * 9) * flutter;
+    const far = pose.scarf + Math.sin(clock * 12.5 + 1) * flutter * 2;
+    swing.near += ((near - pose.scarf) * 95 - swing.near * 6) * seconds;
+    swing.far += ((far - pose.scarfTip) * 130 - swing.far * 7) * seconds;
+    pose.scarf += swing.near * seconds;
+    pose.scarfTip += swing.far * seconds;
+  }
+
+  /** Put his feet on what he walks on, and his weight on it. */
+  function stand(seconds: number, here: Floor): void {
+    const { ground } = here;
+    const [front, back] = [footOf(pose, true), footOf(pose, false)];
+    const inAir = doing === 'jump' && since >= CROUCH_S;
+    const under = (foot: { x: number }) => (ground && !inAir ? ground.heightAt(x + foot.x) - y : 0);
+    const [frontAt, backAt] = [under(front), under(back)];
+    pose.frontFoot = springs.frontFoot.step(frontAt, seconds);
+    pose.backFoot = springs.backFoot.step(backAt, seconds);
+    pose.sink = springs.sink.step((frontAt + backAt) / 2, seconds);
+    if (!ground || inAir) return;
+    // More of it when he lands or bends his knees, and on the foot that is down.
+    const weight = 1 + 1.1 * pose.crouch + 3.5 * Math.exp(-landed * 13);
+    const ahead = (1 - Math.cos(pose.stride) * Math.min(1, pose.walking)) / 2;
+    ground.press(x + front.x, weight * ahead);
+    ground.press(x + back.x, weight * (1 - ahead));
+  }
+
+  /** Go on with whatever he is doing. Gives the speed at which he wants to walk. */
+  function act(
+    seconds: number,
+    floors: readonly Floor[],
+    findTarget: (() => Point) | null,
+  ): number {
+    const here = floors[floor]!;
+    if (doing === 'jump') leap(floors);
+    else if (doing === 'walk') {
+      const there = floors[goal.floor]!;
+      // To another floor by way of the end of this one that is nearest to it.
+      const way = here === there ? goal.x : within((there.left + there.right) / 2, here);
+      const wanted = towards(way);
+      if (wanted === null) {
+        if (here === there) decide(floors, findTarget);
+        else {
+          const land = within(x, there) + Math.sign(goal.x - x) * 14;
+          jumpTo({ x: within(land, there), y: there.y });
+        }
+      } else if (since > lasts) decide(floors, findTarget);
+      else if (Math.abs(speed) > TOO_FAST && random() < TRIPS * seconds) trip();
+      else return wanted;
+    } else if (doing === 'stumble') {
+      if (since > lasts) decide(floors, findTarget);
+      // A few more steps, but not off the end.
+      const end = Math.abs((speed < 0 ? here.left : here.right) - x);
+      const left = Math.abs(speed) * Math.exp(-2.6 * seconds);
+      return Math.sign(speed) * Math.min(left, Math.sqrt(2 * SLOW_DOWN * end));
+    } else if (doing === 'fetch') {
+      if (hat.state !== 'lying') decide(floors, findTarget);
+      else {
+        // He stops with the hat right in front of him.
+        const side = hat.x < x ? -1 : 1;
+        const wanted = towards(within(hat.x - side * 13, here));
+        if (wanted !== null) return wanted;
+        facing = side;
+        if (pose.turn === facing) begin('pick');
+      }
+    } else if (doing === 'pick') {
+      if (hat.state === 'lying' && since >= BEND_S) {
+        hat.state = 'carried';
+        hatFrom = { x: hat.x, y: hat.y };
+      } else if (since > BEND_S + PUT_ON_S + 0.25) decide(floors, findTarget);
+    } else if (doing === 'aim' && shots > 0 && findTarget) {
+      if (since > lasts && ready()) {
+        shoot(here);
+        if (shots > 0) takeAim(findTarget, true);
+        else begin('aim', RELOAD_S);
+      }
+    } else {
+      if (doing === 'dance' && Math.floor(since / 0.95) % 2 !== Number(facing < 0)) {
+        if (since < lasts - 0.4) facing = -facing;
+      }
+      if (since > lasts) decide(floors, findTarget);
+    }
+    return 0;
   }
 
   return {
@@ -334,6 +743,7 @@ export function createShowman(
       return facing;
     },
     pose,
+    hat,
 
     greet() {
       greeted = true;
@@ -342,11 +752,14 @@ export function createShowman(
     step(seconds, floors, findTarget) {
       if (floors.length === 0) return;
       if (floor < 0) {
-        floor = floors.length - 1;
+        floor = Math.floor(random() * floors.length);
         x = between(floors[floor]!.left, floors[floor]!.right);
+        facing = random() < 0.5 ? -1 : 1;
+        yaw = facing > 0 ? 0 : Math.PI;
         goal = { floor, x };
       }
       since += seconds;
+      if (findTarget) sinceShot += seconds;
       if (doing !== 'jump') {
         // The page may have changed size since.
         if (floor >= floors.length || goal.floor >= floors.length) {
@@ -356,55 +769,19 @@ export function createShowman(
         x = within(x, floors[floor]!);
         y = floors[floor]!.y;
         goal.x = within(goal.x, floors[goal.floor]!);
-        if (greeted) {
+        if (greeted && doing !== 'pick') {
           greeted = false;
-          begin('wave');
+          lastIdea = 'wave';
+          begin('wave', WAVE_S);
         }
       } else if (!floors[goal.floor]) goal = { floor: 0, x };
 
-      let wanted = 0;
-      if (doing === 'jump') leap(floors);
-      else if (doing === 'walk') {
-        const [here, there] = [floors[floor]!, floors[goal.floor]!];
-        // To another floor by way of the end of this one that is nearest to it.
-        const way = here === there ? goal.x : within((there.left + there.right) / 2, here);
-        const pace = towards(way);
-        if (pace !== null) wanted = pace;
-        if (here === there) {
-          if (pace === null && findTarget) {
-            shots = 2 + Math.floor(random() * 3);
-            takeAim(findTarget);
-          }
-        } else if (pace === null) {
-          const land = within(within(x, there) + Math.sign(goal.x - x) * 14, there);
-          jump = { from: { x, y }, to: { x: land, y: there.y } };
-          facing = land < x ? -1 : 1;
-          speed = 0;
-          begin('jump');
-        } else if (since > WALK_S && findTarget) {
-          shots = 1 + Math.floor(random() * 2);
-          takeAim(findTarget);
-        }
-      } else if (doing === 'wave') {
-        if (since > WAVE_S) {
-          if (findTarget) {
-            shots = 3;
-            takeAim(findTarget);
-          } else stroll(floors);
-        }
-      } else if (shots > 0) {
-        if (since > AIM_S && pose.turn === facing && findTarget) {
-          shoot();
-          if (shots > 0) takeAim(findTarget);
-          else begin('aim');
-        }
-      } else if (since > RELOAD_S) {
-        // On with a walk that he had stopped for this, or off on a new one.
-        if (goal.floor !== floor) begin('walk');
-        else stroll(floors);
-      }
+      const wanted = act(seconds, floors, findTarget);
       if (doing !== 'jump') move(wanted, seconds, floors[floor]!);
       adjust(seconds);
+      blowScarf(seconds);
+      stand(seconds, floors[floor]!);
+      stepHat(seconds, floors[floor]!);
 
       for (const puff of puffs) {
         puff.age += seconds;
@@ -424,191 +801,13 @@ export function createShowman(
         circle(ctx, puff.x, puff.y, puff.size);
       }
       ctx.globalAlpha = 1;
+      const at = { x: x - pose.turn * pose.recoil * 3, y };
       ctx.save();
-      ctx.translate(x - pose.turn * pose.recoil * 3, y);
-      drawMan(ctx, outfit, pose);
+      ctx.translate(at.x, at.y);
+      drawMan(ctx, outfit, pose, { x: hat.x - at.x, y: hat.y - at.y, angle: hat.angle });
       ctx.restore();
     },
   };
-}
-
-function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-/** A limb or anything else that is a thick line. */
-function limb(
-  ctx: CanvasRenderingContext2D,
-  color: string,
-  size: number,
-  ...points: [x: number, y: number][]
-): void {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = size;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  points.forEach(([x, y], index) => (index === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-  ctx.stroke();
-}
-
-/**
- * Everything that sticks out in front of him is at x times `turn`. That makes
- * it come around in front of him when he turns, instead of flipping over.
- */
-function drawMan(ctx: CanvasRenderingContext2D, outfit: Outfit, pose: Pose): void {
-  const { turn, stride, walking, wave, crouch, tuck, clock } = pose;
-  const bob = (1 - Math.cos(stride * 2)) * 0.9 * walking + Math.sin(clock * 2.4) * 0.4;
-  const drop = crouch * 7 - bob;
-  // He lowers the launcher while it passes in front of him.
-  const lift = pose.lift * (0.2 + 0.8 * turn ** 2);
-  const { back } = launcherAt(lift, pose.recoil);
-  /** A spot on the launcher: this far from its back end, and this far below its middle. */
-  const on = (along: number, below: number): [number, number] => [
-    (back.x + Math.cos(lift) * along + Math.sin(lift) * below) * turn,
-    back.y - Math.sin(lift) * along + Math.cos(lift) * below,
-  ];
-
-  ctx.save();
-  for (const front of [false, true]) {
-    const phase = front ? stride : stride + Math.PI;
-    const side = front ? 1 : -1;
-    // In a jump he pulls his legs up, one more than the other.
-    const raised = Math.max(0, Math.cos(phase)) * 5 * walking + tuck * (front ? 11 : 5);
-    const forward = Math.sin(phase) * 11 * walking + tuck * (front ? 5 : -6);
-    const foot = forward * turn + side * 4.5 * (1 - walking);
-    const knee = foot / 2 + (2.5 * walking + 5 * crouch) * turn;
-    limb(
-      ctx,
-      outfit.pants,
-      6.5,
-      [0, -28 + drop],
-      [knee, -15 - raised / 2 + crouch * 2],
-      [foot, -4 - raised],
-    );
-    limb(ctx, INK, 5, [foot, -2.5 - raised], [foot + 4.5 * turn, -2.5 - raised]);
-  }
-
-  ctx.translate(0, drop);
-  limb(ctx, outfit.shirt, 15, [0, -33], [0, -45]);
-
-  // His other arm holds the launcher too, until it swings down and up behind him to wave.
-  const grip = on(22, -4);
-  const high = [(-17 + Math.sin(clock * 11) * 5 * wave) * turn, -77.5] as const;
-  const swing = (from: number, by: number, to: number) =>
-    from * (1 - wave) ** 2 + 2 * by * wave * (1 - wave) + to * wave ** 2;
-  const hand: [number, number] = [
-    swing(grip[0], -14 * turn, high[0]),
-    swing(grip[1], -14, high[1]),
-  ];
-  const elbow: [number, number] = [(8 - 22 * wave) * turn, -43 - 12 * wave];
-  limb(ctx, outfit.shirt, 5.5, [-3 * turn, -48], elbow, hand);
-
-  drawHead(ctx, outfit, pose);
-  if (outfit.scarf) {
-    limb(ctx, outfit.scarf, 5, [-6, -54], [6, -54]);
-    const flap = Math.sin(clock * 5) * 1.5;
-    limb(ctx, outfit.scarf, 4.5, [-6 * turn, -53], [(-12 - walking * 3) * turn, -48 + flap]);
-  }
-
-  // Both arms go behind the launcher; only his hands are in front of it.
-  limb(ctx, outfit.shirt, 5.5, [2 * turn, -46], [8 * turn, -35], on(8, 4));
-  drawLauncher(ctx, outfit, on(0, 0), on(BARREL, 0), Math.sqrt(1 - turn ** 2) * Math.cos(lift));
-  if (pose.flash > 0.35) {
-    ctx.globalAlpha = pose.flash;
-    ctx.fillStyle = '#ffd98a';
-    circle(ctx, ...on(BARREL + 5, 0), 11 * pose.flash);
-    ctx.fillStyle = '#ffffff';
-    circle(ctx, ...on(BARREL + 3, 0), 5.5 * pose.flash);
-    ctx.globalAlpha = 1;
-  }
-  ctx.fillStyle = SKIN;
-  circle(ctx, ...on(8, 4), 3.4);
-  circle(ctx, ...hand, 3.3);
-  ctx.restore();
-}
-
-/** He looks at us while he waves, up while he aims, and else where he goes. */
-function drawHead(ctx: CanvasRenderingContext2D, outfit: Outfit, pose: Pose): void {
-  const { turn, wave, gaze, clock } = pose;
-  const aside = 3 * turn * (1 - wave);
-  const up = 2 * gaze;
-  ctx.fillStyle = SKIN;
-  circle(ctx, 0, -64, 9);
-  ctx.fillStyle = INK;
-  const blink = clock % 3.7 > 3.58;
-  for (const side of [-3.2, 3.2]) {
-    if (blink) ctx.fillRect(side + aside - 1.2, -65 - up, 2.4, 0.9);
-    else circle(ctx, side + aside, -65 - up, 1.25);
-  }
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.3;
-  ctx.beginPath();
-  ctx.arc(aside, -62.5 - up * 0.6, 3.4, 0.25, Math.PI - 0.25);
-  ctx.stroke();
-  drawHat(ctx, outfit, turn);
-}
-
-/** The launcher from its back end to its front. `open` is how much of the opening we look into. */
-function drawLauncher(
-  ctx: CanvasRenderingContext2D,
-  outfit: Outfit,
-  back: [number, number],
-  front: [number, number],
-  open: number,
-): void {
-  const [dx, dy] = [front[0] - back[0], front[1] - back[1]];
-  const length = Math.hypot(dx, dy);
-  ctx.save();
-  ctx.translate(...back);
-  ctx.rotate(Math.atan2(dy, dx));
-  ctx.lineCap = 'butt';
-  const tube = (color: string, from: number, to: number, size: number) => {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = size;
-    ctx.beginPath();
-    ctx.moveTo((from / BARREL) * length, 0);
-    ctx.lineTo((to / BARREL) * length, 0);
-    ctx.stroke();
-  };
-  const end = (color: string, at: number, radius: number) => {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.ellipse(at, 0, radius * open, radius, 0, 0, Math.PI * 2);
-    ctx.fill();
-  };
-  end(outfit.rim, 0, BARREL_WIDTH / 2);
-  tube(outfit.tube, 1, BARREL - 2, 10);
-  for (const stripe of [6, 17, 28]) tube(outfit.stripes, stripe, stripe + 5, 10);
-  tube(outfit.rim, BARREL - 4, BARREL, BARREL_WIDTH);
-  tube(outfit.rim, 0, 2.5, BARREL_WIDTH);
-  end(outfit.rim, length, BARREL_WIDTH / 2);
-  end(INK, length, 4.4);
-  ctx.restore();
-}
-
-function drawHat(ctx: CanvasRenderingContext2D, outfit: Outfit, turn: number): void {
-  if (outfit.hat === 'party') {
-    ctx.fillStyle = outfit.tube;
-    ctx.beginPath();
-    ctx.moveTo(-6.5, -71);
-    ctx.lineTo(-1.5 * turn, -87);
-    ctx.lineTo(6.5, -71);
-    ctx.fill();
-    limb(ctx, outfit.stripes, 1.8, [-3.6 - 0.5 * turn, -76.5], [3.6 - 0.5 * turn, -76.5]);
-    ctx.fillStyle = outfit.stripes;
-    circle(ctx, -1.5 * turn, -87.5, 2.6);
-    return;
-  }
-  ctx.fillStyle = outfit.stripes;
-  ctx.fillRect(-7, -86, 14, 15);
-  ctx.fillStyle = outfit.tube;
-  for (const stripe of [-7, -1.4, 4.2]) ctx.fillRect(stripe, -86, 2.8, 15);
-  ctx.fillStyle = outfit.rim;
-  ctx.fillRect(-7, -76, 14, 4.5);
-  limb(ctx, outfit.rim, 2.8, [-10.5, -71], [10.5, -71]);
 }
 
 export interface ShowmanScene {
@@ -617,7 +816,7 @@ export interface ShowmanScene {
 }
 
 /** How big he is drawn. */
-const SIZE = 1.2;
+const SIZE = 1.45;
 /** After a pause (hidden tab, slow frame) he goes on, not jumps. */
 const MAX_STEP_S = 0.05;
 /** He waves again to someone who was away for this long. */
@@ -655,6 +854,31 @@ export function findFloors(
   return floors;
 }
 
+/** Where the shape of each letter is on the page. They are all on one line. */
+function measure(elements: readonly HTMLElement[], offsets: readonly number[]): Letter[] {
+  const ctx = document.createElement('canvas').getContext('2d');
+  const found = elements.map((element, index) => {
+    const { left, right, top, height } = element.getBoundingClientRect();
+    const text = element.textContent;
+    let above = 0;
+    if (ctx) {
+      const { fontWeight, fontSize, fontFamily } = getComputedStyle(element);
+      ctx.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+      const size = ctx.measureText(text);
+      const line = size.fontBoundingBoxAscent + size.fontBoundingBoxDescent;
+      above = (height - line) / 2 + size.fontBoundingBoxAscent - size.actualBoundingBoxAscent;
+    }
+    const pushed = (offsets[index] ?? 0) * SIZE;
+    return { left, right, top: top - pushed + above, solid: /[^\s·]/.test(text) };
+  });
+  // He steps over the gaps at the height of the letter before.
+  let last = found.find(({ solid }) => solid)?.top ?? 0;
+  return found.map(({ left, right, top, solid }) => {
+    if (solid) last = top;
+    return { left, right, top: last };
+  });
+}
+
 /** Bring him to life on a canvas in the footer. `findShow` gives the sky he fires into. */
 export function createShowmanScene(
   canvas: HTMLCanvasElement,
@@ -668,6 +892,9 @@ export function createShowmanScene(
   let last = 0;
   let away = AWAY_S;
   let pixels = false;
+  const letters = createLetters();
+  let elements: HTMLElement[] = [];
+  let floors: Floor[] | null = null;
 
   /** From his own px, which are bigger, to the visible page and back. */
   const toPage = ({ x, y }: Point): Point => {
@@ -678,7 +905,8 @@ export function createShowmanScene(
     findShow()?.shoot(toPage(from), toPage(to), seconds),
   );
 
-  function floors(area: DOMRect): Floor[] {
+  /** Find out where everything in the footer is. That only changes along with its size. */
+  function look(area: DOMRect): Floor[] {
     const rects = (selector: string) =>
       [...footer!.querySelectorAll(selector)].map((element) => element.getBoundingClientRect());
     const inner = footer!.querySelector('.site-footer__inner');
@@ -686,17 +914,37 @@ export function createShowmanScene(
     const box = inner?.getBoundingClientRect() ?? area;
     const gap = style ? parseFloat(style.paddingLeft) || 0 : 0;
     const content = new DOMRect(box.x + gap, box.y, box.width - gap * 2, box.height);
-    const found = findFloors(
-      area,
-      rects('.site-footer__brand > *'),
-      rects('.site-footer__links > *'),
-      content,
+    elements = [...footer!.querySelectorAll<HTMLElement>('.letter')];
+    const shapes = measure(elements, letters.offsets);
+    letters.place(
+      shapes.map(({ left, right, top }) => ({
+        left: (left - area.left) / SIZE,
+        right: (right - area.left) / SIZE,
+        top: (top - area.bottom) / SIZE,
+      })),
     );
-    return found.map(({ left, right, y }) => ({
+    const words = shapes.map(({ left, right, top }) => new DOMRect(left, top, right - left, 0));
+    const found = findFloors(area, words, rects('.site-footer__links > *'), content);
+    return found.map(({ left, right, y }, index) => ({
       left: left / SIZE,
       right: right / SIZE,
       y: y / SIZE,
+      ...(index === 0 && words.length > 0 ? { ground: letters } : {}),
     }));
+  }
+
+  function moveLetters(seconds: number): void {
+    letters.step(seconds);
+    const { offsets } = letters;
+    elements.forEach((element, index) => {
+      const offset = offsets[index] ?? 0;
+      // They tip over a little towards the ones that are lower.
+      const slope = (offsets[index + 1] ?? offset) - (offsets[index - 1] ?? offset);
+      element.style.transform =
+        Math.abs(offset) + Math.abs(slope) < 0.02
+          ? ''
+          : `translateY(${(offset * SIZE).toFixed(2)}px) rotate(${(slope * 1.5).toFixed(2)}deg)`;
+    });
   }
 
   /** Anywhere on the visible page, but rather where it can be seen than behind the cards. */
@@ -718,6 +966,7 @@ export function createShowmanScene(
 
   function refreshTheme(): void {
     pixels = document.documentElement.getAttribute('data-theme') === 'ms-paint';
+    floors = null;
   }
 
   /** Make every pixel either solid or empty, without soft edges. */
@@ -745,7 +994,9 @@ export function createShowmanScene(
     if (seen && away >= AWAY_S) man.greet();
     away = seen ? 0 : away + seconds;
     if (show) show.takenOver = seen;
-    if (seen) man.step(seconds, floors(area), show && !show.spelling ? findTarget : null);
+    floors ??= look(area);
+    if (seen) man.step(seconds, floors, show && !show.spelling ? findTarget : null);
+    moveLetters(seconds);
     ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx!.clearRect(0, 0, width, height);
     ctx!.translate(0, height);
@@ -772,12 +1023,19 @@ export function createShowmanScene(
   // Nothing runs while he is out of view; a hidden tab gets no frames.
   const watcher = new IntersectionObserver((entries) => run(entries.at(-1)!.isIntersecting));
   watcher.observe(canvas);
+  const forget = () => {
+    floors = null;
+  };
+  const sizes = new ResizeObserver(forget);
+  sizes.observe(footer);
+  void document.fonts.ready.then(forget);
   refreshTheme();
 
   return {
     refreshTheme,
     destroy() {
       watcher.disconnect();
+      sizes.disconnect();
       run(false);
     },
   };

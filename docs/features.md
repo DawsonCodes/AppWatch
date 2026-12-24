@@ -92,11 +92,16 @@ firework button takes the snowflake's place in the header for the day.
 
 ## The man with the fireworks
 
-On both days a man with a firework launcher walks up and down at the very bottom of the page,
-and jumps on and off the words in the footer. He waves when someone scrolls down to him, and goes back
-to firing: while he is in view, the fireworks come from him and go off anywhere on the visible page.
-Once he is out of view, they go off by themselves again. He wears a party hat and a scarf on New
-Year's Day, and a striped top hat on the Fourth of July. The header button sends him home too.
+On both days a man with a firework launcher is at the very bottom of the page. He waves when someone
+scrolls down to him. After that he makes up his own mind, differently for everyone: he wanders, runs
+(and sometimes trips), hops, dances, looks around, and puts the launcher on his shoulder to fire. While
+he is in view, the fireworks come from him and go off anywhere on the visible page. Once he is out of
+view, they go off by themselves again.
+
+- His hat hops at every shot. Now and then it falls off, and he goes to pick it up.
+- He can jump onto the words in the footer. Each letter gives way under his feet and bounces back.
+- He wears a party hat and a scarf on New Year's Day, and a striped top hat on the Fourth of July.
+- The header button sends him home too, and he never comes with `prefers-reduced-motion`.
 
 ## Motion
 
