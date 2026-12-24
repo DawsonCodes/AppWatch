@@ -113,15 +113,17 @@ app.
 
 In practice GitHub has been starting the two-hourly runs every 4–11 hours (the site says "checked
 several times a day", and only warns that data may be out of date after a full day without a check).
-That's fine: a run takes about five minutes (including the redeploy), Actions minutes are free for
+That's fine: a run takes a few minutes (including the redeploy), Actions minutes are free for
 public repositories, and checking more often wouldn't make forecasts better anyway — they learn from
 release dates, which every source reports, not from when AppWatch happened to notice. Splitting
 stores into separate runs would only repeat the setup work. Lint, type checks and tests run in CI on
 every pull request, so the scheduled check skips them and only validates the data it produces.
 
-A single run checks every app in a few minutes and stays polite to the stores: App Store apps are
-resolved with one batched lookup per 50 apps, and Google Play pages are fetched one at a time at
-least 1.5 seconds apart (tunable with `APPWATCH_DELAY_MS`).
+A single run checks every app. The sources (App Store, Google Play, winget, Homebrew, Steam and so
+on) are read side by side, so the run takes about as long as the slowest one, and the log says how
+long each took. Every source still gets one app at a time: App Store apps are resolved with one
+batched lookup per 50 apps, and Google Play pages are fetched at least 1.5 seconds apart (tunable
+with `APPWATCH_DELAY_MS`).
 
 ## Data files
 
