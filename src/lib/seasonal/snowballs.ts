@@ -378,6 +378,8 @@ export function createSnowballs(pile: SnowPile): Snowballs {
       // It comes to rest flat on the snow.
       const flat = Math.round(bit.angle / Math.PI) * Math.PI;
       bit.angle += (flat - bit.angle) * ease(14, seconds);
+      // And a twig rolls over until its little branch isn't in the ground.
+      if (bit.kind === 'arm') bit.bend += (-Math.cos(flat) - bit.bend) * ease(14, seconds);
     }
     bit.long += (bit.full - bit.long) * ease(12, seconds);
     bit.tipX = Math.cos(bit.angle) * bit.long;

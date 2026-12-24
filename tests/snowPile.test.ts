@@ -318,6 +318,29 @@ describe('snowballs', () => {
     expect(balls.parts).toHaveLength(0);
   });
 
+  it('have twigs for arms that lie on the ground when they fall off, not in it', () => {
+    const { pile, balls } = threeBalls();
+    const [base, head] = balls.all as [Ball, Ball];
+    place(balls, head, base.x, base.y - base.r - head.r);
+    settle(balls, 90);
+    expect(balls.heads).toContain(head);
+    for (const bit of ['left arm', 'right arm'] as const) {
+      for (const way of [-1, 1]) {
+        balls.lose(head, bit, way);
+        settle(balls, 150);
+        const twig = balls.loose!;
+        expect(twig.lying).toBe(true);
+        const ground = -(pile.heights[Math.round(twig.x / COLUMN_PX)] ?? 0);
+        // Its tip, and that of the little branch on it.
+        const branch = twig.tipY * Math.cos(0.55) + twig.tipX * Math.sin(0.55) * twig.bend;
+        expect(twig.y + twig.tipY).toBeLessThan(ground + 0.5);
+        expect(twig.y + branch).toBeLessThan(ground);
+        balls.take();
+        balls.mend(head);
+      }
+    }
+  });
+
   it('are swallowed by much bigger ones', () => {
     const { balls } = threeBalls();
     const [big, small, other] = balls.all as [Ball, Ball, Ball];

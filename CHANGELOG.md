@@ -20,6 +20,8 @@ What changed in each version of AppWatch, newest first. The format follows
 - He rubs his hands together to warm them, and then blows on them. On his jetpack he holds a fist up in
   front of him.
 - A snowman can lose an eye or an arm as well as his nose, and Dan puts it back.
+- Dan is drawn with more care: you can tell his arms and legs apart, his scarf has a fringe, and he wears
+  shoes. He holds the launcher closer to him, leans back when he climbs and bends over for his hat.
 - The home page opens faster and downloads about a fifth of what it did. The version history loads when
   you go for an app or the updates, and the snow, the fireworks and Dan only when they are in season.
 - Games from Steam say "Steam" in the updates too, like on their cards.
@@ -31,6 +33,14 @@ What changed in each version of AppWatch, newest first. The format follows
 - Dan's pupils no longer run into the dark edge of his eyes.
 - Dan's elbows hang down on their own sides when he is turned to us, instead of sticking out or going in
   front of his face.
+- Dan's scarf no longer goes over one arm and under the other, and hangs down when he bends over.
+- Dan's arms no longer stretch when he carries his launcher or hangs from something, and his hands and
+  elbows no longer jump when he goes from one thing to the next.
+- Dan has a neck. Without his scarf, his head used to float above his shirt.
+- Dan's eyebrows no longer disappear under his hat when he raises them.
+- When Dan goes out of view while he sits or holds on to something, he no longer comes back that way.
+- Dan no longer sticks his hand into the search box when he picks up snow, and a snowman's arm that falls
+  off lies on the snow instead of in it.
 - Updates and app pages no longer go blank and jump to the top when a newer check comes in.
 - The "Dan" switch in the theme menu can be reached with the keyboard, and quick key presses no longer
   get lost while a menu opens.

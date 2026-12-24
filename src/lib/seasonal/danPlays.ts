@@ -405,7 +405,7 @@ export const GAMES: Record<Play, Game> = {
   },
   greet: {
     seconds: [1.9, 1.9],
-    hands: (time) => [{ x: -9.5, y: -73 - hatLift(time) }, null],
+    hands: (time) => [{ x: -9.5, y: -74.5 - hatLift(time) }, null],
     face: (time) => ({
       ...{ look: 0, brows: 0.8, smile: 1.2 },
       wink: Number(Math.abs(time - 1) < 0.25),

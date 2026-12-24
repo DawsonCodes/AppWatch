@@ -109,7 +109,7 @@ for everyone. In December he saves his fireworks, but the launcher still comes a
 - In between he sits down, juggles, plays with a yo-yo, takes pictures, drinks something, does jumping
   jacks, slides and does flips. He dozes off when nobody moves the mouse or scrolls for a while.
 - His hat hops at every shot. Now and then it falls off, and he goes to pick it up.
-- He wears a Santa hat and a scarf in winter, and a striped top hat on the Fourth of July.
+- He wears a Santa hat, boots and a scarf that blows in the wind in winter, and a striped top hat on the Fourth of July.
 - In December he starts by putting the Santa hat on the logo. Without him, it is there right away.
 - In the snow he leaves footprints. He builds snowmen, gives them a hat, and puts their nose, eyes and
   arms back when they fall off. He throws snowballs, too, and not always past the snowmen.
