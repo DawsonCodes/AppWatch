@@ -7,7 +7,7 @@ import {
   persistSnow,
   SNOW_PREF_KEY,
 } from '../src/lib/season.ts';
-import { flakeCount, makeFlake, stepFlake } from '../src/lib/snow.ts';
+import { flakeCount, makeFlake, stepFlake, STILL_AIR, stirAir, windAt } from '../src/lib/snow.ts';
 
 describe('snow season', () => {
   const zone = process.env.TZ;
@@ -85,5 +85,43 @@ describe('flakes', () => {
       expect(flake.x).toBeLessThanOrEqual(417);
       expect(flake.y).toBeLessThanOrEqual(317);
     }
+  });
+
+  it('are stirred by a moving pointer nearby, then settle', () => {
+    const air = { ...STILL_AIR, wind: 0 };
+    stirAir(air, 100, 100, 1000); // first sight of the pointer: no breeze yet
+    expect(air.breezeX).toBe(0);
+    stirAir(air, 120, 100, 16);
+    expect(air.breezeX).toBeGreaterThan(0);
+    const at = (x: number) => ({ ...makeFlake(400, 300, () => 0.5), x, y: 100 });
+    const near = at(125);
+    const far = at(380);
+    stepFlake(near, 0.05, 400, 300, air);
+    stepFlake(far, 0.05, 400, 300, air);
+    expect(near.pushX).toBeGreaterThan(1);
+    expect(far.pushX).toBe(0);
+    for (let i = 0; i < 200; i++) stepFlake(near, 0.05, 400, 300, { ...air, breezeX: 0 });
+    expect(Math.abs(near.pushX)).toBeLessThan(0.01);
+  });
+
+  it('never blow away, however hard the pointer is thrown', () => {
+    const air = { ...STILL_AIR };
+    stirAir(air, 200, 150, 1000);
+    for (let i = 0; i < 50; i++) stirAir(air, 200 + i * 900, 150 - i * 900, 1);
+    expect(Math.hypot(air.breezeX, air.breezeY)).toBeLessThan(600);
+    const flake = { ...makeFlake(400, 300, () => 0.5), x: 200, y: 5 };
+    for (let i = 0; i < 400; i++) {
+      stepFlake(flake, 0.05, 400, 300, { ...air, x: flake.x, y: flake.y });
+      expect(flake.y).toBeGreaterThanOrEqual(-16);
+      expect(flake.x).toBeGreaterThanOrEqual(-40);
+      expect(flake.x).toBeLessThanOrEqual(440);
+    }
+  });
+
+  it('drift in a wind that turns, but stays light', () => {
+    const winds = Array.from({ length: 600 }, (_, second) => windAt(second));
+    expect(Math.min(...winds)).toBeLessThan(0);
+    expect(Math.max(...winds)).toBeGreaterThan(0);
+    expect(Math.max(...winds.map(Math.abs))).toBeLessThan(20);
   });
 });

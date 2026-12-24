@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Snow in December: white dots drift behind the page in all three themes, from
   December 1 to midnight on January 1 in the visitor's own time zone. A
   snowflake button in the header turns it on and off, and only shows in season.
+  The wind slowly turns, moving the pointer stirs the flakes around it, and snow
+  piles up on the search box until you brush it off.
 - Windows listings for WhatsApp, Perplexity and Outlook (Microsoft Store),
   Steam (Valve's client update posts) and QGroundControl (its GitHub releases).
 - Mac listings for Steam, Dota 2, Rust, Baldur's Gate 3 and Cyberpunk 2077.
