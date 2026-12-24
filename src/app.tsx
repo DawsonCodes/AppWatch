@@ -19,6 +19,7 @@ import { Footer } from './components/Footer.tsx';
 import { Header } from './components/Header.tsx';
 import { CheckIcon, GridIcon, PulseIcon } from './components/Icons.tsx';
 import { SearchBar } from './components/SearchBar.tsx';
+import { Showman } from './components/Showman.tsx';
 import { Snow } from './components/Snow.tsx';
 import { listingLabel, storeLabel } from './components/StoreBadge.tsx';
 import { Tabs } from './components/Tabs.tsx';
@@ -60,6 +61,7 @@ import type { Route } from './lib/route.ts';
 import { appHref, parseRoute } from './lib/route.ts';
 import { applyTheme, currentTheme, persistTheme } from './lib/theme.ts';
 import type { ThemeId } from './lib/theme.ts';
+import type { FireworksScene } from './lib/seasonal/fireworks.ts';
 import {
   FIREWORKS_PREF_KEY,
   initialEffect,
@@ -194,6 +196,7 @@ export function App() {
   const newYear = useSeason(isNewYearsDay);
   const hatSeason = useSeason(isHatSeason);
   const fourthOfJuly = useSeason(isFourthOfJuly);
+  const show = useRef<FireworksScene>(null);
   const [snow, setSnow] = useState(() => initialEffect(SNOW_PREF_KEY));
   const [fireworks, setFireworks] = useState(() => initialEffect(FIREWORKS_PREF_KEY));
   const changeSnow = useCallback((on: boolean) => {
@@ -719,8 +722,10 @@ export function App() {
 
   return (
     <ShortVersionsContext.Provider value={shortVersions}>
-      {snowSeason ? <Snow on={snow} theme={theme} fireworks={newYear} /> : null}
-      {fourthOfJuly ? <Fireworks occasion="fourth-of-july" on={fireworks} theme={theme} /> : null}
+      {snowSeason ? <Snow on={snow} theme={theme} fireworks={newYear} show={show} /> : null}
+      {fourthOfJuly ? (
+        <Fireworks occasion="fourth-of-july" on={fireworks} theme={theme} scene={show} />
+      ) : null}
       <div class="layout">
         <a
           class="skip-link"
@@ -950,7 +955,13 @@ export function App() {
           )}
         </main>
 
-        <Footer />
+        <Footer>
+          {newYear && snow ? (
+            <Showman occasion="new-year" theme={theme} show={show} />
+          ) : fourthOfJuly && fireworks ? (
+            <Showman occasion="fourth-of-july" theme={theme} show={show} />
+          ) : null}
+        </Footer>
       </div>
 
       {toast ? <Toast key={toast.id} toast={toast} onDone={dropToast} /> : null}

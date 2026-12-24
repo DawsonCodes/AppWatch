@@ -44,6 +44,35 @@
   z-index: 1;
 }
 
+/* Room above the words of the footer for the man with the fireworks. */
+.site-footer.has-visitor {
+  position: relative;
+  margin-top: 52px;
+}
+
+.site-footer.has-visitor .site-footer__inner {
+  padding-bottom: 46px;
+}
+
+.letters {
+  white-space: nowrap;
+  user-select: none;
+}
+
+.letter {
+  display: inline-block;
+  white-space: pre;
+}
+
+.showman {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 350px;
+  pointer-events: none;
+}
+
 [data-snowball='grab'] {
   cursor: grab;
 }
@@ -59,7 +88,8 @@
 
 @media print {
   .snow,
-  .fireworks {
+  .fireworks,
+  .showman {
     display: none;
   }
 }

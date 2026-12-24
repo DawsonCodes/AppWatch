@@ -19,7 +19,7 @@ export interface Light {
   strength: number;
 }
 
-interface Point {
+export interface Point {
   x: number;
   y: number;
 }
@@ -35,6 +35,8 @@ interface Rocket extends Point {
   color: Rgb;
   /** The points its sparks form, or null for an ordinary burst. */
   shape: readonly Point[] | null;
+  /** Whether to draw a whole rocket, not just its light: one that is fired by hand. */
+  whole: boolean;
 }
 
 interface Spark extends Point {
@@ -171,11 +173,27 @@ export interface Fireworks {
   /** Launch one rocket per shape; their sparks form the shapes and let go together. */
   spell(shapes: readonly (readonly Point[])[]): void;
   launch(): void;
+  /** Fire one from one spot to go off at another, after this many seconds. */
+  shoot(from: Point, to: Point, seconds: number): void;
   burst(x: number, y: number, kind: BurstKind, color: Rgb): void;
-  /** Move everything; launches ordinary rockets now and then, once the year is over. */
-  step(seconds: number): void;
+  /**
+   * Move everything. Once the number is over, it launches ordinary rockets now
+   * and then, unless someone else has taken over.
+   */
+  step(seconds: number, takenOver?: boolean): void;
   draw(ctx: CanvasRenderingContext2D): void;
   clear(): void;
+}
+
+/**
+ * How much faster than on average a rocket rises when it leaves. One that is
+ * fired by hand flies straighter, and goes off while it is still on its way up.
+ */
+const steepness = (whole = false) => (whole ? 1.3 : 2);
+
+/** The angle above level, in radians, at which a rocket fired by hand leaves to get there. */
+export function angleOfFire(from: Point, to: Point): number {
+  return Math.atan2((from.y - to.y) * steepness(true), Math.abs(to.x - from.x));
 }
 
 export function createFireworks(random: () => number = Math.random): Fireworks {
@@ -194,20 +212,21 @@ export function createFireworks(random: () => number = Math.random): Fireworks {
   /** Bursts are smaller on a phone. */
   const scale = () => Math.min(1.15, Math.max(0.6, Math.min(width, height) / 800));
 
-  function shoot(x: number, y: number, color: Rgb, wait = 0, shape: Rocket['shape'] = null) {
-    const rise = shape ? DIGIT_RISE_S : RISE_S * between(0.9, 1.25);
-    const climb = height + 12 - y;
-    const drift = shape ? 0 : between(-50, 50);
+  /** `more` can delay it, or give it a shape. */
+  function send(from: Point, to: Point, rise: number, color: Rgb, more: Partial<Rocket> = {}) {
+    const climb = from.y - to.y;
+    const speed = (climb * steepness(more.whole)) / rise;
     rockets.push({
-      x: x - drift * rise,
-      y: height + 12,
-      vx: drift,
-      vy: (-2 * climb) / rise,
-      gravity: (2 * climb) / rise ** 2,
+      ...from,
+      vx: (to.x - from.x) / rise,
+      vy: -speed,
+      gravity: (2 * (speed - climb / rise)) / rise,
       fuse: rise,
-      wait,
+      wait: 0,
       color,
-      shape,
+      shape: null,
+      whole: false,
+      ...more,
     });
   }
 
@@ -289,7 +308,9 @@ export function createFireworks(random: () => number = Math.random): Fireworks {
   function launch(): void {
     if (width === 0 || rockets.length >= MAX_ROCKETS) return;
     // High up, where the page has the least in front of them.
-    shoot(width * between(0.05, 0.95), height * between(0.05, 0.3), pick(style.colors));
+    const to = { x: width * between(0.05, 0.95), y: height * between(0.05, 0.3) };
+    const from = { x: to.x + between(-60, 60), y: height + 12 };
+    send(from, to, RISE_S * between(0.9, 1.25), pick(style.colors));
   }
 
   function stepSpark(spark: Spark, seconds: number): void {
@@ -343,14 +364,17 @@ export function createFireworks(random: () => number = Math.random): Fireworks {
           return (Math.min(...spots) + Math.max(...spots)) / 2;
         };
         const color = style.colors[index % style.colors.length]!;
-        shoot(middle('x'), middle('y'), color, index * DIGIT_EVERY_S, shape);
+        const to = { x: middle('x'), y: middle('y') };
+        const wait = index * DIGIT_EVERY_S;
+        send({ x: to.x, y: height + 12 }, to, DIGIT_RISE_S, color, { wait, shape });
       });
     },
 
     launch,
+    shoot: (from, to, seconds) => send(from, to, seconds, pick(style.colors), { whole: true }),
     burst,
 
-    step(seconds) {
+    step(seconds, takenOver = false) {
       holding -= seconds;
       for (const rocket of rockets) {
         if (rocket.wait > 0) {
@@ -373,7 +397,10 @@ export function createFireworks(random: () => number = Math.random): Fireworks {
         for (let due = shower.count * seconds; due > random(); due--) {
           const color = rocket.shape && random() < 0.4 ? rocket.color : GOLD;
           const aside = between(-shower.wide, shower.wide);
-          addSpark(rocket, aside, between(10, 70), color, {
+          // Out of the back of a whole rocket, which isn't always below it.
+          const back = rocket.whole ? ROCKET_LENGTH / 2 / Math.hypot(rocket.vx, rocket.vy) : 0;
+          const from = { x: rocket.x - rocket.vx * back, y: rocket.y - rocket.vy * back };
+          addSpark(from, aside, between(10, 70), color, {
             life: shower.life * between(0.5, 1),
             size: 1.4,
           });
@@ -388,6 +415,7 @@ export function createFireworks(random: () => number = Math.random): Fireworks {
         spelling = rockets.length > 0 || sparks.length > 0;
         return;
       }
+      if (takenOver) return;
       nextLaunch -= seconds;
       if (nextLaunch > 0) return;
       launch();
@@ -416,8 +444,13 @@ export function createFireworks(random: () => number = Math.random): Fireworks {
         ctx.lineTo(to.x + 0.01, to.y);
         ctx.stroke();
       };
-      for (const { x, y, vy, wait, color, shape } of rockets) {
+      for (const rocket of rockets) {
+        const { x, y, vy, wait, color, shape } = rocket;
         if (wait > 0) continue;
+        if (rocket.whole) {
+          drawRocket(ctx, rocket, pixels);
+          continue;
+        }
         const [size, trail] = shape ? [4.5, 0.06] : [2.4, 0.03];
         const tail = { x, y: y - vy * trail };
         if (glow) streak(tail, { x, y }, size * 3.6, color, 0.3);
@@ -444,6 +477,50 @@ export function createFireworks(random: () => number = Math.random): Fireworks {
       nextLaunch = PAUSE_S;
     },
   };
+}
+
+const ROCKET_LENGTH = 17;
+const NOSE = '#fff4dc';
+const FLAME = '#ffb03a';
+
+/** A little rocket with a nose, fins and a flame, pointing where it goes. */
+function drawRocket(ctx: CanvasRenderingContext2D, rocket: Rocket, pixels: boolean): void {
+  const { x, y, vx, vy } = rocket;
+  const color = `rgb(${rocket.color.join(' ')})`;
+  const half = ROCKET_LENGTH / 2;
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  if (pixels) {
+    const speed = Math.hypot(vx, vy);
+    [NOSE, color, color, color, FLAME].forEach((part, index) => {
+      const along = (half - index * 4) / speed;
+      ctx.fillStyle = part;
+      ctx.fillRect(
+        Math.round((x + vx * along) / 2) * 2,
+        Math.round((y + vy * along) / 2) * 2,
+        4,
+        4,
+      );
+    });
+    ctx.restore();
+    return;
+  }
+  ctx.translate(x, y);
+  ctx.rotate(Math.atan2(vy, vx));
+  const shape = (fill: string, ...points: [number, number][]) => {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    for (const point of points) ctx.lineTo(...point);
+    ctx.fill();
+  };
+  const flame = 7 + 3 * Math.sin(rocket.fuse * 70);
+  shape(FLAME, [-half + 1, -2.4], [-half - flame, 0], [-half + 1, 2.4]);
+  shape(color, [-half + 6, 0], [-half - 1.5, -5.5], [-half + 1, 0], [-half - 1.5, 5.5]);
+  shape(color, [-half, -2.8], [half - 5, -2.8], [half - 5, 2.8], [-half, 2.8]);
+  shape(NOSE, [half - 5, -2.8], [half + 1, 0], [half - 5, 2.8]);
+  shape(NOSE, [-1.5, -2.8], [1, -2.8], [1, 2.8], [-1.5, 2.8]);
+  ctx.restore();
 }
 
 /** Where the digits go: across the upper part of the page, and not huge on a big screen. */
@@ -508,6 +585,12 @@ export function isFirstShowing(number: string): boolean {
 
 export interface FireworksScene {
   readonly lights: readonly Light[];
+  /** Whether it is showing the number. */
+  readonly spelling: boolean;
+  /** Set while the man at the bottom of the page does the launching. */
+  takenOver: boolean;
+  /** Fire one from one spot on the visible page to another, in this many seconds. */
+  shoot(from: Point, to: Point, seconds: number): void;
   /** Start, with the number if it's the first time, or stop after the fade-out. */
   setActive(on: boolean): void;
   refreshTheme(): void;
@@ -549,7 +632,7 @@ export function createFireworksScene(
   function tick(time: number): void {
     const seconds = Math.min(MAX_STEP_S, Math.max(0, (time - last) / 1000));
     last = time;
-    show.step(seconds);
+    show.step(seconds, scene.takenOver);
     // Until the digits let go: rockets on their way, or sparks in their places.
     const holding = show.rockets.length > 0 || show.sparks.some(({ home }) => home);
     dim += (Number(show.spelling && holding) - dim) * ease(3.5, seconds);
@@ -592,10 +675,15 @@ export function createFireworksScene(
   window.addEventListener('resize', () => active && resize(), { signal: listening.signal });
   refreshTheme();
 
-  return {
+  const scene: FireworksScene = {
     get lights() {
       return show.lights;
     },
+    get spelling() {
+      return show.spelling;
+    },
+    takenOver: false,
+    shoot: show.shoot,
     setActive(on) {
       active = on;
       clearTimeout(stopTimer);
@@ -615,4 +703,5 @@ export function createFireworksScene(
       listening.abort();
     },
   };
+  return scene;
 }
