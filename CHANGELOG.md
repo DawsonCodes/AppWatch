@@ -35,7 +35,8 @@ platforms, with a new design and forecasts that learn.
 
 ### Changed
 
-- New design: one card per app for all its platforms, a simpler home page, small animations that
+- New design: one card per app for all its platforms, a simpler home page
+  with an open header, small animations that
   respect reduced motion, and a new logo.
 - `apps.config.json` groups apps into collections. The older flat list still works.
 - The checker runs several times a day, and the site is published after each successful check. Open
@@ -46,6 +47,7 @@ platforms, with a new design and forecasts that learn.
 
 ### Fixed
 
+- Publishing a code change could set the site back to an older check time.
 - Data stopped updating when GitHub started scheduled checks late.
 - Versions such as "1.9b" and "1.24b" sorted in the wrong order.
 - Listings that switch between a version and "Varies with device" kept showing the old version.

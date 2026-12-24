@@ -58,14 +58,9 @@
 /* ================================ Header ================================= */
 
 .site-header {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 40;
   height: var(--header-h);
-  border-bottom: 1px solid var(--border);
-  background: var(--header-bg);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
-  backdrop-filter: saturate(1.4) blur(14px);
 }
 
 .site-header__inner {
@@ -1231,7 +1226,7 @@
   }
   .app-page__side {
     position: sticky;
-    top: calc(var(--header-h) + 16px);
+    top: 16px;
   }
 }
 
