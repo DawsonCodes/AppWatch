@@ -17,8 +17,6 @@ What changed in each version of AppWatch, newest first. The format follows
   footer.
 - He can leave his launcher somewhere and climb around without it. When he wants it back, he walks
   over to it, or whistles and it flies to him.
-- In deep enough snow he puts his launcher down and makes a snow angel. It stays for a while, until new
-  snow fills it up or something rolls through it.
 - He rubs his hands together to warm them, and then blows on them. On his jetpack he holds a fist up in
   front of him.
 - A snowman can lose an eye or an arm as well as his nose, and Dan puts it back.

@@ -4,7 +4,7 @@
  * his knees or sits down, and the first of two hands is the one on our left.
  */
 
-import { circle, FLAT, SKIN } from './danLooks.ts';
+import { circle, SKIN } from './danLooks.ts';
 import type { Pose } from './danLooks.ts';
 import type { Point } from './fireworks.ts';
 
@@ -126,39 +126,6 @@ export const jackAt = (time: number) => ({
 const WARM_S = 2.6;
 const blowing = (time: number) =>
   rise(wrap(time, WARM_S), 1.45, 1.7) - rise(wrap(time, WARM_S), 2.35, 2.6);
-
-/**
- * How he makes a snow angel: with his arms out he drops into the snow, sweeps
- * it aside with his arms and legs, and gets up again.
- */
-const [DROPS_AT, DOWN_AT, SWEEPS_AT, SWEEP_S] = [0.55, 1, 1.5, 1.15];
-const UP_AT = SWEEPS_AT + 3 * SWEEP_S + 0.35;
-export const ANGEL_S = UP_AT + 0.95;
-/** The angle of his arms when they are straight out, and how far they go up and down. */
-export const ARMS_OUT = 1.5;
-const ARMS_SWEEP = 0.95;
-
-export function angelAt(time: number): {
-  lie: number;
-  sweep: number;
-  hands: [Point, Point];
-  down: boolean;
-} {
-  const drops = Math.min(1, Math.max(0, (time - DROPS_AT) / (DOWN_AT - DROPS_AT)));
-  const lie = drops ** 2 - rise(time, UP_AT, UP_AT + 0.7);
-  const now = Math.min(3 * SWEEP_S, Math.max(0, time - SWEEPS_AT));
-  const sweep = Math.sin((now / SWEEP_S) * Math.PI * 2);
-  const outwards = 0.25 + (ARMS_OUT - 0.25) * (rise(time, 0, 0.4) - rise(time, UP_AT, UP_AT + 0.6));
-  const angle = outwards + ARMS_SWEEP * sweep;
-  // On the ground we see his arms at an angle.
-  const x = 6 + 30.5 * Math.sin(angle) * (1 - (1 - FLAT) * Math.max(0, lie));
-  const y = -47.5 + 30.5 * Math.cos(angle);
-  const hands: [Point, Point] = [
-    { x: -x, y },
-    { x, y },
-  ];
-  return { lie, sweep, hands, down: time > DOWN_AT && time < UP_AT };
-}
 
 /** How far he lifts his hat. */
 export const hatLift = (time: number) => 12 * (rise(time, 0.35, 0.65) - rise(time, 1.3, 1.6));

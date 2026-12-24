@@ -7,11 +7,9 @@
  * Positions are relative to the box, like the pile's (y is negative above it).
  */
 
-import { ARMS_OUT } from './danPlays.ts';
-import type { Point } from './fireworks.ts';
 import type { PileStyle, SnowPile } from './snowPile.ts';
 import { COLUMN_PX } from './snowPile.ts';
-import { drawHat, FLAT, LIES, OUTFITS } from './danLooks.ts';
+import { drawHat, OUTFITS } from './danLooks.ts';
 
 export interface Ball {
   x: number;
@@ -74,21 +72,6 @@ export interface Loose extends Shape {
   lying: boolean;
 }
 
-/** Where someone has lain down in the snow, and swept it aside with his arms and legs. */
-export interface Angel {
-  /** His feet, which way his head is (1 is right), and how big he is. */
-  x: number;
-  y: number;
-  way: number;
-  size: number;
-  /** How far his arms have gone up and down, from 0 to 1. */
-  up: number;
-  down: number;
-  /** How much of it there is, and how long since he made it. */
-  deep: number;
-  age: number;
-}
-
 /** What falls off a snowman who is knocked over. */
 interface Part {
   kind: 'twig' | 'carrot' | 'scarf' | 'hat';
@@ -134,8 +117,6 @@ const SPLAT_SPEED = 620;
 /** A ball flying faster than this breaks on what it hits, and knocks it over. */
 const KNOCK_SPEED = 260;
 const WAVE_S = 1.8;
-/** How long a snow angel stays. */
-const ANGEL_STAYS_S = 50;
 const BLINK_EVERY_S = 4.3;
 /** Which way a snowman looks when the pointer is far away. */
 const REST_GAZE = 0.55;
@@ -155,7 +136,6 @@ export interface Snowballs {
   /** The heads of the snowmen. */
   readonly heads: readonly Ball[];
   readonly loose: Loose | null;
-  readonly angel: Readonly<Angel> | null;
   /** The biggest ball that doesn't burst. */
   readonly largest: number;
   /** Start a ball for someone to roll, or null if there are too many already. */
@@ -171,8 +151,6 @@ export interface Snowballs {
   /** Someone picks it up, and puts it back. */
   take(): void;
   mend(head: Ball): void;
-  /** Someone lies in the snow, with his arms this far down (-1) or up (1). */
-  imprint(at: Point, way: number, size: number, sweep: number): void;
   /** Roll `area` square px of swept-up snow into the pushed ball, or into a new one. */
   gather(x: number, direction: number, area: number): void;
   /** The pointer moved by (dx, dy) to (x, y): keep pushing a ball, or start to. */
@@ -208,7 +186,6 @@ export function createSnowballs(pile: SnowPile): Snowballs {
   let pushed: Ball | null = null;
   let parts: Part[] = [];
   let dropped: Loose | null = null;
-  let angel: Angel | null = null;
   let pushWay = 1;
   /** Where the pointer is. */
   let hand = { x: 0, y: -1000 };
@@ -227,13 +204,6 @@ export function createSnowballs(pile: SnowPile): Snowballs {
     return -ball.r * 0.94 - depth + Math.min(depth * 0.45, ball.r * 0.6);
   };
   const seat = (ball: Ball, below: Ball) => (ball.r + below.r) * 0.84;
-
-  /** Whatever goes through an angel wipes it out. */
-  function trample(x: number): void {
-    if (!angel || angel.age < 1) return;
-    const along = ((x - angel.x) * angel.way) / angel.size;
-    if (along > -10 && along < 95) angel.age = Math.max(angel.age, ANGEL_STAYS_S);
-  }
 
   const maxR = () => (pile.width < NARROW ? NARROW_MAX_R : MAX_R);
 
@@ -489,9 +459,6 @@ export function createSnowballs(pile: SnowPile): Snowballs {
     get loose() {
       return dropped;
     },
-    get angel() {
-      return angel;
-    },
     get largest() {
       return maxR() * 0.86;
     },
@@ -508,7 +475,6 @@ export function createSnowballs(pile: SnowPile): Snowballs {
         ball.angle += (x - ball.x) / ball.r;
         // It leaves a track, which it is made of.
         if (x !== ball.x) pile.take(x, ball.r * 0.7, 0.12);
-        trample(x);
         ball.x = x;
         ball.y += (groundY(ball) - ball.y) * 0.3;
       } else Object.assign(ball, { x, y });
@@ -539,21 +505,7 @@ export function createSnowballs(pile: SnowPile): Snowballs {
     mend(head) {
       head.missing = null;
     },
-    imprint({ x, y }, way, size, sweep) {
-      if (!angel || angel.x !== x || angel.age > 1) {
-        angel = { x, y, way, size, up: 0, down: 0, deep: 0, age: 0 };
-        // Down he comes.
-        for (let along = 0; along < 90; along += 12) {
-          pile.scatter(x + way * along * size, y - 6, way * (along - 40) * 2, 3);
-        }
-      }
-      angel.up = Math.max(angel.up, sweep);
-      angel.down = Math.max(angel.down, -sweep);
-      Object.assign(angel, { y, age: 0 });
-    },
-
     gather(x, direction, area) {
-      trample(x);
       if (held) return;
       if (pushed) return pack(pushed, area);
       if (direction !== looseWay) loose = 0;
@@ -659,13 +611,6 @@ export function createSnowballs(pile: SnowPile): Snowballs {
       }
       for (const ball of balls) if (isFree(ball) && ball.r >= maxR()) burst(ball);
       dropLoose(seconds);
-      if (angel) {
-        angel.age += seconds;
-        // New snow fills it up.
-        const goal = Number(angel.age < ANGEL_STAYS_S);
-        angel.deep += (goal - angel.deep) * ease(goal ? 7 : 0.8, seconds);
-        if (!goal && angel.deep < 0.03) angel = null;
-      }
       for (const part of parts) {
         part.vy += GRAVITY * 0.6 * seconds;
         part.x += part.vx * seconds;
@@ -684,7 +629,6 @@ export function createSnowballs(pile: SnowPile): Snowballs {
     },
 
     draw(ctx, style) {
-      if (angel) drawAngel(ctx, angel, style);
       for (const ball of balls) drawBall(ctx, ball, style);
       for (const head of balls) if (head.on && !above(head)) drawSnowman(ctx, head, head.on, style);
       for (const part of parts) drawPart(ctx, part, style);
@@ -697,116 +641,9 @@ export function createSnowballs(pile: SnowPile): Snowballs {
       pushed = null;
       parts = [];
       dropped = null;
-      angel = null;
       loose = 0;
     },
   };
-}
-
-/** What his arms and legs have swept: the angles of his wings, and half of that of his gown. */
-const sweptBy = ({ up, down }: Angel) => ({
-  low: ARMS_OUT - 0.12 - 0.68 * down,
-  high: ARMS_OUT + 0.12 + 0.62 * up,
-  gown: 0.16 + 0.34 * Math.max(up, down),
-});
-const [ANGEL_HEAD, ANGEL_NECK, ANGEL_HIPS] = [67, 46, 40];
-
-/** Whether this spot is in it: this far from his feet to his head, and from his middle. */
-function isSwept(along: number, side: number, angel: Angel): boolean {
-  const { low, high, gown } = sweptBy(angel);
-  if (Math.hypot(along - ANGEL_HEAD, side) < 11.5) return true;
-  if (along > 30 && along < 60 && side < 7) return true;
-  // His arms went around his shoulders, and his legs around his hips.
-  const arm = Math.atan2(side - 3, ANGEL_NECK - along);
-  if (side > 3 && Math.hypot(side - 3, along - ANGEL_NECK) < 35 && arm > low && arm < high) {
-    return true;
-  }
-  return Math.hypot(side, ANGEL_HIPS - along) < 42 && Math.atan2(side, ANGEL_HIPS - along) < gown;
-}
-
-/** The same, as a path. */
-function outline(ctx: CanvasRenderingContext2D, angel: Angel): void {
-  const around = (along: number, side: number, r: number, from: number, to: number) => {
-    ctx.moveTo(along, side);
-    for (let i = 0; i <= 12; i++) {
-      const angle = from + ((to - from) * i) / 12;
-      ctx.lineTo(along - r * Math.cos(angle), side + r * Math.sin(angle));
-    }
-    ctx.closePath();
-  };
-  const { low, high, gown } = sweptBy(angel);
-  // All of them the same way around, so that they add up.
-  ctx.beginPath();
-  around(ANGEL_HEAD, 0, 11.5, 0, Math.PI * 2);
-  around(ANGEL_HIPS, 0, 42, -gown, gown);
-  around(ANGEL_NECK, 3, 35, low, high);
-  around(ANGEL_NECK, -3, 35, -high, -low);
-  ctx.moveTo(30, -7);
-  ctx.lineTo(30, 7);
-  ctx.lineTo(60, 7);
-  ctx.lineTo(60, -7);
-  ctx.closePath();
-}
-
-/** On a bank of snow that he has pushed up, seen at an angle. */
-function drawAngel(ctx: CanvasRenderingContext2D, angel: Angel, style: PileStyle): void {
-  const { x, y, way, size, deep } = angel;
-  const [from, to] = [-13, 101];
-  const bank = (at: number) => {
-    const part = Math.min(1, Math.max(0, (((at - x) * way) / size - from) / (to - from)));
-    const lumps = 1 + 0.03 * Math.sin(part * 19) + 0.02 * Math.sin(part * 31);
-    return y - deep * size * 27 * Math.min(1, 1.35 * Math.sin(part * Math.PI) ** 0.75) * lumps;
-  };
-  const [left, right] = [x + way * from * size, x + way * to * size].sort((a, b) => a - b) as [
-    number,
-    number,
-  ];
-  ctx.save();
-  if (style.pixels) {
-    ctx.fillStyle = style.color;
-    for (let at = Math.round(left / 2) * 2; at < right; at += 2) {
-      const top = Math.round(bank(at + 1) / 2) * 2;
-      ctx.fillRect(at, top, 2, Math.max(0, Math.round(y) + 2 - top));
-    }
-    ctx.fillStyle = style.shade;
-    if (deep < 0.5) return ctx.restore();
-    const middle = Math.round((y - LIES * size) / 2) * 2;
-    for (let down = -16; down < 16; down += 2) {
-      for (let at = Math.round(left / 2) * 2; at < right; at += 2) {
-        const along = ((at + 1 - x) * way) / size;
-        const side = Math.abs(down + 1) / size / FLAT;
-        if (isSwept(along, side, angel)) ctx.fillRect(at, middle + down, 2, 2);
-      }
-    }
-    return ctx.restore();
-  }
-  ctx.beginPath();
-  ctx.moveTo(left, y + 2);
-  for (let at = left; at < right; at += 3) ctx.lineTo(at, bank(at));
-  ctx.lineTo(right, y + 2);
-  if (style.edge) {
-    ctx.strokeStyle = style.edge;
-    ctx.lineWidth = 1;
-    ctx.globalAlpha = 0.45 * deep;
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = style.color;
-  ctx.fill();
-  ctx.globalAlpha = Math.max(0, deep * 1.3 - 0.3);
-  ctx.translate(x, y - LIES * size);
-  ctx.scale(way * size, size * FLAT);
-  outline(ctx, angel);
-  ctx.fillStyle = style.shade;
-  ctx.fill();
-  // Its upper edge is in the shade.
-  ctx.clip();
-  ctx.translate(0, 3.5);
-  outline(ctx, angel);
-  ctx.globalAlpha *= 0.35;
-  ctx.fillStyle = style.color;
-  ctx.fill();
-  ctx.restore();
 }
 
 function drawBall(ctx: CanvasRenderingContext2D, ball: Ball, style: PileStyle): void {
