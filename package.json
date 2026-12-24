@@ -1,6 +1,6 @@
 {
   "name": "appwatch",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "A dashboard that tracks app and game updates on the App Store, Google Play, Windows, Mac and Steam: version history, release dates, what changed, and when the next update is likely.",
   "type": "module",
   "private": true,

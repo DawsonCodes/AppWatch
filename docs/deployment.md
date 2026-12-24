@@ -1,0 +1,32 @@
+# Deployment
+
+How the site gets onto GitHub Pages.
+
+The site deploys automatically; one-time repository setup:
+
+1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+2. **Settings → Actions → General → Workflow permissions: Read and write permissions** (the checker
+   commits data with the built-in `GITHUB_TOKEN`; no personal tokens or secrets are used).
+
+Workflows:
+
+- **`deploy.yml`** — builds, validates and deploys on every push to `main` (also manually via _Run
+  workflow_). The Vite `base` is `/AppWatch/`, so the site works correctly at
+  `https://dawsoncodes.github.io/AppWatch/`.
+- **`check-updates.yml`** — runs on a [schedule](how-it-works.md#check-schedule) and on demand;
+  commits `chore(data): update tracked app metadata` only when app data actually changed, then
+  deploys the site after every successful run (handing the freshly generated data, including
+  `status.json`, to the deploy job as an artifact). Commits made with `GITHUB_TOKEN` cannot
+  re-trigger workflows, so the checker → deploy chain is loop-safe by construction.
+
+## Troubleshooting
+
+| Symptom                                        | Likely cause / fix                                                                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Newly added apps don't appear yet              | They show up after the next check — run **Actions → Check app updates** to populate them now.                                              |
+| An app is listed under "Couldn't resolve"      | The configured ID or package doesn't resolve (typo, or the listing was removed from the US store). Fix or remove it in `apps.config.json`. |
+| Site loads but shows "No app data yet"         | The checker hasn't run since setup — run **Actions → Check app updates** manually.                                                         |
+| Checker fails with "Every check failed"        | Runner couldn't reach the stores (outage or rate limiting) — rerun later; nothing was overwritten.                                         |
+| One app shows "Check failed"                   | Usually a temporary store error, a removed listing, or a Play page-format change. The card keeps the last good data.                       |
+| Deploy succeeds but assets 404                 | The site must be served from `/AppWatch/` — don't change `base` in `vite.config.ts` unless the repo name changes.                          |
+| `npm run check:updates` locally returns errors | Some networks/proxies block store endpoints; the GitHub Actions runner is the reference environment.                                       |
