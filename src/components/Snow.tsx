@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { ThemeId } from '../lib/theme.ts';
-import type { FireworksScene } from '../lib/winter/fireworks.ts';
-import { createSnowScene } from '../lib/winter/snow.ts';
-import type { Ledge, SnowScene } from '../lib/winter/snow.ts';
+import type { FireworksScene } from '../lib/seasonal/fireworks.ts';
+import { createSnowScene } from '../lib/seasonal/snow.ts';
+import type { Ledge, SnowScene } from '../lib/seasonal/snow.ts';
 import { Fireworks } from './Fireworks.tsx';
 
 /** Where snow piles up. No page has more than one of these. */
@@ -45,7 +45,7 @@ export function Snow({ on, theme, fireworks }: SnowProps) {
 
   return (
     <>
-      {fireworks ? <Fireworks on={on} theme={theme} scene={show} /> : null}
+      {fireworks ? <Fireworks occasion="new-year" on={on} theme={theme} scene={show} /> : null}
       <canvas ref={canvasRef} class={`snow${on ? ' is-on' : ''}`} aria-hidden="true" />
     </>
   );

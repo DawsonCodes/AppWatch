@@ -13,6 +13,8 @@ What changed in each version of AppWatch, newest first. The format follows
 - A snowman's scarf flutters in the wind.
 - Fireworks on New Year's Day: they spell the new year first, then go off now and then all day, and
   light up the snow.
+- Red, white and blue fireworks on the Fourth of July that spell America's age, for visitors in the
+  United States.
 
 ### Changed
 

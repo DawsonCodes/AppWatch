@@ -77,11 +77,18 @@ on New Year's Day there are fireworks. They all come and go at midnight, even on
 - Two snowballs make a snowman, as big as the lower one allows. They wave, blink, watch the pointer
   and wobble while someone types; a third ball adds a scarf that flutters in the gusts. They fall over when the
   lowest ball is pulled out or another snowball hits them, and a fourth ball on top blows them up.
-- On January 1, rockets first spell the new year in front of the dimmed page, whichever year it is.
-  After that, single fireworks go off now and then behind the page for the rest of the day. Every
-  burst lights up the snow, and the snowflake button turns them off too.
+- On January 1, rockets first spell the new year, whichever year it is, in front of the dimmed page.
+  That happens once per visit. After it, single fireworks go off now and then behind the page for the
+  rest of the day. Every burst lights up the snow, and the snowflake button turns them off too.
 - Snow never takes a click meant for something on the page, pauses in hidden tabs, and starts
   switched off under `prefers-reduced-motion`.
+
+## Fourth of July
+
+On July 4, visitors in the United States get the same fireworks in red, white and blue. The number is
+the country's age: 251 in 2027, one more each year. The browser's time zone tells who is in the United
+States (its states and territories), so there is no location prompt and nothing is sent anywhere. A
+firework button takes the snowflake's place in the header for the day.
 
 ## Motion
 

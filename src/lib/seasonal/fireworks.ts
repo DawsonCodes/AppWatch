@@ -1,7 +1,9 @@
 /**
- * New Year's fireworks. Four rockets first spell the new year, in front of the
- * page so nothing covers it; after that, single ones go off now and then
- * behind the page for the rest of the day. The year comes from the clock.
+ * Fireworks for New Year's Day and the Fourth of July. Rockets first spell a
+ * number, in front of the page so nothing covers it: the new year, or how old
+ * the United States is. That happens once per visit. After it, single ones go
+ * off now and then behind the page, like the snow, for the rest of the day. The
+ * year comes from the clock.
  *
  * Every burst also gives off light, which the snow picks up (see snow.ts).
  */
@@ -102,6 +104,42 @@ export const STYLES: Record<'dark' | 'light' | 'paint', FireworksStyle> = {
     pixels: true,
   },
 };
+
+/** Red, white and blue; white is a silver where it wouldn't show. */
+const FOURTH_COLORS: Record<keyof typeof STYLES, Pick<FireworksStyle, 'colors' | 'accent'>> = {
+  dark: {
+    colors: [
+      [255, 70, 84],
+      [236, 241, 255],
+      [96, 152, 255],
+    ],
+    accent: WHITE,
+  },
+  light: {
+    colors: [
+      [216, 30, 52],
+      [108, 122, 148],
+      [26, 80, 200],
+    ],
+    accent: [108, 122, 148],
+  },
+  paint: {
+    colors: [[255, 0, 0], WHITE, [0, 0, 255]],
+    accent: WHITE,
+  },
+};
+
+export type Occasion = 'new-year' | 'fourth-of-july';
+
+/** The number to spell: the new year, or the age of the United States. */
+export function numberFor(occasion: Occasion, now: Date): number {
+  return occasion === 'new-year' ? now.getFullYear() : now.getFullYear() - 1776;
+}
+
+export function styleFor(occasion: Occasion, theme: string | null): FireworksStyle {
+  const look = theme === 'ms-paint' ? 'paint' : theme === 'light' ? 'light' : 'dark';
+  return occasion === 'new-year' ? STYLES[look] : { ...STYLES[look], ...FOURTH_COLORS[look] };
+}
 
 const RISE_S = 1.05;
 /** The rockets of the digits go up slower, one after the other. */
@@ -409,19 +447,20 @@ export function createFireworks(random: () => number = Math.random): Fireworks {
 }
 
 /** Where the digits go: across the upper part of the page, and not huge on a big screen. */
-export function yearBox(width: number, height: number) {
-  const across = Math.min(width * 0.86, height * 1.05, 760);
-  return { x: (width - across) / 2, width: across, middle: height * 0.38 };
+export function numberBox(digits: number, width: number, height: number) {
+  // A shorter number isn't any taller than a year.
+  const cell = Math.min(width * 0.86, height * 1.05, 760) / Math.max(4, digits);
+  return { x: (width - cell * digits) / 2, cell, middle: height * 0.38 };
 }
 
-/** The points that make up each digit of a year: its shape, filled with an even grid. */
-function digitShapes(year: number, width: number, height: number, font: string): Point[][] {
+/** The points that make up each digit of a number: its shape, filled with an even grid. */
+function digitShapes(number: number, width: number, height: number, font: string): Point[][] {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return [];
-  const box = yearBox(width, height);
-  const digits = [...String(year)];
-  const cell = box.width / digits.length;
+  const digits = [...String(number)];
+  const box = numberBox(digits.length, width, height);
+  const { cell } = box;
   const size = cell * 1.5;
   canvas.width = Math.ceil(cell);
   canvas.height = Math.ceil(size);
@@ -451,24 +490,42 @@ function digitShapes(year: number, width: number, height: number, font: string):
   });
 }
 
+const SHOWN_KEY = 'appwatch:fireworks-shown:v1';
+let lastShown = '';
+
+/** Whether this visit hasn't had this number yet. Reloading doesn't bring it back. */
+export function isFirstShowing(number: string): boolean {
+  if (lastShown === number) return false;
+  lastShown = number;
+  try {
+    if (sessionStorage.getItem(SHOWN_KEY) === number) return false;
+    sessionStorage.setItem(SHOWN_KEY, number);
+  } catch {
+    // Without storage, it shows again after a reload.
+  }
+  return true;
+}
+
 export interface FireworksScene {
   readonly lights: readonly Light[];
-  /** Start with the year, or stop after the fade-out. */
+  /** Start, with the number if it's the first time, or stop after the fade-out. */
   setActive(on: boolean): void;
   refreshTheme(): void;
   destroy(): void;
 }
 
-export function createFireworksScene(canvas: HTMLCanvasElement): FireworksScene | null {
+export function createFireworksScene(
+  canvas: HTMLCanvasElement,
+  occasion: Occasion,
+): FireworksScene | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
   const show = createFireworks();
   let [width, height, ratio] = [0, 0, 1];
   let active = false;
-  let started = false;
   let frame = 0;
   let last = 0;
-  /** How far the page is dimmed behind the year, 0 to 1. */
+  /** How far the page is dimmed behind the number, 0 to 1. */
   let dim = 0;
   let backdrop = '#000';
   let stopTimer: ReturnType<typeof setTimeout> | undefined;
@@ -485,7 +542,7 @@ export function createFireworksScene(canvas: HTMLCanvasElement): FireworksScene 
 
   function refreshTheme(): void {
     const theme = document.documentElement.getAttribute('data-theme');
-    show.setStyle(STYLES[theme === 'ms-paint' ? 'paint' : theme === 'light' ? 'light' : 'dark']);
+    show.setStyle(styleFor(occasion, theme));
     backdrop = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   }
 
@@ -493,7 +550,8 @@ export function createFireworksScene(canvas: HTMLCanvasElement): FireworksScene 
     const seconds = Math.min(MAX_STEP_S, Math.max(0, (time - last) / 1000));
     last = time;
     show.step(seconds);
-    const holding = show.sparks.some((spark) => spark.home) || show.rockets.length > 0;
+    // Until the digits let go: rockets on their way, or sparks in their places.
+    const holding = show.rockets.length > 0 || show.sparks.some(({ home }) => home);
     dim += (Number(show.spelling && holding) - dim) * ease(3.5, seconds);
     canvas.classList.toggle('is-front', show.spelling);
     ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -511,10 +569,10 @@ export function createFireworksScene(canvas: HTMLCanvasElement): FireworksScene 
   function run(): void {
     if (frame || document.hidden) return;
     resize();
-    if (!started) {
-      started = true;
+    const number = numberFor(occasion, new Date());
+    if (isFirstShowing(`${occasion} ${number}`)) {
       const font = getComputedStyle(document.body).fontFamily;
-      show.spell(digitShapes(new Date().getFullYear(), width, height, font));
+      show.spell(digitShapes(number, width, height, font));
     }
     last = performance.now();
     frame = requestAnimationFrame(tick);
@@ -545,7 +603,6 @@ export function createFireworksScene(canvas: HTMLCanvasElement): FireworksScene 
       stopTimer = setTimeout(() => {
         halt();
         show.clear();
-        started = false;
         dim = 0;
         canvas.classList.remove('is-front');
         ctx.clearRect(0, 0, width, canvas.height);

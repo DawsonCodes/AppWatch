@@ -33,12 +33,13 @@
   opacity: 1;
 }
 
-/* While they spell the year, the fireworks are in front, so no card covers it. */
+/* While they spell a number, the fireworks are in front, so no card covers it. */
 .fireworks.is-front {
   z-index: 60;
 }
 
-.snow + .layout {
+.snow + .layout,
+.fireworks + .layout {
   position: relative;
   z-index: 1;
 }
@@ -52,7 +53,7 @@
   cursor: grabbing !important;
 }
 
-.snow-toggle.is-on {
+.season-toggle.is-on {
   color: var(--accent);
 }
 

@@ -14,6 +14,7 @@ import {
 } from './components/EmptyStates.tsx';
 import { ExpectedSoon } from './components/ExpectedSoon.tsx';
 import type { ExpectedItem } from './components/ExpectedSoon.tsx';
+import { Fireworks } from './components/Fireworks.tsx';
 import { Footer } from './components/Footer.tsx';
 import { Header } from './components/Header.tsx';
 import { CheckIcon, GridIcon, PulseIcon } from './components/Icons.tsx';
@@ -60,13 +61,16 @@ import { appHref, parseRoute } from './lib/route.ts';
 import { applyTheme, currentTheme, persistTheme } from './lib/theme.ts';
 import type { ThemeId } from './lib/theme.ts';
 import {
-  initialSnow,
+  FIREWORKS_PREF_KEY,
+  initialEffect,
+  isFourthOfJuly,
   isHatSeason,
   isNewYearsDay,
   isSnowSeason,
-  persistSnow,
+  persistEffect,
+  SNOW_PREF_KEY,
   useSeason,
-} from './lib/winter/season.ts';
+} from './lib/seasonal/season.ts';
 import { buildTimeline } from './lib/timeline.ts';
 import { createWatchlist } from './lib/watchlist.ts';
 import { parseStoreInput, storeUrlFor } from './shared/storeRefs.ts';
@@ -189,10 +193,16 @@ export function App() {
   const snowSeason = useSeason(isSnowSeason);
   const newYear = useSeason(isNewYearsDay);
   const hatSeason = useSeason(isHatSeason);
-  const [snow, setSnow] = useState(initialSnow);
+  const fourthOfJuly = useSeason(isFourthOfJuly);
+  const [snow, setSnow] = useState(() => initialEffect(SNOW_PREF_KEY));
+  const [fireworks, setFireworks] = useState(() => initialEffect(FIREWORKS_PREF_KEY));
   const changeSnow = useCallback((on: boolean) => {
-    persistSnow(on);
+    persistEffect(SNOW_PREF_KEY, on);
     setSnow(on);
+  }, []);
+  const changeFireworks = useCallback((on: boolean) => {
+    persistEffect(FIREWORKS_PREF_KEY, on);
+    setFireworks(on);
   }, []);
 
   const searchRef = useRef<HTMLInputElement>(null);
@@ -710,6 +720,7 @@ export function App() {
   return (
     <ShortVersionsContext.Provider value={shortVersions}>
       {snowSeason ? <Snow on={snow} theme={theme} fireworks={newYear} /> : null}
+      {fourthOfJuly ? <Fireworks occasion="fourth-of-july" on={fireworks} theme={theme} /> : null}
       <div class="layout">
         <a
           class="skip-link"
@@ -727,9 +738,23 @@ export function App() {
           shortVersions={shortVersions}
           onShortVersionsChange={changeShortVersions}
           hat={hatSeason}
-          snow={snowSeason ? snow : null}
-          onSnowChange={changeSnow}
-          fireworks={newYear}
+          season={
+            snowSeason
+              ? {
+                  icon: 'snow',
+                  label: newYear ? 'Snow and fireworks' : 'Snow',
+                  on: snow,
+                  onChange: changeSnow,
+                }
+              : fourthOfJuly
+                ? {
+                    icon: 'fireworks',
+                    label: 'Fireworks',
+                    on: fireworks,
+                    onChange: changeFireworks,
+                  }
+                : null
+          }
         />
 
         <main id="main" class="main" ref={mainRef} tabIndex={-1}>

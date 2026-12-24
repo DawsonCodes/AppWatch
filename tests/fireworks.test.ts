@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { createFireworks, STYLES, yearBox } from '../src/lib/winter/fireworks.ts';
+import {
+  createFireworks,
+  numberBox,
+  numberFor,
+  styleFor,
+  STYLES,
+} from '../src/lib/seasonal/fireworks.ts';
 
 const TICK = 1 / 60;
 const [WIDTH, HEIGHT] = [1280, 800];
@@ -87,7 +93,21 @@ describe('fireworks', () => {
     expect([fireworks.rockets, fireworks.sparks, fireworks.lights]).toEqual([[], [], []]);
   });
 
-  it('fit the year on any screen', () => {
+  it("spell the new year, or the country's age in red, white and blue", () => {
+    expect(numberFor('new-year', new Date(2027, 0, 1))).toBe(2027);
+    expect(numberFor('fourth-of-july', new Date(2027, 6, 4))).toBe(251);
+    expect(numberFor('fourth-of-july', new Date(2040, 6, 4))).toBe(264);
+    expect(styleFor('new-year', 'light')).toBe(STYLES.light);
+    for (const theme of ['gray-dark', 'light', 'ms-paint', null]) {
+      const [red, white, blue, ...more] = styleFor('fourth-of-july', theme).colors;
+      expect(more).toHaveLength(0);
+      expect(red![0]).toBeGreaterThan(red![2]);
+      expect(Math.max(...white!) - Math.min(...white!)).toBeLessThan(50);
+      expect(blue![2]).toBeGreaterThan(blue![0]);
+    }
+  });
+
+  it('fit the number on any screen', () => {
     for (const [width, height] of [
       [320, 568],
       [390, 844],
@@ -95,11 +115,12 @@ describe('fireworks', () => {
       [1280, 800],
       [3840, 2160],
     ] as const) {
-      const box = yearBox(width, height);
-      expect(box.x).toBeGreaterThan(0);
-      expect(box.x + box.width).toBeLessThan(width);
-      const tall = (box.width / 4) * 1.5;
-      expect(box.middle - tall / 2).toBeGreaterThan(-height * 0.05);
+      for (const digits of [3, 4, 5]) {
+        const box = numberBox(digits, width, height);
+        expect(box.x).toBeGreaterThan(0);
+        expect(box.x + box.cell * digits).toBeLessThan(width);
+        expect(box.middle - box.cell * 0.75).toBeGreaterThan(-height * 0.05);
+      }
     }
   });
 });

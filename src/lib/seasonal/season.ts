@@ -1,7 +1,7 @@
 /**
  * Seasonal touches, by the visitor's own clock and time zone: snow through
  * December and January, a Santa hat on the logo in December, and fireworks on
- * New Year's Day. They start and end at midnight; outside its season each
+ * New Year's Day and, in the United States, on the Fourth of July. They start and end at midnight; outside its season each
  * doesn't exist at all.
  */
 
@@ -9,9 +9,12 @@ import { useEffect, useState } from 'preact/hooks';
 import { prefersReducedMotion } from '../motion.ts';
 import { readPref, writePref } from '../prefs.ts';
 
+/** Where the header button's choice is remembered: with the snow, and without. */
 export const SNOW_PREF_KEY = 'appwatch:snow:v1';
+export const FIREWORKS_PREF_KEY = 'appwatch:fireworks:v1';
 
 const JANUARY = 0;
+const JULY = 6;
 const DECEMBER = 11;
 /** Timers are unreliable over long sleeps, so re-check at least this often. */
 const MAX_WAIT_MS = 60 * 60 * 1000;
@@ -26,6 +29,33 @@ export function isHatSeason(now: Date): boolean {
 
 export function isNewYearsDay(now: Date): boolean {
   return now.getMonth() === JANUARY && now.getDate() === 1;
+}
+
+/** Time zones used in the United States, its states and territories. */
+const US_ZONES = new Set(
+  [
+    ...['New_York', 'Detroit', 'Chicago', 'Menominee', 'Denver', 'Boise', 'Phoenix', 'Los_Angeles'],
+    ...['Anchorage', 'Juneau', 'Sitka', 'Metlakatla', 'Yakutat', 'Nome', 'Adak'],
+    // Older names, which some browsers still give.
+    ...['Indianapolis', 'Fort_Wayne', 'Knox_IN', 'Louisville', 'Shiprock', 'Atka'],
+    ...['Puerto_Rico', 'St_Thomas'],
+  ].map((city) => `America/${city}`),
+);
+for (const island of ['Honolulu', 'Johnston', 'Guam', 'Saipan', 'Pago_Pago']) {
+  US_ZONES.add(`Pacific/${island}`);
+}
+const US_AREAS = /^(US|America\/(Indiana|Kentucky|North_Dakota))\//;
+
+/**
+ * Whether a time zone is one of the United States'. That tells where someone
+ * is without asking for their location, and without it leaving the browser.
+ */
+export function isInUnitedStates(zone = new Intl.DateTimeFormat().resolvedOptions().timeZone) {
+  return US_ZONES.has(zone) || US_AREAS.test(zone);
+}
+
+export function isFourthOfJuly(now: Date): boolean {
+  return now.getMonth() === JULY && now.getDate() === 4 && isInUnitedStates();
 }
 
 /** Milliseconds until midnight, in local time: seasons only change then. */
@@ -56,16 +86,16 @@ export function useSeason(isOn: (now: Date) => boolean): boolean {
 }
 
 /**
- * Snow is on by default, except for people who ask their system for reduced
+ * Snow and fireworks are on by default, except for people who ask their system for reduced
  * motion. Either way, a choice made with the button is remembered.
  */
-export function initialSnow(): boolean {
-  const saved = readPref(SNOW_PREF_KEY);
+export function initialEffect(prefKey: string): boolean {
+  const saved = readPref(prefKey);
   if (saved === '1') return true;
   if (saved === '0') return false;
   return !prefersReducedMotion();
 }
 
-export function persistSnow(on: boolean): void {
-  writePref(SNOW_PREF_KEY, on ? '1' : '0');
+export function persistEffect(prefKey: string, on: boolean): void {
+  writePref(prefKey, on ? '1' : '0');
 }

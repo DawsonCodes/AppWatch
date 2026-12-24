@@ -1,7 +1,14 @@
 import type { ThemeId } from '../lib/theme.ts';
 import { THEMES } from '../lib/theme.ts';
 import { Dropdown } from './Dropdown.tsx';
-import { GitHubIcon, LogoIcon, PaletteIcon, SnowflakeIcon } from './Icons.tsx';
+import { FireworkIcon, GitHubIcon, LogoIcon, PaletteIcon, SnowflakeIcon } from './Icons.tsx';
+
+export interface SeasonToggle {
+  icon: 'snow' | 'fireworks';
+  label: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+}
 
 interface HeaderProps {
   theme: ThemeId;
@@ -10,11 +17,8 @@ interface HeaderProps {
   onShortVersionsChange: (on: boolean) => void;
   /** Whether the logo wears its Santa hat. */
   hat: boolean;
-  /** Whether it's snowing, or null outside snow season (no button then). */
-  snow: boolean | null;
-  onSnowChange: (on: boolean) => void;
-  /** New Year's Day: the same button turns off the fireworks. */
-  fireworks: boolean;
+  /** The button for the snow or fireworks, or null when there are none to turn off. */
+  season: SeasonToggle | null;
 }
 
 /** An on/off row for the theme menu. */
@@ -48,9 +52,7 @@ export function Header({
   shortVersions,
   onShortVersionsChange,
   hat,
-  snow,
-  onSnowChange,
-  fireworks,
+  season,
 }: HeaderProps) {
   const current = THEMES.find((option) => option.id === theme);
   return (
@@ -65,16 +67,16 @@ export function Header({
         </a>
 
         <div class="site-header__actions">
-          {snow !== null ? (
+          {season ? (
             <button
               type="button"
-              class={`icon-button snow-toggle${snow ? ' is-on' : ''}`}
-              aria-pressed={snow}
-              aria-label={fireworks ? 'Snow and fireworks' : 'Snow'}
-              title={`Turn snow${fireworks ? ' and fireworks' : ''} ${snow ? 'off' : 'on'}`}
-              onClick={() => onSnowChange(!snow)}
+              class={`icon-button season-toggle${season.on ? ' is-on' : ''}`}
+              aria-pressed={season.on}
+              aria-label={season.label}
+              title={`Turn ${season.label.toLowerCase()} ${season.on ? 'off' : 'on'}`}
+              onClick={() => season.onChange(!season.on)}
             >
-              <SnowflakeIcon size={17} />
+              {season.icon === 'snow' ? <SnowflakeIcon size={17} /> : <FireworkIcon size={17} />}
             </button>
           ) : null}
           <Dropdown
