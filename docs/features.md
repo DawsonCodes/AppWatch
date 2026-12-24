@@ -90,18 +90,25 @@ the country's age: 251 in 2027, one more each year. The browser's time zone tell
 States (its states and territories), so there is no location prompt and nothing is sent anywhere. A
 firework button takes the snowflake's place in the header for the day.
 
-## The man with the fireworks
+## Dan, the man with the fireworks
 
-On both days a man with a firework launcher is at the very bottom of the page. He waves when someone
-scrolls down to him. After that he makes up his own mind, differently for everyone: he wanders, runs
-(and sometimes trips), hops, dances, looks around, and puts the launcher on his shoulder to fire. While
-he is in view, the fireworks come from him and go off anywhere on the visible page. Once he is out of
-view, they go off by themselves again.
+On both days Dan is all over the home page and the app pages with his firework launcher. When the page
+opens, he leans on its title with the launcher next to him. Then he takes it, waves, and gets to work.
+What he does next is up to him, and different for everyone.
 
+- He stands on whatever is there: the title, the search box, the category buttons, the cards of apps
+  and updates, and the footer. Everything gives way under his feet and bounces back.
+- He walks, runs (and sometimes trips), jumps and climbs from one thing to the next, and keeps up when
+  the page scrolls. When what he stands on goes away, he falls and grabs hold of something else.
+- He fires from his shoulder, over the page. The other fireworks go on behind it.
+- He carries the launcher in his hands or on his back by its strap, or puts it down for a while.
 - His hat hops at every shot. Now and then it falls off, and he goes to pick it up.
-- He can jump onto the words in the footer. Each letter gives way under his feet and bounces back.
-- He wears a party hat and a scarf on New Year's Day, and a striped top hat on the Fourth of July.
-- The header button sends him home too, and he never comes with `prefers-reduced-motion`.
+- He wears a Santa hat and a scarf on New Year's Day, and a striped top hat on the Fourth of July.
+- In the snow he leaves footprints. He builds snowmen, gives them a hat, and puts their nose back when
+  it has fallen off.
+- He never gets in the way of a click, and moves aside for the pointer.
+- The "Dan" switch in the theme menu turns him off and on. The header button sends him home too, and he
+  never comes with `prefers-reduced-motion`.
 
 ## Motion
 

@@ -37,6 +37,8 @@ interface Rocket extends Point {
   shape: readonly Point[] | null;
   /** Whether to draw a whole rocket, not just its light: one that is fired by hand. */
   whole: boolean;
+  /** Seconds since it was launched. */
+  flown: number;
 }
 
 interface Spark extends Point {
@@ -178,10 +180,15 @@ export interface Fireworks {
   burst(x: number, y: number, kind: BurstKind, color: Rgb): void;
   /**
    * Move everything. Once the number is over, it launches ordinary rockets now
-   * and then, unless someone else has taken over.
+   * and then.
    */
-  step(seconds: number, takenOver?: boolean): void;
+  step(seconds: number): void;
   draw(ctx: CanvasRenderingContext2D): void;
+  /**
+   * Draw the rockets that were just fired by hand, for in front of the page.
+   * They fly away into the distance, behind it.
+   */
+  drawNear(ctx: CanvasRenderingContext2D): void;
   clear(): void;
 }
 
@@ -226,6 +233,7 @@ export function createFireworks(random: () => number = Math.random): Fireworks {
       color,
       shape: null,
       whole: false,
+      flown: 0,
       ...more,
     });
   }
@@ -374,7 +382,7 @@ export function createFireworks(random: () => number = Math.random): Fireworks {
     shoot: (from, to, seconds) => send(from, to, seconds, pick(style.colors), { whole: true }),
     burst,
 
-    step(seconds, takenOver = false) {
+    step(seconds) {
       holding -= seconds;
       for (const rocket of rockets) {
         if (rocket.wait > 0) {
@@ -382,6 +390,7 @@ export function createFireworks(random: () => number = Math.random): Fireworks {
           continue;
         }
         rocket.fuse -= seconds;
+        rocket.flown += seconds;
         rocket.x += rocket.vx * seconds;
         rocket.y += rocket.vy * seconds + (rocket.gravity * seconds ** 2) / 2;
         rocket.vy += rocket.gravity * seconds;
@@ -415,7 +424,6 @@ export function createFireworks(random: () => number = Math.random): Fireworks {
         spelling = rockets.length > 0 || sparks.length > 0;
         return;
       }
-      if (takenOver) return;
       nextLaunch -= seconds;
       if (nextLaunch > 0) return;
       launch();
@@ -448,7 +456,7 @@ export function createFireworks(random: () => number = Math.random): Fireworks {
         const { x, y, vy, wait, color, shape } = rocket;
         if (wait > 0) continue;
         if (rocket.whole) {
-          drawRocket(ctx, rocket, pixels);
+          if (nearness(rocket) < 1) drawRocket(ctx, rocket, pixels);
           continue;
         }
         const [size, trail] = shape ? [4.5, 0.06] : [2.4, 0.03];
@@ -469,6 +477,33 @@ export function createFireworks(random: () => number = Math.random): Fireworks {
       ctx.globalCompositeOperation = 'source-over';
     },
 
+    drawNear(ctx) {
+      for (const rocket of rockets) {
+        const near = nearness(rocket);
+        if (near === 0) continue;
+        drawRocket(ctx, rocket, style.pixels, near);
+        if (style.pixels) continue;
+        // The start of its trail.
+        const speed = Math.hypot(rocket.vx, rocket.vy);
+        const [ax, ay] = [rocket.vx / speed, rocket.vy / speed];
+        const long = Math.min(46, rocket.flown * speed);
+        ctx.lineCap = 'round';
+        for (const [part, size] of [
+          [1, 1.6],
+          [0.55, 2.8],
+        ] as const) {
+          ctx.globalAlpha = 0.45 * near;
+          ctx.strokeStyle = FLAME;
+          ctx.lineWidth = size;
+          ctx.beginPath();
+          ctx.moveTo(rocket.x - ax * 12, rocket.y - ay * 12);
+          ctx.lineTo(rocket.x - ax * (12 + long * part), rocket.y - ay * (12 + long * part));
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+    },
+
     clear() {
       rockets = [];
       sparks = [];
@@ -479,17 +514,31 @@ export function createFireworks(random: () => number = Math.random): Fireworks {
   };
 }
 
+/** For how long a rocket fired by hand stays in front of the page, and fades behind it. */
+const NEAR_S = 0.3;
+const PASSING_S = 0.3;
+
+/** 1 while a rocket is in front of the page, 0 once it is behind it. */
+function nearness({ whole, flown }: Rocket): number {
+  return whole ? Math.min(1, Math.max(0, (NEAR_S + PASSING_S - flown) / PASSING_S)) : 0;
+}
+
 const ROCKET_LENGTH = 17;
 const NOSE = '#fff4dc';
 const FLAME = '#ffb03a';
 
 /** A little rocket with a nose, fins and a flame, pointing where it goes. */
-function drawRocket(ctx: CanvasRenderingContext2D, rocket: Rocket, pixels: boolean): void {
+function drawRocket(
+  ctx: CanvasRenderingContext2D,
+  rocket: Rocket,
+  pixels: boolean,
+  alpha = 1,
+): void {
   const { x, y, vx, vy } = rocket;
   const color = `rgb(${rocket.color.join(' ')})`;
   const half = ROCKET_LENGTH / 2;
   ctx.save();
-  ctx.globalAlpha = 1;
+  ctx.globalAlpha = alpha;
   ctx.globalCompositeOperation = 'source-over';
   if (pixels) {
     const speed = Math.hypot(vx, vy);
@@ -587,10 +636,11 @@ export interface FireworksScene {
   readonly lights: readonly Light[];
   /** Whether it is showing the number. */
   readonly spelling: boolean;
-  /** Set while the man at the bottom of the page does the launching. */
-  takenOver: boolean;
   /** Fire one from one spot on the visible page to another, in this many seconds. */
   shoot(from: Point, to: Point, seconds: number): void;
+  /** Whether any of those are still in front of the page, and draw them there. */
+  readonly hasNear: boolean;
+  drawNear(ctx: CanvasRenderingContext2D): void;
   /** Start, with the number if it's the first time, or stop after the fade-out. */
   setActive(on: boolean): void;
   refreshTheme(): void;
@@ -632,7 +682,7 @@ export function createFireworksScene(
   function tick(time: number): void {
     const seconds = Math.min(MAX_STEP_S, Math.max(0, (time - last) / 1000));
     last = time;
-    show.step(seconds, scene.takenOver);
+    show.step(seconds);
     // Until the digits let go: rockets on their way, or sparks in their places.
     const holding = show.rockets.length > 0 || show.sparks.some(({ home }) => home);
     dim += (Number(show.spelling && holding) - dim) * ease(3.5, seconds);
@@ -682,8 +732,11 @@ export function createFireworksScene(
     get spelling() {
       return show.spelling;
     },
-    takenOver: false,
+    get hasNear() {
+      return show.rockets.some((rocket) => nearness(rocket) > 0);
+    },
     shoot: show.shoot,
+    drawNear: show.drawNear,
     setActive(on) {
       active = on;
       clearTimeout(stopTimer);

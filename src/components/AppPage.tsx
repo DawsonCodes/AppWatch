@@ -19,6 +19,7 @@ import {
   RefreshIcon,
 } from './Icons.tsx';
 import { ForecastCard } from './ForecastCard.tsx';
+import { Letters } from './Letters.tsx';
 import { Notes } from './Notes.tsx';
 import { listingLabel, namesUpdates, splitUpdateTitle, storeLabel } from './StoreBadge.tsx';
 import { Tabs } from './Tabs.tsx';
@@ -32,6 +33,8 @@ export type HistoryState =
 
 interface AppPageProps {
   group: AppGroup;
+  /** Whether Dan is around, who walks on the name. */
+  visited: boolean;
   listing: Listing;
   collectionLabel: string | null;
   history: HistoryState;
@@ -241,6 +244,7 @@ function safeHost(url: string): string {
  */
 export function AppPage({
   group,
+  visited,
   listing,
   collectionLabel,
   history,
@@ -281,7 +285,7 @@ export function AppPage({
         <AppIcon name={group.name} iconUrl={groupIconUrl(group)} size={72} eager />
         <div class="app-hero__text">
           <h1 class="app-hero__name" id="app-title" tabIndex={-1}>
-            {group.name}
+            {visited ? <Letters text={group.name} /> : group.name}
           </h1>
           <p class="app-hero__dev">
             {[developer, collectionLabel, local ? 'Saved in this browser' : null]

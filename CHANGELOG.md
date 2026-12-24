@@ -15,8 +15,9 @@ What changed in each version of AppWatch, newest first. The format follows
   light up the snow.
 - Red, white and blue fireworks on the Fourth of July that spell America's age, for visitors in the
   United States.
-- On both days, a man at the very bottom of the page fires the fireworks from his shoulder. He makes
-  up his own mind about what to do next, and the letters of the footer give way under his feet.
+- On both days, Dan climbs all over the page and fires fireworks from his shoulder. Words, buttons and
+  cards give way under his feet. He makes up his own mind about what to do next, and builds snowmen
+  in the snow. The "Dan" switch in the theme menu turns him off.
 
 ### Changed
 

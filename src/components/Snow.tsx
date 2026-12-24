@@ -26,12 +26,13 @@ interface SnowProps {
   /** Whether it's New Year's Day. */
   fireworks: boolean;
   show: RefObject<FireworksScene>;
+  /** Lets Dan play in it. */
+  scene: RefObject<SnowScene>;
 }
 
 /** Falling snow behind the page. Purely decorative, and never in the way of a click. */
-export function Snow({ on, theme, fireworks, show }: SnowProps) {
+export function Snow({ on, theme, fireworks, show, scene }: SnowProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const scene = useRef<SnowScene | null>(null);
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -40,9 +41,9 @@ export function Snow({ on, theme, fireworks, show }: SnowProps) {
       scene.current?.destroy();
       scene.current = null;
     };
-  }, [show]);
-  useEffect(() => scene.current?.refreshTheme(), [theme]);
-  useEffect(() => scene.current?.setActive(on), [on]);
+  }, [show, scene]);
+  useEffect(() => scene.current?.refreshTheme(), [scene, theme]);
+  useEffect(() => scene.current?.setActive(on), [scene, on]);
 
   return (
     <>
