@@ -38,7 +38,7 @@ interface Game {
   seated?: true;
   /** `left` is how much longer he goes on. */
   hands(time: number, left: number, winter: boolean): Hands;
-  face(time: number): Partial<Face>;
+  face(time: number, winter: boolean): Partial<Face>;
   /** What he has in his hands. `grown` goes from 0 to 1 as he takes it out. */
   draw?(
     ctx: CanvasRenderingContext2D,
@@ -103,6 +103,21 @@ const LIPS = { x: 0.4, y: -58.6 };
 const sipping = (time: number) => {
   const now = wrap(time, SIP_S);
   return rise(now, 0.9, 1.35) - rise(now, 1.95, 2.35);
+};
+
+/** A mug goes all the way up before he tips it, and stays there until it is level again. */
+const raising = (time: number) => {
+  const now = wrap(time, SIP_S);
+  return rise(now, 0.65, 1.05) - rise(now, 1.85, 2.25);
+};
+const tipping = (time: number) => {
+  const now = wrap(time, SIP_S);
+  return rise(now, 0.95, 1.35) - rise(now, 1.6, 1.9);
+};
+/** Aah! He keeps his eyes shut for a while after every sip. */
+const enjoying = (time: number) => {
+  const now = wrap(time - 1.6, SIP_S);
+  return time < 1.6 ? 0 : rise(now, 0, 0.3) - rise(now, 0.95, 1.2);
 };
 
 /** The phone goes up, and these are the moments it flashes. */
@@ -223,6 +238,114 @@ function drawFingers(
     ctx.lineTo(-0.4, between);
   }
   ctx.stroke();
+  ctx.restore();
+}
+
+/** A cup with a lid and a straw. */
+function drawCup(
+  ctx: CanvasRenderingContext2D,
+  time: number,
+  [, hand]: readonly [Point, Point],
+  grown: number,
+): void {
+  ctx.save();
+  ctx.translate(hand.x - 1, hand.y - 1);
+  ctx.scale(grown, grown);
+  // The end of the straw bends over to his lips.
+  const tip = mix(
+    { x: -5.6, y: -12 },
+    { x: LIPS.x - hand.x + 1, y: LIPS.y - hand.y + 1 },
+    sipping(time),
+  );
+  ctx.strokeStyle = '#e0414d';
+  ctx.lineWidth = 1.4;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0.6, -5);
+  ctx.lineTo(-0.4, -9.8);
+  ctx.lineTo(tip.x, tip.y);
+  ctx.stroke();
+  ctx.fillStyle = '#ffd95e';
+  ctx.beginPath();
+  ctx.moveTo(-4.2, -4.6);
+  ctx.lineTo(4.2, -4.6);
+  ctx.lineTo(3.1, 6);
+  ctx.lineTo(-3.1, 6);
+  ctx.fill();
+  ctx.fillStyle = '#ef7f3b';
+  ctx.fillRect(-3.8, -1.2, 7.6, 3.4);
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.roundRect(-5, -6.4, 10, 2.4, 1);
+  ctx.fill();
+  drawFingers(ctx, 3.8, 1.4, 1, 0.78);
+  ctx.restore();
+}
+
+const MUG = { wide: 5.3, high: 11 };
+/** Where his hands are on it: around its side, and at its handle. */
+const [AROUND, HANDLE] = [-5.2, 9];
+
+/** Something hot, in both hands. We look into it, until he tips it and we see its bottom. */
+function drawMug(
+  ctx: CanvasRenderingContext2D,
+  time: number,
+  [far, near]: readonly [Point, Point],
+  grown: number,
+): void {
+  const { wide, high } = MUG;
+  const up = raising(time);
+  const tilt = 0.65 * tipping(time) - 0.3 * (1 - up);
+  const [away, upright] = [Math.sin(tilt), Math.cos(tilt)];
+  const end = (high / 2) * upright;
+  const oval = (y: number, less = 0) => {
+    ctx.beginPath();
+    ctx.ellipse(0, y, wide - less, (wide - less) * Math.abs(away), 0, 0, Math.PI * 2);
+    ctx.fill();
+  };
+
+  ctx.save();
+  ctx.translate((far.x + near.x - AROUND - HANDLE) / 2, (far.y + near.y) / 2);
+  ctx.scale(grown, grown);
+  ctx.strokeStyle = '#c23340';
+  ctx.lineWidth = 1.9;
+  ctx.beginPath();
+  ctx.ellipse(wide - 0.4, 0.2, 4.4, 4.7 * upright, 0, -Math.PI / 2, Math.PI / 2);
+  ctx.stroke();
+  ctx.fillStyle = '#dd4450';
+  ctx.fillRect(-wide, -end, 2 * wide, 2 * end);
+  oval(-end);
+  oval(end);
+  // The stripe around it is bent as much as its ends are.
+  const bend = -2 * wide * away;
+  const [above, below] = [-1.5 * upright, 1.3 * upright];
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(-wide, above);
+  ctx.quadraticCurveTo(0, above + bend, wide, above);
+  ctx.lineTo(wide, below);
+  ctx.quadraticCurveTo(0, below + bend, -wide, below);
+  ctx.fill();
+  ctx.fillStyle = '#b52f3b';
+  oval(away < 0 ? -end : end);
+  if (away < 0) {
+    ctx.fillStyle = '#6d412a';
+    oval(-end + 0.25, 0.9);
+  }
+  drawFingers(ctx, AROUND + 0.2, 0.2, -1, 0.9);
+  drawFingers(ctx, HANDLE + 0.2, 0.2, 1, 0.74);
+  // It steams, except in his face.
+  ctx.globalAlpha = 0.65 * (1 - up);
+  ctx.strokeStyle = '#aab6c4';
+  ctx.lineWidth = 1;
+  ctx.lineCap = 'round';
+  for (const at of [-2, 1.6]) {
+    ctx.beginPath();
+    for (let i = 0; i <= 8; i++) {
+      ctx.lineTo(at + 1.3 * Math.sin(i * 0.9 - time * 4 + at), -7.5 - i * 1.3);
+    }
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -390,82 +513,29 @@ export const GAMES: Record<Play, Game> = {
   drink: {
     seconds: [SIP_S * 2, SIP_S * 2],
     seated: true,
-    // A mug goes up to his mouth. From a cup it's only the straw.
-    hands: (time, _left, winter) => [
-      null,
-      mix({ x: 13, y: -35 }, winter ? { x: 7.5, y: -56 } : { x: 10, y: -46.5 }, sipping(time)),
-    ],
-    face: (time) => {
-      const sip = sipping(time);
+    // From a cup he drinks with a straw. A mug takes both hands, up to his mouth.
+    hands(time, _left, winter) {
+      if (!winter) return [null, mix({ x: 13, y: -35 }, { x: 10, y: -46.5 }, sipping(time))];
+      // Its rim stays at his lips while he tips it.
+      const y = -39.5 - 15.4 * raising(time) + 1.8 * tipping(time);
+      return [
+        { x: AROUND, y },
+        { x: HANDLE, y },
+      ];
+    },
+    face(time, winter) {
+      const sip = winter ? raising(time) : sipping(time);
+      const lips = { wide: 1 - 0.55 * sip, smile: 1.2 - sip };
+      if (!winter)
+        return { look: 0.3, gaze: -0.4, eyes: 1 - 0.95 * sip, brows: 0.5 * sip, ...lips };
+      const good = enjoying(time);
       return {
-        ...{ look: 0.3, gaze: -0.4, eyes: 1 - 0.95 * sip, brows: 0.5 * sip },
-        ...{ wide: 1 - 0.55 * sip, smile: 1.2 - sip },
+        ...{ look: 0, gaze: -0.7 * (1 - good), eyes: 1 - 0.95 * Math.max(sip, good) },
+        ...{ brows: 0.5 * sip + 0.7 * good, open: 0.5 * good, ...lips },
       };
     },
-    draw(ctx, time, [, hand], grown, winter) {
-      const sip = sipping(time);
-      ctx.save();
-      ctx.translate(hand.x - 1, hand.y - 1);
-      ctx.scale(grown, grown);
-      if (winter && sip < 0.9) {
-        ctx.strokeStyle = '#aab6c4';
-        ctx.lineWidth = 1;
-        ctx.lineCap = 'round';
-        for (const at of [-2, 1.6]) {
-          ctx.globalAlpha = 0.65 * (1 - sip);
-          ctx.beginPath();
-          for (let i = 0; i <= 8; i++) {
-            ctx.lineTo(at + 1.3 * Math.sin(i * 0.9 - time * 4 + at), -6.5 - i * 1.3);
-          }
-          ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-      }
-      if (winter) {
-        ctx.rotate(-0.6 * sip);
-        ctx.strokeStyle = '#c23340';
-        ctx.lineWidth = 1.7;
-        ctx.beginPath();
-        ctx.arc(4.4, 0.2, 2.5, -Math.PI / 2, Math.PI / 2);
-        ctx.stroke();
-        ctx.fillStyle = '#dd4450';
-        ctx.fillRect(-4.5, -4.8, 9, 9.8);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(-4.5, -1.2, 9, 2.4);
-        ctx.fillStyle = '#6d412a';
-        ctx.fillRect(-3.7, -4.8, 7.4, 1.3);
-      } else {
-        // The end of the straw bends over to his lips.
-        const tip = mix(
-          { x: -5.6, y: -12 },
-          { x: LIPS.x - hand.x + 1, y: LIPS.y - hand.y + 1 },
-          sip,
-        );
-        ctx.strokeStyle = '#e0414d';
-        ctx.lineWidth = 1.4;
-        ctx.lineCap = ctx.lineJoin = 'round';
-        ctx.beginPath();
-        ctx.moveTo(0.6, -5);
-        ctx.lineTo(-0.4, -9.8);
-        ctx.lineTo(tip.x, tip.y);
-        ctx.stroke();
-        ctx.fillStyle = '#ffd95e';
-        ctx.beginPath();
-        ctx.moveTo(-4.2, -4.6);
-        ctx.lineTo(4.2, -4.6);
-        ctx.lineTo(3.1, 6);
-        ctx.lineTo(-3.1, 6);
-        ctx.fill();
-        ctx.fillStyle = '#ef7f3b';
-        ctx.fillRect(-3.8, -1.2, 7.6, 3.4);
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.roundRect(-5, -6.4, 10, 2.4, 1);
-        ctx.fill();
-        drawFingers(ctx, 3.8, 1.4, 1, 0.78);
-      }
-      ctx.restore();
-    },
+    draw: (ctx, time, hands, grown, winter) =>
+      (winter ? drawMug : drawCup)(ctx, time, hands, grown),
   },
   photo: {
     seconds: [4.6, 4.6],

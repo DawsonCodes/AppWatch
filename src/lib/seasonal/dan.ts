@@ -2065,7 +2065,11 @@ export function createDan(
       return { ...calm, look: 0, eyes: 0.7, brows: 0.3, smile: 1.1, ...whim };
     }
     if (isPlay(doing))
-      return { ...calm, ...GAMES[doing].face(since), ...(doing === 'sit' && whim) };
+      return {
+        ...calm,
+        ...GAMES[doing].face(since, world.cold === true),
+        ...(doing === 'sit' && whim),
+      };
     if (doing === 'fly') {
       const up = since < IGNITE_S || flight.vy < 0;
       return up

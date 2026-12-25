@@ -304,16 +304,22 @@ describe('How Dan looks and moves', () => {
   });
 
   it('keeps his elbows on their own sides and out of his face when he is turned to us', () => {
-    const seen = new Set<Doing>();
-    for (const seed of [41, 42, 43]) {
+    const seen = new Set<string>();
+    for (const [seed, cold] of [
+      [41, false],
+      [42, false],
+      [43, true],
+      [44, true],
+    ] as const) {
       const { dan, world, run } = onDuty(seed);
-      world.findTarget = null;
-      world.quiet = true;
+      Object.assign(world, { findTarget: null, quiet: true, cold });
       run(300, () => {
         const { turn, gripA, gripB } = dan.pose;
         if (!['jacks', 'drink', 'juggle', 'sit', 'photo', 'read'].includes(dan.doing)) return;
-        if (Math.abs(turn) > 0.3 || gripB < 0.98 || (dan.doing !== 'drink' && gripA < 0.98)) return;
-        seen.add(dan.doing);
+        // In winter he has both hands around a mug, and a cup with a straw takes only one.
+        const free = dan.doing === 'drink' && !cold;
+        if (Math.abs(turn) > 0.3 || gripB < 0.98 || (!free && gripA < 0.98)) return;
+        seen.add(free ? 'straw' : dan.doing);
         const [far, near] = armsOf(drawn(dan)).map(([, elbow]) => elbow!) as [number[], number[]];
         expect(far[0]).toBeLessThan(0);
         expect(near[0]).toBeGreaterThan(0);
@@ -325,7 +331,7 @@ describe('How Dan looks and moves', () => {
         }
       });
     }
-    expect(seen.size).toBe(6);
+    expect(seen.size).toBe(7);
   });
 
   it('fires from his launcher, the way he faces', () => {
