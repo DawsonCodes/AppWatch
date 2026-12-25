@@ -1,19 +1,19 @@
 {
   "schemaVersion": 2,
-  "trainedAt": "2026-12-25T13:44:43.795Z",
+  "trainedAt": "2026-12-25T19:50:05.684Z",
   "effects": {
-    "base": 0.19,
-    "calendar": 0.637,
-    "working": 0.476,
-    "weekday": 0.633,
+    "base": 0.191,
+    "calendar": 0.642,
+    "working": 0.471,
+    "weekday": 0.639,
     "nextDay": -0.163,
-    "secondDay": 0.094,
+    "secondDay": 0.097,
     "waited": 0.112,
-    "christmas": -0.788,
-    "newYear": -0.959,
-    "holiday": -0.616,
-    "independence": -0.435,
-    "follows": 2.035
+    "christmas": -0.735,
+    "newYear": -0.964,
+    "holiday": -0.622,
+    "independence": -0.436,
+    "follows": 2.034
   },
   "weekdays": {
     "apple": [
@@ -27,20 +27,20 @@
     ],
     "google": [
       0.232,
-      1.53,
-      1.536,
-      1.152,
-      1.079,
-      1.265,
+      1.528,
+      1.535,
+      1.151,
+      1.078,
+      1.27,
       0.205
     ],
     "winget": [
       0.151,
-      1.008,
-      1.385,
-      1.381,
-      1.829,
-      1.008,
+      1.007,
+      1.383,
+      1.379,
+      1.831,
+      1.011,
       0.238
     ],
     "homebrew": [
@@ -91,11 +91,11 @@
     ],
     "google": [
       1,
-      0.494,
+      0.493,
       0.313,
       0.224,
       0.157,
-      0.118,
+      0.117,
       0.074,
       0.027,
       0.012
@@ -134,10 +134,10 @@
     0.0309,
     0.0334,
     0.0455,
-    0.039,
+    0.0391,
     0.0464,
     0.0573,
-    0.0644,
+    0.0643,
     0.0755,
     0.0797,
     0.0403,
@@ -156,7 +156,7 @@
     "apple:1050023752": {
       "replay": {
         "results": "110101",
-        "medianErrorDays": 3.5
+        "medianErrorDays": 4.5
       },
       "live": {
         "forecasts": 5,
@@ -211,7 +211,7 @@
     "apple:1137397744": {
       "replay": {
         "results": "1101",
-        "medianErrorDays": 4
+        "medianErrorDays": 4.5
       },
       "live": {
         "forecasts": 2,
@@ -321,7 +321,7 @@
     "apple:284993459": {
       "replay": {
         "results": "1010",
-        "medianErrorDays": 5
+        "medianErrorDays": 6
       },
       "live": {
         "forecasts": 2,
@@ -387,7 +387,7 @@
     "apple:324715238": {
       "replay": {
         "results": "110101111001",
-        "medianErrorDays": 5.5
+        "medianErrorDays": 4
       },
       "live": {
         "forecasts": 6,
@@ -398,7 +398,7 @@
     "apple:327630330": {
       "replay": {
         "results": "00111101",
-        "medianErrorDays": 6
+        "medianErrorDays": 5
       },
       "live": {
         "forecasts": 5,
@@ -453,7 +453,7 @@
     "apple:376510438": {
       "replay": {
         "results": "100",
-        "medianErrorDays": 14
+        "medianErrorDays": 13
       },
       "live": {
         "forecasts": 1,
@@ -551,7 +551,7 @@
     },
     "apple:454638411": {
       "replay": {
-        "results": "11001110101",
+        "results": "11001110111",
         "medianErrorDays": 2
       },
       "live": {
@@ -628,7 +628,7 @@
     },
     "apple:545519333": {
       "replay": {
-        "results": "01111010110110110001",
+        "results": "01011010110110110001",
         "medianErrorDays": 1
       },
       "live": {
@@ -946,7 +946,7 @@
     "google:com.airbnb.android": {
       "replay": {
         "results": "11111011",
-        "medianErrorDays": 1.5
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 6,
@@ -957,7 +957,7 @@
     "google:com.amazon.avod.thirdpartyclient": {
       "replay": {
         "results": "00111111001111101110",
-        "medianErrorDays": 1.5
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 20,
@@ -1243,7 +1243,7 @@
     "google:com.microsoft.emmx": {
       "replay": {
         "results": "111011111",
-        "medianErrorDays": 2
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 7,
@@ -1287,7 +1287,7 @@
     "google:com.mojang.minecraftpe": {
       "replay": {
         "results": "111",
-        "medianErrorDays": 0
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 1,
@@ -1342,7 +1342,7 @@
     "google:com.paypal.android.p2pmobile": {
       "replay": {
         "results": "11111011",
-        "medianErrorDays": 2
+        "medianErrorDays": 0.5
       },
       "live": {
         "forecasts": 5,
@@ -1440,12 +1440,12 @@
     },
     "google:com.twitter.android": {
       "replay": {
-        "results": "10011111111111111110",
-        "medianErrorDays": 0.5
+        "results": "00111111111111111100",
+        "medianErrorDays": 1
       },
       "live": {
-        "forecasts": 16,
-        "hits": 14,
+        "forecasts": 17,
+        "hits": 15,
         "medianErrorDays": 1
       }
     },
@@ -1462,7 +1462,7 @@
     },
     "google:com.ubercab": {
       "replay": {
-        "results": "11111111011",
+        "results": "11111111111",
         "medianErrorDays": 0
       },
       "live": {
@@ -1517,7 +1517,7 @@
     },
     "google:com.whatsapp": {
       "replay": {
-        "results": "00011111011101111110",
+        "results": "00011111011101111111",
         "medianErrorDays": 1
       },
       "live": {
@@ -1539,7 +1539,7 @@
     },
     "google:com.zhiliaoapp.musically": {
       "replay": {
-        "results": "10111111111100110110",
+        "results": "10111011111100110110",
         "medianErrorDays": 1
       },
       "live": {
@@ -1561,7 +1561,7 @@
     },
     "google:notion.id": {
       "replay": {
-        "results": "11000111111010",
+        "results": "11000111101010",
         "medianErrorDays": 1.5
       },
       "live": {
@@ -1639,7 +1639,7 @@
     "mac:homebrew:blender": {
       "replay": {
         "results": "11010011110110101111",
-        "medianErrorDays": 11
+        "medianErrorDays": 10.5
       },
       "live": {
         "forecasts": 4,
@@ -1661,7 +1661,7 @@
     "mac:homebrew:canva": {
       "replay": {
         "results": "10011000010010101101",
-        "medianErrorDays": 9
+        "medianErrorDays": 10.5
       },
       "live": {
         "forecasts": 3,
@@ -1788,7 +1788,7 @@
     "mac:homebrew:google-drive": {
       "replay": {
         "results": "11011011011110101101",
-        "medianErrorDays": 6
+        "medianErrorDays": 5
       },
       "live": {
         "forecasts": 2,
@@ -1798,7 +1798,7 @@
     },
     "mac:homebrew:google-gemini": {
       "replay": {
-        "results": "11001011010011110011",
+        "results": "11001011000011110011",
         "medianErrorDays": 3
       },
       "live": {
@@ -1832,7 +1832,7 @@
     "mac:homebrew:microsoft-teams": {
       "replay": {
         "results": "11111111001101110100",
-        "medianErrorDays": 3
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 3,
@@ -2022,7 +2022,7 @@
     },
     "mac:homebrew:zen": {
       "replay": {
-        "results": "01111011110011011001",
+        "results": "01111011110011011011",
         "medianErrorDays": 2
       },
       "live": {
@@ -2034,7 +2034,7 @@
     "mac:homebrew:zoom": {
       "replay": {
         "results": "11101011100000000100",
-        "medianErrorDays": 14
+        "medianErrorDays": 12
       },
       "live": {
         "forecasts": 1,
@@ -2181,7 +2181,7 @@
     "windows:steam:1623730": {
       "replay": {
         "results": "11011100000011110101",
-        "medianErrorDays": 11.5
+        "medianErrorDays": 9.5
       },
       "live": {
         "forecasts": 3,
@@ -2293,7 +2293,7 @@
         {
           "id": "mac:homebrew:bitwarden",
           "lift": [
-            1.323,
+            1.322,
             0
           ]
         }
@@ -2342,7 +2342,7 @@
       ],
       "replay": {
         "results": "00110000100101011110",
-        "medianErrorDays": 7.5
+        "medianErrorDays": 10.5
       },
       "live": {
         "forecasts": 4,
@@ -2409,7 +2409,7 @@
     "windows:winget:GodotEngine.GodotEngine": {
       "replay": {
         "results": "00101111111110",
-        "medianErrorDays": 24.5
+        "medianErrorDays": 25
       },
       "live": {
         "forecasts": 1,
@@ -2430,7 +2430,7 @@
     },
     "windows:winget:Google.GeminiDesktop": {
       "replay": {
-        "results": "00111000111",
+        "results": "110011001111",
         "medianErrorDays": 2
       },
       "live": {
@@ -2442,7 +2442,7 @@
     "windows:winget:Google.GoogleDrive": {
       "replay": {
         "results": "11010011010111111111",
-        "medianErrorDays": 5
+        "medianErrorDays": 5.5
       },
       "live": {
         "forecasts": 2,
@@ -2453,7 +2453,7 @@
     "windows:winget:Microsoft.Copilot": {
       "replay": {
         "results": "1001110111111101",
-        "medianErrorDays": 2.5
+        "medianErrorDays": 3
       },
       "live": {
         "forecasts": 9,
@@ -2478,13 +2478,13 @@
           "id": "mac:homebrew:microsoft-teams",
           "lift": [
             0,
-            0.906
+            0.903
           ]
         }
       ],
       "replay": {
-        "results": "00111111111111000101",
-        "medianErrorDays": 6.5
+        "results": "01111111111110010101",
+        "medianErrorDays": 5.5
       },
       "live": {
         "forecasts": 5,
@@ -2599,7 +2599,7 @@
       ],
       "replay": {
         "results": "01111100111011101010",
-        "medianErrorDays": 5.5
+        "medianErrorDays": 6
       },
       "live": {
         "forecasts": 4,
@@ -2610,7 +2610,7 @@
     "windows:winget:Spotify.Spotify": {
       "replay": {
         "results": "10011111101110111111",
-        "medianErrorDays": 2
+        "medianErrorDays": 2.5
       },
       "live": {
         "forecasts": 7,
@@ -2652,7 +2652,7 @@
       ],
       "replay": {
         "results": "11011111101111111111",
-        "medianErrorDays": 7
+        "medianErrorDays": 6.5
       },
       "live": {
         "forecasts": 3,
@@ -2712,13 +2712,13 @@
     }
   },
   "replay": {
-    "forecasts": 7596,
-    "hits": 5444,
+    "forecasts": 7599,
+    "hits": 5447,
     "medianErrorDays": 2
   },
   "live": {
-    "forecasts": 1601,
-    "hits": 1210,
+    "forecasts": 1602,
+    "hits": 1211,
     "medianErrorDays": 1
   }
 }

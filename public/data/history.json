@@ -3867,7 +3867,7 @@
       },
       {
         "version": "1.14.0",
-        "releaseDate": "2026-10-07T12:00:00.000Z",
+        "releaseDate": "2026-10-02T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
@@ -5963,6 +5963,12 @@
       }
     ],
     "google:com.twitter.android": [
+      {
+        "version": "12.54.3-prod.01",
+        "releaseDate": "2026-12-25T14:42:11.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-25T19:50:05.684Z"
+      },
       {
         "version": "12.54.2-prod.01",
         "releaseDate": "2026-12-24T02:29:41.000Z",
@@ -28141,7 +28147,7 @@
       },
       {
         "version": "26276.513.5241.9675",
-        "releaseDate": "2026-10-23T12:00:00.000Z",
+        "releaseDate": "2026-10-15T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T04:33:07.571Z",
         "url": null
