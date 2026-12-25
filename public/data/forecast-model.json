@@ -1,170 +1,305 @@
 {
-  "schemaVersion": 1,
-  "trainedAt": "2026-12-24T22:52:45.758Z",
-  "target": 0.6667,
-  "params": {
-    "halfLife": 16,
-    "bandwidth": 0.45,
-    "weekday": 1
+  "schemaVersion": 2,
+  "trainedAt": "2026-12-25T05:58:12.343Z",
+  "effects": {
+    "base": 0.198,
+    "calendar": 0.642,
+    "working": 0.473,
+    "weekday": 0.637,
+    "nextDay": -0.165,
+    "secondDay": 0.093,
+    "waited": 0.112,
+    "christmas": -0.722,
+    "newYear": -0.965,
+    "holiday": -0.624,
+    "independence": -0.437,
+    "follows": 2.033
   },
-  "masses": [
-    0.634,
-    0.559,
-    0.566,
-    0.611
+  "weekdays": {
+    "apple": [
+      0.62,
+      2.097,
+      0.906,
+      1.45,
+      0.967,
+      0.654,
+      0.306
+    ],
+    "google": [
+      0.232,
+      1.53,
+      1.536,
+      1.152,
+      1.079,
+      1.265,
+      0.205
+    ],
+    "winget": [
+      0.151,
+      1.007,
+      1.383,
+      1.379,
+      1.831,
+      1.011,
+      0.238
+    ],
+    "homebrew": [
+      0.174,
+      1.155,
+      1.697,
+      1.556,
+      1.469,
+      0.772,
+      0.176
+    ],
+    "steam": [
+      0.135,
+      0.603,
+      1.456,
+      1.352,
+      2.829,
+      0.572,
+      0.052
+    ],
+    "feed": [
+      0.086,
+      1.265,
+      2.101,
+      1.501,
+      1.158,
+      0.815,
+      0.075
+    ]
+  },
+  "usualGap": {
+    "apple": 7,
+    "google": 6,
+    "winget": 7,
+    "homebrew": 7,
+    "steam": 13,
+    "feed": 13
+  },
+  "unseen": {
+    "apple": [
+      1,
+      0.156,
+      0.094,
+      0.078,
+      0.041,
+      0.024,
+      0.012
+    ],
+    "google": [
+      1,
+      0.494,
+      0.313,
+      0.224,
+      0.157,
+      0.118,
+      0.074,
+      0.027,
+      0.012
+    ],
+    "winget": [
+      1,
+      0.381,
+      0.218,
+      0.183,
+      0.144,
+      0.099,
+      0.064,
+      0.054,
+      0.025,
+      0.01
+    ],
+    "homebrew": [
+      1,
+      0.055,
+      0.023,
+      0.02
+    ],
+    "steam": [
+      1,
+      0.049
+    ],
+    "feed": [
+      1
+    ]
+  },
+  "hours": [
+    0.0226,
+    0.0196,
+    0.0336,
+    0.0456,
+    0.0309,
+    0.0334,
+    0.0455,
+    0.039,
+    0.0464,
+    0.0573,
+    0.0644,
+    0.0755,
+    0.0797,
+    0.0404,
+    0.0537,
+    0.0713,
+    0.0407,
+    0.0382,
+    0.0461,
+    0.0258,
+    0.0308,
+    0.0231,
+    0.0155,
+    0.0209
   ],
   "listings": {
     "apple:1050023752": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.6,
-        "weekday": 1
+      "replay": {
+        "results": "110101",
+        "medianErrorDays": 3.5
       },
       "live": {
         "forecasts": 5,
         "hits": 3,
-        "medianErrorDays": 5.05
+        "medianErrorDays": 5
       }
     },
     "apple:1052879175": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "01111",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 3,
         "hits": 3,
-        "medianErrorDays": 0.8
+        "medianErrorDays": 1
       }
     },
     "apple:1058959277": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1111111111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 7,
-        "hits": 6,
-        "medianErrorDays": 0.21
+        "hits": 7,
+        "medianErrorDays": 0
       }
     },
     "apple:1064216828": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "11101111110111",
+        "medianErrorDays": 0.5
       },
       "live": {
         "forecasts": 9,
         "hits": 6,
-        "medianErrorDays": 1.45
+        "medianErrorDays": 2
       }
     },
     "apple:1113153706": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.6,
-        "weekday": 1
+      "replay": {
+        "results": "1101011101100111",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 10,
         "hits": 7,
-        "medianErrorDays": 2.05
+        "medianErrorDays": 2
       }
     },
     "apple:1137397744": {
+      "replay": {
+        "results": "1101",
+        "medianErrorDays": 4
+      },
       "live": {
         "forecasts": 2,
         "hits": 0,
-        "medianErrorDays": 6.8
+        "medianErrorDays": 7
       }
     },
     "apple:1232780281": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "1101011101100101111",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 11,
         "hits": 8,
-        "medianErrorDays": 1.03
+        "medianErrorDays": 1
       }
     },
     "apple:1288723196": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1111111111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 8,
-        "hits": 7,
-        "medianErrorDays": 0.38
+        "hits": 8,
+        "medianErrorDays": 1
       }
     },
     "apple:1411869974": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "010",
+        "medianErrorDays": 13
       },
       "live": {
         "forecasts": 1,
         "hits": 0,
-        "medianErrorDays": 11.85
+        "medianErrorDays": 12
       }
     },
     "apple:1446075923": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "101111001",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 5,
         "hits": 2,
-        "medianErrorDays": 3.58
+        "medianErrorDays": 4
       }
     },
     "apple:1633234600": {
+      "replay": {
+        "results": "111",
+        "medianErrorDays": 8
+      },
       "live": {
         "forecasts": 1,
         "hits": 1,
-        "medianErrorDays": 9.89
+        "medianErrorDays": 9
       }
     },
     "apple:1668000334": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "111100111011011",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 9,
         "hits": 6,
-        "medianErrorDays": 1.62
+        "medianErrorDays": 2
       }
     },
     "apple:282614216": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "111111110111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 7,
         "hits": 5,
-        "medianErrorDays": 0.15
+        "medianErrorDays": 0
       }
     },
     "apple:283646709": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1011111011",
+        "medianErrorDays": 1.5
       },
       "live": {
         "forecasts": 6,
@@ -173,340 +308,339 @@
       }
     },
     "apple:284882215": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "1101111100100",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 8,
         "hits": 5,
-        "medianErrorDays": 0.84
+        "medianErrorDays": 1
       }
     },
     "apple:284993459": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1010",
+        "medianErrorDays": 5
       },
       "live": {
         "forecasts": 2,
         "hits": 1,
-        "medianErrorDays": 4.47
+        "medianErrorDays": 4.5
       }
     },
     "apple:288429040": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "10011101110111011111",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 14,
-        "hits": 11,
-        "medianErrorDays": 0.85
+        "hits": 12,
+        "medianErrorDays": 1
       }
     },
     "apple:297606951": {
+      "replay": {
+        "results": "10111001",
+        "medianErrorDays": 3.5
+      },
       "live": {
         "forecasts": 3,
         "hits": 1,
-        "medianErrorDays": 5.42
+        "medianErrorDays": 5
       }
     },
     "apple:310633997": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "1011010111101111011",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 12,
-        "hits": 7,
-        "medianErrorDays": 1.85
+        "hits": 9,
+        "medianErrorDays": 2
       }
     },
     "apple:323229106": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "111111111111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 8,
-        "hits": 7,
-        "medianErrorDays": 0.3
+        "hits": 8,
+        "medianErrorDays": 0
       }
     },
     "apple:324684580": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "1110111011",
+        "medianErrorDays": 3.5
       },
       "live": {
         "forecasts": 7,
         "hits": 5,
-        "medianErrorDays": 3.29
+        "medianErrorDays": 3
       }
     },
     "apple:324715238": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.6,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 6,
-        "hits": 4,
-        "medianErrorDays": 4.84
-      }
-    },
-    "apple:327630330": {
-      "live": {
-        "forecasts": 5,
-        "hits": 4,
-        "medianErrorDays": 2.23
-      }
-    },
-    "apple:333903271": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 19,
-        "hits": 13,
-        "medianErrorDays": 1.01
-      }
-    },
-    "apple:351727428": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 3,
-        "hits": 1,
-        "medianErrorDays": 0.84
-      }
-    },
-    "apple:363590051": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "110101111001",
+        "medianErrorDays": 5.5
       },
       "live": {
         "forecasts": 6,
         "hits": 5,
-        "medianErrorDays": 0.27
+        "medianErrorDays": 5
+      }
+    },
+    "apple:327630330": {
+      "replay": {
+        "results": "00111101",
+        "medianErrorDays": 6
+      },
+      "live": {
+        "forecasts": 5,
+        "hits": 4,
+        "medianErrorDays": 2
+      }
+    },
+    "apple:333903271": {
+      "replay": {
+        "results": "01111111011111010111",
+        "medianErrorDays": 1
+      },
+      "live": {
+        "forecasts": 19,
+        "hits": 14,
+        "medianErrorDays": 1
+      }
+    },
+    "apple:351727428": {
+      "replay": {
+        "results": "1111110",
+        "medianErrorDays": 1
+      },
+      "live": {
+        "forecasts": 3,
+        "hits": 2,
+        "medianErrorDays": 1
+      }
+    },
+    "apple:363590051": {
+      "replay": {
+        "results": "11101111011",
+        "medianErrorDays": 0
+      },
+      "live": {
+        "forecasts": 6,
+        "hits": 5,
+        "medianErrorDays": 0
       }
     },
     "apple:368677368": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1111111011111",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 9,
         "hits": 7,
-        "medianErrorDays": 0.2
+        "medianErrorDays": 1
       }
     },
     "apple:376510438": {
+      "replay": {
+        "results": "100",
+        "medianErrorDays": 14
+      },
       "live": {
         "forecasts": 1,
         "hits": 0,
-        "medianErrorDays": 13.36
+        "medianErrorDays": 13
       }
     },
     "apple:389801252": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "101111011101111",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 10,
         "hits": 9,
-        "medianErrorDays": 0.74
+        "medianErrorDays": 1
       }
     },
     "apple:401626263": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "111111111110",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 8,
         "hits": 5,
-        "medianErrorDays": 0.78
+        "medianErrorDays": 1
       }
     },
     "apple:414706506": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "111111001",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 6,
         "hits": 4,
-        "medianErrorDays": 0.91
+        "medianErrorDays": 1
       }
     },
     "apple:422689480": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1111111011",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 6,
         "hits": 5,
-        "medianErrorDays": 0.23
+        "medianErrorDays": 0
       }
     },
     "apple:426826309": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "11111011111011",
+        "medianErrorDays": 0.5
       },
       "live": {
         "forecasts": 9,
-        "hits": 6,
-        "medianErrorDays": 0.52
+        "hits": 7,
+        "medianErrorDays": 0
       }
     },
     "apple:429047995": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "11111101010",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 6,
-        "hits": 2,
-        "medianErrorDays": 0.87
+        "hits": 3,
+        "medianErrorDays": 1
       }
     },
     "apple:431946152": {
+      "replay": {
+        "results": "10101111111011",
+        "medianErrorDays": 2
+      },
       "live": {
         "forecasts": 7,
         "hits": 6,
-        "medianErrorDays": 0.66
+        "medianErrorDays": 1
       }
     },
     "apple:447188370": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "110100101110111",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 10,
-        "hits": 4,
-        "medianErrorDays": 1.87
+        "hits": 6,
+        "medianErrorDays": 2
       }
     },
     "apple:454638411": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "11001110111",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 7,
         "hits": 5,
-        "medianErrorDays": 1.28
+        "medianErrorDays": 1
       }
     },
     "apple:460177396": {
-      "params": {
-        "halfLife": 4,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "1101011100011111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 7,
-        "hits": 4,
-        "medianErrorDays": 0.68
+        "hits": 5,
+        "medianErrorDays": 1
       }
     },
     "apple:507874739": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "1011110011",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 6,
         "hits": 4,
-        "medianErrorDays": 0.44
+        "medianErrorDays": 0.5
       }
     },
     "apple:529379082": {
-      "params": {
-        "halfLife": 4,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "01111111111011",
+        "medianErrorDays": 1.5
       },
       "live": {
         "forecasts": 6,
-        "hits": 4,
-        "medianErrorDays": 0.85
+        "hits": 5,
+        "medianErrorDays": 0.5
       }
     },
     "apple:535886823": {
+      "replay": {
+        "results": "11101110000",
+        "medianErrorDays": 1
+      },
       "live": {
         "forecasts": 6,
         "hits": 2,
-        "medianErrorDays": 3.21
+        "medianErrorDays": 3.5
       }
     },
     "apple:541164041": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "01101111101",
+        "medianErrorDays": 3
       },
       "live": {
         "forecasts": 8,
-        "hits": 4,
-        "medianErrorDays": 1.23
+        "hits": 7,
+        "medianErrorDays": 1
       }
     },
     "apple:544007664": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "100011111011",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 7,
         "hits": 6,
-        "medianErrorDays": 0.59
+        "medianErrorDays": 1
       }
     },
     "apple:545519333": {
+      "replay": {
+        "results": "01011010110110110001",
+        "medianErrorDays": 1
+      },
       "live": {
         "forecasts": 16,
-        "hits": 9,
-        "medianErrorDays": 1.52
+        "hits": 12,
+        "medianErrorDays": 1.5
       }
     },
     "apple:546505307": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "0101",
+        "medianErrorDays": 15
       },
       "live": {
         "forecasts": 2,
@@ -515,412 +649,414 @@
       }
     },
     "apple:570060128": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.6,
-        "weekday": 1
+      "replay": {
+        "results": "01001111111111111111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 13,
-        "hits": 10,
-        "medianErrorDays": 2.07
+        "hits": 11,
+        "medianErrorDays": 2
       }
     },
     "apple:585027354": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "0110110111011",
+        "medianErrorDays": 3
       },
       "live": {
         "forecasts": 7,
         "hits": 6,
-        "medianErrorDays": 1.19
+        "medianErrorDays": 1
       }
     },
     "apple:618783545": {
+      "replay": {
+        "results": "1011111100",
+        "medianErrorDays": 0
+      },
       "live": {
         "forecasts": 5,
         "hits": 3,
-        "medianErrorDays": 0.39
+        "medianErrorDays": 0
       }
     },
     "apple:6446901002": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "111011111011",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 7,
-        "hits": 5,
-        "medianErrorDays": 0.21
+        "hits": 6,
+        "medianErrorDays": 0
       }
     },
     "apple:6448311069": {
+      "replay": {
+        "results": "011001110011011",
+        "medianErrorDays": 2
+      },
       "live": {
         "forecasts": 9,
         "hits": 7,
-        "medianErrorDays": 2.01
+        "medianErrorDays": 2
       }
     },
     "apple:6473753684": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "10111110101111001110",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 20,
-        "hits": 13,
-        "medianErrorDays": 0.52
+        "hits": 15,
+        "medianErrorDays": 1
       }
     },
     "apple:6477489729": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1111011100111",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 8,
         "hits": 6,
-        "medianErrorDays": 0.83
+        "medianErrorDays": 1
       }
     },
     "apple:663592361": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1011111111011",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 8,
         "hits": 6,
-        "medianErrorDays": 0.2
+        "medianErrorDays": 0
       }
     },
     "apple:6670324846": {
+      "replay": {
+        "results": "11101011101111111110",
+        "medianErrorDays": 1
+      },
       "live": {
         "forecasts": 15,
-        "hits": 10,
-        "medianErrorDays": 0.91
+        "hits": 12,
+        "medianErrorDays": 1
       }
     },
     "apple:6737597349": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "10011011011111",
+        "medianErrorDays": 6.5
       },
       "live": {
         "forecasts": 9,
         "hits": 7,
-        "medianErrorDays": 3.11
+        "medianErrorDays": 3
       }
     },
     "apple:686449807": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "1111111100",
+        "medianErrorDays": 5
       },
       "live": {
         "forecasts": 7,
         "hits": 4,
-        "medianErrorDays": 3.96
+        "medianErrorDays": 4
       }
     },
     "apple:711923939": {
+      "replay": {
+        "results": "110011011011",
+        "medianErrorDays": 0.5
+      },
       "live": {
         "forecasts": 6,
         "hits": 5,
-        "medianErrorDays": 0.37
+        "medianErrorDays": 0.5
       }
     },
     "apple:719972451": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "1111110110111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 9,
         "hits": 8,
-        "medianErrorDays": 0.45
+        "medianErrorDays": 1
       }
     },
     "apple:835599320": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1111111111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 8,
         "hits": 8,
-        "medianErrorDays": 0.36
+        "medianErrorDays": 0.5
       }
     },
     "apple:874139669": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "10110110011111011101",
+        "medianErrorDays": 1.5
       },
       "live": {
         "forecasts": 9,
-        "hits": 6,
-        "medianErrorDays": 0.99
+        "hits": 7,
+        "medianErrorDays": 1
       }
     },
     "apple:886427730": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1111111111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 7,
         "hits": 7,
-        "medianErrorDays": 0.18
+        "medianErrorDays": 0
       }
     },
     "apple:897446215": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "1111111001101",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 7,
-        "hits": 4,
-        "medianErrorDays": 1.3
+        "hits": 5,
+        "medianErrorDays": 2
       }
     },
     "apple:951937596": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "110011111011",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 6,
         "hits": 5,
-        "medianErrorDays": 0.31
+        "medianErrorDays": 0
       }
     },
     "apple:962194608": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "110101111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 6,
         "hits": 5,
-        "medianErrorDays": 0.24
+        "medianErrorDays": 0
       }
     },
     "apple:979659905": {
-      "params": {
-        "halfLife": 4,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "follows": [
+        {
+          "id": "google:ch.protonmail.android",
+          "lift": [
+            1.16,
+            0
+          ]
+        }
+      ],
+      "replay": {
+        "results": "1111101111111",
+        "medianErrorDays": 4
       },
       "live": {
         "forecasts": 10,
-        "hits": 7,
-        "medianErrorDays": 2.81
+        "hits": 9,
+        "medianErrorDays": 3
       }
     },
     "apple:985746746": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "111110111110100",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 11,
-        "hits": 7,
-        "medianErrorDays": 0.29
+        "hits": 8,
+        "medianErrorDays": 0
       }
     },
     "apple:989804926": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1111101111111111110",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 7,
         "hits": 6,
-        "medianErrorDays": 0.27
+        "medianErrorDays": 1
       }
     },
     "google:ai.perplexity.app.android": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "01111101110",
+        "medianErrorDays": 4
       },
       "live": {
         "forecasts": 8,
-        "hits": 4,
-        "medianErrorDays": 3.39
+        "hits": 6,
+        "medianErrorDays": 3
       }
     },
     "google:ai.x.grok": {
-      "params": {
-        "halfLife": 4,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "10010011111111111011",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 15,
-        "hits": 6,
-        "medianErrorDays": 1.35
+        "hits": 9,
+        "medianErrorDays": 1
       }
     },
     "google:ch.protonmail.android": {
+      "replay": {
+        "results": "101110111",
+        "medianErrorDays": 2
+      },
       "live": {
         "forecasts": 7,
-        "hits": 3,
-        "medianErrorDays": 2.45
+        "hits": 4,
+        "medianErrorDays": 2
       }
     },
     "google:com.Slack": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "1010110011",
+        "medianErrorDays": 0.5
       },
       "live": {
         "forecasts": 6,
         "hits": 4,
-        "medianErrorDays": 0.83
+        "medianErrorDays": 1
       }
     },
     "google:com.airbnb.android": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "11111011",
+        "medianErrorDays": 1.5
       },
       "live": {
         "forecasts": 6,
-        "hits": 2,
-        "medianErrorDays": 3.67
+        "hits": 4,
+        "medianErrorDays": 3.5
       }
     },
     "google:com.amazon.avod.thirdpartyclient": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.6,
-        "weekday": 1
+      "replay": {
+        "results": "00111111001111101110",
+        "medianErrorDays": 1.5
       },
       "live": {
         "forecasts": 20,
-        "hits": 13,
-        "medianErrorDays": 1.74
+        "hits": 16,
+        "medianErrorDays": 2
       }
     },
     "google:com.android.chrome": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.2,
-        "weekday": 1
+      "replay": {
+        "results": "11011111111110101011",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 17,
-        "hits": 13,
-        "medianErrorDays": 0.62
+        "hits": 14,
+        "medianErrorDays": 1
       }
     },
     "google:com.anthropic.claude": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.2,
-        "weekday": 1
+      "replay": {
+        "results": "11111111101011011101",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 20,
-        "hits": 14,
-        "medianErrorDays": 0.36
+        "hits": 17,
+        "medianErrorDays": 1
       }
     },
     "google:com.brave.browser": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1110101111111101",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 9,
-        "hits": 6,
-        "medianErrorDays": 1.6
+        "hits": 7,
+        "medianErrorDays": 2
       }
     },
     "google:com.canva.editor": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "111111110100",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 8,
         "hits": 4,
-        "medianErrorDays": 1.38
+        "medianErrorDays": 2
       }
     },
     "google:com.coinbase.android": {
+      "replay": {
+        "results": "1011001",
+        "medianErrorDays": 1
+      },
       "live": {
         "forecasts": 5,
         "hits": 3,
-        "medianErrorDays": 2.21
+        "medianErrorDays": 3
       }
     },
     "google:com.dd.doordash": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1101111011",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 7,
         "hits": 5,
-        "medianErrorDays": 1.22
+        "medianErrorDays": 1
       }
     },
     "google:com.deepseek.chat": {
-      "params": {
-        "halfLife": 4,
-        "bandwidth": 0.6,
-        "weekday": 1
+      "replay": {
+        "results": "001100111111011",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 10,
         "hits": 7,
-        "medianErrorDays": 1.15
+        "medianErrorDays": 1
       }
     },
     "google:com.discord": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "11110111101101",
+        "medianErrorDays": 0.5
       },
       "live": {
         "forecasts": 10,
-        "hits": 4,
-        "medianErrorDays": 1.21
+        "hits": 5,
+        "medianErrorDays": 1
       }
     },
     "google:com.disney.disneyplus": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "101100",
+        "medianErrorDays": 4.5
       },
       "live": {
         "forecasts": 4,
@@ -929,355 +1065,339 @@
       }
     },
     "google:com.dropbox.android": {
+      "replay": {
+        "results": "1111101",
+        "medianErrorDays": 0
+      },
       "live": {
         "forecasts": 5,
         "hits": 4,
-        "medianErrorDays": 5.53
+        "medianErrorDays": 5
       }
     },
     "google:com.duckduckgo.mobile.android": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1111011001111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 8,
         "hits": 7,
-        "medianErrorDays": 0.2
+        "medianErrorDays": 0
       }
     },
     "google:com.duolingo": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 10,
-        "hits": 4,
-        "medianErrorDays": 3.25
-      }
-    },
-    "google:com.ebay.mobile": {
-      "live": {
-        "forecasts": 9,
-        "hits": 7,
-        "medianErrorDays": 2.97
-      }
-    },
-    "google:com.facebook.katana": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 7,
-        "hits": 4,
-        "medianErrorDays": 0.49
-      }
-    },
-    "google:com.facebook.orca": {
-      "live": {
-        "forecasts": 5,
-        "hits": 2,
-        "medianErrorDays": 3.38
-      }
-    },
-    "google:com.google.android.apps.bard": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 4,
-        "hits": 3,
-        "medianErrorDays": 15.9
-      }
-    },
-    "google:com.google.android.apps.docs": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.6,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 5,
-        "hits": 3,
-        "medianErrorDays": 1.18
-      }
-    },
-    "google:com.google.android.apps.maps": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 17,
-        "hits": 10,
-        "medianErrorDays": 0.73
-      }
-    },
-    "google:com.google.android.apps.photos": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 10,
-        "hits": 7,
-        "medianErrorDays": 1.38
-      }
-    },
-    "google:com.google.android.apps.translate": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 7,
-        "hits": 4,
-        "medianErrorDays": 2.36
-      }
-    },
-    "google:com.google.android.gm": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.6,
-        "weekday": 1
+      "replay": {
+        "results": "111100110111111110",
+        "medianErrorDays": 4.5
       },
       "live": {
         "forecasts": 10,
         "hits": 6,
-        "medianErrorDays": 1.23
+        "medianErrorDays": 3.5
       }
     },
-    "google:com.google.android.youtube": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.6,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 15,
-        "hits": 9,
-        "medianErrorDays": 1.06
-      }
-    },
-    "google:com.instagram.android": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+    "google:com.ebay.mobile": {
+      "replay": {
+        "results": "0100111011111",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 9,
         "hits": 7,
-        "medianErrorDays": 0.93
+        "medianErrorDays": 3
+      }
+    },
+    "google:com.facebook.katana": {
+      "replay": {
+        "results": "11111110101",
+        "medianErrorDays": 1
+      },
+      "live": {
+        "forecasts": 7,
+        "hits": 5,
+        "medianErrorDays": 1
+      }
+    },
+    "google:com.facebook.orca": {
+      "replay": {
+        "results": "11011010",
+        "medianErrorDays": 1.5
+      },
+      "live": {
+        "forecasts": 5,
+        "hits": 3,
+        "medianErrorDays": 3
+      }
+    },
+    "google:com.google.android.apps.bard": {
+      "replay": {
+        "results": "10101",
+        "medianErrorDays": 14
+      },
+      "live": {
+        "forecasts": 4,
+        "hits": 3,
+        "medianErrorDays": 16
+      }
+    },
+    "google:com.google.android.apps.docs": {
+      "replay": {
+        "results": "11111010",
+        "medianErrorDays": 0
+      },
+      "live": {
+        "forecasts": 5,
+        "hits": 3,
+        "medianErrorDays": 1
+      }
+    },
+    "google:com.google.android.apps.maps": {
+      "replay": {
+        "results": "11011101111011111101",
+        "medianErrorDays": 0
+      },
+      "live": {
+        "forecasts": 17,
+        "hits": 13,
+        "medianErrorDays": 0
+      }
+    },
+    "google:com.google.android.apps.photos": {
+      "replay": {
+        "results": "111101001111011",
+        "medianErrorDays": 1
+      },
+      "live": {
+        "forecasts": 10,
+        "hits": 8,
+        "medianErrorDays": 1.5
+      }
+    },
+    "google:com.google.android.apps.translate": {
+      "replay": {
+        "results": "1001011010",
+        "medianErrorDays": 2
+      },
+      "live": {
+        "forecasts": 7,
+        "hits": 5,
+        "medianErrorDays": 2
+      }
+    },
+    "google:com.google.android.gm": {
+      "replay": {
+        "results": "1101111110111100111",
+        "medianErrorDays": 0
+      },
+      "live": {
+        "forecasts": 10,
+        "hits": 7,
+        "medianErrorDays": 1.5
+      }
+    },
+    "google:com.google.android.youtube": {
+      "replay": {
+        "results": "11100111111101001101",
+        "medianErrorDays": 1
+      },
+      "live": {
+        "forecasts": 15,
+        "hits": 10,
+        "medianErrorDays": 2
+      }
+    },
+    "google:com.instagram.android": {
+      "replay": {
+        "results": "11101111010111",
+        "medianErrorDays": 0
+      },
+      "live": {
+        "forecasts": 9,
+        "hits": 7,
+        "medianErrorDays": 1
       }
     },
     "google:com.instagram.barcelona": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "110111101",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 6,
         "hits": 5,
-        "medianErrorDays": 3.12
+        "medianErrorDays": 3
       }
     },
     "google:com.linkedin.android": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1111010111010111111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 12,
         "hits": 11,
-        "medianErrorDays": 0.52
+        "medianErrorDays": 0.5
       }
     },
     "google:com.microsoft.emmx": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "111011111",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 7,
         "hits": 6,
-        "medianErrorDays": 2.84
+        "medianErrorDays": 3
       }
     },
     "google:com.microsoft.office.officehubrow": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "11110111110",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 8,
         "hits": 5,
-        "medianErrorDays": 1.96
+        "medianErrorDays": 1.5
       }
     },
     "google:com.microsoft.office.outlook": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "11001100001111",
+        "medianErrorDays": 3.5
       },
       "live": {
         "forecasts": 8,
-        "hits": 4,
-        "medianErrorDays": 3.75
+        "hits": 5,
+        "medianErrorDays": 4.5
       }
     },
     "google:com.microsoft.teams": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "101011",
+        "medianErrorDays": 5
       },
       "live": {
         "forecasts": 4,
         "hits": 3,
-        "medianErrorDays": 4.77
+        "medianErrorDays": 5
       }
     },
     "google:com.mojang.minecraftpe": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 1,
         "hits": 1,
-        "medianErrorDays": 2.04
+        "medianErrorDays": 2
       }
     },
     "google:com.netflix.mediaclient": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1110111111011",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 8,
         "hits": 7,
-        "medianErrorDays": 0.49
+        "medianErrorDays": 0.5
       }
     },
     "google:com.openai.chatgpt": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "10101111111",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 7,
-        "hits": 5,
-        "medianErrorDays": 1.23
+        "hits": 6,
+        "medianErrorDays": 1
       }
     },
     "google:com.opera.browser": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "111101",
+        "medianErrorDays": 1.5
       },
       "live": {
         "forecasts": 4,
         "hits": 3,
-        "medianErrorDays": 2.61
+        "medianErrorDays": 2.5
       }
     },
     "google:com.opera.gx": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.6,
-        "weekday": 1
+      "replay": {
+        "results": "100",
+        "medianErrorDays": 18
       },
       "live": {
         "forecasts": 1,
         "hits": 0,
-        "medianErrorDays": 13.52
+        "medianErrorDays": 13
       }
     },
     "google:com.paypal.android.p2pmobile": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "11111011",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 5,
-        "hits": 3,
-        "medianErrorDays": 2.14
+        "hits": 4,
+        "medianErrorDays": 2
       }
     },
     "google:com.pinterest": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "111011010010",
+        "medianErrorDays": 0.5
       },
       "live": {
         "forecasts": 8,
         "hits": 4,
-        "medianErrorDays": 2.9
+        "medianErrorDays": 2.5
       }
     },
     "google:com.reddit.frontpage": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "1111011100011",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 8,
         "hits": 5,
-        "medianErrorDays": 1.11
+        "medianErrorDays": 0.5
       }
     },
     "google:com.roblox.client": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "1100111110010",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 7,
         "hits": 4,
-        "medianErrorDays": 0.51
+        "medianErrorDays": 0
       }
     },
     "google:com.shazam.android": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "11111111001",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 5,
-        "hits": 3,
-        "medianErrorDays": 0.43
+        "hits": 4,
+        "medianErrorDays": 0
       }
     },
     "google:com.snapchat.android": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "11011111000111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 9,
@@ -1286,304 +1406,306 @@
       }
     },
     "google:com.spotify.music": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "11011010110111111011",
+        "medianErrorDays": 3
       },
       "live": {
         "forecasts": 14,
-        "hits": 10,
+        "hits": 12,
         "medianErrorDays": 2
       }
     },
     "google:com.squareup.cash": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "01111110011",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 6,
-        "hits": 3,
-        "medianErrorDays": 0.36
+        "hits": 4,
+        "medianErrorDays": 0
       }
     },
     "google:com.strava": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "1111111010111",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 9,
         "hits": 7,
-        "medianErrorDays": 0.49
+        "medianErrorDays": 1
       }
     },
     "google:com.twitter.android": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "10011111111111111110",
+        "medianErrorDays": 0.5
       },
       "live": {
         "forecasts": 16,
-        "hits": 12,
-        "medianErrorDays": 0.43
+        "hits": 14,
+        "medianErrorDays": 1
       }
     },
     "google:com.uavforecast": {
+      "replay": {
+        "results": "111",
+        "medianErrorDays": 5
+      },
       "live": {
         "forecasts": 1,
         "hits": 1,
-        "medianErrorDays": 8.4
+        "medianErrorDays": 8
       }
     },
     "google:com.ubercab": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "11111111011",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 7,
-        "hits": 3,
-        "medianErrorDays": 0.35
+        "hits": 7,
+        "medianErrorDays": 0
       }
     },
     "google:com.ubercab.eats": {
+      "replay": {
+        "results": "11011111111",
+        "medianErrorDays": 0
+      },
       "live": {
         "forecasts": 7,
         "hits": 7,
-        "medianErrorDays": 0.34
+        "medianErrorDays": 0
       }
     },
     "google:com.venmo": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 3,
-        "hits": 1,
-        "medianErrorDays": 3.01
-      }
-    },
-    "google:com.vivaldi.browser": {
-      "live": {
-        "forecasts": 5,
-        "hits": 1,
-        "medianErrorDays": 2.15
-      }
-    },
-    "google:com.waze": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 8,
-        "hits": 8,
-        "medianErrorDays": 0.29
-      }
-    },
-    "google:com.whatsapp": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.6,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 18,
-        "hits": 12,
-        "medianErrorDays": 1.71
-      }
-    },
-    "google:com.x8bit.bitwarden": {
-      "live": {
-        "forecasts": 2,
-        "hits": 1,
-        "medianErrorDays": 5.49
-      }
-    },
-    "google:com.zhiliaoapp.musically": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 19,
-        "hits": 15,
-        "medianErrorDays": 0.54
-      }
-    },
-    "google:me.lyft.android": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 6,
-        "hits": 3,
-        "medianErrorDays": 2.45
-      }
-    },
-    "google:notion.id": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.6,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 10,
-        "hits": 7,
-        "medianErrorDays": 2.08
-      }
-    },
-    "google:org.mozilla.firefox": {
-      "live": {
-        "forecasts": 7,
-        "hits": 5,
-        "medianErrorDays": 6.2
-      }
-    },
-    "google:org.telegram.messenger": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 11,
-        "hits": 6,
-        "medianErrorDays": 2.2
-      }
-    },
-    "google:org.thoughtcrime.securesms": {
-      "live": {
-        "forecasts": 7,
-        "hits": 4,
-        "medianErrorDays": 2.92
-      }
-    },
-    "google:org.wikipedia": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 5,
-        "hits": 5,
-        "medianErrorDays": 2.71
-      }
-    },
-    "google:tv.twitch.android.app": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 8,
-        "hits": 5,
-        "medianErrorDays": 1.29
-      }
-    },
-    "mac:homebrew:bitwarden": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 5,
-        "hits": 3,
-        "medianErrorDays": 7.46
-      }
-    },
-    "mac:homebrew:blender": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 4,
-        "hits": 4,
-        "medianErrorDays": 11.05
-      }
-    },
-    "mac:homebrew:brave-browser": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.2,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 10,
-        "hits": 4,
-        "medianErrorDays": 1.11
-      }
-    },
-    "mac:homebrew:canva": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "1111101",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 3,
         "hits": 2,
-        "medianErrorDays": 8.15
+        "medianErrorDays": 3
+      }
+    },
+    "google:com.vivaldi.browser": {
+      "replay": {
+        "results": "1111000",
+        "medianErrorDays": 3
+      },
+      "live": {
+        "forecasts": 5,
+        "hits": 2,
+        "medianErrorDays": 3
+      }
+    },
+    "google:com.waze": {
+      "replay": {
+        "results": "111111111111",
+        "medianErrorDays": 0
+      },
+      "live": {
+        "forecasts": 8,
+        "hits": 8,
+        "medianErrorDays": 0
+      }
+    },
+    "google:com.whatsapp": {
+      "replay": {
+        "results": "00011111011101111110",
+        "medianErrorDays": 1
+      },
+      "live": {
+        "forecasts": 18,
+        "hits": 14,
+        "medianErrorDays": 1.5
+      }
+    },
+    "google:com.x8bit.bitwarden": {
+      "replay": {
+        "results": "1101",
+        "medianErrorDays": 3
+      },
+      "live": {
+        "forecasts": 2,
+        "hits": 1,
+        "medianErrorDays": 5.5
+      }
+    },
+    "google:com.zhiliaoapp.musically": {
+      "replay": {
+        "results": "10111111111100110110",
+        "medianErrorDays": 1
+      },
+      "live": {
+        "forecasts": 19,
+        "hits": 16,
+        "medianErrorDays": 1
+      }
+    },
+    "google:me.lyft.android": {
+      "replay": {
+        "results": "00111111010",
+        "medianErrorDays": 0
+      },
+      "live": {
+        "forecasts": 6,
+        "hits": 3,
+        "medianErrorDays": 2.5
+      }
+    },
+    "google:notion.id": {
+      "replay": {
+        "results": "11000111101010",
+        "medianErrorDays": 1.5
+      },
+      "live": {
+        "forecasts": 10,
+        "hits": 8,
+        "medianErrorDays": 2
+      }
+    },
+    "google:org.mozilla.firefox": {
+      "replay": {
+        "results": "11110111011100011",
+        "medianErrorDays": 6
+      },
+      "live": {
+        "forecasts": 7,
+        "hits": 5,
+        "medianErrorDays": 6
+      }
+    },
+    "google:org.telegram.messenger": {
+      "replay": {
+        "results": "1001001101101011111",
+        "medianErrorDays": 2
+      },
+      "live": {
+        "forecasts": 11,
+        "hits": 9,
+        "medianErrorDays": 2
+      }
+    },
+    "google:org.thoughtcrime.securesms": {
+      "replay": {
+        "results": "111011111111001101",
+        "medianErrorDays": 1.5
+      },
+      "live": {
+        "forecasts": 7,
+        "hits": 5,
+        "medianErrorDays": 3
+      }
+    },
+    "google:org.wikipedia": {
+      "replay": {
+        "results": "100010101111",
+        "medianErrorDays": 8
+      },
+      "live": {
+        "forecasts": 5,
+        "hits": 5,
+        "medianErrorDays": 2
+      }
+    },
+    "google:tv.twitch.android.app": {
+      "replay": {
+        "results": "011111100011011011",
+        "medianErrorDays": 2
+      },
+      "live": {
+        "forecasts": 8,
+        "hits": 7,
+        "medianErrorDays": 1
+      }
+    },
+    "mac:homebrew:bitwarden": {
+      "replay": {
+        "results": "01100101000111101111",
+        "medianErrorDays": 7
+      },
+      "live": {
+        "forecasts": 5,
+        "hits": 3,
+        "medianErrorDays": 8
+      }
+    },
+    "mac:homebrew:blender": {
+      "replay": {
+        "results": "11010011110110101111",
+        "medianErrorDays": 11
+      },
+      "live": {
+        "forecasts": 4,
+        "hits": 4,
+        "medianErrorDays": 10.5
+      }
+    },
+    "mac:homebrew:brave-browser": {
+      "replay": {
+        "results": "11111111111110011111",
+        "medianErrorDays": 0.5
+      },
+      "live": {
+        "forecasts": 10,
+        "hits": 7,
+        "medianErrorDays": 1
+      }
+    },
+    "mac:homebrew:canva": {
+      "replay": {
+        "results": "10011000010010101101",
+        "medianErrorDays": 9
+      },
+      "live": {
+        "forecasts": 3,
+        "hits": 2,
+        "medianErrorDays": 9
       }
     },
     "mac:homebrew:chatgpt": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "11111011011011111111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 20,
-        "hits": 12,
-        "medianErrorDays": 0.52
+        "hits": 15,
+        "medianErrorDays": 1
       }
     },
     "mac:homebrew:claude": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "11011111011111111111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 20,
-        "hits": 12,
-        "medianErrorDays": 0.53
+        "hits": 18,
+        "medianErrorDays": 1
       }
     },
     "mac:homebrew:discord": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "11111111001111111011",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 9,
-        "hits": 7,
-        "medianErrorDays": 0.43
+        "hits": 8,
+        "medianErrorDays": 0
       }
     },
     "mac:homebrew:dropbox": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "10110110111111111110",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 6,
@@ -1592,1006 +1714,1011 @@
       }
     },
     "mac:homebrew:duckduckgo": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "11101101111111011111",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 8,
         "hits": 6,
-        "medianErrorDays": 0.26
+        "medianErrorDays": 0
       }
     },
     "mac:homebrew:ea": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "00111111111010111011",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 10,
         "hits": 5,
-        "medianErrorDays": 3.24
+        "medianErrorDays": 3.5
       }
     },
     "mac:homebrew:epic-games": {
-      "params": {
-        "halfLife": 4,
-        "bandwidth": 0.6,
-        "weekday": 1
+      "replay": {
+        "results": "1111011100110010",
+        "medianErrorDays": 20.5
       }
     },
     "mac:homebrew:firefox": {
-      "params": {
-        "halfLife": 4,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "11110011111111110110",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 8,
         "hits": 7,
-        "medianErrorDays": 0.14
+        "medianErrorDays": 0
       }
     },
     "mac:homebrew:godot": {
-      "live": {
-        "forecasts": 1,
-        "hits": 1,
-        "medianErrorDays": 32.01
-      }
-    },
-    "mac:homebrew:gog-galaxy": {
-      "params": {
-        "halfLife": 4,
-        "bandwidth": 0.6,
-        "weekday": 1
+      "replay": {
+        "results": "10010111111110",
+        "medianErrorDays": 14.5
       },
       "live": {
         "forecasts": 1,
         "hits": 1,
-        "medianErrorDays": 19.37
+        "medianErrorDays": 32
+      }
+    },
+    "mac:homebrew:gog-galaxy": {
+      "replay": {
+        "results": "11101111111111011110",
+        "medianErrorDays": 9
+      },
+      "live": {
+        "forecasts": 1,
+        "hits": 1,
+        "medianErrorDays": 19
       }
     },
     "mac:homebrew:google-chrome": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.2,
-        "weekday": 1
+      "replay": {
+        "results": "11111111111111110111",
+        "medianErrorDays": 4
       },
       "live": {
         "forecasts": 9,
         "hits": 7,
-        "medianErrorDays": 0.74
+        "medianErrorDays": 1
       }
     },
     "mac:homebrew:google-drive": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.2,
-        "weekday": 1
+      "replay": {
+        "results": "11011011011110101101",
+        "medianErrorDays": 6
       },
       "live": {
         "forecasts": 2,
         "hits": 1,
-        "medianErrorDays": 2.55
+        "medianErrorDays": 3
       }
     },
     "mac:homebrew:google-gemini": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "11001011000011110011",
+        "medianErrorDays": 3
       },
       "live": {
         "forecasts": 10,
         "hits": 6,
-        "medianErrorDays": 2.87
+        "medianErrorDays": 3
       }
     },
     "mac:homebrew:microsoft-edge": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "11111011101110100111",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 10,
-        "hits": 6,
+        "hits": 7,
         "medianErrorDays": 1.5
       }
     },
     "mac:homebrew:microsoft-outlook": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.2,
-        "weekday": 1
+      "replay": {
+        "results": "11111111111001000010",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 3,
         "hits": 2,
-        "medianErrorDays": 9.56
+        "medianErrorDays": 10
       }
     },
     "mac:homebrew:microsoft-teams": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "11111111001101110100",
+        "medianErrorDays": 3
       },
       "live": {
         "forecasts": 3,
         "hits": 1,
-        "medianErrorDays": 7.11
+        "medianErrorDays": 7
       }
     },
     "mac:homebrew:notion": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "01111001011111100010",
+        "medianErrorDays": 3
       },
       "live": {
         "forecasts": 9,
         "hits": 6,
-        "medianErrorDays": 2.06
+        "medianErrorDays": 2
       }
     },
     "mac:homebrew:opera": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.2,
-        "weekday": 1
+      "replay": {
+        "results": "11110110111000011111",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 11,
-        "hits": 8,
-        "medianErrorDays": 0.54
+        "hits": 10,
+        "medianErrorDays": 0
       }
     },
     "mac:homebrew:opera-gx": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "01011110101110111011",
+        "medianErrorDays": 1.5
       },
       "live": {
         "forecasts": 9,
-        "hits": 6,
-        "medianErrorDays": 0.41
+        "hits": 7,
+        "medianErrorDays": 0
       }
     },
     "mac:homebrew:perplexity": {
+      "replay": {
+        "results": "00111110111101001",
+        "medianErrorDays": 4
+      },
       "live": {
         "forecasts": 5,
         "hits": 3,
-        "medianErrorDays": 3.78
+        "medianErrorDays": 4
       }
     },
     "mac:homebrew:proton-mail": {
+      "replay": {
+        "results": "10011101000100111111",
+        "medianErrorDays": 17
+      },
       "live": {
         "forecasts": 3,
         "hits": 2,
-        "medianErrorDays": 22.91
+        "medianErrorDays": 23
       }
     },
     "mac:homebrew:qgroundcontrol": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.6,
-        "weekday": 1
+      "replay": {
+        "results": "01100101111010111",
+        "medianErrorDays": 20
       }
     },
     "mac:homebrew:roblox": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 6,
-        "hits": 4,
-        "medianErrorDays": 0.38
-      }
-    },
-    "mac:homebrew:robloxstudio": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 8,
-        "hits": 4,
-        "medianErrorDays": 0.8
-      }
-    },
-    "mac:homebrew:signal": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 9,
-        "hits": 2,
-        "medianErrorDays": 0.96
-      }
-    },
-    "mac:homebrew:slack": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 4,
-        "hits": 3,
-        "medianErrorDays": 5.64
-      }
-    },
-    "mac:homebrew:spotify": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "11011111111111110111",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 7,
-        "hits": 7,
-        "medianErrorDays": 1.14
-      }
-    },
-    "mac:homebrew:telegram": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 4,
-        "hits": 4,
-        "medianErrorDays": 16.52
-      }
-    },
-    "mac:homebrew:tor-browser": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 3,
-        "hits": 2,
-        "medianErrorDays": 3.05
-      }
-    },
-    "mac:homebrew:unity": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.2,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 5,
         "hits": 5,
-        "medianErrorDays": 0.23
+        "medianErrorDays": 1
       }
     },
-    "mac:homebrew:vivaldi": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 11,
-        "hits": 7,
-        "medianErrorDays": 1.64
-      }
-    },
-    "mac:homebrew:vlc": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      }
-    },
-    "mac:homebrew:whatsapp": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 20,
-        "hits": 16,
-        "medianErrorDays": 0.48
-      }
-    },
-    "mac:homebrew:zen": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+    "mac:homebrew:robloxstudio": {
+      "replay": {
+        "results": "01111111111101100111",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 9,
         "hits": 6,
-        "medianErrorDays": 1.2
+        "medianErrorDays": 1
       }
     },
-    "mac:homebrew:zoom": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 1,
-        "hits": 0,
-        "medianErrorDays": 33.24
-      }
-    },
-    "mac:minecraft-java": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 2,
-        "hits": 2,
-        "medianErrorDays": 21.46
-      }
-    },
-    "mac:respondus-lockdown-browser": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 1,
-        "hits": 1,
-        "medianErrorDays": 4.46
-      }
-    },
-    "mac:steam-client": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      }
-    },
-    "mac:steam:1086940": {
-      "params": {
-        "halfLife": 4,
-        "bandwidth": 0.45,
-        "weekday": 1
-      }
-    },
-    "mac:steam:1091500": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.6,
-        "weekday": 1
-      }
-    },
-    "mac:steam:252490": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.2,
-        "weekday": 1
-      }
-    },
-    "mac:steam:570": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      }
-    },
-    "windows:minecraft-java": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 2,
-        "hits": 2,
-        "medianErrorDays": 21.46
-      }
-    },
-    "windows:qgroundcontrol": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      }
-    },
-    "windows:respondus-lockdown-browser": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 1,
-        "hits": 1,
-        "medianErrorDays": 18.53
-      }
-    },
-    "windows:roblox-player": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      }
-    },
-    "windows:roblox-studio": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 8,
-        "hits": 5,
-        "medianErrorDays": 0.77
-      }
-    },
-    "windows:steam-client": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      }
-    },
-    "windows:steam:1086940": {
-      "params": {
-        "halfLife": 4,
-        "bandwidth": 0.45,
-        "weekday": 1
-      }
-    },
-    "windows:steam:1091500": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.6,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 1,
-        "hits": 1,
-        "medianErrorDays": 18.16
-      }
-    },
-    "windows:steam:1172470": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 13,
-        "hits": 8,
-        "medianErrorDays": 1.45
-      }
-    },
-    "windows:steam:1623730": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 3,
-        "hits": 1,
-        "medianErrorDays": 19.93
-      }
-    },
-    "windows:steam:230410": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 1,
-        "hits": 1,
-        "medianErrorDays": 13.18
-      }
-    },
-    "windows:steam:2399830": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 4,
-        "hits": 3,
-        "medianErrorDays": 26.95
-      }
-    },
-    "windows:steam:252490": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.2,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 2,
-        "hits": 1,
-        "medianErrorDays": 213.02
-      }
-    },
-    "windows:steam:2767030": {
-      "params": {
-        "halfLife": 4,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 8,
-        "hits": 8,
-        "medianErrorDays": 0.08
-      }
-    },
-    "windows:steam:553850": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 3,
-        "hits": 2,
-        "medianErrorDays": 6.68
-      }
-    },
-    "windows:steam:570": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 6,
-        "hits": 5,
-        "medianErrorDays": 14.71
-      }
-    },
-    "windows:steam:578080": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 1,
-        "hits": 0,
-        "medianErrorDays": 26.1
-      }
-    },
-    "windows:steam:730": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 6,
-        "hits": 3,
-        "medianErrorDays": 0.93
-      }
-    },
-    "windows:winget:Anthropic.Claude": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 10,
-        "hits": 2,
-        "medianErrorDays": 5.29
-      }
-    },
-    "windows:winget:Bitwarden.Bitwarden": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 5,
-        "hits": 4,
-        "medianErrorDays": 7.53
-      }
-    },
-    "windows:winget:BlenderFoundation.Blender": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 2,
-        "hits": 1,
-        "medianErrorDays": 10.49
-      }
-    },
-    "windows:winget:Brave.Brave": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 8,
-        "hits": 5,
-        "medianErrorDays": 1.67
-      }
-    },
-    "windows:winget:Canva.Canva": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 4,
-        "hits": 2,
-        "medianErrorDays": 13.66
-      }
-    },
-    "windows:winget:Discord.Discord": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.3,
-        "weekday": 1
+    "mac:homebrew:signal": {
+      "replay": {
+        "results": "11101110111111111110",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 9,
-        "hits": 7,
-        "medianErrorDays": 0.59
+        "hits": 5,
+        "medianErrorDays": 1
       }
     },
-    "windows:winget:Dropbox.Dropbox": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+    "mac:homebrew:slack": {
+      "replay": {
+        "results": "00110101111111101110",
+        "medianErrorDays": 7
+      },
+      "live": {
+        "forecasts": 4,
+        "hits": 3,
+        "medianErrorDays": 6
+      }
+    },
+    "mac:homebrew:spotify": {
+      "follows": [
+        {
+          "id": "windows:winget:Spotify.Spotify",
+          "lift": [
+            0.983,
+            0
+          ]
+        }
+      ],
+      "replay": {
+        "results": "10011111111110111111",
+        "medianErrorDays": 1.5
+      },
+      "live": {
+        "forecasts": 7,
+        "hits": 7,
+        "medianErrorDays": 1
+      }
+    },
+    "mac:homebrew:telegram": {
+      "replay": {
+        "results": "00011110100100011111",
+        "medianErrorDays": 16
+      },
+      "live": {
+        "forecasts": 4,
+        "hits": 4,
+        "medianErrorDays": 17
+      }
+    },
+    "mac:homebrew:tor-browser": {
+      "replay": {
+        "results": "11111111101111111111",
+        "medianErrorDays": 7
       },
       "live": {
         "forecasts": 3,
-        "hits": 1,
-        "medianErrorDays": 6.72
+        "hits": 3,
+        "medianErrorDays": 3
       }
     },
-    "windows:winget:DuckDuckGo.DesktopBrowser": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+    "mac:homebrew:unity": {
+      "replay": {
+        "results": "11111111001111100111",
+        "medianErrorDays": 1
+      },
+      "live": {
+        "forecasts": 5,
+        "hits": 5,
+        "medianErrorDays": 1
+      }
+    },
+    "mac:homebrew:vivaldi": {
+      "replay": {
+        "results": "11111110101011100111",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 11,
-        "hits": 5,
-        "medianErrorDays": 1.54
+        "hits": 8,
+        "medianErrorDays": 2
       }
     },
-    "windows:winget:ElectronicArts.EADesktop": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+    "mac:homebrew:whatsapp": {
+      "replay": {
+        "results": "11111111111111101111",
+        "medianErrorDays": 0
       },
       "live": {
-        "forecasts": 6,
-        "hits": 4,
-        "medianErrorDays": 1.07
+        "forecasts": 20,
+        "hits": 18,
+        "medianErrorDays": 0
       }
     },
-    "windows:winget:EpicGames.EpicGamesLauncher": {
-      "params": {
-        "halfLife": 4,
-        "bandwidth": 0.45,
-        "weekday": 1
-      }
-    },
-    "windows:winget:GOG.Galaxy": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
-      }
-    },
-    "windows:winget:GodotEngine.GodotEngine": {
-      "live": {
-        "forecasts": 1,
-        "hits": 1,
-        "medianErrorDays": 22.65
-      }
-    },
-    "windows:winget:Google.Chrome.EXE": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+    "mac:homebrew:zen": {
+      "replay": {
+        "results": "01111011110011011011",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 9,
-        "hits": 5,
-        "medianErrorDays": 2.54
+        "hits": 6,
+        "medianErrorDays": 1
       }
     },
-    "windows:winget:Google.GeminiDesktop": {
-      "params": {
-        "halfLife": 4,
-        "bandwidth": 0.45,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 8,
-        "hits": 3,
-        "medianErrorDays": 4.89
-      }
-    },
-    "windows:winget:Google.GoogleDrive": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.2,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 2,
-        "hits": 2,
-        "medianErrorDays": 0.33
-      }
-    },
-    "windows:winget:Microsoft.Copilot": {
-      "live": {
-        "forecasts": 9,
-        "hits": 3,
-        "medianErrorDays": 2.37
-      }
-    },
-    "windows:winget:Microsoft.Edge": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+    "mac:homebrew:zoom": {
+      "replay": {
+        "results": "10101011100000000100",
+        "medianErrorDays": 14
       },
       "live": {
         "forecasts": 1,
         "hits": 0,
-        "medianErrorDays": 42.08
+        "medianErrorDays": 33
       }
     },
-    "windows:winget:Microsoft.Teams": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+    "mac:minecraft-java": {
+      "replay": {
+        "results": "11100100110110110001",
+        "medianErrorDays": 32
       },
       "live": {
-        "forecasts": 5,
-        "hits": 3,
-        "medianErrorDays": 8.04
+        "forecasts": 2,
+        "hits": 2,
+        "medianErrorDays": 21
       }
     },
-    "windows:winget:Mozilla.Firefox": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+    "mac:respondus-lockdown-browser": {
+      "replay": {
+        "results": "01010011111111111011",
+        "medianErrorDays": 7
       },
       "live": {
-        "forecasts": 6,
-        "hits": 4,
-        "medianErrorDays": 0.16
+        "forecasts": 1,
+        "hits": 1,
+        "medianErrorDays": 4
       }
     },
-    "windows:winget:Notion.Notion": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+    "mac:steam-client": {
+      "replay": {
+        "results": "00011111110011001001",
+        "medianErrorDays": 12
+      }
+    },
+    "mac:steam:1086940": {
+      "replay": {
+        "results": "11101110011000110000",
+        "medianErrorDays": 6.5
+      }
+    },
+    "mac:steam:1091500": {
+      "replay": {
+        "results": "00111101110101001011",
+        "medianErrorDays": 22
+      }
+    },
+    "mac:steam:252490": {
+      "replay": {
+        "results": "11111111011111111111",
+        "medianErrorDays": 1
+      }
+    },
+    "mac:steam:570": {
+      "replay": {
+        "results": "01110111001100101111",
+        "medianErrorDays": 10.5
+      }
+    },
+    "windows:minecraft-java": {
+      "replay": {
+        "results": "11100100110110110001",
+        "medianErrorDays": 32
+      },
+      "live": {
+        "forecasts": 2,
+        "hits": 2,
+        "medianErrorDays": 21
+      }
+    },
+    "windows:qgroundcontrol": {
+      "replay": {
+        "results": "01010110010111010111",
+        "medianErrorDays": 24.5
+      }
+    },
+    "windows:respondus-lockdown-browser": {
+      "replay": {
+        "results": "01000011110000010000",
+        "medianErrorDays": 23
+      },
+      "live": {
+        "forecasts": 1,
+        "hits": 1,
+        "medianErrorDays": 19
+      }
+    },
+    "windows:roblox-player": {
+      "replay": {
+        "results": "10011111100110111100",
+        "medianErrorDays": 3.5
+      },
+      "live": {
+        "forecasts": 1,
+        "hits": 1,
+        "medianErrorDays": 3
+      }
+    },
+    "windows:roblox-studio": {
+      "replay": {
+        "results": "11111001011110100111",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 8,
-        "hits": 3,
-        "medianErrorDays": 2.65
-      }
-    },
-    "windows:winget:OpenAI.ChatGPT": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.2,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 20,
-        "hits": 10,
-        "medianErrorDays": 0.75
-      }
-    },
-    "windows:winget:OpenWhisperSystems.Signal": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
-      },
-      "live": {
-        "forecasts": 7,
         "hits": 5,
-        "medianErrorDays": 0.66
+        "medianErrorDays": 1
       }
     },
-    "windows:winget:Opera.Opera": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.45,
-        "weekday": 1
+    "windows:steam-client": {
+      "replay": {
+        "results": "00011111110011001001",
+        "medianErrorDays": 12
+      }
+    },
+    "windows:steam:1086940": {
+      "replay": {
+        "results": "11101110011000110000",
+        "medianErrorDays": 6
+      }
+    },
+    "windows:steam:1091500": {
+      "replay": {
+        "results": "00111101110101001011",
+        "medianErrorDays": 22
+      },
+      "live": {
+        "forecasts": 1,
+        "hits": 1,
+        "medianErrorDays": 18
+      }
+    },
+    "windows:steam:1172470": {
+      "replay": {
+        "results": "11011001111111000111",
+        "medianErrorDays": 1
+      },
+      "live": {
+        "forecasts": 13,
+        "hits": 11,
+        "medianErrorDays": 2
+      }
+    },
+    "windows:steam:1623730": {
+      "replay": {
+        "results": "11011100000011110101",
+        "medianErrorDays": 11.5
+      },
+      "live": {
+        "forecasts": 3,
+        "hits": 2,
+        "medianErrorDays": 20
+      }
+    },
+    "windows:steam:230410": {
+      "replay": {
+        "results": "01001",
+        "medianErrorDays": 57
+      },
+      "live": {
+        "forecasts": 1,
+        "hits": 1,
+        "medianErrorDays": 13
+      }
+    },
+    "windows:steam:2399830": {
+      "replay": {
+        "results": "10011110111000111111",
+        "medianErrorDays": 23.5
+      },
+      "live": {
+        "forecasts": 4,
+        "hits": 3,
+        "medianErrorDays": 27
+      }
+    },
+    "windows:steam:252490": {
+      "replay": {
+        "results": "11111111011111111111",
+        "medianErrorDays": 0
+      },
+      "live": {
+        "forecasts": 2,
+        "hits": 2,
+        "medianErrorDays": 91.5
+      }
+    },
+    "windows:steam:2767030": {
+      "replay": {
+        "results": "11111111111111111111",
+        "medianErrorDays": 1
+      },
+      "live": {
+        "forecasts": 8,
+        "hits": 8,
+        "medianErrorDays": 0
+      }
+    },
+    "windows:steam:553850": {
+      "replay": {
+        "results": "01111011001101011101",
+        "medianErrorDays": 6
+      },
+      "live": {
+        "forecasts": 3,
+        "hits": 2,
+        "medianErrorDays": 6
+      }
+    },
+    "windows:steam:570": {
+      "replay": {
+        "results": "01110111001100101101",
+        "medianErrorDays": 10.5
+      },
+      "live": {
+        "forecasts": 6,
+        "hits": 5,
+        "medianErrorDays": 15
+      }
+    },
+    "windows:steam:578080": {
+      "replay": {
+        "results": "00011011",
+        "medianErrorDays": 21
+      },
+      "live": {
+        "forecasts": 1,
+        "hits": 0,
+        "medianErrorDays": 26
+      }
+    },
+    "windows:steam:730": {
+      "replay": {
+        "results": "10011011111101011110",
+        "medianErrorDays": 2.5
+      },
+      "live": {
+        "forecasts": 6,
+        "hits": 5,
+        "medianErrorDays": 1
+      }
+    },
+    "windows:winget:Anthropic.Claude": {
+      "replay": {
+        "results": "11111111110001111111",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 10,
-        "hits": 7,
-        "medianErrorDays": 1.13
+        "hits": 8,
+        "medianErrorDays": 4
       }
     },
-    "windows:winget:Opera.OperaGX": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+    "windows:winget:Bitwarden.Bitwarden": {
+      "follows": [
+        {
+          "id": "mac:homebrew:bitwarden",
+          "lift": [
+            1.322,
+            0
+          ]
+        }
+      ],
+      "replay": {
+        "results": "01100101000111101111",
+        "medianErrorDays": 7
+      },
+      "live": {
+        "forecasts": 5,
+        "hits": 5,
+        "medianErrorDays": 7
+      }
+    },
+    "windows:winget:BlenderFoundation.Blender": {
+      "replay": {
+        "results": "00110111011011001111",
+        "medianErrorDays": 7
+      },
+      "live": {
+        "forecasts": 2,
+        "hits": 1,
+        "medianErrorDays": 10.5
+      }
+    },
+    "windows:winget:Brave.Brave": {
+      "replay": {
+        "results": "11101111111111101011",
+        "medianErrorDays": 1
+      },
+      "live": {
+        "forecasts": 8,
+        "hits": 8,
+        "medianErrorDays": 1
+      }
+    },
+    "windows:winget:Canva.Canva": {
+      "follows": [
+        {
+          "id": "mac:homebrew:canva",
+          "lift": [
+            1.45,
+            0
+          ]
+        }
+      ],
+      "replay": {
+        "results": "00110000100101011110",
+        "medianErrorDays": 7.5
+      },
+      "live": {
+        "forecasts": 4,
+        "hits": 3,
+        "medianErrorDays": 11.5
+      }
+    },
+    "windows:winget:Discord.Discord": {
+      "replay": {
+        "results": "11111111001111111011",
+        "medianErrorDays": 0
       },
       "live": {
         "forecasts": 9,
         "hits": 7,
-        "medianErrorDays": 0.14
+        "medianErrorDays": 0
       }
     },
-    "windows:winget:Proton.ProtonMail": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+    "windows:winget:Dropbox.Dropbox": {
+      "replay": {
+        "results": "11101011011010100001",
+        "medianErrorDays": 5.5
       },
       "live": {
         "forecasts": 3,
         "hits": 1,
-        "medianErrorDays": 30.77
+        "medianErrorDays": 7
+      }
+    },
+    "windows:winget:DuckDuckGo.DesktopBrowser": {
+      "replay": {
+        "results": "10011111010111110001",
+        "medianErrorDays": 3
+      },
+      "live": {
+        "forecasts": 11,
+        "hits": 7,
+        "medianErrorDays": 2
+      }
+    },
+    "windows:winget:ElectronicArts.EADesktop": {
+      "replay": {
+        "results": "01110101001111001100",
+        "medianErrorDays": 5
+      },
+      "live": {
+        "forecasts": 6,
+        "hits": 4,
+        "medianErrorDays": 1
+      }
+    },
+    "windows:winget:EpicGames.EpicGamesLauncher": {
+      "replay": {
+        "results": "100111111100111010",
+        "medianErrorDays": 24.5
+      }
+    },
+    "windows:winget:GOG.Galaxy": {
+      "replay": {
+        "results": "01111101111111110110",
+        "medianErrorDays": 18
+      }
+    },
+    "windows:winget:GodotEngine.GodotEngine": {
+      "replay": {
+        "results": "00101111111110",
+        "medianErrorDays": 25
+      },
+      "live": {
+        "forecasts": 1,
+        "hits": 1,
+        "medianErrorDays": 22
+      }
+    },
+    "windows:winget:Google.Chrome.EXE": {
+      "replay": {
+        "results": "11101111111111000001",
+        "medianErrorDays": 1
+      },
+      "live": {
+        "forecasts": 9,
+        "hits": 6,
+        "medianErrorDays": 3
+      }
+    },
+    "windows:winget:Google.GeminiDesktop": {
+      "replay": {
+        "results": "110011001111",
+        "medianErrorDays": 2
+      },
+      "live": {
+        "forecasts": 8,
+        "hits": 5,
+        "medianErrorDays": 4
+      }
+    },
+    "windows:winget:Google.GoogleDrive": {
+      "replay": {
+        "results": "11010011010111111111",
+        "medianErrorDays": 5
+      },
+      "live": {
+        "forecasts": 2,
+        "hits": 2,
+        "medianErrorDays": 0
+      }
+    },
+    "windows:winget:Microsoft.Copilot": {
+      "replay": {
+        "results": "1001110111111101",
+        "medianErrorDays": 2.5
+      },
+      "live": {
+        "forecasts": 9,
+        "hits": 5,
+        "medianErrorDays": 2
+      }
+    },
+    "windows:winget:Microsoft.Edge": {
+      "replay": {
+        "results": "11011011111111111110",
+        "medianErrorDays": 3
+      },
+      "live": {
+        "forecasts": 1,
+        "hits": 0,
+        "medianErrorDays": 42
+      }
+    },
+    "windows:winget:Microsoft.Teams": {
+      "follows": [
+        {
+          "id": "mac:homebrew:microsoft-teams",
+          "lift": [
+            0,
+            0.902
+          ]
+        }
+      ],
+      "replay": {
+        "results": "01111111111110010101",
+        "medianErrorDays": 5.5
+      },
+      "live": {
+        "forecasts": 5,
+        "hits": 5,
+        "medianErrorDays": 8
+      }
+    },
+    "windows:winget:Mozilla.Firefox": {
+      "replay": {
+        "results": "11110011111111110110",
+        "medianErrorDays": 0
+      },
+      "live": {
+        "forecasts": 6,
+        "hits": 5,
+        "medianErrorDays": 0
+      }
+    },
+    "windows:winget:Notion.Notion": {
+      "follows": [
+        {
+          "id": "mac:homebrew:notion",
+          "lift": [
+            0.754,
+            0
+          ]
+        }
+      ],
+      "replay": {
+        "results": "11111111110111011000",
+        "medianErrorDays": 1
+      },
+      "live": {
+        "forecasts": 8,
+        "hits": 5,
+        "medianErrorDays": 2
+      }
+    },
+    "windows:winget:OpenAI.ChatGPT": {
+      "replay": {
+        "results": "11100111101101011110",
+        "medianErrorDays": 1
+      },
+      "live": {
+        "forecasts": 20,
+        "hits": 13,
+        "medianErrorDays": 1
+      }
+    },
+    "windows:winget:OpenWhisperSystems.Signal": {
+      "replay": {
+        "results": "11101110111111110110",
+        "medianErrorDays": 1
+      },
+      "live": {
+        "forecasts": 7,
+        "hits": 5,
+        "medianErrorDays": 1
+      }
+    },
+    "windows:winget:Opera.Opera": {
+      "replay": {
+        "results": "00011111011110010111",
+        "medianErrorDays": 2
+      },
+      "live": {
+        "forecasts": 10,
+        "hits": 8,
+        "medianErrorDays": 1
+      }
+    },
+    "windows:winget:Opera.OperaGX": {
+      "replay": {
+        "results": "01011110101110111011",
+        "medianErrorDays": 1.5
+      },
+      "live": {
+        "forecasts": 9,
+        "hits": 7,
+        "medianErrorDays": 0
+      }
+    },
+    "windows:winget:Proton.ProtonMail": {
+      "follows": [
+        {
+          "id": "mac:homebrew:proton-mail",
+          "lift": [
+            1.001,
+            0
+          ]
+        }
+      ],
+      "replay": {
+        "results": "10011101010010001011",
+        "medianErrorDays": 18
+      },
+      "live": {
+        "forecasts": 3,
+        "hits": 3,
+        "medianErrorDays": 28
       }
     },
     "windows:winget:SlackTechnologies.Slack": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "follows": [
+        {
+          "id": "mac:homebrew:slack",
+          "lift": [
+            1.041,
+            0
+          ]
+        }
+      ],
+      "replay": {
+        "results": "01111100111011101010",
+        "medianErrorDays": 5.5
       },
       "live": {
         "forecasts": 4,
         "hits": 2,
-        "medianErrorDays": 7.43
+        "medianErrorDays": 7
       }
     },
     "windows:winget:Spotify.Spotify": {
-      "params": {
-        "halfLife": 4,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "10011111101110111111",
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 7,
         "hits": 7,
-        "medianErrorDays": 1.29
+        "medianErrorDays": 1
       }
     },
     "windows:winget:Telegram.TelegramDesktop": {
-      "params": {
-        "halfLife": 16,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "01100001011111010110",
+        "medianErrorDays": 3
       },
       "live": {
         "forecasts": 12,
         "hits": 10,
-        "medianErrorDays": 1.8
+        "medianErrorDays": 1.5
       }
     },
     "windows:winget:TheBrowserCompany.Arc": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "10000011111111111111",
+        "medianErrorDays": 3
       },
       "live": {
         "forecasts": 5,
         "hits": 4,
-        "medianErrorDays": 2.19
+        "medianErrorDays": 2
       }
     },
     "windows:winget:TorProject.TorBrowser": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "follows": [
+        {
+          "id": "mac:homebrew:tor-browser",
+          "lift": [
+            1.419,
+            1.177
+          ]
+        }
+      ],
+      "replay": {
+        "results": "11011111101111111111",
+        "medianErrorDays": 7
       },
       "live": {
         "forecasts": 3,
         "hits": 3,
-        "medianErrorDays": 0.14
+        "medianErrorDays": 0
       }
     },
     "windows:winget:Unity.Unity.6000": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "10011110111110011111",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 6,
-        "hits": 4,
-        "medianErrorDays": 1.88
+        "hits": 5,
+        "medianErrorDays": 1.5
       }
     },
     "windows:winget:VideoLAN.VLC": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "111",
+        "medianErrorDays": 160
       }
     },
     "windows:winget:Vivaldi.Vivaldi": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "11110110111011100011",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 11,
-        "hits": 7,
-        "medianErrorDays": 1.38
+        "hits": 8,
+        "medianErrorDays": 1
       }
     },
     "windows:winget:Zen-Team.Zen-Browser": {
-      "params": {
-        "halfLife": 32,
-        "bandwidth": 0.3,
-        "weekday": 1
+      "replay": {
+        "results": "10111101111001011001",
+        "medianErrorDays": 2
       },
       "live": {
-        "forecasts": 5,
-        "hits": 1,
-        "medianErrorDays": 5.79
+        "forecasts": 6,
+        "hits": 3,
+        "medianErrorDays": 4.5
       }
     },
     "windows:winget:Zoom.Zoom": {
-      "params": {
-        "halfLife": 8,
-        "bandwidth": 0.45,
-        "weekday": 1
+      "replay": {
+        "results": "00101110011100001100",
+        "medianErrorDays": 14.5
       },
       "live": {
         "forecasts": 1,
         "hits": 0,
-        "medianErrorDays": 35.67
+        "medianErrorDays": 36
       }
     }
   },
   "replay": {
-    "tests": 4147,
-    "hits": 2773,
-    "medianErrorDays": 2.12
+    "forecasts": 7597,
+    "hits": 5439,
+    "medianErrorDays": 2
   },
   "live": {
-    "forecasts": 1596,
-    "hits": 1057,
-    "medianErrorDays": 1.25
+    "forecasts": 1600,
+    "hits": 1210,
+    "medianErrorDays": 1
   }
 }
