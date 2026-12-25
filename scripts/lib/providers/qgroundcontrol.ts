@@ -23,6 +23,11 @@ export function markdownToPlainText(markdown: string): string | null {
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    // Quoted boxes: "> [!IMPORTANT]" and the lines below it.
+    .replace(/^>[ \t]?/gm, '')
+    .replace(/^\[!([A-Z])([A-Z]+)\][ \t]*\n?/gm, (_, first: string, rest: string) => {
+      return `${first}${rest.toLowerCase()}: `;
+    })
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/^(\s*)[*+-]\s+/gm, '$1• ')
     .replace(/(\*\*|__)(.+?)\1/g, '$2')

@@ -184,6 +184,18 @@ describe('winget version numbering changes', () => {
     expect(dates['1.6.2.6660608']).toBe('2025-04-01T12:57:33.000Z');
   });
 
+  it('goes by the day winget got it when the typed date is days after that', () => {
+    const date = (typed: string) =>
+      buildWingetReleases(
+        ['7.5.3'],
+        new Map([['7.5.3', typed]]),
+        new Map([['7.5.3', '2026-12-11T20:11:00.000Z']]),
+      )[0]!.releaseDate;
+    expect(date('2026-12-15T12:00:00.000Z')).toBe('2026-12-11T20:11:00.000Z');
+    // The next day somewhere else in the world is fine.
+    expect(date('2026-12-12T12:00:00.000Z')).toBe('2026-12-12T12:00:00.000Z');
+  });
+
   it('never moves a manifest release date', () => {
     const releases = buildWingetReleases(
       ['3.0', '2.9'],

@@ -182,15 +182,49 @@ export function isGroupWatched(group: AppGroup, watchedIds: ReadonlySet<string>)
   return group.source === 'local' || group.listings.some((l) => watchedIds.has(l.id));
 }
 
+/** Plain words: no accents, capitals or punctuation ("Baldur's Gate 3" -> "baldurs gate 3"). */
+function plainWords(text: string): string {
+  return text
+    .normalize('NFKD')
+    .replace(/[\p{M}'’]/gu, '')
+    .replaceAll('+', ' plus ')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+}
+
+/**
+ * Whether a name fits what was typed (both as plain words): every typed word
+ * starts one of its words, in any order. Four letters or more can also be in
+ * the middle, with the spaces anywhere ("tube", "whats app"); fewer would turn
+ * up in half of all names.
+ */
+function nameMatches(name: string, typed: string): boolean {
+  const text = plainWords(name);
+  if (typed.split(' ').every((word) => ` ${text}`.includes(` ${word}`))) return true;
+  const joined = typed.replaceAll(' ', '');
+  return joined.length >= 4 && text.replaceAll(' ', '').includes(joined);
+}
+
+/** "cs2" for "Counter-Strike 2": what players call it. */
+function initials(name: string): string {
+  return plainWords(name).replace(/(\S)\S* ?/gu, '$1');
+}
+
 function matchesQuery(group: AppGroup, query: string, refId: string | null): boolean {
   const q = query.trim().toLowerCase();
   if (q === '') return true;
-  if (group.name.toLowerCase().includes(q)) return true;
+  const typed = plainWords(query);
+  if (typed !== '') {
+    if (nameMatches(group.name, typed)) return true;
+    if (typed.length >= 3 && initials(group.name) === typed) return true;
+  }
   return group.listings.some(
     (listing) =>
       (refId !== null && listing.id === refId) ||
-      listing.name.toLowerCase().includes(q) ||
-      (listing.developer?.toLowerCase().includes(q) ?? false) ||
+      (typed !== '' &&
+        (nameMatches(listing.name, typed) ||
+          nameMatches(`${group.name} ${listing.developer ?? ''}`, typed))) ||
       listing.storeId.toLowerCase() === q ||
       listing.bundleId?.toLowerCase() === q,
   );
@@ -265,14 +299,13 @@ export function filterGroups(
   return result;
 }
 
-/** Whether anything but the category narrows or reorders the list. */
+/** Whether anything but the category narrows the list. */
 export function hasActiveGroupFilters(filters: GroupFilters): boolean {
   return (
     filters.query.trim() !== '' ||
     filters.platform !== 'all' ||
     filters.recentOnly ||
-    filters.watchedOnly ||
-    filters.sort !== DEFAULT_GROUP_FILTERS.sort
+    filters.watchedOnly
   );
 }
 

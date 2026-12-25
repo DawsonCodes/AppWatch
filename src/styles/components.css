@@ -441,6 +441,13 @@
   color: var(--on-accent);
 }
 
+/* Just enough for one row, instead of one chip left over on a second. */
+@media (min-width: 1160px) and (max-width: 1259px) {
+  .tabs--chips .tabs__item {
+    padding: 0 10px;
+  }
+}
+
 @media (max-width: 639px) {
   .tabs--chips {
     flex-wrap: nowrap;
@@ -498,6 +505,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+/* Stands in for "Sort:" where there is no room for the word. */
+.dropdown__sort {
+  display: none;
+  color: var(--text-faint);
 }
 
 .dropdown__prefix {
@@ -830,10 +843,21 @@
   .filters__spacer {
     display: none;
   }
+  .filters .dropdown__prefix {
+    display: none;
+  }
+  .filters .dropdown__sort {
+    display: block;
+  }
+  /* Next to the last filter if it fits there, or across a row of its own. */
   .results {
     order: 10;
-    flex-basis: 100%;
-    margin: 2px 0 0;
+    flex-grow: 1;
+    justify-content: space-between;
+    margin: 0;
+  }
+  .results > :only-child {
+    margin-left: auto;
   }
 }
 
@@ -1519,6 +1543,11 @@
   margin-top: 10px;
 }
 
+.version__same {
+  font-size: 13px;
+  color: var(--text-faint);
+}
+
 .versions__more {
   margin-top: 8px;
 }
@@ -1559,8 +1588,8 @@
 .notes--clamped .notes__text {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 6;
-  line-clamp: 6;
+  -webkit-line-clamp: var(--lines);
+  line-clamp: var(--lines);
   overflow: hidden;
 }
 
@@ -1995,6 +2024,13 @@
   gap: 8px;
 }
 
+/* On phones, the first few: what came out comes right after. */
+@media (max-width: 559px) {
+  .expected__list > :nth-child(n + 5) {
+    display: none;
+  }
+}
+
 .expected__item {
   display: flex;
   align-items: center;
@@ -2285,6 +2321,17 @@
 
 .empty .button {
   margin-top: 8px;
+}
+
+.empty__query {
+  overflow-wrap: anywhere;
+}
+
+.empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 8px;
 }
 
 .empty__icon {

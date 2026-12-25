@@ -87,7 +87,7 @@ Where it shows:
   days-between-releases chart and the app's record.
 - **Sort → Next update** (each card then says when, e.g. "Next: likely tomorrow · Windows", and with
   a platform filter only that platform's forecast counts), and an **Expected soon** row at the top
-  of the Updates view.
+  of the Updates view, for up to eight apps expected within three weeks.
 
 **Sort → Recently updated** and the **Updated this week** filter go by each app's release date (what
 its card shows), not by when AppWatch noticed the update.

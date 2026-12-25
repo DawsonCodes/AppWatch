@@ -234,6 +234,20 @@ describe('Steam patch notes', () => {
     expect(text).not.toMatch(/[[\]]/);
   });
 
+  it('drops pictures without a trace', () => {
+    expect(
+      steamToPlainText(
+        '[img]{STEAM_CLAN_IMAGE}/1/a.jpg[/img]\n\nTame [b]them[/b] {STEAM_CLAN_IMAGE}/2.png',
+      ),
+    ).toBe('Tame them');
+  });
+
+  it('drops links to other posts', () => {
+    expect(
+      steamToPlainText('[p]Read more:[/p][dynamiclink href="https://x/1"][/dynamiclink][p]Bye[/p]'),
+    ).toBe('Read more:\n\nBye');
+  });
+
   it('keeps brackets that are part of the text', () => {
     expect(steamToPlainText('[b]\\[ ANIMGRAPH 2 ][/b][list][*]Fixed \\[u\\][/*][/list]')).toBe(
       '[ ANIMGRAPH 2 ]\n\n• Fixed [u]',

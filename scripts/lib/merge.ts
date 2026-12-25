@@ -34,14 +34,25 @@ export interface MergeResult {
  * (Google Play switches between "2.744.1081" and "Varies with device"), so
  * an entry also matches one with the same release date when only one of the
  * two has a version: the version is filled in rather than listed twice.
+ *
+ * A source can also name a version before it says when it came out or what is
+ * new in it. Those are filled in once they are known, and never changed after.
  */
 export function appendHistory(
   history: VersionHistoryEntry[],
   entry: VersionHistoryEntry,
 ): VersionHistoryEntry[] {
   const key = historyEntryKey(entry);
-  if (key === null || history.some((existing) => historyEntryKey(existing) === key)) {
-    return history;
+  if (key === null) return history;
+  const known = history.findIndex((existing) => historyEntryKey(existing) === key);
+  if (known !== -1) {
+    const saved = history[known]!;
+    const releaseDate = saved.releaseDate ?? entry.releaseDate;
+    const releaseNotes = saved.releaseNotes ?? entry.releaseNotes;
+    if (releaseDate === saved.releaseDate && releaseNotes === saved.releaseNotes) return history;
+    const next = [...history];
+    next[known] = { ...saved, releaseDate, releaseNotes };
+    return next;
   }
   if (entry.releaseDate) {
     const twin = history.findIndex(
@@ -82,10 +93,16 @@ export function mergeSameRelease(history: VersionHistoryEntry[]): VersionHistory
  * lists a game's latest posts, so older ones are never read again.
  */
 export function tidySteamNotes(history: VersionHistoryEntry[]): VersionHistoryEntry[] {
-  const leftover = /\[\/\*\]|\\(?=[[\]])/g;
   let changed = false;
   const next = history.map((entry) => {
-    const releaseNotes = entry.releaseNotes?.replace(leftover, '') ?? null;
+    const releaseNotes =
+      entry.releaseNotes
+        ?.replace(/\[\/\*\]|\\(?=[[\]])|\[\/?dynamiclink\b[^\]]*\]/g, '')
+        // Where a picture was.
+        .replace(/^\][ \t]*$/gm, '')
+        .replace(/•\s*\n+(?=\S)(?!•)/g, '• ')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim() ?? null;
     if (releaseNotes === entry.releaseNotes) return entry;
     changed = true;
     return { ...entry, releaseNotes };
@@ -120,8 +137,9 @@ function newestFirst(history: readonly VersionHistoryEntry[]): VersionHistoryEnt
  * those with the same announcement link take its date and notes (e.g. a
  * post's real date read from its byline), and those recorded on the
  * listing's first check (`learnedAt`) take its date when it moves by more
- * than a day and a half (e.g. a catalog date-ordering fix). Everything
- * AppWatch observed itself later is never modified.
+ * than a day and a half (e.g. a catalog date-ordering fix). So does an entry
+ * dated after the day it was found, which can't be right. Everything else
+ * AppWatch observed itself is never modified.
  */
 export function backfillReleases(
   history: VersionHistoryEntry[],
@@ -160,8 +178,9 @@ export function backfillReleases(
       changed = true;
       return { ...entry, releaseNotes: release.releaseNotes, url: release.url };
     }
-    if (learnedAt !== null && entry.detectedAt === learnedAt && release.releaseDate) {
-      const before = entry.releaseDate ? Date.parse(entry.releaseDate) : Number.NaN;
+    const before = entry.releaseDate ? Date.parse(entry.releaseDate) : Number.NaN;
+    const early = before > Date.parse(entry.detectedAt) + RECORD_DATE_TOLERANCE_MS;
+    if (learnedAt !== null && (entry.detectedAt === learnedAt || early) && release.releaseDate) {
       const after = Date.parse(release.releaseDate);
       if (Number.isNaN(before) || Math.abs(after - before) > RECORD_DATE_TOLERANCE_MS) {
         changed = true;

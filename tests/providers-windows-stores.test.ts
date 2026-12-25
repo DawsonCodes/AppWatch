@@ -156,6 +156,12 @@ describe('QGroundControl for Windows', () => {
     );
   });
 
+  it('turns GitHub notice boxes into a sentence', () => {
+    expect(
+      markdownToPlainText('Hi\n\n> [!IMPORTANT]\n> The display is **fixed**.\n> Really.'),
+    ).toBe('Hi\n\nImportant: The display is fixed.\nReally.');
+  });
+
   it('builds a snapshot, or fails clearly', async () => {
     const github = (value: unknown): GitHubClient => ({
       api: async () => value,

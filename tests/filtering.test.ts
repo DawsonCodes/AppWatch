@@ -65,6 +65,12 @@ describe('isRecentlyUpdated', () => {
     expect(isRecentlyUpdated(wikipedia, NOW)).toBe(true);
   });
 
+  it('counts an app from today before the noon its date stands for', () => {
+    const today = { releaseDate: '2026-07-14T12:00:00.000Z', lastUpdatedAt: null };
+    expect(isRecentlyUpdated(today, new Date(2026, 6, 14, 8))).toBe(true);
+    expect(isRecentlyUpdated(today, new Date(2026, 6, 10, 8))).toBe(false);
+  });
+
   it('ignores unparsable timestamps', () => {
     expect(isRecentlyUpdated({ lastUpdatedAt: 'not a date', releaseDate: null }, NOW)).toBe(false);
   });

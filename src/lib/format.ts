@@ -5,20 +5,45 @@ const dateTimeFormat = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',
   timeStyle: 'short',
 });
-const relativeFormat = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+// "yesterday" is one certain day; "last week" could be almost two weeks ago.
+const dayFormat = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+const agoFormat = new Intl.RelativeTimeFormat(undefined, { numeric: 'always' });
 
-export function formatDate(iso: string | null): string | null {
-  if (!iso) return null;
-  const time = Date.parse(iso);
-  if (Number.isNaN(time)) return null;
-  return dateFormat.format(time);
+const DAY_MS = 86_400_000;
+
+/** Some sources only give the day of a release. It's stored as noon UTC (or midnight). */
+export function isDateOnly(iso: string): boolean {
+  return !iso.includes('T') || /T(?:00|12):00:00(?:\.000)?Z$/.test(iso);
 }
 
-export function formatDateTime(iso: string | null): string | null {
+/**
+ * The moment to show for a date, or null. A day without a time stays that day
+ * in every time zone, so it stands for noon here.
+ */
+export function shownDate(iso: string | null): Date | null {
   if (!iso) return null;
-  const time = Date.parse(iso);
-  if (Number.isNaN(time)) return null;
-  return dateTimeFormat.format(time);
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return isDateOnly(iso)
+    ? new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12)
+    : date;
+}
+
+/** How many times midnight has passed since a date, where the visitor is. */
+function daysSince(date: Date, now: Date): number {
+  const midnight = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.round((midnight(now) - midnight(date)) / DAY_MS);
+}
+
+export function formatDate(iso: string | null): string | null {
+  const date = shownDate(iso);
+  return date && dateFormat.format(date);
+}
+
+/** Date and time, or just the date when the source gave no time. */
+export function formatDateTime(iso: string | null): string | null {
+  const date = shownDate(iso);
+  return date && (isDateOnly(iso!) ? dateFormat : dateTimeFormat).format(date);
 }
 
 /** "213 MB" style download sizes (powers of 1000, one decimal under 10). */
@@ -43,42 +68,32 @@ export function formatCount(count: number | null | undefined): string | null {
   );
 }
 
-const UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
-  ['year', 365 * 24 * 3600],
-  ['month', 30 * 24 * 3600],
-  ['week', 7 * 24 * 3600],
-  ['day', 24 * 3600],
-  ['hour', 3600],
-  ['minute', 60],
-];
-
-/** "3 days ago", "last month", "just now" — for release dates and check times. */
+/** "3 days ago", "1 month ago", "just now" — for release dates and check times. */
 export function relativeTime(iso: string | null, now: Date = new Date()): string | null {
-  if (!iso) return null;
-  const time = Date.parse(iso);
-  if (Number.isNaN(time)) return null;
-  const deltaSeconds = Math.round((time - now.getTime()) / 1000);
-  const magnitude = Math.abs(deltaSeconds);
-  if (magnitude < 60) return 'just now';
-  for (const [unit, seconds] of UNITS) {
-    if (magnitude >= seconds) {
-      return relativeFormat.format(Math.trunc(deltaSeconds / seconds), unit);
-    }
-  }
-  return 'just now';
+  const date = shownDate(iso);
+  if (!date) return null;
+  const days = daysSince(date, now);
+  if (isDateOnly(iso!) && days <= 1) return dayFormat.format(-Math.max(days, 0), 'day');
+  const minutes = Math.floor((now.getTime() - date.getTime()) / 60_000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return agoFormat.format(-minutes, 'minute');
+  if (minutes < 24 * 60) return agoFormat.format(-Math.floor(minutes / 60), 'hour');
+  if (days < 7) return dayFormat.format(-days, 'day');
+  if (days < 30) return agoFormat.format(-Math.floor(days / 7), 'week');
+  if (days < 365) return agoFormat.format(-Math.floor(days / 30.44) || -1, 'month');
+  return agoFormat.format(-Math.floor(days / 365), 'year');
 }
 
 /** "22h ago", "3d ago", "5w ago" — compact relative time for tight rows. */
 export function compactAgo(iso: string | null, now: Date = new Date()): string | null {
-  if (!iso) return null;
-  const time = Date.parse(iso);
-  if (Number.isNaN(time)) return null;
-  const minutes = Math.max(0, Math.round((now.getTime() - time) / 60000));
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
+  const date = shownDate(iso);
+  if (!date) return null;
+  const days = daysSince(date, now);
+  if (isDateOnly(iso!) && days <= 0) return 'today';
+  const minutes = Math.floor((now.getTime() - date.getTime()) / 60_000);
+  if (!isDateOnly(iso!) && minutes < 1) return 'just now';
+  if (!isDateOnly(iso!) && minutes < 60) return `${minutes}m ago`;
+  if (!isDateOnly(iso!) && minutes < 24 * 60) return `${Math.floor(minutes / 60)}h ago`;
   if (days < 7) return `${days}d ago`;
   if (days < 35) return `${Math.floor(days / 7)}w ago`;
   if (days < 365) return `${Math.floor(days / 30.44)}mo ago`;

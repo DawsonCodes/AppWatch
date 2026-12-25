@@ -181,6 +181,30 @@ describe('filterGroups', () => {
     ).toEqual(['Grok']);
   });
 
+  it('finds a name however it is typed', () => {
+    const named = (name: string): (typeof groups)[number] => ({
+      ...groups[0]!,
+      key: name,
+      name,
+      listings: [{ ...groups[0]!.listings[0]!, name, developer: 'Studio', bundleId: null }],
+    });
+    const list = ["Baldur's Gate 3", 'Counter-Strike 2', 'Disney+', 'YouTube', 'X', 'Perplexity'];
+    const find = (query: string) =>
+      filterGroups(list.map(named), { ...DEFAULT_GROUP_FILTERS, query, sort: 'name' }, new Set())
+        .map((g) => g.name)
+        .join(', ');
+    expect(find('baldurs gate')).toBe("Baldur's Gate 3");
+    expect(find('counter strike')).toBe('Counter-Strike 2');
+    expect(find('strike counter')).toBe('Counter-Strike 2');
+    expect(find('cs2')).toBe('Counter-Strike 2');
+    expect(find('disney plus')).toBe('Disney+');
+    expect(find('you tube')).toBe('YouTube');
+    expect(find('tube')).toBe('YouTube');
+    // One letter is the start of a word, not any letter.
+    expect(find('x')).toBe('X');
+    expect(find('?!')).toBe('');
+  });
+
   it('filters recently updated and watched apps', () => {
     // "This week" goes by release date, not by when AppWatch noticed.
     expect(run({ recentOnly: true }).map((g) => g.name)).toEqual(['Grok']);

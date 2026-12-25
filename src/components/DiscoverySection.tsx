@@ -4,6 +4,7 @@ import type { DiscoveredApp, DiscoveryOutcome } from '../lib/discovery.ts';
 import { externalSearchLinks } from '../lib/discovery.ts';
 import { storeUrlFor } from '../shared/storeRefs.ts';
 import { formatCount } from '../lib/format.ts';
+import { appHref } from '../lib/route.ts';
 import { AppIcon } from './AppIcon.tsx';
 import { CheckIcon, ExternalIcon, PlusIcon } from './Icons.tsx';
 
@@ -16,7 +17,11 @@ interface DiscoverySectionProps {
   query: string;
   parsedRef: StoreRef | null;
   knownIds: ReadonlySet<string>;
+  /** The known ones that AppWatch checks for everyone, so they have a page here. */
+  trackedIds: ReadonlySet<string>;
   state: DiscoveryState;
+  /** Leave out the tip to search the stores: the page already offers it. */
+  quiet: boolean;
   onLookup: () => void;
   onAddDiscovered: (app: DiscoveredApp) => void;
   onAddUnresolved: (ref: StoreRef) => void;
@@ -25,10 +30,12 @@ interface DiscoverySectionProps {
 function DiscoveredRow({
   app,
   known,
+  tracked,
   onAdd,
 }: {
   app: DiscoveredApp;
   known: boolean;
+  tracked: boolean;
   onAdd: (app: DiscoveredApp) => void;
 }) {
   const ratingText =
@@ -47,7 +54,15 @@ function DiscoveredRow({
         </span>
       </div>
       <div class="discovered__actions">
-        {known ? (
+        {tracked ? (
+          <a
+            class="button"
+            href={appHref(appId('apple', app.storeId))}
+            aria-label={`Open ${app.name}’s page`}
+          >
+            Open
+          </a>
+        ) : known ? (
           <span class="discovered__added">
             <CheckIcon size={13} /> Watching
           </span>
@@ -82,7 +97,9 @@ export function DiscoverySection({
   query,
   parsedRef,
   knownIds,
+  trackedIds,
   state,
+  quiet,
   onLookup,
   onAddDiscovered,
   onAddUnresolved,
@@ -94,8 +111,9 @@ export function DiscoverySection({
   const stale = state.phase !== 'idle' && state.input !== trimmed;
   const links = externalSearchLinks(trimmed);
 
-  // A pasted ref that is already shown above needs no discovery UI.
+  // A pasted ref that is already listed needs no discovery UI.
   if (refKnown) return null;
+  if (quiet && parsedRef === null && (state.phase === 'idle' || stale)) return null;
 
   return (
     <section class="discovery" aria-label="Store discovery">
@@ -126,6 +144,7 @@ export function DiscoverySection({
                         key={app.storeId}
                         app={app}
                         known={knownIds.has(appId('apple', app.storeId))}
+                        tracked={trackedIds.has(appId('apple', app.storeId))}
                         onAdd={onAddDiscovered}
                       />
                     ))}
@@ -177,6 +196,7 @@ export function DiscoverySection({
                       key={app.storeId}
                       app={app}
                       known={knownIds.has(appId('apple', app.storeId))}
+                      tracked={trackedIds.has(appId('apple', app.storeId))}
                       onAdd={onAddDiscovered}
                     />
                   ))}

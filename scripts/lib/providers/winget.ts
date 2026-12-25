@@ -129,11 +129,16 @@ export function manifestDate(value: string | null): string | null {
   return asIsoDate(value);
 }
 
+/** Manifest dates are typed by hand, for the whole day, anywhere in the world. */
+const TYPED_DATE_TOLERANCE_MS = 36 * 60 * 60 * 1000;
+
 /**
  * Merge the version folders and the commit history into one dated record,
  * newest version first. A version can't have been released after a newer
  * one, so out-of-order merges (winget sometimes merges a backlog of older
- * versions later) are pulled back to the newer version's date.
+ * versions later) are pulled back to the newer version's date. Nor can it have
+ * been released days after winget got it: then the date in its manifest is a
+ * mistake, and the day winget got it counts.
  */
 export function buildWingetReleases(
   versions: readonly string[],
@@ -152,8 +157,13 @@ export function buildWingetReleases(
   );
   let cap = Number.POSITIVE_INFINITY;
   return ordered.map((version) => {
-    const manifest = manifestDates.get(version);
-    const iso = manifest ?? commitDates.get(version) ?? null;
+    const added = commitDates.get(version);
+    const typed = manifestDates.get(version);
+    const manifest =
+      typed && added && Date.parse(typed) > Date.parse(added) + TYPED_DATE_TOLERANCE_MS
+        ? undefined
+        : typed;
+    const iso = manifest ?? added ?? null;
     if (!iso) return { version, releaseDate: null };
     let time = Date.parse(iso);
     if (newest !== null && compareVersions(version, newest) > 0) {
