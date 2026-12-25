@@ -15,9 +15,38 @@ What changed in each version of AppWatch, newest first. The format follows
   it into the sky, where it bursts into a heart. His launcher waits on the title of the page meanwhile.
   When he needs it he whistles, and it carries him around like a surfboard. Now and then he blows you
   a kiss.
+- **Dan dances for real.** He swings his arms and hips from side to side, points at the sky and pushes
+  the roof off, all to a beat that only he can hear.
+
+### Changed
+
+- **Cards glide to their new places** when you search, filter or sort, and when a check brings news.
+  The ones that go fade out where they were, instead of the whole page jumping.
+- **An app takes its icon and name along.** They fly from its card to the top of its page when you open
+  it, and back to the card when you go back. It works from the Updates view, too.
+- **Dan walks like a person.** He lands on his heel and leaves from his toes, his feet stay where he puts
+  them instead of sliding over the page, his knees bend the right way, and his arms swing along. He
+  leans into a run and against a stop, and turns around by stepping.
+- Dan jumps with his whole body: he swings his arms back, stretches as he pushes off, and pulls up his
+  legs. When the cards change places under his feet, he jumps up in surprise.
+- Apps and Updates, and the platforms of an app, come in from the side on which their tab is. Menus come
+  out of their button, long notes fold out, numbers roll over when they change, check marks are drawn,
+  and a star that you press turns and throws sparks.
+- When the next update is more than about two weeks away, the forecast is about weeks: its chart shows a
+  column for each, and it names the likeliest day of the likeliest one. Before, the day it named could
+  be next to a taller column.
 
 ### Fixed
 
+- On a slow connection, the page no longer jumps down by half a screen when the forecast of an app
+  arrives.
+- Messages at the bottom of the page can use all of a phone's width. They only got half of it, and ended
+  up three lines high.
+- The buttons on an app's page fit on one line on a phone, and links between lines of text are easier to
+  tap.
+- The faintest text in the Light theme is darker, so it is easier to read.
+- Updates of games are called "Version 20261224" on their card, not "Version 20261224 Patch No…".
+- A link with a platform that doesn't exist (`#/chatgpt/ios`) opens the app's page instead of the list.
 - In winter, Dan holds his mug with both hands and drinks from the front of it, instead of tipping it
   next to his mouth with no hand in sight.
 - Dan's rockets no longer show up double for a moment on their way behind the page.

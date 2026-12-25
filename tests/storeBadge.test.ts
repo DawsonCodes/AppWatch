@@ -50,7 +50,7 @@ describe('shortUpdateTitle', () => {
       'Cipher Patch Notes',
     );
     expect(shortUpdateTitle('Marvel Rivals Version 20261113 Patch Notes', 'Marvel Rivals')).toBe(
-      'Version 20261113 Patch Notes',
+      'Version 20261113',
     );
     expect(shortUpdateTitle("Cyberpunk 2077's Edgerunners 2 Update", 'Cyberpunk 2077')).toBe(
       "Cyberpunk 2077's Edgerunners 2 Update",
@@ -60,8 +60,14 @@ describe('shortUpdateTitle', () => {
   it('keeps titles that are only, or do not start with, the name', () => {
     expect(shortUpdateTitle('Rust', 'Rust')).toBe('Rust');
     expect(shortUpdateTitle('PRINTED AND POLISHED', 'Rust')).toBe('PRINTED AND POLISHED');
+  });
+
+  it('leaves out "Patch Notes" when a number is left to go by', () => {
     expect(shortUpdateTitle('Patch Notes - Update 44.1', 'PUBG: Battlegrounds')).toBe(
-      'Patch Notes - Update 44.1',
+      'Update 44.1',
     );
+    expect(shortUpdateTitle('Season 9.5 patch notes', 'Rust')).toBe('Season 9.5');
+    expect(shortUpdateTitle('Patch Notes', 'Rust')).toBe('Patch Notes');
+    expect(shortUpdateTitle('December Patch Notes', 'Rust')).toBe('December Patch Notes');
   });
 });

@@ -498,9 +498,17 @@ export interface DayWindow {
   to: number;
   /** The chance that the next release comes in it. */
   chance: number;
-  /** The day to name: the likeliest, or the middle of a window that is too wide for one. */
+  /** The day to name: the likeliest (`BY_DAY`), or the middle of a window that is too wide for one. */
   likely: number;
 }
+
+/**
+ * The next days are told apart one by one up to here. Expected days that end
+ * later are about weeks: they are drawn by the week, and the day to name is
+ * the likeliest one of the likeliest week. A single day can win by a hair in
+ * a week that is not. Replayed on past updates, both come equally close.
+ */
+export const BY_DAY = 15;
 
 /** Expected days that span three weeks or more have no single day worth naming. */
 export const WIDE_WINDOW = 21;
@@ -528,9 +536,27 @@ export function windowOf(
   if (best.to - best.from >= WIDE_WINDOW) {
     for (let left = best.chance / 2; (left -= chances[likely]!) > 0;) likely++;
   } else {
-    for (let i = best.from; i <= best.to; i++) if (chances[i]! > chances[likely]!) likely = i;
+    const week = best.to > BY_DAY ? likeliestWeek(chances, best) * 7 : null;
+    const first = Math.max(best.from, week ?? 0);
+    const last = week === null ? best.to : Math.min(best.to, week + 6);
+    likely = first;
+    for (let i = first; i <= last; i++) if (chances[i]! > chances[likely]!) likely = i;
   }
   return { ...best, likely };
+}
+
+/** Of the weeks from today that hold expected days, the one with the best chance. */
+function likeliestWeek(
+  chances: readonly number[],
+  { from, to }: { from: number; to: number },
+): number {
+  let best = Math.floor(from / 7);
+  let top = -1;
+  for (let week = best; week * 7 <= to; week++) {
+    const chance = chances.slice(week * 7, week * 7 + 7).reduce((sum, c) => sum + c, 0);
+    if (chance > top) [best, top] = [week, chance];
+  }
+  return best;
 }
 
 /* --------------------------------- Shape --------------------------------- */

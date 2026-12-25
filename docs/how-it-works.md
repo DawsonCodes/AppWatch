@@ -63,8 +63,10 @@ day and asks: if nothing came before, how likely is an update on this day? What 
   that is the likeliest, the forecast says "May be out already" instead of naming a day.
 
 The expected days are the shortest stretch that holds at least a 2 in 3 chance, and the headline
-names the likeliest of them. When none stands out, it says "Any day now" if an update is likely in
-the next few days, or how long the stretch lasts: "Within 12 days".
+names the likeliest of them. When they end more than about two weeks from now, it names the likeliest
+day of the likeliest week, because one day can win by a hair in a week that isn't likely at all. When
+no day stands out, it says "Any day now" if an update is likely in the next few days, or how long the
+stretch lasts: "Within 12 days".
 
 **It learns from its own record.** How much each of these counts is not hand-picked. On every checker
 run that records something new, AppWatch replays every recorded release day by day, with only what
@@ -83,8 +85,9 @@ Where it shows:
 - **On the app page**, a Next update card: the likeliest day ("Around Tue, Dec 29 · in 5 days"), the
   expected days and their chance, what is different this time (a holiday, another platform that is
   ahead, a store that may not show it yet), and a chart with the chance for each day ahead.
-  Point at a day, tap it or use the arrow keys to read its chance. Apps that rarely update get a
-  column per week or month. Below are the chance for the next 7 or 30 days, the usual gap and
+  Point at a day, tap it or use the arrow keys to read its chance. When the expected days end more
+  than about two weeks from now, there is a column per week or month instead. Below are the chance
+  for the next 7 or 30 days, the usual gap and
   weekdays, and how the last forecasts turned out. "How this forecast works" opens the
   days-between-releases chart and the app's record.
 - **Sort → Next update** (each card then says when, e.g. "Next: likely tomorrow · Windows", and with
