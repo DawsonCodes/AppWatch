@@ -19,8 +19,8 @@ interface HeaderProps {
   hat: boolean | 'new';
   /** The button for the snow or fireworks, or null when there are none to turn off. */
   season: SeasonToggle | null;
-  /** Whether Dan is around, or null on days when he isn't. */
-  dan: { on: boolean; description: string } | null;
+  /** Whether Dan is around, and what he is up to today. */
+  dan: { on: boolean; description: string };
   onDanChange: (on: boolean) => void;
 }
 
@@ -104,14 +104,12 @@ export function Header({
                   on={shortVersions}
                   onToggle={() => onShortVersionsChange(!shortVersions)}
                 />
-                {dan === null ? null : (
-                  <SwitchRow
-                    label="Dan"
-                    description={dan.description}
-                    on={dan.on}
-                    onToggle={() => onDanChange(!dan.on)}
-                  />
-                )}
+                <SwitchRow
+                  label="Dan"
+                  description={dan.description}
+                  on={dan.on}
+                  onToggle={() => onDanChange(!dan.on)}
+                />
               </>
             }
             buttonContent={

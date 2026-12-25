@@ -6,6 +6,8 @@ import type { Ledge, SnowScene } from '../lib/seasonal/snow.ts';
 import { useScene } from '../lib/seasonal/useScene.ts';
 import { Fireworks } from './Fireworks.tsx';
 
+const download = () => import('../lib/seasonal/snow.ts');
+
 /** Where snow piles up. No page has more than one of these. */
 const LEDGES = [
   { name: 'search', selector: '.search', corner: '--radius-sm', room: undefined },
@@ -36,6 +38,7 @@ export function Snow({ on, theme, fireworks, show, scene }: SnowProps) {
 
   const started = useScene(
     scene,
+    download,
     useCallback(
       ({ createSnowScene }) =>
         canvasRef.current &&

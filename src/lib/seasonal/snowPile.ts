@@ -66,6 +66,8 @@ export interface SnowPile {
   readonly width: number;
   /** Height of each column, in px. */
   readonly heights: readonly number[];
+  /** How deep it is at `x`. */
+  depthAt(x: number): number;
   readonly bits: readonly Bit[];
   /** Follow the box's width and corner radius, and the free space above it. */
   fit(width: number, radius: number, room?: number): void;
@@ -196,6 +198,7 @@ export function createSnowPile(): SnowPile {
     get width() {
       return boxWidth;
     },
+    depthAt: (x) => heights[columnAt(x)] ?? 0,
     get heights() {
       return heights;
     },

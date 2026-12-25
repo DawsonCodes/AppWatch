@@ -104,7 +104,7 @@ const refresh = async () => {
 };
 
 beforeEach(() => {
-  // Out of season: no snow, no Dan.
+  // Out of season: no snow. Dan isn't here either, because of `matchMedia` below.
   vi.useFakeTimers({ toFake: ['Date'], now: Date.parse(day(24)) });
   localStorage.clear();
   version = '1.2';
@@ -452,5 +452,33 @@ describe('coming back', () => {
     render(null, root);
     await start();
     expect(strip()).toContain('One app updated');
+  });
+});
+
+describe('Dan', () => {
+  const dan = () => $('.dan-stage');
+  const flip = async () => {
+    act(() => $('.dropdown__button--theme')!.click());
+    const row = [...root.querySelectorAll<HTMLElement>('[role="switch"]')].find((one) =>
+      one.textContent!.startsWith('Dan'),
+    )!;
+    act(() => row.click());
+    await settle();
+  };
+
+  it('stays away for reduced motion, and comes and goes with his switch in any season', async () => {
+    await start();
+    expect(dan()).toBeNull();
+    await flip();
+    // What he says is on the page already: screen readers and the keyboard pass him by.
+    expect(dan()!.getAttribute('aria-hidden')).toBe('true');
+    expect(dan()!.querySelector('a')!.tabIndex).toBe(-1);
+    // The letters that he walks on are only for the eye.
+    expect($('h1 > :not([aria-hidden])')!.textContent).toBe('App updates');
+    render(null, root);
+    await start();
+    expect(dan()).not.toBeNull();
+    await flip();
+    expect(dan()).toBeNull();
   });
 });

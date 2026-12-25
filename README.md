@@ -35,8 +35,8 @@ on Windows and 46 on Mac. It checks them several times a day and keeps a record 
 - **Three themes:** Gray Dark, Light and MS Paint.
 - **Snow in winter**, which you can roll into snowballs and stack into a snowman.
 - **Fireworks** on New Year's Day and, in the United States, on the Fourth of July.
-- **Dan**, a little man with a firework launcher who climbs all over the page on those days and all
-  December. He builds snowmen, too. A switch in the theme menu turns him off.
+- **Dan**, a little sidekick who climbs all over the page and points out what just got an update, the
+  apps you watch first. He builds snowmen, too. A switch in the theme menu turns him off.
 
 No accounts, ads, cookies or tracking.
 

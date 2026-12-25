@@ -4,15 +4,16 @@
  * canvas is part of the page, so he scrolls along with what he stands on.
  */
 
-import { createDan } from './dan.ts';
-import type { Floor, Wall, World, Yard } from './dan.ts';
+import type { Tip } from '../tips.ts';
+import { createMemory, URGENT } from '../tips.ts';
+import { createDan, REACH, TALL } from './dan.ts';
+import type { Errand, Floor, Wall, World, Yard } from './dan.ts';
 import { OUTFITS } from './danLooks.ts';
 import type { Visit } from './danLooks.ts';
 import type { FireworksScene, Point } from './fireworks.ts';
 import type { Feel, Give, Piece, Row } from './ground.ts';
 import { atRest, createRow, FEELS } from './ground.ts';
 import type { SnowScene } from './snow.ts';
-import { COLUMN_PX } from './snowPile.ts';
 
 /** What he can walk on. */
 interface Place {
@@ -51,16 +52,60 @@ const MIN_FLOOR = 44;
 const MIN_GROUND = 150;
 /** Only what is this close to the visible part of the page counts. */
 const NEARBY = 500;
-/** He is drawn on a canvas of this size, and stands here on it. */
-const CANVAS = { width: 640, height: 400, x: 320, y: 285 };
+/** A canvas of this size, and where he stands on it. */
+interface Sheet extends Point {
+  width: number;
+  height: number;
+}
+
+/** He is drawn on one that is no bigger than it has to be: all of it is painted for every frame. */
+const sheetFor = (size: number): Sheet => ({
+  width: 2 * Math.ceil(REACH.side * size),
+  // Even, for the big pixels of MS Paint.
+  height: 2 * Math.ceil(((REACH.up + REACH.down) * size) / 2),
+  x: Math.ceil(REACH.side * size),
+  y: Math.ceil(REACH.up * size),
+});
+/** That is when his hat or anything else flies around. */
+const WIDE_SHEET: Sheet = { width: 640, height: 400, x: 320, y: 285 };
 /** And the launcher on one of its own, when he has left it somewhere. */
-const LEFT = { width: 240, height: 230, x: 120, y: 112 };
+const LEFT: Sheet = { width: 240, height: 230, x: 120, y: 112 };
+/** Fast screens don't need all of their frames for him, and nobody watches him sleep that closely. */
+const FRAME_MS = 9.5;
+const DOZING_FRAME_MS = 45;
 /** After a pause (hidden tab, slow frame) he goes on, not jumps. */
 const MAX_STEP_S = 0.05;
 /** How often to look at the page again, and for how long all the time after it changed. */
 const LOOK_MS = 250;
 const CHANGING_MS = 500;
 const POINTER_MS = 2500;
+/** When he first has something to tell: he takes his launcher and waves before he goes. */
+const FIRST_TIP_S = 3;
+/** How long he keeps quiet after that, and how much longer every time. */
+const BETWEEN_TIPS_S = [30, 42] as const;
+const QUIETER_S = 14;
+/** The same for an app that someone watches. */
+const SOON_S = 10;
+/** He doesn't talk to himself: nobody has touched the page for this long. */
+const ALONE_MS = 60_000;
+/** He says it for this long, and longer when there is more to read. */
+const SAYS_S = 3.4;
+const SAYS_PER_LETTER_S = 0.045;
+/** He was interrupted, but it could be read. */
+const SAID_S = 2.6;
+/** When he hasn't managed to get there by now, he forgets about it for a while. */
+const GIVES_UP_S = 28;
+/** He doesn't hold his arm up for longer than this, even with the mouse on his bubble. */
+const HOLDS_ON_S = 30;
+/** Only what is this close to something he can stand on can be pointed at. */
+const POINTS_TO = 240;
+/** Between his bubble, him, and the edges of the page. */
+const BUBBLE_GAP = 12;
+const EDGE = 16;
+/** Next to the text in it, and for the arrow that says it can be pressed. */
+const PADDING = 15;
+const ARROW = 17;
+
 /** His feet sink into the snow this much of the way. */
 const SINKS = 0.55;
 
@@ -102,23 +147,51 @@ export function wallsOf(row: readonly Box[]): Wall[] {
 
 export interface DanScene {
   refreshTheme(): void;
+  /** Say this as soon as he can, or never mind. */
+  tell(tip: Tip | null): void;
   destroy(): void;
 }
 
-/**
- * Bring him to life. `stage` covers the whole page. In it are his canvas, one
- * for the launcher when he has `left` it somewhere, and `sky`, which covers the visible
- * part of the page for the rockets that he has just fired.
- */
+interface Props {
+  /** Covers the whole page. In it is everything else. */
+  stage: HTMLElement;
+  canvas: HTMLCanvasElement;
+  /** For the launcher when he has left it somewhere. */
+  left: HTMLCanvasElement;
+  /** Covers the visible part of the page, for the rockets that he has just fired. */
+  sky: HTMLCanvasElement;
+  /** What he says. */
+  bubble: HTMLAnchorElement;
+}
+
+interface Surroundings {
+  visit: Visit;
+  findShow: () => FireworksScene | null;
+  findSnow: () => SnowScene | null;
+  findTips: () => readonly Tip[];
+  /** He has put the hat on the logo. */
+  onCrown: () => void;
+}
+
+/** Something he is about to tell, or telling. */
+interface Telling {
+  tip: Tip;
+  errand: Errand;
+  /** For how long he has meant to, and has been saying it. */
+  age: number;
+  said: number;
+}
+
+type Side = 'top' | 'left' | 'right';
+interface Size {
+  width: number;
+  height: number;
+}
+
+/** Bring him to life. */
 export function createDanScene(
-  stage: HTMLElement,
-  canvas: HTMLCanvasElement,
-  left: HTMLCanvasElement,
-  sky: HTMLCanvasElement,
-  visit: Visit,
-  findShow: () => FireworksScene | null,
-  findSnow: () => SnowScene | null,
-  onCrown: () => void,
+  { stage, canvas, left, sky, bubble }: Props,
+  { visit, findShow, findSnow, findTips, onCrown }: Surroundings,
 ): DanScene | null {
   const page = stage.parentElement;
   const [ctx, leftCtx, skyCtx] = [canvas, left, sky].map((one) => one.getContext('2d'));
@@ -135,6 +208,17 @@ export function createDanScene(
   let scrolling = 0;
   let pointer: (Point & { time: number }) | null = null;
   let skyUsed = false;
+  const memory = createMemory();
+  let telling: Telling | null = null;
+  /** How much he has said, how long until he has something to say again, and when he last looked for it. */
+  let told = 0;
+  let quietFor = FIRST_TIP_S;
+  let sinceTip = 0;
+  let soughtAt = -Infinity;
+  /** When someone last did something. */
+  let touchedAt = performance.now();
+  /** What is in his bubble, and how big that is. */
+  let shown: (Size & { errand: Errand; side: Side }) | null = null;
   /** How far everything that he has touched has given way. */
   const gives = new Map<Element, Give>();
   /** How far below the top of a letter's box its shape starts. */
@@ -262,6 +346,11 @@ export function createDanScene(
     for (const { floor, element } of words) findCorner(floor, element);
     const snow = findSnow()?.yard;
     if (snow) snowOn(snow);
+    if (telling && !aimAt(telling)) {
+      // Scrolled away. Whatever could be read isn't news any more.
+      if (telling.said > SAID_S) finish(true);
+      else telling = null;
+    }
 
     // What isn't there any more gets back to how it was.
     const kept = new Set(rows.flatMap(({ row }) => row.pieces.map(({ key }) => key)));
@@ -322,7 +411,7 @@ export function createDanScene(
     );
     if (!floor) return;
     const { row } = floor;
-    const depthAt = (at: number) => pile.heights[Math.round((at - left) / COLUMN_PX)] ?? 0;
+    const depthAt = (at: number) => pile.depthAt(at - left);
     const depth = pile.heights.reduce((sum, height) => sum + height, 0) / pile.heights.length;
     const yard: Yard = { x: left, y: top, width, depth: depth || 0, balls };
     floor.yard = yard;
@@ -385,6 +474,182 @@ export function createDanScene(
     return { x: best.x - origin.x, y: best.y - origin.y };
   }
 
+  // ---------------------------------------------------------------- What he says
+
+  /** Find out where it is about, and what he can stand on for it. Gives false if there is no such place. */
+  function aimAt({ tip, errand }: Pick<Telling, 'tip' | 'errand'>): boolean {
+    let best: { at: Point; spot: Errand['spot']; away: number } | null = null;
+    const [top, bottom] = [-origin.y, -origin.y + window.innerHeight];
+    for (const element of page!.querySelectorAll(tip.at)) {
+      const box = boxOf(element.querySelector('.app-icon') ?? element);
+      const at = {
+        x: box.left + Math.min((box.right - box.left) / 2, 110),
+        y: box.top + Math.min((box.bottom - box.top) / 2, 40),
+      };
+      const away = Math.max(0, top - at.y, at.y - bottom);
+      if (best && away > 0 && away >= best.away) continue;
+      const spot = away === 0 ? spotFor(element, at) : null;
+      if (!best || away < best.away || spot?.own || (spot && !best.spot)) best = { at, spot, away };
+      if (spot?.own) break;
+    }
+    if (!best) return false;
+    Object.assign(errand, { at: best.at, spot: best.spot });
+    return best.spot !== null || tip.far === true;
+  }
+
+  /** On top of it if he can, or somewhere next to it. */
+  function spotFor(element: Element, at: Point): (Errand['spot'] & { own: boolean }) | null {
+    // On a phone there is only room for his bubble above him.
+    const room = window.innerWidth < PHONE ? TALL + 80 : TALL;
+    const fits = ({ y, size }: Floor) =>
+      y - room * size >= -origin.y && y <= -origin.y + window.innerHeight - 2;
+    let near: { floor: Floor; away: number } | null = null;
+    for (const floor of floors) {
+      if (!fits(floor)) continue;
+      const own = floor.row.pieces.find(({ key }) => (key as Element).contains(element));
+      if (own) return { floor, left: own.left + TOES, right: own.right - TOES, own: true };
+      const across = Math.max(0, floor.left - at.x, at.x - floor.right);
+      const away = Math.hypot(across, floor.y - 48 * floor.size - at.y);
+      if (away < POINTS_TO && (!near || away < near.away)) near = { floor, away };
+    }
+    return (
+      near && { floor: near.floor, left: near.floor.left, right: near.floor.right, own: false }
+    );
+  }
+
+  function plan(tip: Tip, prompt: boolean): Telling {
+    const errand: Errand = {
+      ...{ at: { x: 0, y: 0 }, spot: null, prompt, held: false },
+      seconds: SAYS_S + tip.text.length * SAYS_PER_LETTER_S,
+      done: () => {
+        if (telling?.errand === errand) finish(true);
+      },
+    };
+    return { tip, errand, age: 0, said: 0 };
+  }
+
+  /** That was it for a while. */
+  function finish(said: boolean): void {
+    if (said && telling) memory.add(telling.tip.id);
+    telling = null;
+    sinceTip = 0;
+    if (!said) {
+      quietFor = SOON_S;
+      return;
+    }
+    const [least, most] = BETWEEN_TIPS_S;
+    quietFor = least + Math.random() * (most - least) + told * QUIETER_S;
+    told++;
+  }
+
+  /** How long he waits at least. */
+  const pause = (tip?: Tip) =>
+    !tip || tip.worth >= URGENT ? Math.min(SOON_S * Math.max(1, told), quietFor) : quietFor;
+
+  /** Is there anything to tell? What matters most comes first, if that is in view. */
+  function seek(): void {
+    const tips = findTips().filter(({ id }) => !memory.has(id));
+    for (const tip of [...tips].sort((a, b) => b.worth - a.worth)) {
+      if (sinceTip < pause(tip)) return;
+      const next = plan(tip, false);
+      if (!aimAt(next)) continue;
+      telling = next;
+      return;
+    }
+  }
+
+  function stepTips(time: number, seconds: number, busy: boolean): void {
+    if (!telling) {
+      sinceTip += seconds;
+      if (busy || time - touchedAt > ALONE_MS) return;
+      if (time - soughtAt < 1000 || sinceTip < pause()) return;
+      soughtAt = time;
+      return seek();
+    }
+    const saying = dan.telling === telling.errand;
+    telling.age += seconds;
+    if (saying) {
+      telling.said += seconds;
+      if (telling.said > HOLDS_ON_S) telling.errand.held = false;
+    } else if (telling.said > SAID_S) finish(true);
+    else if (telling.said > 0) telling.said = 0;
+    else if (telling.age > GIVES_UP_S) finish(false);
+  }
+
+  /** Where his bubble goes, above his head or next to it. */
+  function bubbleAt(side: Side, { width, height }: Size): Point {
+    const { size } = dan;
+    const wide = stage.clientWidth;
+    const aside = BUBBLE_GAP + 20 * size;
+    const x =
+      side === 'top' ? dan.x - width / 2 : side === 'right' ? dan.x + aside : dan.x - aside - width;
+    return {
+      x: Math.max(EDGE, Math.min(wide - EDGE - width, x)),
+      y:
+        side === 'top' ? dan.y - TALL * size - BUBBLE_GAP - height : dan.y - 62 * size - height / 2,
+    };
+  }
+
+  /** Above him, unless that is out of view, or where someone is about to press something else. */
+  function sideFor(size: Size): Side {
+    const { x, y } = bubbleAt('top', size);
+    const mouse = pointer && { x: pointer.x - origin.x, y: pointer.y - origin.y };
+    const inTheWay =
+      mouse !== null &&
+      Math.abs(mouse.x - x - size.width / 2) < size.width / 2 + 12 &&
+      Math.abs(mouse.y - y - size.height / 2) < size.height / 2 + 12;
+    if (y >= -origin.y + 6 && !inTheWay) return 'top';
+    return dan.x < stage.clientWidth / 2 ? 'right' : 'left';
+  }
+
+  function placeBubble({ side, ...size }: Size & { side: Side }): void {
+    const { x, y } = bubbleAt(side, size);
+    const tail = Math.max(18, Math.min(size.width - 18, dan.x - x));
+    bubble.dataset.side = side;
+    bubble.style.setProperty('--tail', `${tail.toFixed(0)}px`);
+    bubble.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  }
+
+  /** Make it as wide as its longest line. By itself it stays as wide as it can be when the text wraps. */
+  function fitBubble(): Size {
+    bubble.style.width = '';
+    const box = bubble.firstElementChild!;
+    const words = document.createRange();
+    words.selectNodeContents(box);
+    const wide = bubble.offsetWidth;
+    // It is drawn smaller until it pops up.
+    const { width, right } = box.getBoundingClientRect();
+    const scale = width / wide || 1;
+    const lines = [...words.getClientRects()].map((line) => (right - line.right) / scale);
+    if (lines.length > 1) {
+      const spare = Math.min(
+        lines[0]! - (bubble.hasAttribute('href') ? ARROW : 0),
+        ...lines.slice(1),
+      );
+      bubble.style.width = `${Math.ceil(wide - Math.max(0, spare - PADDING))}px`;
+    }
+    return { width: bubble.offsetWidth, height: bubble.offsetHeight };
+  }
+
+  function drawBubble(): void {
+    const says = telling && dan.telling === telling.errand ? telling : null;
+    if (!says) {
+      if (shown) bubble.classList.remove('is-on');
+      shown = null;
+      return;
+    }
+    if (shown?.errand !== says.errand) {
+      const { text, href } = says.tip;
+      bubble.firstElementChild!.textContent = text;
+      if (href) bubble.setAttribute('href', href);
+      else bubble.removeAttribute('href');
+      const size = fitBubble();
+      shown = { errand: says.errand, side: sideFor(size), ...size };
+      placeBubble(shown);
+      bubble.classList.add('is-on');
+    } else placeBubble(shown);
+  }
+
   /** Where the logo's hat goes, if it doesn't have one yet (see SantaHat in Icons.tsx). */
   function findCrown(): World['crown'] {
     const logo = visit === 'december' ? page!.querySelector('.site-header .logo') : null;
@@ -417,7 +682,7 @@ export function createDanScene(
   /** Draw something of this size at this spot on the page, or hide its canvas. */
   function paint(
     target: CanvasRenderingContext2D,
-    box: typeof CANVAS,
+    sheet: Sheet,
     at: (Point & { size: number }) | null,
     drawIt: () => void,
   ): void {
@@ -426,16 +691,18 @@ export function createDanScene(
     // MS Paint draws him small and blows him up, which makes hard pixels.
     const screen = Math.min(window.devicePixelRatio || 1, 2);
     const ratio = pixels ? ((at?.size ?? 1) > 1.1 ? 0.5 : 1) : screen;
-    const [width, height] = [box.width * ratio, box.height * ratio];
+    const [width, height] = [Math.round(sheet.width * ratio), Math.round(sheet.height * ratio)];
     if (surface.width !== width || surface.height !== height) {
       surface.width = width;
       surface.height = height;
+      surface.style.width = `${sheet.width}px`;
+      surface.style.height = `${sheet.height}px`;
     }
     target.setTransform(1, 0, 0, 1, 0, 0);
     target.clearRect(0, 0, width, height);
     surface.hidden = !at;
     if (!at) return;
-    const [left, top] = [Math.round(at.x - box.x), Math.round(at.y - box.y)];
+    const [left, top] = [Math.round(at.x - sheet.x), Math.round(at.y - sheet.y)];
     surface.style.transform = `translate(${left}px, ${top}px)`;
     target.setTransform(ratio, 0, 0, ratio, -left * ratio, -top * ratio);
     drawIt();
@@ -444,7 +711,9 @@ export function createDanScene(
 
   function draw(): void {
     paint(leftCtx!, LEFT, dan.left, () => dan.drawLeft(leftCtx!, OUTFITS[visit]));
-    paint(ctx!, CANVAS, dan.doing === 'away' ? null : dan, () => dan.draw(ctx!, OUTFITS[visit]));
+    // Of a few sizes only, so that it isn't made anew all the time while he grows.
+    const sheet = dan.scattered ? WIDE_SHEET : sheetFor(Math.ceil(dan.size * 5) / 5);
+    paint(ctx!, sheet, dan.doing === 'away' ? null : dan, () => dan.draw(ctx!, OUTFITS[visit]));
   }
 
   /** His rockets start in front of the page, where he is. */
@@ -467,6 +736,9 @@ export function createDanScene(
   }
 
   function tick(time: number): void {
+    frame = requestAnimationFrame(tick);
+    const dozing = dan.doing === 'away' || (dan.doing === 'nap' && dan.pose.eyes < 0.05);
+    if (time - last < (dozing ? DOZING_FRAME_MS : FRAME_MS)) return;
     const passed = Math.max(0, (time - last) / 1000);
     const seconds = Math.min(MAX_STEP_S, passed);
     last = time;
@@ -483,7 +755,9 @@ export function createDanScene(
       floors,
       view: { top: -top, bottom: -top + window.innerHeight },
       findTarget: show && !show.spelling ? findTarget : null,
-      quiet: visit === 'december',
+      quiet: visit !== 'new-year' && visit !== 'fourth-of-july',
+      cold: OUTFITS[visit].scarf !== null && visit !== 'fourth-of-july',
+      errand: telling?.errand ?? null,
       crown: findCrown(),
       scrolling,
       pointer:
@@ -491,19 +765,33 @@ export function createDanScene(
           ? { x: pointer.x - left, y: pointer.y - top }
           : null,
     });
+    // Nobody listens while the number is in the sky.
+    stepTips(time, seconds, show?.spelling ?? false);
     movePieces(seconds);
     draw();
+    drawBubble();
     drawSky(show);
-    frame = requestAnimationFrame(tick);
   }
 
   const listening = new AbortController();
   const quietly = { passive: true, signal: listening.signal };
   const onMove = (event: PointerEvent) => {
+    touchedAt = performance.now();
     if (event.pointerType !== 'mouse') return;
     pointer = { x: event.clientX, y: event.clientY, time: performance.now() };
   };
   window.addEventListener('pointermove', onMove, quietly);
+  for (const event of ['pointerdown', 'scroll', 'keydown']) {
+    window.addEventListener(event, () => (touchedAt = performance.now()), quietly);
+  }
+  const hold = (event: PointerEvent) => {
+    if (telling && event.pointerType === 'mouse') {
+      telling.errand.held = event.type === 'pointerenter';
+    }
+  };
+  bubble.addEventListener('pointerenter', hold, quietly);
+  bubble.addEventListener('pointerleave', hold, quietly);
+  bubble.addEventListener('click', () => finish(true), quietly);
   const changed = () => {
     changedAt = performance.now();
   };
@@ -520,7 +808,15 @@ export function createDanScene(
 
   return {
     refreshTheme,
+    tell(tip) {
+      if (!tip && telling?.errand.prompt) telling = null;
+      if (!tip || memory.has(tip.id)) return;
+      if (telling && telling.said > SAID_S) memory.add(telling.tip.id);
+      const next = plan(tip, true);
+      if (aimAt(next)) telling = next;
+    },
     destroy() {
+      bubble.classList.remove('is-on');
       cancelAnimationFrame(frame);
       listening.abort();
       sizes.disconnect();

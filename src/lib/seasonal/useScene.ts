@@ -1,28 +1,40 @@
 /**
- * Snow, fireworks and Dan are a third of the site's code, and most of the year
- * nobody needs it. So it is only downloaded once something in it is shown.
+ * Snow, fireworks and Dan are more code than some of the pages, and only there for
+ * fun. So each is a download of its own, for when it is shown and the page is ready.
  */
 
 import type { RefObject } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import type * as Scenes from './scenes.ts';
+
+/** The page gets this long to settle down first. */
+const PATIENCE_MS = 1200;
+
+const settled = () =>
+  new Promise<void>((resolve) => {
+    // Safari doesn't tell.
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(() => resolve(), { timeout: PATIENCE_MS });
+    } else setTimeout(resolve, 200);
+  });
 
 /**
- * Keeps a scene in `scene` for as long as the component is there. `create` must
- * stay the same function, or the scene starts over. Returns how many times it has
- * started, for effects that have to tell every new scene something.
+ * Keeps a scene in `scene` for as long as the component is there. `download` and
+ * `create` must stay the same functions, or the scene starts over. Returns how
+ * many times it has started, for effects that have to tell every new scene something.
  */
-export function useScene<T extends { destroy(): void }>(
+export function useScene<T extends { destroy(): void }, Module>(
   scene: RefObject<T>,
-  create: (scenes: typeof Scenes) => T | null,
+  download: () => Promise<Module>,
+  create: (code: Module) => T | null,
 ): number {
   const [started, setStarted] = useState(0);
   useEffect(() => {
     let gone = false;
-    import('./scenes.ts')
-      .then((scenes) => {
-        if (gone) return;
-        scene.current = create(scenes);
+    settled()
+      .then(() => (gone ? null : download()))
+      .then((code) => {
+        if (gone || code === null) return;
+        scene.current = create(code);
         setStarted((times) => times + 1);
       })
       // It's only decoration: the page is fine without it.
@@ -32,6 +44,6 @@ export function useScene<T extends { destroy(): void }>(
       scene.current?.destroy();
       scene.current = null;
     };
-  }, [scene, create]);
+  }, [scene, download, create]);
   return started;
 }

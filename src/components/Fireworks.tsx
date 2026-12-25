@@ -4,6 +4,8 @@ import type { ThemeId } from '../lib/theme.ts';
 import type { FireworksScene, Occasion } from '../lib/seasonal/fireworks.ts';
 import { useScene } from '../lib/seasonal/useScene.ts';
 
+const download = () => import('../lib/seasonal/fireworks.ts');
+
 interface FireworksProps {
   occasion: Occasion;
   on: boolean;
@@ -18,6 +20,7 @@ export function Fireworks({ occasion, on, theme, scene: show }: FireworksProps) 
 
   const started = useScene(
     show,
+    download,
     useCallback(
       ({ createFireworksScene }) =>
         canvasRef.current && createFireworksScene(canvasRef.current, occasion),

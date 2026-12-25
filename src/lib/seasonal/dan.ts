@@ -1,12 +1,14 @@
 /**
- * Dan, the man with the fireworks. On New Year's Day and the Fourth of July he
- * is all over the page with a launcher: when it opens he leans on the word
+ * Dan, the sidekick. He is all over the page: when it opens he leans on the word
  * "updates", and after that he makes up his own mind, differently for everyone.
  * He wanders, runs until he trips, jumps between the words, the search box and
- * the cards, climbs up their sides, dances, looks around, and fires real rockets
- * (see fireworks.ts). Everything gives way under his feet (see ground.ts). Now
- * and then a shot knocks his hat off, and he has to go and get it. In the snow
- * he builds snowmen, and looks after them.
+ * the cards, climbs up their sides, dances and looks around. Everything gives way
+ * under his feet (see ground.ts). When there is something to tell (see tips.ts),
+ * he goes there and points at it.
+ *
+ * On New Year's Day and the Fourth of July he fires real rockets (see
+ * fireworks.ts). Now and then a shot knocks his hat off, and he has to go and get
+ * it. In the snow he builds snowmen, and looks after them.
  *
  * He stays with the visible part of the page. When what he stands on goes away,
  * he falls, and when he is left behind, he comes back in from the outside.
@@ -16,15 +18,17 @@
  */
 
 import type { Point } from './fireworks.ts';
-import { angleOfFire } from './fireworks.ts';
+import { angleOfFire } from './aim.ts';
 import type { Outfit, Pose } from './danLooks.ts';
 import type { Row } from './ground.ts';
 import { nearestPiece } from './ground.ts';
-import type { Ball, Bit, Shape, Snowballs } from './snowballs.ts';
-import { BITS, drawShape, hatFlop, shapeOf } from './snowballs.ts';
+import type { Ball, Snowballs } from './snowballs.ts';
+import { BITS, drawShape, hatFlop, shapeOf } from './snowman.ts';
+import type { Bit, Shape } from './snowman.ts';
 import { GAMES, hatLift, isPlay, jackAt } from './danPlays.ts';
 import type { Play } from './danPlays.ts';
 import {
+  ARM,
   circle,
   drawHat,
   HIPS,
@@ -36,6 +40,7 @@ import {
   HAT_Y,
   headTop,
   launcherAt,
+  OUTFITS,
 } from './danLooks.ts';
 
 export type Doing =
@@ -76,6 +81,8 @@ export type Doing =
   /** Up and over to something with his launcher for a jetpack, and sliding along after a run. */
   | 'fly'
   | 'slide'
+  /** At what he has to tell something about. */
+  | 'point'
   | Play;
 
 /** The side of something he can climb: -1 is its left side. */
@@ -113,6 +120,22 @@ export interface Floor {
   flat?: true;
 }
 
+/** Something to tell. */
+export interface Errand {
+  /** What it is about, to point at. */
+  at: Point;
+  /** What to stand on for that. Without it, he says it from wherever he is. */
+  spot: { floor: Floor; left: number; right: number } | null;
+  /** How long he takes to say it. */
+  seconds: number;
+  /** It can't wait until he is done with something else. */
+  prompt: boolean;
+  /** Someone is about to press it: he goes on for as long as that. */
+  held: boolean;
+  /** He has said it. */
+  done: () => void;
+}
+
 /** What is around him. */
 export interface World {
   floors: readonly Floor[];
@@ -122,6 +145,9 @@ export interface World {
   findTarget: (() => Point) | null;
   /** There is nothing to fire today: he keeps the launcher on his back. */
   quiet?: boolean;
+  /** It is snowing. */
+  cold?: boolean;
+  errand?: Errand | null;
   /** Where a hat is missing on the logo, and what to do once he has put one there. */
   crown?: (Point & { size: number; angle: number; put: () => void }) | null;
   /** How fast the page is being scrolled, in px per second. */
@@ -169,7 +195,8 @@ type Job =
   | { kind: 'mend'; head: Ball; bit: Bit; found: boolean }
   | { kind: 'hat'; head: Ball }
   | { kind: 'throw'; way: number; from: number; ball: Ball | null; at: Ball | null }
-  | { kind: 'crown'; from: number };
+  | { kind: 'crown'; from: number }
+  | { kind: 'tell'; from: number; errand: Errand };
 
 export interface Dan {
   readonly x: number;
@@ -180,6 +207,10 @@ export interface Dan {
   readonly facing: number;
   readonly pose: Readonly<Pose>;
   readonly hat: Readonly<Hat>;
+  /** What he is telling right now. */
+  readonly telling: Errand | null;
+  /** Something of his is flying around, further away from him than `REACH`. */
+  readonly scattered: boolean;
   /** Where his launcher is, when it stands by itself. */
   readonly left: Readonly<Point & { size: number }> | null;
   drawLeft(ctx: CanvasRenderingContext2D, outfit: Outfit): void;
@@ -228,7 +259,9 @@ const FASTEST_FALL = 900;
 /** What he stands on may move this far without him falling off. */
 const SHIFT = 60;
 /** How tall he is with his hat on. */
-const TALL = 90;
+export const TALL = 90;
+/** How far he and what he holds get from his feet: to each side, up and down. */
+export const REACH = { side: 80, up: 122, down: 30 };
 /** How long a rocket flies: this, and longer the further it goes. */
 const FLIGHT_S = 0.75;
 const FLIGHT_PER_PX = 1 / 1100;
@@ -256,6 +289,9 @@ const THROW_S = 0.85;
 const LET_GO = 0.66;
 const THROW_SPEED = 430;
 const BALL_GRAVITY = 900;
+/** How far next to what he points at he stands, and how high his shoulders are. */
+const POINTS_FROM = 64;
+const SHOULDERS = 48;
 /** Taking out a hat for the logo, how high he holds it, and how far he can toss it. */
 const CROWN_S = 0.75;
 const HOLDS_UP = 78;
@@ -476,6 +512,7 @@ export function createDan(
     holdAY: 0,
     holdBX: 0,
     holdBY: 0,
+    finger: 0,
     perch: 0,
     climbed: 0,
     scarf: 0.5,
@@ -501,6 +538,7 @@ export function createDan(
     tilt: createSpring(0, 12),
     gripA: createSpring(0, 24),
     gripB: createSpring(0, 24),
+    finger: createSpring(0, 20),
     perch: createSpring(0, 18),
     tuck: createSpring(0, 22),
     sit: createSpring(0, 11),
@@ -577,6 +615,8 @@ export function createDan(
     yoyo: between(0.5, 1.5),
     jacks: between(0.4, 1.2),
     warm: between(0.4, 1),
+    read: between(0.6, 1.6),
+    magnify: between(0.5, 1.5),
     greet: between(0.4, 1.2),
   };
   type Idea = keyof typeof likes;
@@ -614,6 +654,7 @@ export function createDan(
     if (hat.state === 'lying') return begin('fetch');
     if (job) return resume(floor);
     if (world.crown && !tossed && toLogo(world.crown, floor)) return;
+    if (world.errand) return tell(world.errand, floor);
     const { findTarget, floors } = world;
     const { yard } = floor;
     const heads = yard?.balls.heads.filter((head) => !head.kept && head.seconds > 1) ?? [];
@@ -628,7 +669,7 @@ export function createDan(
       if (idea === 'flip') return handsFree() && lastIdea !== 'flip';
       if (idea === 'slide') return roomToSlide(floor) > 0 && lastIdea !== 'slide';
       if (idea === 'sit' && floor.flat) return false;
-      if (idea === 'warm' && !world.quiet) return false;
+      if (idea === 'warm' && !world.cold) return false;
       if (isPlay(idea)) return !played.includes(idea);
       return idea !== lastIdea && (idea !== 'cross' || floors.length > 1);
     });
@@ -722,10 +763,10 @@ export function createDan(
     if (since < lasts) return;
     if (!seated) return doing === 'jacks' ? begin('look', 0.8) : decide(floor);
     // As long as he sits there anyway...
-    const next = (['nap', 'drink', 'photo'] as const).filter(
+    const next = (['nap', 'drink', 'photo', 'read'] as const).filter(
       (one) => !played.includes(one) && (one !== 'nap' || (world.quiet && still > DOZES_S)),
     );
-    const busy = world.findTarget && sinceShot > RESTLESS_S;
+    const busy = world.errand || (world.findTarget && sinceShot > RESTLESS_S);
     if (next.length === 0 || busy || random() < 0.35) return begin('look', 0.6);
     startPlay(next.includes('nap') ? 'nap' : oneOf(next)!);
   }
@@ -1574,7 +1615,7 @@ export function createDan(
     }
   }
 
-  function drawTossed(ctx: CanvasRenderingContext2D, outfit: Outfit): void {
+  function drawTossed(ctx: CanvasRenderingContext2D): void {
     const { crown } = world;
     if (!tossed || !crown) return;
     const part = Math.min(1, tossed.time / tossed.lasts);
@@ -1591,8 +1632,58 @@ export function createDan(
     ctx.rotate(crown.angle * part + spin);
     const big = tossed.size + (crown.size - tossed.size) * part;
     ctx.scale(big, big);
-    drawHat(ctx, outfit, hat.flop + (1 - hat.flop) * part);
+    drawHat(ctx, OUTFITS.december, hat.flop + (1 - hat.flop) * part);
     ctx.restore();
+  }
+
+  // ---------------------------------------------------------------- Something to tell
+
+  /** Go to what it is about. Or say it from here, when that is out of view. */
+  function tell(errand: Errand, floor: Floor): void {
+    const { at, spot } = errand;
+    slung = true;
+    if (spot && spot.floor !== floor) {
+      if (cross(floor, (one) => one === spot.floor, errand.prompt)) return;
+      // He needs his launcher to get there.
+      if (stand) return fetchStand(floor);
+    }
+    let from = x;
+    if (spot?.floor === floor) {
+      const side = at.x - spot.left > spot.right - at.x ? -1 : 1;
+      from = within(at.x + side * POINTS_FROM * size, spot);
+    }
+    job = { kind: 'tell', from, errand };
+    resume(floor);
+  }
+
+  /** With one finger, and he says what it is. */
+  function point(floor: Floor): void {
+    if (job?.kind !== 'tell' || world.errand !== job.errand) {
+      endJob();
+      return decide(floor);
+    }
+    const { errand } = job;
+    if (errand.held) since = Math.min(since, lasts - 0.8);
+    if (since < lasts) return;
+    job = null;
+    errand.done();
+    lastIdea = 'wave';
+    begin(random() < 0.4 ? 'wave' : 'look', between(0.8, 1.6));
+  }
+
+  /** His hand, along the line from his shoulder to what it is about. */
+  function pointer({ at }: Errand): Point {
+    const from = {
+      x: x + pose.lean * facing * 18 * size,
+      y: y + (dropOf(pose) - SHOULDERS) * size,
+    };
+    // Never straight down, or up in front of his face.
+    const [down, ahead] = [at.y - from.y, Math.max(0, (at.x - from.x) * facing)];
+    const angle = Math.max(-0.75, Math.min(0.95, Math.atan2(down, ahead)));
+    // There, there!
+    const jab = since < 1.5 ? 0.12 * Math.sin(since * 9) ** 2 : 0;
+    const far = ARM * (0.96 - jab) * size;
+    return { x: from.x + Math.cos(angle) * far * facing, y: from.y + Math.sin(angle) * far };
   }
 
   // ---------------------------------------------------------------- In the snow
@@ -1707,6 +1798,14 @@ export function createDan(
       goal = within(job.from, floor);
       return begin('walk', 20);
     }
+    if (job?.kind === 'tell') {
+      if (job.errand !== world.errand) {
+        endJob();
+        return begin('look', 0.3);
+      }
+      goal = within(job.from, floor);
+      return begin('walk', 20);
+    }
     if (!job || !yard) {
       endJob();
       return begin('look', 0.4);
@@ -1740,6 +1839,13 @@ export function createDan(
   function work(floor: Floor): void {
     const { yard } = floor;
     if (job?.kind === 'crown') return takeOutHat();
+    if (job?.kind === 'tell') {
+      const { errand } = job;
+      if (errand !== world.errand) return resume(floor);
+      facing = errand.at.x < x ? -1 : 1;
+      if (pose.turn === facing && handsFree()) begin('point', errand.seconds);
+      return;
+    }
     if (!job || !yard) return decide(floor);
     if (job.kind === 'build') {
       facing = job.way;
@@ -1955,6 +2061,16 @@ export function createDan(
         ? { ...calm, eyes: 1.15, brows: 0.9, gaze: 0.6, open: 0.7, wide: 1.1, smile: 1.1 }
         : { ...calm, eyes: 0.9, brows: 0.4, gaze: -0.8, open: 0.2, smile: 1 };
     }
+    if (doing === 'point') {
+      // At it, at us, and at it again.
+      const atUs = Math.sin(since * 1.7 - 0.9) > 0;
+      const says = since < lasts * 0.6 ? 0.15 + 0.65 * talk : 0.1;
+      const there = job?.kind === 'tell' && job.errand.at.y < y - 70 * size ? 0.8 : -0.8;
+      return {
+        ...{ ...calm, eyes: 1.1, brows: 0.8, open: says, smile: 1.1 },
+        ...(atUs ? { look: 0 } : { look: facing, gaze: there }),
+      };
+    }
     if (doing === 'slide') return { ...calm, eyes: 1.15, brows: 0.9, open: 0.8, wide: 1.1 };
     if (job?.kind === 'crown' && item) {
       return { ...calm, gaze: 1, open: 0.35, wide: 0.8, brows: 0.6, eyes: 1.1 };
@@ -2058,7 +2174,7 @@ export function createDan(
     nextWhim -= seconds;
     if (nextWhim < 0) {
       whim = WHIMS[Math.floor(random() * WHIMS.length)]!;
-      if (world.quiet && random() < 0.15) whim = CATCHES_FLAKES;
+      if (world.cold && random() < 0.15) whim = CATCHES_FLAKES;
       whimLeft = between(0.6, 1.6);
       nextWhim = whimLeft + between(0.8, 3.5);
     }
@@ -2095,6 +2211,7 @@ export function createDan(
         { x: x + facing * 21 * size, y: y - 41 * size },
       ];
     }
+    if (doing === 'point' && job?.kind === 'tell') return [pointer(job.errand), null];
     // One fist ahead, like a superhero.
     if (doing === 'fly' && !here && flight.vy < -20) {
       // It leans along with him.
@@ -2205,6 +2322,7 @@ export function createDan(
       if (since < IGNITE_S) bent = 1.3 * smooth(since / IGNITE_S);
       else tuck = flight.vy < 0 ? 0.15 : 0.5;
     } else if (doing === 'slide') bent = 0.8;
+    else if (doing === 'point') bent = 0.25;
     // Shivering.
     else if (doing === 'warm') bent = 0.35 + 0.13 * Math.sin(since * 23);
     if (landed < 0.1 + 0.1 * (hard - 1)) bent = Math.max(bent, 0.9 * hard);
@@ -2226,6 +2344,7 @@ export function createDan(
     else if (doing === 'dress') lean = item?.kind === 'hat' ? 0.22 : 0.4;
     else if (falling) lean = 0.25;
     else if (doing === 'slide') lean = -0.2;
+    else if (doing === 'point') lean = 0.12;
     else if (doing === 'nap') lean = 0.7 + 0.12 * Math.sin(since * 1.9);
     else if (doing === 'fly') {
       lean = Math.min(0.4, Math.max(-0.2, (flight.vx * facing) / size / 420));
@@ -2262,6 +2381,7 @@ export function createDan(
       jet: doing === 'fly' ? (here ? 0.45 : flight.vy < 0 ? 1 : 0.65) : 0,
       gripA: Number(holds[0] !== null),
       gripB: Number(holds[1] !== null),
+      finger: Number(doing === 'point'),
       perch: Number(doing === 'climb'),
       tuck,
       recoil: pose.flash,
@@ -2283,7 +2403,10 @@ export function createDan(
     const playing = isPlay(doing) && since > 0;
     if (playing && toy.play !== doing) Object.assign(toy, { play: doing, grown: 0 });
     if (playing) toy.time = since;
-    toy.grown += (Number(playing && since < lasts - 0.25) - toy.grown) * ease(13, seconds);
+    // It is there once his hand is.
+    const held = toy.grown > 0 || Math.max(pose.gripA, pose.gripB) > 0.8;
+    const wanted = playing && held && since < lasts - 0.25;
+    toy.grown += (Number(wanted) - toy.grown) * ease(13, seconds);
     if (stand && pose.apart > 0.999 && goals.apart === 1) pose.apart = springs.apart.set(1);
     if (stand) {
       pose.standX = (stand.x - x) / size;
@@ -2475,6 +2598,7 @@ export function createDan(
     else if (doing === 'lift') return lift(floor);
     else if (doing === 'dress') dress(floor);
     else if (doing === 'crown') holdUp(floor);
+    else if (doing === 'point') point(floor);
     else if (doing === 'scoop') scoop(floor);
     else if (doing === 'throw') hurl(floor);
     else if (doing === 'stoop') {
@@ -2583,7 +2707,18 @@ export function createDan(
     if (settled < SETTLES_S) return;
     const idle =
       isPlay(doing) ||
-      ['walk', 'look', 'dance', 'wave', 'lounge', 'aim', 'fetch', 'slide', 'call'].includes(doing);
+      [
+        'walk',
+        'look',
+        'dance',
+        'wave',
+        'lounge',
+        'aim',
+        'fetch',
+        'slide',
+        'call',
+        'point',
+      ].includes(doing);
     lost = inView(floor) ? 0 : lost + seconds;
     // It takes him too long to get back on foot. Falling is quicker.
     if (lost > LOST_S && (idle || doing === 'putdown' || doing === 'takeup')) {
@@ -2622,6 +2757,14 @@ export function createDan(
     begin('walk', 5);
   }
 
+  /** Whether he can leave what he is doing for something that can't wait. */
+  const mayInterrupt = () =>
+    !job &&
+    !route &&
+    !fetching &&
+    hat.state === 'on' &&
+    (isPlay(doing) || ['walk', 'look', 'dance', 'wave', 'aim'].includes(doing));
+
   /** They are gone before they get to the edge of the canvas, below `floor`. */
   function drawPuffs(ctx: CanvasRenderingContext2D, list: readonly Puff[], floor: number): void {
     for (const puff of list) {
@@ -2651,6 +2794,13 @@ export function createDan(
     },
     pose,
     hat,
+    get telling() {
+      return doing === 'point' && job?.kind === 'tell' ? job.errand : null;
+    },
+    get scattered() {
+      const between = pose.apart > 0 && pose.apart < 1;
+      return hat.state !== 'on' || !!item || !!tossed || puffs.length > 0 || between;
+    },
     get left() {
       return stand && pose.apart === 1 ? stand : null;
     },
@@ -2693,6 +2843,7 @@ export function createDan(
           goal = within(goal, here);
         }
         follow(seconds, here);
+        if (world.errand?.prompt && here && mayInterrupt()) decide(here);
       }
       // His size changes on the way, when he goes to where he is bigger.
       const flying = doing === 'fly' && !here;
@@ -2746,17 +2897,18 @@ export function createDan(
           { x: pose.holdAX, y: pose.holdAY - drop },
           { x: pose.holdBX, y: pose.holdBY - drop },
         ] as const;
-        draw(ctx, toy.time, held, toy.grown, outfit.hat === 'santa');
+        draw(ctx, toy.time, held, toy.grown, outfit.scarf !== null);
       }
       ctx.restore();
-      drawTossed(ctx, outfit);
+      drawTossed(ctx);
       if (!item) return;
       if (item.kind !== 'hat') return drawShape(ctx, item);
       ctx.save();
       ctx.translate(item.x, item.y);
       ctx.rotate(item.angle);
       ctx.scale(item.size, item.size);
-      drawHat(ctx, outfit, item.flop ?? hat.flop);
+      // Snowmen and the logo get a Santa hat, whatever he wears.
+      drawHat(ctx, OUTFITS.december, item.flop ?? hat.flop);
       ctx.restore();
     },
   };

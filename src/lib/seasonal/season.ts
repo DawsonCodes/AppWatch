@@ -1,9 +1,9 @@
 /**
  * Seasonal touches, by the visitor's own clock and time zone: snow through
  * December and January, a Santa hat on the logo in December, and fireworks on
- * New Year's Day and, in the United States, on the Fourth of July. Dan is here
- * in December and on both days. They start and end at midnight; outside its
- * season each doesn't exist at all.
+ * New Year's Day and, in the United States, on the Fourth of July. They start
+ * and end at midnight; outside its season each doesn't exist at all. Dan is here
+ * every day, and joins in.
  */
 
 import { useEffect, useState } from 'preact/hooks';
@@ -88,8 +88,8 @@ export function useSeason(isOn: (now: Date) => boolean): boolean {
 }
 
 /**
- * Snow and fireworks are on by default, except for people who ask their system for reduced
- * motion. Either way, a choice made with the button is remembered.
+ * Snow, fireworks and Dan are on by default, except for people who ask their system for
+ * reduced motion. Either way, a choice made with the button is remembered.
  */
 export function initialEffect(prefKey: string): boolean {
   const saved = readPref(prefKey);
