@@ -8,7 +8,7 @@ import { isGliding } from '../glide.ts';
 import type { Tip } from '../tips.ts';
 import { createMemory, URGENT } from '../tips.ts';
 import { createDan, POINTS_FROM, REACH, TALL } from './dan.ts';
-import type { Errand, Floor, Wall, World, Yard } from './dan.ts';
+import type { Errand, Floor, Stretch, Wall, World, Yard } from './dan.ts';
 import { OUTFITS } from './danLooks.ts';
 import type { Visit } from './danLooks.ts';
 import type { FireworksScene, Point } from './fireworks.ts';
@@ -23,6 +23,8 @@ interface Place {
   charm: number;
   /** As wide as this around it. */
   inside?: string;
+  /** Here he has room on less than usual, in px. */
+  least?: number;
 }
 
 const PLACES: readonly Place[] = [
@@ -32,11 +34,14 @@ const PLACES: readonly Place[] = [
   { selector: '.card, .forecast, .section, .expected__item, .since', feel: FEELS.tiles, charm: 1 },
   { selector: '.release', feel: FEELS.tiles, charm: 1, inside: '.timeline__list' },
   { selector: '.version', feel: FEELS.tiles, charm: 1, inside: '.section' },
-  { selector: '.rank', feel: FEELS.tiles, charm: 0.4, inside: '.section' },
+  { selector: '.rank__bar', feel: FEELS.tiles, charm: 0.4 },
   { selector: '.wall__app', feel: FEELS.tiles, charm: 0.4 },
+  { selector: '.record :is(.app-icon, .record__icon)', feel: FEELS.tiles, charm: 0.3, least: 30 },
 ];
+/** Whose columns he climbs, and jumps along. */
+const CHARTS = '.year-page .chart__plot';
 /** Those that glide to other places (see glide.ts). */
-const LOOSE = '.grid > *, .rank, .wall__app';
+const LOOSE = '.grid > *, .rank__bar, .wall__app';
 /** Words of which every letter gives way (see Letters.tsx). */
 const WORDS = '.intro__title, .app-hero__name, .site-footer__brand';
 /** What the fireworks go off behind. */
@@ -50,12 +55,18 @@ const SIZE = 0.94;
 const PHONE_SIZE = 0.8;
 const FOOTER_SIZE = 1.4;
 const PHONE = 600;
-/** He keeps this far from the ends of a floor. */
+/** He keeps this far from the ends of a floor, but never further than this much of it. */
 const TOES = 11;
+const TOES_PART = 0.3;
 /** Pieces at about the same height with less than this between them are one floor. */
 const GAP = 26;
 const LEVEL = 3;
 const MIN_FLOOR = 44;
+/** The column of a chart has room for both of his feet, and for his hands if it is this much higher than the next one. */
+const MIN_COLUMN = 18;
+const EDGE_FREE = 22;
+/** The side of anything thinner than this isn't a wall. */
+const MIN_WALL = 20;
 /** Ground narrower than this, next to the words of the footer, isn't worth jumping down to. */
 const MIN_GROUND = 150;
 /** Only what is this close to the visible part of the page counts. */
@@ -124,6 +135,8 @@ const ARROW = 17;
 
 /** His feet sink into the snow this much of the way. */
 const SINKS = 0.55;
+/** How high a snowman is, with his hat and the snow that he stands on. */
+const SNOWMAN = 68;
 
 /** A box with a flat top. */
 export interface Box {
@@ -152,7 +165,8 @@ export function inRows(boxes: readonly Box[]): Box[][] {
 
 /** The sides of the boxes in a row that he can climb. */
 export function wallsOf(row: readonly Box[]): Wall[] {
-  return row.flatMap(({ left, right, bottom }, index) => {
+  return row.flatMap(({ left, right, top, bottom }, index) => {
+    if (bottom - top < MIN_WALL) return [];
     const before = row[index - 1];
     const next = row[index + 1];
     return [
@@ -160,6 +174,29 @@ export function wallsOf(row: readonly Box[]): Wall[] {
       ...(!next || next.left - right > 6 ? [{ x: right, side: 1, bottom }] : []),
     ];
   });
+}
+
+/** The same for one of the columns of a chart, from the left to the right. The next one can be in the way. */
+export function sidesOf(columns: readonly Box[], index: number): Wall[] {
+  const column = columns[index]!;
+  return wallsOf([column]).filter(({ side }) => {
+    const next = columns[index + side];
+    return !next || next.top - column.top >= EDGE_FREE;
+  });
+}
+
+/** What is left of a stretch without these. */
+export function without(stretch: Stretch, taken: readonly Stretch[]): Stretch[] {
+  return taken.reduce(
+    (rest, { left, right }) =>
+      rest
+        .flatMap((one) => [
+          { left: one.left, right: Math.min(one.right, left) },
+          { left: Math.max(one.left, right), right: one.right },
+        ])
+        .filter((one) => one.right > one.left),
+    [stretch],
+  );
 }
 
 export interface DanScene {
@@ -218,7 +255,8 @@ export function createDanScene(
   let last = 0;
   let pixels = false;
   let floors: Floor[] = [];
-  let rows: { row: Row; feel: Feel }[] = [];
+  /** `tall` is how high the columns of a chart are, which don't go down but get shorter. */
+  let rows: { row: Row; feel: Feel; tall?: number }[] = [];
   let lookedAt = -Infinity;
   let changedAt = -Infinity;
   let origin = { x: 0, y: 0 };
@@ -290,18 +328,44 @@ export function createDanScene(
     give: giveOf(key as Element),
   });
 
-  function floorOf(boxes: readonly Box[], feel: Feel, size: number, charm: number): Floor | null {
+  function floorOf(
+    boxes: readonly Box[],
+    feel: Feel,
+    size: number,
+    charm: number,
+    { least = MIN_FLOOR, tall }: { least?: number | undefined; tall?: number } = {},
+  ): Floor | null {
     const [first, end] = [boxes[0]!, boxes.at(-1)!];
-    if (end.right - first.left < MIN_FLOOR) return null;
+    const width = end.right - first.left;
+    if (width < least) return null;
+    const toes = Math.min(TOES * size, width * TOES_PART);
     const row = createRow(boxes.map(piece), feel, size);
-    rows.push({ row, feel });
+    rows.push({ row, feel, ...(tall && { tall }) });
     return {
-      left: first.left + TOES * size,
-      right: end.right - TOES * size,
+      left: first.left + toes,
+      right: end.right - toes,
       y: Math.min(...boxes.map(({ top }) => top)),
       ...{ size, row, charm },
       walls: wallsOf(boxes),
     };
+  }
+
+  /** The columns of a chart, and what they stand on. */
+  function chartOf(chart: Element, size: number): Floor[] {
+    const axis = chart.querySelector('.chart__axis');
+    const base = axis && floorOf([boxOf(axis)], FEELS.solid, size, 0.8);
+    if (!base) return [];
+    // What gets shorter doesn't go down at its lower end.
+    const boxes = [...chart.querySelectorAll('.chart__bar')].map(boxOf);
+    const columns = boxes.map((box) => ({ ...box, bottom: base.y }));
+    const floors = columns.map((column, index): Floor | null => {
+      const tall = column.bottom - column.top;
+      const lowest = Math.min(FEELS.columns.lowest, (tall * 0.4) / size);
+      const own = { ...FEELS.columns, lowest };
+      const floor = floorOf([column], own, size, 0.6, { least: MIN_COLUMN, tall });
+      return floor && { ...floor, chart, loose: true, walls: sidesOf(columns, index) };
+    });
+    return [{ ...base, chart, flat: true }, ...floors.filter((floor) => floor !== null)];
   }
 
   /** The letters of a title, or of the footer. */
@@ -341,7 +405,7 @@ export function createDanScene(
     rows = [];
     const found: (Floor | null)[] = [];
 
-    for (const { selector, feel, charm, inside } of PLACES) {
+    for (const { selector, feel, charm, inside, least } of PLACES) {
       const boxes: Box[] = [];
       for (const element of page!.querySelectorAll(selector)) {
         const box = boxOf(element);
@@ -357,10 +421,14 @@ export function createDanScene(
         boxes.push(box);
       }
       for (const row of inRows(boxes)) {
-        const floor = floorOf(row, feel, size, charm);
+        const floor = floorOf(row, feel, size, charm, { least });
         if (floor && (row[0]!.key as Element).matches(LOOSE)) floor.loose = true;
         found.push(floor);
       }
+    }
+
+    for (const chart of page!.querySelectorAll(CHARTS)) {
+      if (isNear(boxOf(chart))) found.push(...chartOf(chart, size));
     }
 
     const words: { floor: Floor; element: Element }[] = [];
@@ -433,7 +501,7 @@ export function createDanScene(
   }
 
   /** The snow that lies on one of the floors: he sinks into it, and leaves footprints. */
-  function snowOn({ x, y, width, pile, balls }: NonNullable<SnowScene['yard']>): void {
+  function snowOn({ x, y, width, under, pile, balls }: NonNullable<SnowScene['yard']>): void {
     const [left, top] = [x - origin.x, y - origin.y];
     const floor = floors.find(
       (one) => Math.abs(one.y - top) < 12 && one.left < left + width && one.right > left,
@@ -442,7 +510,11 @@ export function createDanScene(
     const { row } = floor;
     const depthAt = (at: number) => pile.depthAt(at - left);
     const depth = pile.heights.reduce((sum, height) => sum + height, 0) / pile.heights.length;
-    const yard: Yard = { x: left, y: top, width, depth: depth || 0, balls };
+    const above = [...page!.querySelectorAll(under)]
+      .map(boxOf)
+      .filter(({ bottom }) => bottom > top - SNOWMAN * floor.size);
+    const open = without({ left, right: left + width }, above);
+    const yard: Yard = { x: left, y: top, width, depth: depth || 0, balls, open };
     floor.yard = yard;
     floor.row = {
       pieces: row.pieces,
@@ -460,25 +532,27 @@ export function createDanScene(
     };
   }
 
-  /** Push something on the page down, and tip it over. */
-  function place(element: HTMLElement, { offset, lean }: Give, width: number): void {
+  /** Push something on the page down, and tip it over. Something `tall` gets shorter instead. */
+  function place(element: HTMLElement, { offset, lean }: Give, width: number, tall = 0): void {
     const still = Math.abs(offset) + Math.abs(lean) < 0.02;
     const { style } = element;
     const angle = (Math.atan2(lean, width / 2) * 180) / Math.PI;
-    const [translate, rotate] = still
-      ? ['', '']
-      : [`0 ${offset.toFixed(2)}px`, `${angle.toFixed(3)}deg`];
+    const [translate, rotate] =
+      still || tall ? ['', ''] : [`0 ${offset.toFixed(2)}px`, `${angle.toFixed(3)}deg`];
+    // It stays on what it stands on (see .chart__bar).
+    const scale = still || !tall ? '' : `1 ${(1 - offset / tall).toFixed(4)}`;
     if (style.translate !== translate) style.translate = translate;
     if (style.rotate !== rotate) style.rotate = rotate;
+    if (style.scale !== scale) style.scale = scale;
   }
 
   function movePieces(seconds: number): void {
-    for (const { row, feel } of rows) {
+    for (const { row, feel, tall } of rows) {
       if (feel === FEELS.solid) continue;
       row.step(seconds);
       const { pieces } = row;
       pieces.forEach(({ key, give, left, right }, index) => {
-        if (feel !== FEELS.letters) return place(key as HTMLElement, give, right - left);
+        if (feel !== FEELS.letters) return place(key as HTMLElement, give, right - left, tall);
         // Letters tip over a little towards the ones that are lower.
         const before = pieces[index - 1]?.give.offset ?? give.offset;
         const after = pieces[index + 1]?.give.offset ?? give.offset;
@@ -564,6 +638,17 @@ export function createDanScene(
     return right < stage.clientWidth - EDGE ? right - BUBBLE.width / 2 : null;
   }
 
+  /** On a phone the name of an app is right above its bar in the ranking, so he stands next to it. */
+  function clearOfName(floor: Floor, { left, right }: Stretch): Stretch {
+    const row = (floor.row.pieces[0]!.key as Element).closest('.rank');
+    const name = row?.querySelector('.rank__name');
+    if (!name) return { left, right };
+    const words = document.createRange();
+    words.selectNodeContents(name);
+    const clear = words.getBoundingClientRect().right - origin.x + BESIDE * floor.size;
+    return { left: clear < right ? Math.max(left, clear) : left, right };
+  }
+
   /** On top of it if he can, or somewhere next to it. */
   function spotFor(element: Element, at: Point): (Errand['spot'] & { own: boolean }) | null {
     // On a phone there is only room for his bubble above him.
@@ -573,15 +658,20 @@ export function createDanScene(
     let near: { floor: Floor; away: number } | null = null;
     for (const floor of floors) {
       if (!fits(floor)) continue;
-      const own = floor.row.pieces.find(({ key }) => (key as Element).contains(element));
-      if (own) return { floor, left: own.left + TOES, right: own.right - TOES, own: true };
+      const own = floor.row.pieces.find(({ key }) => {
+        const piece = key as Element;
+        // He stands on the bar of an app, not on all of its row.
+        return piece.contains(element) || piece.closest('.rank') === element;
+      });
+      if (own) {
+        const room = clearOfName(floor, { left: own.left + TOES, right: own.right - TOES });
+        return { floor, ...room, own: true };
+      }
       const across = Math.max(0, floor.left - at.x, at.x - floor.right);
       const away = Math.hypot(across, floor.y - 48 * floor.size - at.y);
       if (away < POINTS_TO && (!near || away < near.away)) near = { floor, away };
     }
-    return (
-      near && { floor: near.floor, left: near.floor.left, right: near.floor.right, own: false }
-    );
+    return near && { floor: near.floor, ...clearOfName(near.floor, near.floor), own: false };
   }
 
   function plan(tip: Tip, prompt: boolean): Telling {

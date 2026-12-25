@@ -84,9 +84,10 @@
   }
 }
 
+/* Its left end stays where it is, without an origin of its own: Dan tips it over in the middle. */
 @keyframes grow-right {
   from {
-    transform: scaleX(0);
+    transform: translateX(-50%) scaleX(0);
   }
 }
 
@@ -190,7 +191,6 @@
 }
 
 .rank__bar {
-  transform-origin: 0 50%;
   transition: width var(--dur-3) var(--ease-out);
 }
 

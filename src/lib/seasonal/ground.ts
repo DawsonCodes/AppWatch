@@ -44,6 +44,8 @@ export interface Feel {
 export const FEELS = {
   letters: { stiffness: 330, damping: 10, gives: 5, lowest: 9, highest: -6, reach: 15, tips: 0 },
   tiles: { stiffness: 260, damping: 11, gives: 2.2, lowest: 9, highest: -4, reach: 3, tips: 2.4 },
+  // They stand on something, so they don't go down, but get shorter.
+  columns: { stiffness: 300, damping: 9, gives: 3, lowest: 10, highest: -5, reach: 3, tips: 0 },
   solid: { stiffness: 0, damping: 0, gives: 0, lowest: 0, highest: 0, reach: 1, tips: 0 },
 } satisfies Record<string, Feel>;
 

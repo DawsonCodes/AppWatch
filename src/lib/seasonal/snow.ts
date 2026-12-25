@@ -3,8 +3,9 @@
  * just numbers moved a little each frame and drawn from a few tiny pre-rendered
  * specks, so a full screen of snow costs next to nothing. The wind wanders
  * from side to side, a moving pointer leaves a breeze that carries the flakes
- * along, and snow settles on the search box or an app's Next update card,
- * where it can be rolled into snowballs (see snowPile.ts and snowballs.ts).
+ * along, and snow settles on the search box, an app's Next update card or the
+ * calendar of a year, where it can be rolled into snowballs (see snowPile.ts
+ * and snowballs.ts).
  * Nothing runs while the tab is hidden or the snow is off.
  */
 
@@ -22,6 +23,8 @@ export interface Ledge {
   corner: string;
   /** Free space above it, in px: the snow gets no deeper. */
   room?: number;
+  /** What is right above it, as a selector: the snow is behind that. */
+  under: string;
   x: number;
   y: number;
   width: number;
