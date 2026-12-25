@@ -3867,7 +3867,7 @@
       },
       {
         "version": "1.14.0",
-        "releaseDate": "2026-10-02T12:00:00.000Z",
+        "releaseDate": "2026-10-07T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-10-22T06:02:07.180Z",
         "url": null
@@ -28141,7 +28141,7 @@
       },
       {
         "version": "26276.513.5241.9675",
-        "releaseDate": "2026-10-15T12:00:00.000Z",
+        "releaseDate": "2026-10-23T12:00:00.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-11-02T04:33:07.571Z",
         "url": null
@@ -54137,6 +54137,13 @@
       }
     ],
     "windows:roblox-studio": [
+      {
+        "version": "0.751.0.7511605",
+        "releaseDate": "2026-12-25T08:11:58.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-25T13:44:43.795Z",
+        "url": "https://create.roblox.com/docs/release-notes/release-notes-751"
+      },
       {
         "version": "0.751.0.7511598",
         "releaseDate": "2026-12-18T18:11:52.000Z",
