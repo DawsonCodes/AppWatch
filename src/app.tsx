@@ -596,9 +596,8 @@ export function App() {
     );
     return yearOf(openYear, scope, updates.file);
   }, [openYear, years, updates, load.phase, yearChoice, groups, watchedIds]);
-  // The way to it: with the updates, and for everyone around the end of the year.
-  const seeYear =
-    load.phase === 'ready' && (view === 'updates' || snowSeason) ? yearToSee(years, now) : null;
+  // The way to it, around the end of the year: from December on, and until the end of January.
+  const seeYear = load.phase === 'ready' && snowSeason ? yearToSee(years, now) : null;
 
   const found =
     route.page !== 'app'

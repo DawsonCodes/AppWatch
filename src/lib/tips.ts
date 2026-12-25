@@ -66,7 +66,7 @@ export interface TipSource {
   /** What a listing's store is called. */
   storeName: (listing: Listing) => string;
   view: 'apps' | 'updates';
-  /** The year in updates that the page has a link to, if it has one. */
+  /** The year in updates that the page has a link to, around the end of it. */
   year: number | null;
   now: Date;
 }
@@ -133,14 +133,13 @@ export function listTips(source: TipSource): Tip[] {
     });
   }
   if (year !== null) {
-    const isEnding = year < now.getFullYear() || now.getMonth() === 11;
     tips.push({
-      // Once along the way, and once more at the end of it.
-      id: `year|${year}${isEnding ? '|end' : ''}`,
+      id: `year|${year}`,
       text: `Who shipped the most in ${year}?`,
       at: '.year-link',
       href: yearHref(year),
-      worth: isEnding ? 30 : 2,
+      // Before any news, as it is only there around the end of the year.
+      worth: 30,
     });
   }
   return tips;
