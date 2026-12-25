@@ -63,12 +63,19 @@
 }
 
 .year-page__head .filters {
+  min-width: 0;
   margin: 0;
 }
 
+/* There is one more every year, and from the fifth on they scroll on a phone. */
 .year-tabs {
   max-width: 100%;
   overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.year-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .year-page__waiting {
@@ -427,7 +434,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  min-width: 130px;
+  min-width: 116px;
 }
 
 .split__count {

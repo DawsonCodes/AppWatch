@@ -2193,6 +2193,12 @@
   pointer-events: none;
 }
 
+.chart-tip--flat {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 7px;
+}
+
 .chart-tip__value {
   font-size: 13.5px;
   font-weight: 650;
