@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { columnPath } from '../src/components/Chart.tsx';
 import {
   applyTheme,
   currentTheme,
@@ -44,6 +45,13 @@ describe('applyTheme / currentTheme / persistence', () => {
     expect(currentTheme()).toBe('gray-dark');
     document.documentElement.setAttribute('data-theme', 'nonsense');
     expect(currentTheme()).toBe('gray-dark');
+  });
+
+  it('rounds the columns of the charts, except in MS Paint', () => {
+    applyTheme('light');
+    expect(columnPath(0, 10, 20, 50)).toBe('M0,60V14Q0,10 4,10H16Q20,10 20,14V60Z');
+    applyTheme('ms-paint');
+    expect(columnPath(0, 10, 20, 50)).toBe('M0,60V10Q0,10 0,10H20Q20,10 20,10V60Z');
   });
 });
 

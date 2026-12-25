@@ -2,6 +2,7 @@
 
 import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { currentTheme } from '../lib/theme.ts';
 
 /** Track an element's content width (charts are drawn at real pixel size). */
 export function useWidth(): [RefObject<HTMLDivElement>, number] {
@@ -107,9 +108,9 @@ export function useActive(count: number, start: number, markAt: (x: number) => n
   };
 }
 
-/** A column with a 4px rounded top and a square base. */
+/** A column with a 4px rounded top and a square base. In MS Paint, nothing is round. */
 export function columnPath(x: number, y: number, w: number, h: number): string {
-  const r = Math.min(4, w / 2, h);
+  const r = currentTheme() === 'ms-paint' ? 0 : Math.min(4, w / 2, h);
   return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
 }
 
