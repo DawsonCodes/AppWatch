@@ -4,6 +4,7 @@
  * canvas is part of the page, so he scrolls along with what he stands on.
  */
 
+import { isGliding } from '../glide.ts';
 import type { Tip } from '../tips.ts';
 import { createMemory, URGENT } from '../tips.ts';
 import { createDan, POINTS_FROM, REACH, TALL } from './dan.ts';
@@ -348,7 +349,11 @@ export function createDanScene(
         }
         boxes.push(box);
       }
-      for (const row of inRows(boxes)) found.push(floorOf(row, feel, size, charm));
+      for (const row of inRows(boxes)) {
+        const floor = floorOf(row, feel, size, charm);
+        if (floor && (row[0]!.key as Element).matches('.grid > *')) floor.loose = true;
+        found.push(floor);
+      }
     }
 
     const words: { floor: Floor; element: Element }[] = [];
@@ -772,7 +777,9 @@ export function createDanScene(
     if (passed > 0) scrolling = Math.abs(top - origin.y) < 1 ? 0 : (top - origin.y) / passed;
     origin = { x: left, y: top };
     const interval = time - changedAt < CHANGING_MS ? 0 : LOOK_MS;
-    if (time - lookedAt >= interval || scrolling !== 0) {
+    // Cards that glide to another place aren't something to walk on until they are there.
+    const shuffling = isGliding();
+    if (!shuffling && (time - lookedAt >= interval || scrolling !== 0)) {
       look();
       lookedAt = time;
     }
@@ -787,7 +794,7 @@ export function createDanScene(
       cold: OUTFITS[visit].scarf !== null && visit !== 'fourth-of-july',
       errand: telling?.errand ?? null,
       crown: findCrown(),
-      scrolling,
+      ...{ scrolling, shuffling },
       pointer:
         pointer && time - pointer.time < POINTER_MS
           ? { x: pointer.x - left, y: pointer.y - top }

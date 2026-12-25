@@ -100,14 +100,17 @@ describe('Dan with his bow', () => {
         total++;
         if (stow < 0.02) held++;
         // On his way to a climb it goes on his back already.
-        if (since > 0.6 && ['aim', 'ride', 'wave', 'dance'].includes(dan.doing)) {
+        if (since > 0.6 && ['aim', 'ride', 'wave'].includes(dan.doing)) {
           expect(stow).toBeLessThan(0.02);
         }
         if (['climb', 'hang', 'hoist'].includes(dan.doing) && since > 0.1) {
           stowed++;
           expect(stow).toBeGreaterThan(0.9);
         }
-        if (since > 0.8 && ['juggle', 'drink', 'photo', 'jacks', 'read'].includes(dan.doing)) {
+        if (
+          since > 0.8 &&
+          ['juggle', 'drink', 'photo', 'jacks', 'dance', 'read'].includes(dan.doing)
+        ) {
           stowed++;
           expect(stow).toBeGreaterThan(0.97);
         }
@@ -223,7 +226,7 @@ describe('Dan with his bow', () => {
         const { doing } = dan;
         if (doing === 'kiss' && before !== 'kiss') kisses++;
         before = doing;
-        const stays = isPlay(doing) || ['aim', 'wave', 'dance'].includes(doing);
+        const stays = isPlay(doing) || ['aim', 'wave'].includes(doing);
         if (!stays || Math.abs(dan.y - TITLE_Y) > 10) return;
         closest = Math.min(closest, Math.abs(dan.x - SHELF));
       });

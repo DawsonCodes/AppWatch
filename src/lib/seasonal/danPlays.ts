@@ -18,6 +18,7 @@ export type Play =
   | 'photo'
   | 'yoyo'
   | 'jacks'
+  | 'dance'
   /** The news, with its pages, and anything small through a magnifying glass. */
   | 'read'
   | 'magnify'
@@ -151,6 +152,84 @@ export const jackAt = (time: number) => ({
   out: 0.5 - 0.5 * Math.cos((time / JACK_S) * Math.PI * 2),
   hop: 5 * Math.abs(Math.sin((time / JACK_S) * Math.PI * 2)),
 });
+
+/** A beat, how many of them he goes on with a move, and how long he stands there at the end. */
+const BEAT_S = 0.46;
+const MOVE = 4;
+const TADA_S = 0.8;
+/** A short one, when he is happy with what he did: one move, and there he stands. */
+export const JIG_S = BEAT_S * MOVE + TADA_S;
+
+interface Step {
+  hands: [Point, Point];
+  /** His hips to the right, his upper body leaning that way, and his knees bent. */
+  hips: number;
+  bend: number;
+  bent: number;
+  /** One finger out. */
+  finger: number;
+}
+
+/** From one side (1) to the other and back in two beats, staying there for a moment. */
+const swung = (beat: number) => Math.tanh(2.4 * Math.cos(beat * Math.PI)) / Math.tanh(2.4);
+
+const MOVES: ((beat: number) => Step)[] = [
+  // Both arms to one side, and his hips to the other.
+  (beat) => {
+    const side = swung(beat);
+    const y = -25 - 3.5 * side ** 2;
+    return {
+      hands: [
+        { x: 19 * side - 5.5, y: y - 2 * Math.max(0, -side) },
+        { x: 19 * side + 5.5, y: y - 2 * Math.max(0, side) },
+      ],
+      ...{ hips: -3.4 * side, bend: 0.08 * side, finger: 0 },
+      bent: 0.35 + 0.3 * Math.cos(beat * Math.PI * 2),
+    };
+  },
+  // Pointing up to the sky and down across him, with his other hand on his hip.
+  (beat) => {
+    const up = 0.5 + 0.5 * swung(beat);
+    const { x, y } = mix({ x: 9, y: -29 }, { x: -22, y: -76 }, up);
+    return {
+      hands: [
+        { x: x - 34 * up * (1 - up), y },
+        { x: 13 + 3 * up, y: -31 },
+      ],
+      ...{ hips: 6 * up - 3, bend: 0.06 - 0.15 * up, finger: 1 },
+      bent: 0.7 * (1 - up),
+    };
+  },
+  // Both hands up, as if he pushes the roof off.
+  (beat) => {
+    const up = 0.5 - 0.5 * Math.cos(beat * Math.PI * 2);
+    const y = -63 - 13 * up;
+    return {
+      hands: [
+        { x: -17.5, y },
+        { x: 17.5, y },
+      ],
+      ...{ hips: 2.2 * swung(beat / 2), bend: -0.05 * swung(beat / 2), finger: 0 },
+      bent: 0.95 * (1 - up),
+    };
+  },
+];
+
+/** Where he is in his dance. Which moves it has depends on how long he dances. */
+export function danced(time: number, left: number): Step {
+  if (left < TADA_S) {
+    return {
+      hands: [
+        { x: -26, y: -66 },
+        { x: 26, y: -66 },
+      ],
+      ...{ hips: 0, bend: 0, bent: 0.35 * rise(TADA_S - left, 0, 0.12) - 0.35, finger: 0 },
+    };
+  }
+  const beat = time / BEAT_S;
+  const first = Math.floor((time + left) * 7);
+  return MOVES[(first + Math.floor(beat / MOVE)) % MOVES.length]!(beat);
+}
 
 /** This often he turns a page of his newspaper: he folds it shut, and opens it again. */
 const PAGE_S = 4.6;
@@ -656,6 +735,14 @@ export const GAMES: Record<Play, Game> = {
     face: (time) => ({
       ...{ look: 0, eyes: 0.85, brows: 0.3, frown: 0.4, wide: 0.7, smile: 0.7 },
       open: 0.15 + 0.4 * jackAt(time).out,
+    }),
+  },
+  dance: {
+    seconds: [JIG_S + BEAT_S * MOVE, JIG_S + BEAT_S * MOVE * 2],
+    hands: (time, left) => danced(time, left).hands,
+    face: (time) => ({
+      ...{ look: 0.35 * swung(time / BEAT_S), gaze: 0.3, eyes: 0.55, brows: 0.75 },
+      ...{ open: 0.55 + 0.25 * Math.sin(time * 9), wide: 1.1, smile: 1.15 },
     }),
   },
   read: {
