@@ -161,6 +161,15 @@ export function RefreshIcon({ size }: IconProps) {
   );
 }
 
+/** Lines from long to short, for an order. */
+export function SortIcon({ size, class: c }: IconProps) {
+  return (
+    <svg {...base(size, c)}>
+      <path d="M4 7h16M4 12h11M4 17h6" />
+    </svg>
+  );
+}
+
 export function GridIcon({ size }: IconProps) {
   return (
     <svg {...base(size)}>

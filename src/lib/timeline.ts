@@ -7,6 +7,7 @@
 import type { HistoryFile, Platform, VersionHistoryEntry } from '../shared/types.ts';
 import { historyEntryKey } from '../shared/types.ts';
 import { compareVersions } from '../shared/version.ts';
+import { shownDate } from './format.ts';
 import type { AppGroup, Listing } from './groups.ts';
 
 export interface TimelineEvent {
@@ -39,9 +40,7 @@ function isDesktop(platform: Platform): boolean {
 }
 
 function parse(iso: string | null): number | null {
-  if (!iso) return null;
-  const time = Date.parse(iso);
-  return Number.isNaN(time) ? null : time;
+  return shownDate(iso)?.getTime() ?? null;
 }
 
 /** How many releases to look back for the one that a version followed. */

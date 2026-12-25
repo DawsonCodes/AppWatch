@@ -4,7 +4,9 @@ What changed in each version of AppWatch, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 2.6.0 - 2026-12-25
+
+New forecasts, a search that forgives, cleaner app pages, and a Dan with a jetpack and a lot more to do.
 
 ### Changed
 
@@ -17,6 +19,16 @@ What changed in each version of AppWatch, newest first. The format follows
   arrow keys to see its chance. It also shows the chance for the next 7 or 30 days, how the last
   forecasts turned out, and why this time is different when it is.
 - Forecasts start after two updates instead of four, and apps that are long overdue get one too.
+- **The search forgives more.** Words can be in any order, accents and punctuation don't matter, part of
+  a word is enough, and so are the first letters of a game ("cs2", "bg3").
+- When a search finds nothing under the filters you picked, AppWatch says how many apps match without
+  them and shows those with one press. When it finds nothing at all, it offers to look in the App Store.
+- App Store results that AppWatch already tracks open their page here instead of offering to add them
+  again.
+- App pages are calmer: the version history no longer repeats the notes shown above it, or the same
+  sentence for every version. Long notes fold to a few lines without the gaps between them.
+- The page keeps its shape while the apps load, instead of jumping when they arrive.
+- On phones, the filters take up one row less, and "Expected soon" shows the first four apps.
 - In December Dan puts the Santa hat on the logo himself: he reaches up for it on the home page, and
   tosses it there on an app's page.
 - Dan finds more to do: he sits down, dozes off when nobody is around, juggles, plays with a yo-yo,
@@ -37,6 +49,18 @@ What changed in each version of AppWatch, newest first. The format follows
 
 ### Fixed
 
+- "Expected soon" only lists apps expected within three weeks. It could show one that was months away.
+- "Yesterday" means yesterday, and "1w ago" and "1 week ago" agree with the date next to them.
+- Dates that a source gives without a time no longer show up as the day before or after in some time
+  zones.
+- "Clear filters" keeps the order you picked, and no longer shows up when only the order changed.
+- The page no longer stays empty when the last app you added yourself is removed while "Your watches" is
+  open.
+- Holiday greetings that developers post on Steam no longer count as game updates.
+- Steam patch notes with pictures in them no longer have stray brackets.
+- A version recorded without its date or notes gets them once the store has them.
+- A Windows release date that is still to come, typed wrong in Microsoft's catalog, is no longer believed.
+- Screen readers read out the number of results instead of the whole filter row.
 - Forecasts no longer expect updates on Christmas and other holidays like on any other day.
 - Forecasts take into account that Google Play often shows updates a day or more late.
 - Past forecasts are counted by the day, and an update that was out before the forecast was made is

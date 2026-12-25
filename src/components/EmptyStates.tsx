@@ -1,4 +1,5 @@
-import { AlertIcon } from './Icons.tsx';
+import { externalSearchLinks } from '../lib/discovery.ts';
+import { AlertIcon, ExternalIcon } from './Icons.tsx';
 
 /** Placeholder cards shown while apps.json loads. */
 export function LoadingGrid() {
@@ -53,19 +54,57 @@ export function NoAppsYet() {
   );
 }
 
-/** Filters or search matched nothing. */
-export function NoResults({ onClear, searching }: { onClear: () => void; searching: boolean }) {
+/** The filters left nothing. */
+export function NoResults({ onClear }: { onClear: () => void }) {
   return (
     <div class="empty">
       <h2>No apps match</h2>
-      <p>
-        {searching
-          ? 'None of the tracked apps match. Press Enter to search the App Store.'
-          : 'Try another category or clear the filters.'}
-      </p>
+      <p>Try another category or clear the filters.</p>
       <button type="button" class="button" onClick={onClear}>
         Clear filters
       </button>
+    </div>
+  );
+}
+
+/** The search finds apps, but the other filters hide them (Spotify, typed while Games is open). */
+export function MatchesElsewhere({
+  count,
+  onSearchAll,
+}: {
+  count: number;
+  onSearchAll: () => void;
+}) {
+  return (
+    <div class="empty">
+      <h2>Nothing here</h2>
+      <p>{count === 1 ? 'One app matches' : `${count} apps match`} outside the current filters.</p>
+      <button type="button" class="button button--primary" onClick={onSearchAll}>
+        Search all apps
+      </button>
+    </div>
+  );
+}
+
+/** Nothing AppWatch tracks matches the search. The stores may have it. */
+export function NotTracked({ query, onSearchStore }: { query: string; onSearchStore: () => void }) {
+  return (
+    <div class="empty">
+      <h2>No apps match</h2>
+      <p class="empty__query">Nothing tracked here matches “{query}”.</p>
+      <div class="empty__actions">
+        <button type="button" class="button button--primary" onClick={onSearchStore}>
+          Search the App Store
+        </button>
+        <a
+          class="button"
+          href={externalSearchLinks(query).google}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Google Play <ExternalIcon size={12} />
+        </a>
+      </div>
     </div>
   );
 }

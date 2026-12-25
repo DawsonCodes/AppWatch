@@ -219,6 +219,8 @@ export function ChanceColumns({ next, quiet = false }: { next: NextRelease; quie
 
   const roomy = slot >= 40;
   const labelled = slot >= 17 ? 1 : slot >= 9 ? 2 : 3;
+  /** "Later" is wider than a narrow column, and must not touch the label before it. */
+  const crowdsLater = (i: number) => showLater && slot < 30 && left(i) + slot / 2 + 6 > width - 34;
   /** Two short lines under a column. */
   const axisLabel = ({ first }: Column, i: number): [string, string] => {
     if (unit === 'month') return [monthShort.format(first), ''];
@@ -247,7 +249,8 @@ export function ChanceColumns({ next, quiet = false }: { next: NextRelease; quie
             {columns.map((item, i) => {
               const h = heightOf(item.chance);
               const kind = item.likely ? 'likely' : item.expected ? 'expected' : 'other';
-              const [upper, lower] = i % labelled === 0 ? axisLabel(item, i) : ['', ''];
+              const [upper, lower] =
+                i % labelled === 0 && !crowdsLater(i) ? axisLabel(item, i) : ['', ''];
               const x = left(i) + slot / 2;
               return (
                 <g key={item.first}>

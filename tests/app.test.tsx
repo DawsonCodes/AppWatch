@@ -51,7 +51,7 @@ let requested: string[];
 /** While set, version histories only arrive once it is called. */
 let holdHistory: Promise<void> | null;
 
-const files: Record<string, () => unknown> = {
+const usual: Record<string, () => unknown> = {
   'apps.json': () => ({
     schemaVersion: 1,
     generatedAt: checkedAt,
@@ -71,6 +71,8 @@ const files: Record<string, () => unknown> = {
     entries: { [CHATGPT]: releases(version, '1.1', '1.0'), [GROK]: releases('7.1', '7.0') },
   }),
 };
+
+let files: Record<string, () => unknown>;
 
 /** Every round runs the effects of the one before it, which may ask for another file. */
 async function settle(): Promise<void> {
@@ -108,6 +110,7 @@ beforeEach(() => {
   historyWorks = true;
   holdHistory = null;
   requested = [];
+  files = { ...usual };
   root = document.body.appendChild(document.createElement('div'));
   vi.stubGlobal('scrollTo', () => undefined);
   vi.stubGlobal('CSS', { escape: (value: string) => value });
@@ -133,6 +136,43 @@ afterEach(() => {
   root.remove();
   vi.unstubAllGlobals();
   vi.useRealTimers();
+});
+
+describe('the version history on an app page', () => {
+  const list = () =>
+    [...root.querySelectorAll('.version')].map((row) => row.textContent?.replace(/\s+/g, ' '));
+
+  it('says the same notes only once', async () => {
+    const same = 'We squash bugs all the time.';
+    const app = { ...record(CHATGPT, 'ChatGPT', '1.3'), releaseNotes: same };
+    files['apps.json'] = () => ({ schemaVersion: 1, generatedAt: checkedAt, apps: [app] });
+    const entries = releases('1.3', '1.2', '1.1', '1.0').map((entry, index) => ({
+      ...entry,
+      releaseNotes: [same, same, 'Dark mode.', null][index]!,
+    }));
+    files['history.json'] = () => ({ schemaVersion: 1, entries: { [CHATGPT]: entries } });
+    await start('#/chatgpt');
+    expect(text().split(same)).toHaveLength(2);
+    expect(list()).toEqual([
+      '1.3CurrentNov 20, 2026+3d',
+      '1.2Same notesNov 17, 2026+3d',
+      '1.1Nov 14, 2026+3dDark mode.',
+      '1.0Oldest on recordNov 11, 2026',
+    ]);
+  });
+
+  it('folds long notes without the gaps between their lines', async () => {
+    const lines = Array.from({ length: 20 }, (_, i) => `Change ${i + 1}`);
+    const app = { ...record(CHATGPT, 'ChatGPT', '1.3'), releaseNotes: lines.join('\n\n') };
+    files['apps.json'] = () => ({ schemaVersion: 1, generatedAt: checkedAt, apps: [app] });
+    await start('#/chatgpt');
+    const notes = () => $('.notes__text')!.textContent;
+    expect(notes()).toBe(lines.join('\n'));
+    await click('Show more');
+    expect(notes()).toBe(lines.join('\n\n'));
+    await click('Show less');
+    expect(notes()).toBe(lines.join('\n'));
+  });
 });
 
 describe('the version history, by far the biggest file', () => {
@@ -202,6 +242,18 @@ describe('the filters above the updates', () => {
     expect(text()).toContain('5 updates');
     expect(text()).not.toContain('Clear filters');
   });
+
+  it('keep the order when they are cleared', async () => {
+    await start();
+    const order = () => $('[aria-label="Sort by"]')!.textContent;
+    act(() => $('[aria-label="Sort by"]')!.click());
+    await click('Name');
+    expect(order()).toContain('Name');
+    expect(text()).not.toContain('Clear filters');
+    await click('Updated this week');
+    await click('Clear filters');
+    expect(order()).toContain('Name');
+  });
 });
 
 describe('"All apps"', () => {
@@ -242,5 +294,65 @@ describe('the watchlist', () => {
     localStorage.setItem('appwatch:watchlist:v1', JSON.stringify([CHATGPT]));
     act(() => void dispatchEvent(new StorageEvent('storage', { key: 'appwatch:watchlist:v1' })));
     expect(root.querySelectorAll('.card [aria-pressed="true"]')).toHaveLength(1);
+  });
+});
+
+describe('searching', () => {
+  const type = async (query: string) => {
+    const input = $('#app-search') as HTMLInputElement;
+    input.value = query;
+    act(() => void input.dispatchEvent(new Event('input', { bubbles: true })));
+    await settle();
+  };
+  const cards = () => [...root.querySelectorAll('.card__name')].map((c) => c.textContent);
+
+  it('offers the apps that the other filters hide', async () => {
+    await start();
+    await click('Watching');
+    await type('grok');
+    expect(cards()).toEqual([]);
+    expect(text()).toContain('One app matches outside the current filters.');
+    await click('Search all apps');
+    expect(cards()).toEqual(['Grok']);
+    expect(($('#app-search') as HTMLInputElement).value).toBe('grok');
+  });
+
+  it('says so when nothing matches at all', async () => {
+    await start();
+    await type('nothing like it');
+    expect(text()).toContain('Nothing tracked here matches “nothing like it”.');
+    expect(text()).not.toContain('Not listed?');
+    await click('Search the App Store');
+    expect(requested).toContain('search');
+    expect(text()).not.toContain('No apps match');
+    await click('Clear filters');
+    expect(cards()).toHaveLength(2);
+  });
+});
+
+describe('apps saved in this browser', () => {
+  it('take their category with them when the last one goes', async () => {
+    localStorage.setItem(
+      'appwatch:local-apps:v1',
+      JSON.stringify([
+        {
+          id: 'apple:1',
+          platform: 'apple',
+          storeId: '1',
+          name: 'Mine',
+          storeUrl: 'https://example.com/',
+          addedAt: day(20),
+        },
+      ]),
+    );
+    await start();
+    await click('Your watches');
+    expect(root.querySelectorAll('.card')).toHaveLength(1);
+    act(() => $('.card .watch-button, .card button')!.click());
+    await settle();
+    expect(root.querySelectorAll('.card')).toHaveLength(2);
+    expect(text()).not.toContain('Your watches');
+    await click('Undo');
+    expect(root.querySelectorAll('.card')).toHaveLength(3);
   });
 });

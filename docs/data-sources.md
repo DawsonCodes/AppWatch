@@ -19,7 +19,7 @@ its versions come from:
   and often the release notes and a link to the official notes. Each version is added by a "New
   version: …" commit, so the folder's history doubles as a dated version record; the checker uses
   the manifests' release dates where present and the commit dates otherwise (never letting an older
-  version be dated after a newer one).
+  version be dated after a newer one, or a release after the day it was added).
 - **Windows: Microsoft Store**, for apps that only ship there (WhatsApp, Perplexity and the new
   Outlook). The Store's public product catalog names the current package, and its version is what
   the site shows. The Store keeps no past versions, so history starts when tracking did.

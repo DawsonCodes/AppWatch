@@ -351,6 +351,56 @@ describe('appendHistory', () => {
   });
 });
 
+describe('details that come later than the version', () => {
+  const bare = { ...snapshot, version: '2.0.0', releaseDate: null, releaseNotes: null };
+  const first = mergeSnapshot(undefined, [], bare, NOW);
+
+  it('are filled in, from the store itself or from the release record', () => {
+    const later = { ...bare, releaseDate: '2026-07-13T08:00:00.000Z', releaseNotes: 'New look' };
+    const expected = { version: '2.0.0', releaseDate: later.releaseDate, detectedAt: NOW };
+    const store = mergeSnapshot(first.record, first.history, later, LATER);
+    expect(store.history).toEqual([{ ...expected, releaseNotes: 'New look' }]);
+    expect(store.outcome).toBe('unchanged');
+    const release = {
+      version: '2.0.0',
+      releaseDate: later.releaseDate,
+      releaseNotes: null,
+      url: null,
+    };
+    expect(backfillReleases(first.history, [release], LATER)).toEqual([
+      { ...expected, releaseNotes: null },
+    ]);
+  });
+
+  it('are not changed once they are there', () => {
+    const { history } = mergeSnapshot(undefined, [], snapshot, NOW);
+    const again = { ...history[0]!, releaseDate: LATER, releaseNotes: 'Edited' };
+    expect(appendHistory(history, again)).toBe(history);
+  });
+});
+
+describe('a release dated after it was found', () => {
+  it('takes the date from the record once that is right', () => {
+    const wrong = {
+      version: '7.5.3',
+      releaseDate: '2026-12-15T12:00:00.000Z',
+      releaseNotes: null,
+      detectedAt: '2026-12-11T23:28:12.000Z',
+    };
+    const release = {
+      version: '7.5.3',
+      releaseDate: '2026-12-11T20:00:00.000Z',
+      releaseNotes: null,
+      url: null,
+    };
+    const fixed = backfillReleases([wrong], [release], LATER, NOW);
+    expect(fixed[0]!.releaseDate).toBe(release.releaseDate);
+    // A date that can be right stays what AppWatch saw.
+    const fine = { ...wrong, releaseDate: '2026-12-10T12:00:00.000Z' };
+    expect(backfillReleases([fine], [release], LATER, NOW)).toEqual([fine]);
+  });
+});
+
 describe('mergeFailure', () => {
   const base = mergeSnapshot(undefined, [], snapshot, NOW);
 
@@ -549,7 +599,7 @@ describe('release feeds (desktop listings)', () => {
         {
           version: '2.1.6.02',
           releaseDate: '2026-09-28T15:00:00.000Z',
-          releaseNotes: null,
+          releaseNotes: 'As first seen.',
           detectedAt: NOW,
         },
       ],
@@ -557,7 +607,11 @@ describe('release feeds (desktop listings)', () => {
       LATER,
     );
     expect(history.map((e) => e.version)).toEqual(['2.1.6.02', '2.1.6.01', '2.1.6.00']);
-    expect(history[0]?.releaseNotes).toBeNull(); // existing entries are never rewritten
+    // What was recorded is never rewritten.
+    expect(history[0]).toMatchObject({
+      releaseDate: '2026-09-28T15:00:00.000Z',
+      releaseNotes: 'As first seen.',
+    });
     expect(backfillReleases(history, undefined, LATER)).toBe(history);
   });
 
@@ -635,7 +689,7 @@ describe('release feeds (desktop listings)', () => {
     );
     expect(nudged).toBe(next.history);
     // Entries AppWatch observed after the first check are never changed.
-    const observed = [{ ...next.history[0]!, detectedAt: LATER }];
+    const observed = [{ ...next.history[0]!, detectedAt: '2026-10-20T15:00:00.000Z' }];
     expect(
       backfillReleases(
         observed,
@@ -739,6 +793,20 @@ describe('tidySteamNotes', () => {
       entry('[ MAPS ]\n• Fixed a bug\n• And [another]'),
       entry(null),
     ]);
+  });
+
+  it('puts bullets back in front of their text and drops links to other posts', () => {
+    const notes =
+      '[ GAMEPLAY ]\n\n•\nFixed one.\n\n\n\n•\n\nFixed two.\n\n[dynamiclink href="https://x/1"]';
+    expect(tidySteamNotes([entry(notes)])[0]!.releaseNotes).toBe(
+      '[ GAMEPLAY ]\n\n• Fixed one.\n\n• Fixed two.',
+    );
+  });
+
+  it('removes the brackets that pictures left behind', () => {
+    expect(
+      tidySteamNotes([entry('7.41 Patch\n\n]\n\nOut now\n]\n]\n[ MAPS ]')])[0]!.releaseNotes,
+    ).toBe('7.41 Patch\n\nOut now\n\n[ MAPS ]');
   });
 
   it('leaves clean notes as they are', () => {

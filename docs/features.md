@@ -17,8 +17,15 @@ Tapping an app opens its own page at a readable link — `#/chatgpt`, or `#/chat
 one platform — so Back, new tabs and shared links all work (older `#app=…` links still open and are
 tidied to the new form). It shows the current version's release notes, how often the app updates,
 every recorded version, and a details column (version, dates, price, rating, size, store ID and
-more). Apps on several platforms get a tab per platform. Going back returns to the list exactly
+more). Notes that are the same as the version above say so in two words instead of repeating them.
+Apps on several platforms get a tab per platform. Going back returns to the list exactly
 where you left it.
+
+## Search
+
+The search box looks through names, developers, store IDs and links. It doesn't mind accents,
+punctuation or the order of the words, and it knows apps by their first letters (`cs2`, `bg3`). When
+only the other filters hide what you're looking for, one press searches all apps.
 
 ## Finding apps that aren't tracked
 

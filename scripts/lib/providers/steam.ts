@@ -76,6 +76,7 @@ const NOT_YET = anyOf([
 const NOT_AN_UPDATE = anyOf([
   'dev(?:eloper)? ?(?:update|diary|blog|q&a|vision|letter)|\\w*streams?|community (?:update|crunch|spotlight)',
   'an update from|anti[- ]?cheat|bans? notice|service report|newsletter|recap|known issues|patch day schedule',
+  "season['’]?s greetings|happy holidays|happy new year|merry christmas",
   'survey|poll|vote|steam awards|contest|challenge|wallpaper|merch|soundtrack',
   'sale|discount|bundles?|store update|giveaway|free weekend|tournament|esports|grand finals?|finals? day|twitch drops',
   'global series|pgs \\d+|(?:survival|winners|final|group|knockout|playoff) stage',
@@ -159,15 +160,15 @@ export function steamToPlainText(contents: string): string {
   const text = contents
     // Brackets that are meant to be read, not markup: set aside until the end.
     .replace(/\\([[\]])/g, (_, bracket: string) => (bracket === '[' ? '\uE000' : '\uE001'))
-    .replace(/\{STEAM_CLAN_IMAGE\}[^\s\]]*/g, '')
     .replace(/\[img[^\]]*\][\s\S]*?\[\/img\]/gi, '')
+    .replace(/\{STEAM_CLAN_IMAGE\}[^\s[\]]*/g, '')
     .replace(/\[(previewyoutube|video)[^\]]*\][\s\S]*?\[\/\1\]/gi, '')
     .replace(/\[\*\](?:\s|\[p\b[^\]]*\])*/gi, '\n• ')
     .replace(/\[\/\*\]/g, '')
     .replace(/\[\/?(h[1-6]|p|list|olist|quote|table|tr)\b[^\]]*\]/gi, '\n')
     .replace(/\[\/?(td|th)\b[^\]]*\]/gi, ' ')
     .replace(/\[url=[^\]]*\]([\s\S]*?)\[\/url\]/gi, '$1')
-    .replace(/\[\/?[a-z]+(?:=[^\]]*)?\]/gi, '');
+    .replace(/\[\/?[a-z]+(?:=[^\]]*|(?:\s+[a-z]+="[^"]*")+)?\s*\]/gi, '');
   return htmlToPlainText(text)
     .replace(/\uE000/g, '[')
     .replace(/\uE001/g, ']');

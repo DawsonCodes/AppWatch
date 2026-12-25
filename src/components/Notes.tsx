@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Translation } from '../lib/language.ts';
 import {
   canTranslateOnDevice,
@@ -15,21 +16,67 @@ type TranslateState =
   | { phase: 'done'; result: Translation }
   | { phase: 'failed' };
 
+/** How many lines the text takes at this width, near enough to decide what to fold. */
+function lineCount(text: string, width: number, fontSize: number): number {
+  const perLine = Math.max(10, width / (fontSize * 0.47));
+  return text.split('\n').reduce((sum, line) => {
+    // Chinese, Japanese and Korean characters are about twice as wide.
+    const wide = line.match(/[\u1100-\u11ff\u3000-\u9fff\uac00-\ud7af\uff00-\uff60]/g)?.length ?? 0;
+    return sum + Math.max(1, Math.ceil((line.length + wide) / perLine));
+  }, 0);
+}
+
 /**
- * Release notes as plain text, clamped with Show more / Show less. Notes that
- * aren't in English get a Translate control: translated right here on
- * browsers that can do it on the device, otherwise opened in Google
+ * Release notes as plain text, folded to `lines` with Show more / Show less.
+ * Folded notes leave out blank lines, so the preview isn't mostly gaps, and
+ * notes that are only a line or two over are shown whole. `children` (a link)
+ * go on the same row as the buttons.
+ *
+ * Notes that aren't in English get a Translate control: translated right here
+ * on browsers that can do it on the device, otherwise opened in Google
  * Translate in a new tab.
  */
-export function Notes({ text, clampAt = 260 }: { text: string; clampAt?: number }) {
+export function Notes({
+  text,
+  lines,
+  children,
+}: {
+  text: string;
+  lines: number;
+  children?: ComponentChildren;
+}) {
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const [box, setBox] = useState({ width: 0, fontSize: 14 });
   const [expanded, setExpanded] = useState(false);
   const [translate, setTranslate] = useState<TranslateState>({ phase: 'idle' });
   const [showOriginal, setShowOriginal] = useState(false);
   const foreign = useMemo(() => looksNonEnglish(text), [text]);
 
   const translated = translate.phase === 'done' && !showOriginal ? translate.result : null;
-  const shown = translated ? translated.text : text;
-  const long = shown.length > clampAt;
+  const full = translated ? translated.text : text;
+  const { short, long } = useMemo(() => {
+    const compact = full.replace(/\n\s*\n/g, '\n');
+    const count = lineCount(compact, box.width || 700, box.fontSize);
+    return { short: compact, long: count > lines + 2 };
+  }, [full, lines, box]);
+  const folded = long && !expanded;
+
+  useLayoutEffect(() => {
+    const el = textRef.current;
+    if (!el) return;
+    const measure = () => {
+      const width = el.clientWidth;
+      const fontSize = parseFloat(getComputedStyle(el).fontSize) || 14;
+      setBox((old) =>
+        old.width === width && old.fontSize === fontSize ? old : { width, fontSize },
+      );
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   async function runTranslate() {
     setTranslate({ phase: 'working' });
@@ -39,9 +86,9 @@ export function Notes({ text, clampAt = 260 }: { text: string; clampAt?: number 
   }
 
   return (
-    <div class={`notes${long && !expanded ? ' notes--clamped' : ''}`}>
-      <p class="notes__text" lang={translated ? 'en' : undefined}>
-        {shown}
+    <div class={`notes${folded ? ' notes--clamped' : ''}`} style={{ '--lines': String(lines) }}>
+      <p class="notes__text" ref={textRef} lang={translated ? 'en' : undefined}>
+        {folded ? short : full}
       </p>
       <div class="notes__actions">
         {long ? (
@@ -97,6 +144,7 @@ export function Notes({ text, clampAt = 260 }: { text: string; clampAt?: number 
             </a>
           )
         ) : null}
+        {children}
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 /** Which listings count as recent, and which are left out. Kept framework-free for testing. */
 
 import type { AppRecord } from '../shared/types.ts';
+import { shownDate } from './format.ts';
 
 /** Days within which a detected update counts as "recent". */
 export const RECENT_DAYS = 7;
@@ -8,19 +9,18 @@ export const RECENT_DAYS = 7;
 /**
  * Whether the listing's current release came out in the last `days` days
  * (the date its card shows). When the store gives no release date, the time
- * AppWatch found the update stands in for it.
+ * AppWatch found the update stands in for it. A date without a time can still
+ * be a few hours away.
  */
 export function isRecentlyUpdated(
   app: Pick<AppRecord, 'lastUpdatedAt' | 'releaseDate'>,
   now: Date = new Date(),
   days: number = RECENT_DAYS,
 ): boolean {
-  const when = app.releaseDate ?? app.lastUpdatedAt;
-  if (!when) return false;
-  const time = Date.parse(when);
-  if (Number.isNaN(time)) return false;
-  const age = now.getTime() - time;
-  return age >= 0 && age <= days * 24 * 3600 * 1000;
+  const date = shownDate(app.releaseDate ?? app.lastUpdatedAt);
+  if (!date) return false;
+  const age = (now.getTime() - date.getTime()) / 86_400_000;
+  return age > -1 && age <= days;
 }
 
 /**

@@ -167,7 +167,20 @@ function VersionHistory({
           // Games name their updates: the title replaces the version chip.
           const named =
             !entry.version && namedUpdates ? splitUpdateTitle(entry.releaseNotes) : null;
-          const notes = named?.title ? named.body : entry.releaseNotes;
+          const current = index === currentIndex;
+          // "What's new" shows the current one's notes right above this list, and
+          // many apps repeat the same sentence with every version.
+          const above = current && entry.releaseNotes === listing.releaseNotes;
+          const newer = entries[index - 1];
+          const repeated =
+            !above && entry.releaseNotes !== null && entry.releaseNotes === newer?.releaseNotes;
+          const notes = above || repeated ? null : named?.title ? named.body : entry.releaseNotes;
+          const link =
+            entry.url && !(above && entry.url === listing.releaseUrl) ? (
+              <a class="version__link" href={entry.url} target="_blank" rel="noopener noreferrer">
+                Release notes page <ExternalIcon size={11} />
+              </a>
+            ) : null;
           return (
             <li class="version" key={historyEntryKey(entry) ?? entry.detectedAt}>
               <div class="version__head">
@@ -178,7 +191,8 @@ function VersionHistory({
                 ) : (
                   <span class="version-chip version-chip--none">Update</span>
                 )}
-                {index === currentIndex ? <span class="tag tag--accent">Current</span> : null}
+                {current ? <span class="tag tag--accent">Current</span> : null}
+                {repeated ? <span class="version__same">Same notes</span> : null}
                 {oldest ? <span class="tag">Oldest on record</span> : null}
                 <span class="version__date">
                   {entry.releaseDate
@@ -187,19 +201,20 @@ function VersionHistory({
                   {gapDays !== null && gapDays >= 1 ? (
                     <span
                       class="version__gap"
-                      title={`${Math.round(gapDays)} days after the previous version`}
+                      title={`${Math.round(gapDays)} ${Math.round(gapDays) === 1 ? 'day' : 'days'} after the one before`}
                     >
                       +{Math.round(gapDays)}d
                     </span>
                   ) : null}
                 </span>
               </div>
-              {notes ? <Notes text={notes} clampAt={220} /> : null}
-              {entry.url ? (
-                <a class="version__link" href={entry.url} target="_blank" rel="noopener noreferrer">
-                  Release notes page <ExternalIcon size={11} />
-                </a>
-              ) : null}
+              {notes ? (
+                <Notes text={notes} lines={4}>
+                  {link}
+                </Notes>
+              ) : (
+                link
+              )}
             </li>
           );
         })}
@@ -297,6 +312,11 @@ export function AppPage({
     !listing.currentVersion && named
       ? splitUpdateTitle(listing.releaseNotes)
       : { title: null, body: listing.releaseNotes };
+  const releasePage = listing.releaseUrl ? (
+    <a class="version__link" href={listing.releaseUrl} target="_blank" rel="noopener noreferrer">
+      Release notes page <ExternalIcon size={11} />
+    </a>
+  ) : null;
 
   return (
     <article class="app-page" aria-labelledby="app-title">
@@ -362,13 +382,13 @@ export function AppPage({
             label: (
               <>
                 {listingLabel(l)}
-                <span class={`platform-tabs__version${l.currentVersion ? ' mono' : ''}`}>
-                  {l.currentVersion
-                    ? displayVersion(l.currentVersion)
-                    : l.platform === 'google'
-                      ? 'By device'
-                      : '—'}
-                </span>
+                {l.currentVersion ? (
+                  <span class="platform-tabs__version mono">
+                    {displayVersion(l.currentVersion)}
+                  </span>
+                ) : l.platform === 'google' ? (
+                  <span class="platform-tabs__version">By device</span>
+                ) : null}
               </>
             ),
           }))}
@@ -430,20 +450,15 @@ export function AppPage({
               ) : null}
             </div>
             {latest.body ? (
-              <Notes text={latest.body} clampAt={600} />
-            ) : latest.title ? null : (
-              <p class="muted">No release notes for this version.</p>
+              <Notes text={latest.body} lines={10}>
+                {releasePage}
+              </Notes>
+            ) : (
+              <>
+                {latest.title ? null : <p class="muted">No release notes for this version.</p>}
+                {releasePage}
+              </>
             )}
-            {listing.releaseUrl ? (
-              <a
-                class="version__link"
-                href={listing.releaseUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Release notes page <ExternalIcon size={11} />
-              </a>
-            ) : null}
           </section>
 
           {local ? (
@@ -568,7 +583,7 @@ export function AppPage({
             </dl>
             {listing.platform === 'google' && !local && !listing.currentVersion ? (
               <p class="facts__source">
-                Google Play doesn't list one version for this app, so AppWatch tracks its update
+                Google Play doesn’t list one version for this app, so AppWatch tracks its update
                 date.
               </p>
             ) : null}

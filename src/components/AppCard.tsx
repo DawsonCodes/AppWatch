@@ -2,7 +2,7 @@ import { memo } from 'preact/compat';
 import type { AppGroup } from '../lib/groups.ts';
 import { groupDeveloper, groupIconUrl, primaryListing } from '../lib/groups.ts';
 import { isRecentlyUpdated } from '../lib/filtering.ts';
-import { compactAgo, formatDate, formatDateTime } from '../lib/format.ts';
+import { compactAgo, formatDateTime } from '../lib/format.ts';
 import { groupHref } from '../lib/route.ts';
 import { useDisplayVersion } from '../lib/versionDisplay.ts';
 import { AppIcon } from './AppIcon.tsx';
@@ -66,7 +66,7 @@ function AppCardImpl({ group, watched, hint, onToggleWatch }: AppCardProps) {
                 </span>
               ) : (
                 <span class="store-row__version mono">
-                  <span class="store-row__varies" title="This store doesn't list one version">
+                  <span class="store-row__varies" title="This store doesn’t list one version">
                     {listing.platform === 'google' && !local ? 'By device' : '—'}
                   </span>
                 </span>
@@ -84,7 +84,7 @@ function AppCardImpl({ group, watched, hint, onToggleWatch }: AppCardProps) {
                 class={`store-row__when${fresh ? ' is-fresh' : ''}`}
                 title={
                   listing.releaseDate
-                    ? `Released ${formatDateTime(listing.releaseDate) ?? formatDate(listing.releaseDate)}`
+                    ? `Released ${formatDateTime(listing.releaseDate)}`
                     : undefined
                 }
               >

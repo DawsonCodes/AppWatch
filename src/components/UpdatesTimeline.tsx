@@ -1,6 +1,7 @@
 import { useContext, useMemo, useState } from 'preact/hooks';
 import type { TimelineEvent } from '../lib/timeline.ts';
 import { groupByDay } from '../lib/timeline.ts';
+import { isDateOnly } from '../lib/format.ts';
 import { groupIconUrl } from '../lib/groups.ts';
 import { appHref } from '../lib/route.ts';
 import { displayPair, shortVersion, ShortVersionsContext } from '../lib/versionDisplay.ts';
@@ -13,9 +14,9 @@ const PAGE = 60;
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' });
 
-/** Time of day, only when there is one: a date without a time is stored as noon or midnight. */
+/** Time of day, only when the source gave one. */
 function timeOfDay(iso: string | null): string | null {
-  if (!iso || /T(?:00|12):00:00(?:\.000)?Z$/.test(iso) || !iso.includes('T')) return null;
+  if (!iso || isDateOnly(iso)) return null;
   const time = Date.parse(iso);
   return Number.isNaN(time) ? null : timeFormat.format(time);
 }

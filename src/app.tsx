@@ -9,15 +9,17 @@ import {
   AppNotFound,
   LoadFailed,
   LoadingGrid,
+  MatchesElsewhere,
   NoAppsYet,
   NoResults,
+  NotTracked,
 } from './components/EmptyStates.tsx';
 import { ExpectedSoon } from './components/ExpectedSoon.tsx';
 import type { ExpectedItem } from './components/ExpectedSoon.tsx';
 import { Fireworks } from './components/Fireworks.tsx';
 import { Footer } from './components/Footer.tsx';
 import { Header } from './components/Header.tsx';
-import { CheckIcon, GridIcon, PulseIcon } from './components/Icons.tsx';
+import { CheckIcon, GridIcon, PulseIcon, SortIcon } from './components/Icons.tsx';
 import { SearchBar } from './components/SearchBar.tsx';
 import { Dan } from './components/Dan.tsx';
 import { Letters } from './components/Letters.tsx';
@@ -123,6 +125,8 @@ function rememberOrigin(fromList: boolean): void {
 const NOW_KEPT_MS = 3_600_000;
 const VIEW_PREF_KEY = 'appwatch:view:v1';
 const BASE_TITLE = typeof document === 'undefined' ? 'AppWatch' : document.title;
+/** How far ahead "Expected soon" looks. */
+const SOON_MS = 21 * 86_400_000;
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: 'updated', label: 'Recently updated' },
@@ -449,6 +453,7 @@ export function App() {
 
   /* ------------------------------ Data model ------------------------------ */
 
+  const loading = load.phase === 'loading';
   const loadedApps = load.phase === 'ready' ? load.apps : [];
   const status = load.phase === 'ready' ? load.status : null;
   const trackedListings = useMemo(
@@ -467,8 +472,19 @@ export function App() {
     () => buildGroups(CATALOG, trackedListings, localListings),
     [trackedListings, localListings],
   );
-  const collections = useMemo(() => visibleCollections(CATALOG, groups), [groups]);
+  // Before the apps are in, every category of the catalog, so nothing moves later.
+  const collections = useMemo(
+    () => (loading ? CATALOG.collections : visibleCollections(CATALOG, groups)),
+    [loading, groups],
+  );
   const collectionOrder = useMemo(() => collections.map((c) => c.id), [collections]);
+  // "Your watches" goes away with the last app in it.
+  useLayoutEffect(() => {
+    if (filters.collection === 'all' || collectionOrder.length === 0) return;
+    if (!collectionOrder.includes(filters.collection)) {
+      setFilters((prev) => ({ ...prev, collection: 'all' }));
+    }
+  }, [collectionOrder, filters.collection]);
   const collectionLabels = useMemo(
     () => new Map(collections.map((c) => [c.id, c.label])),
     [collections],
@@ -535,6 +551,15 @@ export function App() {
     () => filterGroups(groups, filters, watchedIds, collectionOrder, undefined, nextTimes),
     [groups, filters, watchedIds, collectionOrder, nextTimes],
   );
+  // How many apps a search without results would find without the other filters.
+  const elsewhere = useMemo(
+    () =>
+      filteredGroups.length > 0 || filters.query.trim() === ''
+        ? 0
+        : filterGroups(groups, { ...DEFAULT_GROUP_FILTERS, query: filters.query }, watchedIds)
+            .length,
+    [filteredGroups, groups, filters.query, watchedIds],
+  );
   const presentPlatforms = useMemo(
     () => PLATFORMS.filter((p) => groups.some((g) => g.listings.some((l) => l.platform === p))),
     [groups],
@@ -552,10 +577,12 @@ export function App() {
     const items: ExpectedItem[] = [];
     for (const group of updatesScope) {
       const next = soonest(group, true);
-      if (next?.cadence.next) items.push({ group, ...next });
+      if (next && nextSortTime(next.cadence) < now.getTime() + SOON_MS) {
+        items.push({ group, ...next });
+      }
     }
     return items.sort((a, b) => nextSortTime(a.cadence) - nextSortTime(b.cadence)).slice(0, 8);
-  }, [updatesScope, soonest]);
+  }, [updatesScope, soonest, now]);
   const timeline = useMemo(
     () => (historyLoad.phase === 'ready' ? buildTimeline(updatesScope, historyLoad.file) : []),
     [historyLoad, updatesScope],
@@ -608,8 +635,13 @@ export function App() {
   }, []);
 
   const clearFilters = useCallback(() => {
-    setFilters(DEFAULT_GROUP_FILTERS);
+    setFilters(({ sort }) => ({ ...DEFAULT_GROUP_FILTERS, sort }));
     setDiscovery({ phase: 'idle' });
+  }, []);
+
+  /** Keep the search (and the order), drop what narrows it. */
+  const searchAll = useCallback(() => {
+    setFilters(({ query, sort }) => ({ ...DEFAULT_GROUP_FILTERS, query, sort }));
   }, []);
 
   const changeView = useCallback((next: View) => {
@@ -756,9 +788,7 @@ export function App() {
   const ready = load.phase === 'ready';
   // Updates have no order to choose, and aren't only from this week.
   const active = hasActiveGroupFilters(
-    view === 'updates'
-      ? { ...filters, recentOnly: false, sort: DEFAULT_GROUP_FILTERS.sort }
-      : filters,
+    view === 'updates' ? { ...filters, recentOnly: false } : filters,
   );
 
   const platformOptions: { value: 'all' | Platform; label: string }[] = [
@@ -916,7 +946,7 @@ export function App() {
                 />
               </div>
 
-              {ready ? (
+              {ready || loading ? (
                 <div class="categories">
                   <Tabs
                     variant="chips"
@@ -929,7 +959,7 @@ export function App() {
                 </div>
               ) : null}
 
-              {ready ? (
+              {ready || loading ? (
                 <div class="filters">
                   <Dropdown
                     label="Platform"
@@ -952,20 +982,24 @@ export function App() {
                     Watching
                   </Chip>
                   <span class="filters__spacer" />
-                  <p class="results" aria-live="polite">
+                  <p class="results">
                     {active ? (
                       <button type="button" class="link-button" onClick={clearFilters}>
                         Clear filters
                       </button>
                     ) : null}
-                    <span>
-                      {view === 'apps'
-                        ? filteredGroups.length === groups.length
-                          ? `${groups.length} apps`
-                          : `${filteredGroups.length} of ${groups.length} apps`
-                        : historyLoad.phase === 'ready'
-                          ? `${timeline.length.toLocaleString()} update${timeline.length === 1 ? '' : 's'}`
-                          : 'Loading updates…'}
+                    <span aria-live="polite">
+                      {loading
+                        ? 'Loading…'
+                        : view === 'apps'
+                          ? filteredGroups.length === groups.length
+                            ? `${groups.length} apps`
+                            : `${filteredGroups.length} of ${groups.length} apps`
+                          : historyLoad.phase === 'ready'
+                            ? `${timeline.length.toLocaleString()} update${timeline.length === 1 ? '' : 's'}`
+                            : historyLoad.phase === 'error'
+                              ? null
+                              : 'Loading updates…'}
                     </span>
                   </p>
                   {view === 'apps' ? (
@@ -977,6 +1011,7 @@ export function App() {
                       align="end"
                       buttonContent={
                         <>
+                          <SortIcon size={14} class="dropdown__sort" />
                           <span class="dropdown__prefix">Sort:</span>
                           {SORT_OPTIONS.find((o) => o.value === filters.sort)?.label}
                         </>
@@ -992,7 +1027,7 @@ export function App() {
                 role="tabpanel"
                 aria-label={view === 'apps' ? 'Apps' : 'Updates'}
               >
-                {load.phase === 'loading' ? <LoadingGrid /> : null}
+                {loading ? <LoadingGrid /> : null}
                 {load.phase === 'error' ? (
                   <LoadFailed message={load.message} onRetry={() => fetchData()} />
                 ) : null}
@@ -1003,19 +1038,16 @@ export function App() {
                       query={filters.query}
                       parsedRef={parsedRef}
                       knownIds={knownIds}
+                      trackedIds={trackedIds}
                       state={discovery}
+                      quiet={filteredGroups.length === 0}
                       onLookup={submitSearch}
                       onAddDiscovered={addDiscovered}
                       onAddUnresolved={addUnresolved}
                     />
                     {groups.length === 0 ? (
                       <NoAppsYet />
-                    ) : filteredGroups.length === 0 ? (
-                      <NoResults
-                        onClear={clearFilters}
-                        searching={filters.query.trim().length > 1}
-                      />
-                    ) : (
+                    ) : filteredGroups.length > 0 ? (
                       <div class="grid">
                         {filteredGroups.map((group) => (
                           <AppCard
@@ -1034,7 +1066,13 @@ export function App() {
                           />
                         ))}
                       </div>
-                    )}
+                    ) : elsewhere > 0 ? (
+                      <MatchesElsewhere count={elsewhere} onSearchAll={searchAll} />
+                    ) : filters.query.trim().length < 2 ? (
+                      <NoResults onClear={clearFilters} />
+                    ) : parsedRef === null && discovery.phase === 'idle' ? (
+                      <NotTracked query={filters.query.trim()} onSearchStore={submitSearch} />
+                    ) : null}
                   </>
                 ) : null}
 
