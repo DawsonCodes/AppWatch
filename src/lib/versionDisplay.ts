@@ -16,18 +16,26 @@ export const SHORT_VERSIONS_PREF_KEY = 'appwatch:short-versions:v1';
  *   0.745.0.7451137     → 0.745      (long build numbers dropped)
  *   1.3.6.1921.g70867c… → 1.3.6      (at most three parts)
  *   1.2026.293          → 1.2026.293 (nothing to trim)
+ *   6.0.261207          → 6.0.261207 (only the build number ever changes)
  */
 export function shortVersion(raw: string): string {
-  const match = /^v?(\d+(?:\.\d+)*)/i.exec(raw.trim());
+  // Teams has another number in front: "1416/1.0.0.2026224502".
+  const match = /^(?:\d+\/)?v?(\d+(?:\.\d+)*)/i.exec(raw.trim());
   if (!match) return raw;
-  let parts = match[1]!.split('.');
+  const all = match[1]!.split('.');
   // Build numbers (five or more digits) after the minor version.
-  const build = parts.findIndex((part, i) => i >= 2 && part.length >= 5);
-  if (build !== -1) parts = parts.slice(0, build);
-  parts = parts.slice(0, 3);
+  const build = all.findIndex((part, i) => i >= 2 && part.length >= 5);
+  const parts = (build === -1 ? all : all.slice(0, build)).slice(0, 3);
   while (parts.length > 2 && /^0+$/.test(parts[parts.length - 1]!)) parts.pop();
+  const [major, minor = ''] = [Number(parts[0]), parts[1]];
+  const zero = /^0+$/.test(minor);
   // Browser-style numbering: the big first number is the version people know.
-  if (parts.length >= 2 && Number(parts[0]) >= 30 && /^0+$/.test(parts[1]!)) parts = [parts[0]!];
+  if (zero && major >= 30 && major < 1000) return parts[0]!;
+  // What is left never changes, or only once a year ("1.2026"): the build is the version.
+  if (build !== -1 && parts.length === 2 && (zero || /^20\d\d$/.test(minor))) {
+    if (zero && major <= 1) return all[build]!;
+    if (build === 2) return all.slice(0, 3).join('.');
+  }
   return parts.join('.');
 }
 

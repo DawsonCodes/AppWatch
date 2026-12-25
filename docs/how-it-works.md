@@ -59,11 +59,12 @@ day and asks: if nothing came before, how likely is an update on this day? What 
 - **Other platforms.** Some listings keep following another one of the same app: Windows a day after
   the Mac, for example. When that one is out, the next days get likelier.
 - **Stores that show updates late.** Google Play rolls updates out in stages, so half of them show up
-  there a day or more after their release date. "Nothing new" then doesn't mean nothing came out,
-  and the update may turn up any time.
+  there a day or more after their release date. "Nothing new" then doesn't mean nothing came out. When
+  that is the likeliest, the forecast says "May be out already" instead of naming a day.
 
 The expected days are the shortest stretch that holds at least a 2 in 3 chance, and the headline
-names the likeliest of them.
+names the likeliest of them. When none stands out, it says "Any day now" if an update is likely in
+the next few days, or how long the stretch lasts: "Within 12 days".
 
 **It learns from its own record.** How much each of these counts is not hand-picked. On every checker
 run that records something new, AppWatch replays every recorded release day by day, with only what
@@ -81,14 +82,14 @@ Where it shows:
 
 - **On the app page**, a Next update card: the likeliest day ("Around Tue, Dec 29 · in 5 days"), the
   expected days and their chance, what is different this time (a holiday, another platform that is
-  ahead, a store that is slow to show updates), and a chart with the chance for each day ahead.
+  ahead, a store that may not show it yet), and a chart with the chance for each day ahead.
   Point at a day, tap it or use the arrow keys to read its chance. Apps that rarely update get a
   column per week or month. Below are the chance for the next 7 or 30 days, the usual gap and
   weekdays, and how the last forecasts turned out. "How this forecast works" opens the
   days-between-releases chart and the app's record.
 - **Sort → Next update** (each card then says when, e.g. "Next: likely tomorrow · Windows", and with
   a platform filter only that platform's forecast counts), and an **Expected soon** row at the top
-  of the Updates view, for up to eight apps expected within three weeks.
+  of the Updates view, for up to eight apps with an update still to come within three weeks.
 
 **Sort → Recently updated** and the **Updated this week** filter go by each app's release date (what
 its card shows), not by when AppWatch noticed the update.
@@ -98,9 +99,9 @@ guide.
 
 ## How fresh is the data?
 
-No — and AppWatch won't pretend otherwise. Neither store pushes update events to third parties, and
-a GitHub Pages site has no server to poll continuously, so "instant" universal detection is not
-honestly possible with this architecture. What AppWatch does instead:
+A few hours old at most, usually. Neither store pushes update events to third parties, and a GitHub
+Pages site has no server to poll continuously, so "instant" detection is not honestly possible here.
+What AppWatch does instead:
 
 - The checker runs several times a day ([schedule](#check-schedule)) and redeploys the site after
   every run, so the published "last checked" time is always real.

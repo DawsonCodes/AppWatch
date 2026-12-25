@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import type { NextRelease } from '../src/lib/cadence.ts';
 import {
   cadenceOf,
   chanceWithin,
   describeDays,
   describeRange,
+  isComing,
   nextSortTime,
   relativeDay,
   roughDate,
+  soonLabel,
   soonWord,
   whenLabel,
 } from '../src/lib/cadence.ts';
@@ -116,9 +119,32 @@ describe('cadenceOf', () => {
 
   it('says so when the store may be behind', () => {
     const google = cadence(WEEKLY, at(106), 'google:app');
-    expect(google.reason?.kind).toBe('unseen');
-    expect(soonWord(google.next!)).toBe('today');
-    expect(cadence(WEEKLY, at(106)).reason?.kind).not.toBe('unseen');
+    expect(google.reason).toEqual({ kind: 'unseen', slow: true });
+    expect(cadence(WEEKLY, at(104)).reason).toBeNull();
+  });
+
+  it('tells what is probably out already from what is still to come today', () => {
+    // At 03:20 of the day it usually comes on, around 11:20.
+    const early = cadence(WEEKLY, at(104.67));
+    expect(soonWord(early.next!)).toBe('today');
+    expect(early.reason).toBeNull();
+    // A few hours after that, or a day after it in a store that is slow to tell.
+    const afternoon = cadence(WEEKLY, at(105.2));
+    expect(soonWord(afternoon.next!)).toBe('out');
+    expect(afternoon.reason).toEqual({ kind: 'unseen', slow: false });
+    const google = cadence(WEEKLY, at(106), 'google:app');
+    expect(soonWord(google.next!)).toBe('out');
+    expect(whenLabel(google, at(106))).toBe('May be out already');
+    expect(google.next!.out).toBeLessThanOrEqual(google.next!.days[0]!.chance);
+  });
+
+  it('knows what is still to come', () => {
+    const coming = (day: number) => isComing(cadence(WEEKLY, at(day)));
+    // In a few days, tomorrow, later on the same day.
+    expect([100, 104, 104.67].map(coming)).toEqual([true, true, true]);
+    // Out already, later than usual, gone quiet.
+    expect([105.2, 109, 420].map(coming)).toEqual([false, false, false]);
+    expect(isComing(cadence(entries(0), at(1)))).toBe(false);
   });
 
   it('says so when another platform is ahead', () => {
@@ -188,6 +214,32 @@ describe('wording', () => {
     expect(label(109)).toBe('Later than usual');
     expect(label(420)).toBe('Gone quiet');
     expect(whenLabel(cadence(entries(0), at(1)))).toBeNull();
+  });
+
+  it('names no day when none stands out', () => {
+    const label = (chances: number[], change: Partial<NextRelease> = {}) =>
+      soonLabel({
+        days: chances.map((chance, i) => ({ start: midnight(i), chance })),
+        out: 0,
+        later: 0.2,
+        from: midnight(0),
+        to: midnight(chances.length - 1),
+        chance: 0.7,
+        likely: midnight(0),
+        likelyChance: chances[0]!,
+        wide: false,
+        ...change,
+      });
+    expect(label([0.4, 0.2, 0.2])).toBe('Likely today');
+    expect(label([0.25, 0.15, 0.1, 0.1, 0.1])).toBe('Any day now');
+    // Only a few percent a day after today.
+    const spread = [0.25, ...new Array<number>(12).fill(0.04)];
+    expect(label(spread)).toBe('Within 12 days');
+    const weeks = [0.25, 0.09, ...new Array<number>(24).fill(0.02)];
+    expect(label(weeks, { wide: true, likely: midnight(2), likelyChance: 0.02 })).toBe(
+      'Within about 4 weeks',
+    );
+    expect(label(weeks, { wide: true, likely: midnight(9), likelyChance: 0.02 })).toBeNull();
   });
 
   it('sorts by the expected day, then quiet ones, then unknown', () => {

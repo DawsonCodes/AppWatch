@@ -4,8 +4,10 @@ import {
   describeDays,
   describeRange,
   MIN_GAPS,
+  mostlyOut,
   relativeDay,
   roughDate,
+  soonLabel,
   soonWord,
 } from '../lib/cadence.ts';
 import type { ForecastModelFile, Platform } from '../shared/types.ts';
@@ -46,12 +48,12 @@ function headline({ state, next }: Cadence, now: Date): { title: string; aside: 
   if (state === 'insufficient' || !next) return { title: 'Not enough history yet', aside: null };
   if (state === 'quiet') return { title: 'Gone quiet', aside: null };
   if (state === 'late') return { title: 'Later than usual', aside: null };
+  const soon = soonLabel(next);
+  if (soon) return { title: soon, aside: null };
   if (next.wide) {
     const days = (next.likely - next.days[0]!.start) / 86_400_000;
     return { title: `Around ${roughDate(next.likely)}`, aside: `in ${describeDays(days)}` };
   }
-  const soon = soonWord(next);
-  if (soon) return { title: soon === 'soon' ? 'Any day now' : `Likely ${soon}`, aside: null };
   return {
     title: `Around ${dayFormat.format(next.likely)}`,
     aside: relativeDay(next.likely, now),
@@ -62,12 +64,14 @@ function headline({ state, next }: Cadence, now: Date): { title: string; aside: 
 function chanceLine(next: NextRelease): string {
   const chance = `${percent(next.chance)} chance`;
   const today = next.days[0]!.start;
-  const soon = next.wide ? null : soonWord(next);
-  if ((soon === 'today' || soon === 'tomorrow') && next.from !== next.to) {
+  const byToday = mostlyOut(next) ? 'by today' : 'today';
+  const soon = soonWord(next);
+  if ((soon === 'out' || soon === 'today' || soon === 'tomorrow') && next.from !== next.to) {
+    const day = soon === 'tomorrow' ? soon : byToday;
     const until = next.days.findIndex(({ start }) => start === next.to) + 1;
-    return `${percent(next.likelyChance)} chance ${soon}, ${percent(chanceWithin(next, until))} by ${dayFormat.format(next.to)}`;
+    return `${percent(next.likelyChance)} chance ${day}, ${percent(chanceWithin(next, until))} by ${dayFormat.format(next.to)}`;
   }
-  if (next.to === today) return `${chance} today`;
+  if (next.to === today) return `${chance} ${byToday}`;
   if (next.from === next.to) return `${chance} on ${dayFormat.format(next.to)}`;
   if (next.from === today) return `${chance} by ${dayFormat.format(next.to)}`;
   return `${chance} between ${shortDate.format(next.from)} and ${shortDate.format(next.to)}`;
@@ -88,7 +92,8 @@ function detail({ state, next, releases, last, typicalDays }: Cadence, now: Date
 }
 
 /** What is different this time, when something is. */
-function reasonLine({ reason }: Cadence, platform: Platform): string | null {
+function reasonLine(cadence: Cadence, platform: Platform): string | null {
+  const { reason, state, next } = cadence;
   switch (reason?.kind) {
     case 'follows':
       return `Already out ${PLACES[reason.id.split(':')[0] as Platform]}. ${storeLabel(platform)} usually follows within ${reason.days === 1 ? 'a day' : `${reason.days} days`}.`;
@@ -96,8 +101,15 @@ function reasonLine({ reason }: Cadence, platform: Platform): string | null {
       return reason.spell === 'holiday'
         ? 'Few apps update around the holiday, so it may take longer.'
         : 'Few apps update between Christmas and New Year, so it may take longer.';
-    case 'unseen':
-      return `It may be out already. ${platform === 'google' ? 'Google Play often shows updates' : `${storeLabel(platform)} versions often show up here`} a day or more late.`;
+    case 'unseen': {
+      const late = !reason.slow
+        ? 'New versions usually take a few hours to show up here, sometimes longer.'
+        : platform === 'google'
+          ? 'Google Play often shows updates a day or more late.'
+          : `${storeLabel(platform)} versions often show up here a day or more late.`;
+      const said = state === 'expected' && next !== null && soonWord(next) === 'out';
+      return said ? late : `It may be out already. ${late}`;
+    }
     default:
       return null;
   }

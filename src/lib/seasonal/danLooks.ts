@@ -153,9 +153,9 @@ export const OUTFITS: Record<Visit, Outfit> = {
 };
 
 export const SKIN = '#e5b083';
-const SKIN_SHADE = '#b47d55';
-const HAIR = '#5b3a22';
-const INK = '#23272e';
+export const SKIN_SHADE = '#b47d55';
+export const HAIR = '#5b3a22';
+export const INK = '#23272e';
 /**
  * Where he holds the back end of the launcher in his hands: as close as his arms
  * need, but clear of him at any angle. Pointing up, it is further out.
@@ -546,8 +546,8 @@ export function drawMan(
 
   drawFace(ctx, pose);
   if (outfit.scarf) {
-    limb(ctx, outfit.scarf.shade, 6, [-6, -53.4], [6, -53.4]);
-    limb(ctx, outfit.scarf.wool, 5, [-6, -54], [6, -54]);
+    limb(ctx, outfit.scarf.shade, 6, [-6, -52.9], [6, -52.9]);
+    limb(ctx, outfit.scarf.wool, 5, [-6, -53.5], [6, -53.5]);
   }
 
   // The nearer arm holds the side of the launcher that is closest to him.
@@ -655,94 +655,126 @@ function drawScarfEnd(
   ctx.stroke();
 }
 
-const HEAD = { y: -65, r: 10.5 };
-const HIGHEST_BROW = 2.3;
+/** His head, a bit taller than it is wide: his hat goes over the top of it. */
+const HEAD = { y: -67, wide: 11.4, high: 12.6 };
+const HIGHEST_BROW = 1.7;
 
 /** His face is turned the way he goes, but towards us while he waves. */
 function drawFace(ctx: CanvasRenderingContext2D, pose: Pose): void {
   const turned = pose.turn * (1 - pose.wave);
   ctx.fillStyle = SKIN;
-  circle(ctx, 0, HEAD.y, HEAD.r);
-  // What is under his hat.
-  ctx.fillStyle = HAIR;
   ctx.beginPath();
-  ctx.arc(0, HEAD.y, HEAD.r + 0.2, Math.PI * 1.2, Math.PI * 1.8);
+  ctx.ellipse(0, HEAD.y, HEAD.wide, HEAD.high, 0, 0, Math.PI * 2);
   ctx.fill();
+  drawHair(ctx, turned);
   for (const side of [-1, 1]) drawEye(ctx, pose, side, turned);
   drawMouth(ctx, pose, 2.6 * turned);
 }
 
+/** It comes out from under his hat at the sides, and covers the back of his head. */
+function drawHair(ctx: CanvasRenderingContext2D, turned: number): void {
+  const [wide, high] = [HEAD.wide + 0.3, HEAD.high + 0.3];
+  // How much of the back of his head this side is: 0 is where his face is.
+  const back = (side: number) => 0.5 - (side * turned) / 2;
+  const ends = (side: number) => mix(-0.55, 0.45, back(side));
+  const [left, right] = [ends(-1), ends(1)];
+  // Where it starts on his forehead.
+  const line = HEAD.y - 5.6;
+  const temple = (side: number) => side * (wide - mix(1, 5.4, back(side)));
+  const low = (angle: number) => HEAD.y + Math.sin(angle) * high;
+  ctx.fillStyle = HAIR;
+  ctx.beginPath();
+  ctx.ellipse(0, HEAD.y, wide, high, 0, Math.PI - left, Math.PI * 2 + right);
+  ctx.quadraticCurveTo(temple(1), low(right), temple(1), line);
+  // Combed to the side.
+  ctx.quadraticCurveTo(-3.5 * turned, line - 4.5, temple(-1), line);
+  ctx.quadraticCurveTo(temple(-1), low(left), Math.cos(Math.PI - left) * wide, low(left));
+  ctx.fill();
+}
+
 /** An eye with its eyebrow. `side` is -1 for the one on the left. */
 function drawEye(ctx: CanvasRenderingContext2D, pose: Pose, side: number, turned: number): void {
-  // The one further away from us looks narrower.
-  const wide = 2.7 * (1 - 0.22 * Math.max(0, side * turned));
-  const x = side * 3.9 + 2.6 * turned;
-  const y = HEAD.y + 1.8;
-  // He winks with the eye that is nearest to us.
-  const near = Math.min(1, Math.max(0, 0.5 - side * turned));
-  const open = Math.max(0, pose.eyes * (1 - pose.blink) * (1 - pose.wink * near));
-  const high = 2.9 * open;
+  const [x, y] = [side * 3.9 + 2.6 * turned, HEAD.y + 3];
+  // He winks with one eye: the one that is nearest to us.
+  const left = Math.min(1, Math.max(0, turned * 4 + 1.8));
+  const winks = pose.wink * (side < 0 ? left : 1 - left);
+  const open = Math.max(0, pose.eyes * (1 - pose.blink) * (1 - winks));
+  // Shut, his lids meet in a line that hangs down a little, or curves up when he laughs.
+  const meet = 1.2 - 2.6 * Math.min(1, 1.4 * Math.max(0, pose.smile) * pose.open);
+  const lid = (shut: number) => mix(shut, 2.75, Math.min(1, open));
+  const [high, low] = [lid(-meet) + 3.4 * Math.max(0, open - 1), lid(meet)];
+  // Along the edge of a lid, from one corner of his eye (-1 is the left) to the other.
+  const round = mix(1.1, 2.7, Math.min(1, open * 2));
+  const along = (from: number, up: number) => {
+    const top = y - (up * 4) / 3;
+    ctx.bezierCurveTo(x + from * round, top, x - from * round, top, x - from * 2.7, y);
+  };
 
   ctx.save();
   ctx.lineCap = 'round';
-  if (high > 0.5) {
-    // A soft edge in the shade of his skin: a dark one would run into his pupils.
-    ctx.beginPath();
-    ctx.ellipse(x, y, wide + 0.45, high + 0.45, 0, 0, Math.PI * 2);
-    ctx.fillStyle = SKIN_SHADE;
-    ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(x, y, wide, high, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.fill();
-    ctx.save();
-    ctx.clip();
-    // There is always some white around the pupil, wherever he looks.
-    const pupil = Math.min(1.45, Math.max(0.85, high * 0.62));
-    const far = Math.max(1, Math.hypot(pose.look, pose.gaze));
-    ctx.fillStyle = INK;
-    circle(
-      ctx,
-      x + (pose.look / far) * Math.max(0, wide - pupil - 0.55),
-      y - (pose.gaze / far) * Math.max(0, high - pupil - 0.5),
-      pupil,
-    );
-    ctx.restore();
-  }
-  // Shut, all that is left is a line that hangs down a little.
-  const shut = Math.min(1, Math.max(0, (1.1 - high) / 0.6));
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x - 2.7, y);
+  along(-1, high);
+  along(1, -low);
+  // A soft edge in the shade of his skin: a dark one would run into his pupils.
+  ctx.strokeStyle = SKIN_SHADE;
+  ctx.lineWidth = 0.85;
+  ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  // There is always some white around the pupil, wherever he looks.
+  const far = Math.max(1, Math.hypot(pose.look, pose.gaze));
+  const [aside, up] = [pose.look / far, pose.gaze / far];
+  ctx.fillStyle = INK;
+  circle(
+    ctx,
+    x + aside * 0.75,
+    y + (low - high) * 0.35 - up * Math.max(0, (up > 0 ? high : low) - 1.9),
+    1.45,
+  );
+  ctx.restore();
+  // His lashes, once it is almost shut.
+  const shut = Math.min(1, Math.max(0, (0.4 - open) / 0.25));
   if (shut > 0) {
     ctx.globalAlpha = shut;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.1;
     ctx.beginPath();
-    ctx.moveTo(x - wide * 0.9, y);
-    ctx.quadraticCurveTo(x, y + 1.9, x + wide * 0.9, y);
+    ctx.moveTo(x - 2.7, y);
+    along(-1, high);
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
+
   const lift = pose.brows * 1.7 + pose.quirk * side * 1.2 + Math.max(0, open - 1) * 1.5;
   // Never under his hat.
-  const brow = y - 4.9 - Math.min(lift, HIGHEST_BROW * Math.tanh(lift / HIGHEST_BROW));
-  const slant = pose.frown * 1.1;
+  const brow = HEAD.y - 1.75 - Math.min(lift, HIGHEST_BROW * Math.tanh(lift / HIGHEST_BROW));
+  // Fierce, they are low in the middle. Worried, they are low at the sides.
+  const [inner, outer] = [Math.max(0, pose.frown) * 1.2, Math.max(0, -pose.frown) * 1.1];
   ctx.strokeStyle = HAIR;
   ctx.lineWidth = 1.7;
   ctx.beginPath();
-  ctx.moveTo(x - side * 2.1, brow + slant);
-  ctx.quadraticCurveTo(x, brow - 0.9, x + side * 2.3, brow - slant * 0.6 + 0.3);
+  ctx.moveTo(x - side * 2.1, brow + inner);
+  ctx.quadraticCurveTo(x, brow - 0.9 + outer * 0.3, x + side * 2.3, brow + 0.3 + outer);
   ctx.stroke();
   ctx.restore();
 }
 
 function drawMouth(ctx: CanvasRenderingContext2D, pose: Pose, x: number): void {
   const { open, wide, smile } = pose;
-  const half = 3.8 * wide;
-  const corners = HEAD.y + 5.7 - smile * 0.9;
+  const half = 3.9 * wide;
+  // Shocked, it is a bit lower: his eyes are wide open then.
+  const corners = HEAD.y + 8.2 - smile * 0.5 + Math.max(0, -smile) * open;
+  // Laughing, his upper lip is straight.
+  const laughs = Math.max(0, smile) * open;
   ctx.beginPath();
   ctx.moveTo(x - half, corners);
   // The upper lip, and back along the lower one.
-  ctx.quadraticCurveTo(x, corners + smile * 3 - open * 2, x + half, corners);
-  ctx.quadraticCurveTo(x, corners + smile * 3.5 + open * 6.5, x - half, corners);
+  ctx.quadraticCurveTo(x, corners + smile * 3 - laughs * 2.2 - open * 2, x + half, corners);
+  ctx.quadraticCurveTo(x, corners + smile * 3.5 - laughs * 1.7 + open * 5.5, x - half, corners);
   ctx.closePath();
   ctx.fillStyle = '#7d2a33';
   ctx.fill();
@@ -864,29 +896,29 @@ const SANTA_RED = '#d5303c';
 const SANTA_SHADE = '#a92230';
 const FUR = '#ffffff';
 const FUR_SHADE = '#c9d3df';
-const HAT_PARTS = 16;
+const HAT_PARTS = 30;
 
 /**
  * Around the middle of its brim. The tip of a Santa hat hangs over to one side:
  * all the way to the left at -1, straight up at 0, and all the way to the right at 1.
- * The peak of a cap is where he is turned to.
+ * The peak of a cap is where he is turned to, or on the other side of where a tip would be.
  */
 export function drawHat(
   ctx: CanvasRenderingContext2D,
   outfit: Pick<Outfit, 'hat' | 'tube' | 'stripes' | 'rim' | 'shirt' | 'shade' | 'scarf'>,
   flop: number,
-  turn = flop > 0 ? -1 : 1,
+  turn = Math.max(-1, Math.min(1, -1.6 * flop)),
 ): void {
   if (outfit.hat === 'santa') return drawSantaHat(ctx, flop);
   if (outfit.hat === 'cap') return drawCap(ctx, outfit, turn);
   if (outfit.hat === 'knit') return drawKnitHat(ctx, outfit.scarf!, flop);
   ctx.fillStyle = outfit.stripes;
-  ctx.fillRect(-8, -16, 16, 16);
+  ctx.fillRect(-9, -16, 18, 16);
   ctx.fillStyle = outfit.tube;
-  for (const stripe of [-8, -1.6, 4.8]) ctx.fillRect(stripe, -16, 3.2, 16);
+  for (const stripe of [-9, -1.8, 5.4]) ctx.fillRect(stripe, -16, 3.6, 16);
   ctx.fillStyle = outfit.rim;
-  ctx.fillRect(-8, -5, 16, 4.5);
-  limb(ctx, outfit.rim, 2.8, [-11.5, 0], [11.5, 0]);
+  ctx.fillRect(-9, -5, 18, 4.5);
+  limb(ctx, outfit.rim, 2.8, [-11.8, 0], [11.8, 0]);
 }
 
 /** The top of a hat that fits closely: `high` above its brim, and half as wide as `half`. */
@@ -903,9 +935,14 @@ function drawCap(
   { shirt, shade, stripes }: Pick<Outfit, 'shirt' | 'shade' | 'stripes'>,
   turn: number,
 ): void {
-  dome(ctx, 10.4, 11.5);
+  dome(ctx, 10.6, 11.2);
   ctx.fillStyle = shirt;
   ctx.fill();
+  // Rounded where it ends.
+  ctx.strokeStyle = shirt;
+  ctx.lineWidth = 1.2;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
   // Its panels meet at the button on top, and come around with him.
   ctx.strokeStyle = shade.shirt;
   ctx.lineWidth = 1;
@@ -920,17 +957,22 @@ function drawCap(
   circle(ctx, 0, -11.6, 1.5);
   // The badge in front.
   ctx.fillStyle = stripes;
-  circle(ctx, 5.4 * turn, -5.4, 2.5 * (1 - 0.35 * Math.abs(turn)));
-  // Towards us, the peak is short and wide.
-  const out = 8.5 * turn;
-  limb(
-    ctx,
-    shade.shirt,
-    3.6,
-    [-7 + Math.max(0, out) * 1.2, 0.3],
-    [7 + Math.min(0, out) * 1.2, 0.3],
-  );
-  limb(ctx, shade.shirt, 3.4, [0, 0.4], [out + 7.5 * Math.sign(turn) * Math.abs(turn), 0.9]);
+  circle(ctx, 5.6 * turn, -5.9, 2.4 * (1 - 0.35 * Math.abs(turn)));
+  ctx.fillStyle = shade.shirt;
+  // The peak goes across his forehead when he is turned to us, and sticks out from the side.
+  const [out, way] = [Math.abs(turn), turn < 0 ? -1 : 1];
+  const [from, to] = [mix(-8.8, 0.8, out) * way, mix(8.8, 17.6, out) * way];
+  const middle = (from + to) / 2;
+  const tip = mix(0, 1.3, out);
+  ctx.beginPath();
+  ctx.moveTo(from, 0);
+  ctx.quadraticCurveTo(middle, mix(-3.8, -3, out), to, tip);
+  ctx.quadraticCurveTo(middle, mix(4.4, 3.4, out), from, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.lineWidth = 1.6;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
 }
 
 function drawKnitHat(

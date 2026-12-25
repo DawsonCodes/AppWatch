@@ -88,7 +88,9 @@ describe('ForecastCard', () => {
 
   it('warns that Google Play may be behind', () => {
     show(weekly(15), 106, null, 'google');
-    expect(text('.forecast__reason')).toContain('Google Play often shows updates');
+    expect(text('.forecast__title')).toBe('May be out already');
+    expect(text('.forecast__detail')).toMatch(/^\d+% chance by today(, \d+% by \w+.*)?$/);
+    expect(text('.forecast__reason')).toBe('Google Play often shows updates a day or more late.');
   });
 
   it('shows how the last forecasts turned out', () => {

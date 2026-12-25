@@ -9,6 +9,7 @@
 
 import type { Catalog } from './catalog.ts';
 import { slugify } from './catalog.ts';
+import { startOf } from './text.ts';
 import type { HistoryFile, VersionHistoryEntry } from './types.ts';
 import { appId, SCHEMA_VERSION } from './types.ts';
 
@@ -26,7 +27,7 @@ export function appHistoryFile(key: string): string {
 function preview(notes: string | null): string | null {
   const title = notes?.match(/^.*\s*/)?.[0].length ?? 0;
   // A first line longer than that is no title. A little extra, as the list cuts at a word.
-  return notes && notes.slice(0, (title <= PREVIEW_NOTES ? title : 0) + PREVIEW_NOTES + 20);
+  return notes && startOf(notes, (title <= PREVIEW_NOTES ? title : 0) + PREVIEW_NOTES + 20);
 }
 
 /** Everything the lists need: all versions and dates, and a preview of the notes. */

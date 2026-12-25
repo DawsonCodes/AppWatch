@@ -61,10 +61,15 @@ export function htmlToPlainText(html: string): string {
     .trim();
 }
 
+/** The first `length` characters of a text, but never half an emoji. */
+export function startOf(text: string, length: number): string {
+  return text.slice(0, length).replace(/\p{Surrogate}$/u, '');
+}
+
 /** Truncate to a maximum length on a word boundary, appending an ellipsis. */
 export function truncate(text: string, maxLength: number): string {
   if (text.length <= maxLength) return text;
-  const slice = text.slice(0, maxLength);
+  const slice = startOf(text, maxLength);
   const lastSpace = slice.lastIndexOf(' ');
   const cut = lastSpace > maxLength * 0.6 ? slice.slice(0, lastSpace) : slice;
   return `${cut.trimEnd()}…`;

@@ -5,8 +5,8 @@
  * nothing twice, which is remembered in the browser.
  */
 
-import type { Cadence } from './cadence.ts';
-import { relativeDay, roughDate, soonWord } from './cadence.ts';
+import type { Cadence, NextRelease } from './cadence.ts';
+import { expectedSpan, relativeDay, roughDate, soonWord } from './cadence.ts';
 import { isDateOnly, relativeTime, shownDate } from './format.ts';
 import type { AppGroup, Listing } from './groups.ts';
 import { isGroupWatched } from './groups.ts';
@@ -97,14 +97,16 @@ export function listTips(source: TipSource): Tip[] {
       ...(watched && { far: true }),
     });
   }
-  const next = expected.find(({ cadence }) => cadence.next && soonWord(cadence.next) === 'today');
-  if (next) {
-    const day = now.toDateString();
+  // He only bets on what is more likely than not.
+  const bet = expected.find(
+    ({ cadence: { next } }) => next && next.likelyChance >= 0.5 && soonWord(next) === 'today',
+  );
+  if (bet) {
     tips.push({
-      id: `today|${next.listing.id}|${day}`,
-      text: `I bet ${next.group.name} updates today.`,
-      at: `.expected__item[href=${quoted(appHref(next.listing.id))}]`,
-      href: appHref(next.listing.id),
+      id: `today|${bet.listing.id}|${now.toDateString()}`,
+      text: `I bet ${bet.group.name} updates today.`,
+      at: `.expected__item[href=${quoted(appHref(bet.listing.id))}]`,
+      href: appHref(bet.listing.id),
       // What is out already is right there in the list.
       worth: 25,
     });
@@ -132,6 +134,17 @@ export function listTips(source: TipSource): Tip[] {
 const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'long' });
 const DAY_MS = 86_400_000;
 
+/** "tomorrow", "any day now", "on Monday", "in 9 days", "around mid-March". */
+function whenWords(next: NextRelease, now: Date): string {
+  const soon = soonWord(next);
+  if (soon === 'soon') return 'any day now';
+  if (soon === 'within') return `within ${expectedSpan(next)}`;
+  if (soon) return soon;
+  if (next.wide) return `around ${roughDate(next.likely)}`;
+  const days = (next.likely - now.getTime()) / DAY_MS;
+  return days < 6 ? `on ${weekday.format(next.likely)}` : relativeDay(next.likely, now);
+}
+
 /** What there is to say on the page of an app. */
 export function appTips(
   group: AppGroup,
@@ -143,17 +156,12 @@ export function appTips(
   const tips: Tip[] = [];
   const next = cadence?.state === 'expected' ? cadence.next : null;
   if (next) {
-    const soon = soonWord(next);
-    const days = (next.likely - now.getTime()) / DAY_MS;
-    const when = next.wide
-      ? `around ${roughDate(next.likely)}`
-      : soon === 'soon'
-        ? 'any day now'
-        : (soon ??
-          (days < 6 ? `on ${weekday.format(next.likely)}` : relativeDay(next.likely, now)));
     tips.push({
       id: `next|${listing.id}|${new Date(next.likely).toDateString()}`,
-      text: `My guess for the next one: ${when}.`,
+      text:
+        soonWord(next) === 'out'
+          ? 'The next one may be out already.'
+          : `My guess for the next one: ${whenWords(next, now)}.`,
       at: '.forecast',
       worth: 20,
     });

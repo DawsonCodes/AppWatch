@@ -4,7 +4,10 @@ What changed in each version of AppWatch, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 2.7.0 - 2026-12-25
+
+Dan is here every day now and tells you what just got an update, AppWatch remembers what is new since
+your last visit, and app pages load much faster.
 
 ### Added
 
@@ -15,18 +18,42 @@ What changed in each version of AppWatch, newest first. The format follows
   When an app just got an update he walks over, points at it and says so in a speech bubble, which you
   can press to open the app. Apps you watch come first, and he says nothing twice. On an app's page he
   tells you when he expects the next update.
-- Dan has a cap for most of the year and a knitted hat for January. He reads the newspaper and looks
-  through a magnifying glass. The "Dan" switch in the theme menu still turns him off.
+- Dan has a cap for most of the year and a knitted hat for January. He reads the newspaper, looks
+  through a magnifying glass and has a cup with a straw. The "Dan" switch in the theme menu still
+  turns him off.
 
 ### Changed
 
 - **App pages load much faster.** Opening an app loads only its own history, usually a few
   kilobytes, instead of the history of every app (over 800). The Updates view loads a quarter of
   what it did.
+- **Forecasts say it when an update may be out already**, and a store just hasn't shown it yet. "Any
+  day now" means the next few days. When no day stands out, they say how long it may take instead,
+  like "Within 12 days".
+- "Expected soon" lists only updates that are still to come.
+- **Dan has a new face.** His hats go down over his head, his hair shows at the sides, and he has
+  eyelids. He laughs with his whole face now, and winks with one eye.
+- Dan moves more smoothly when he turns around, pulls himself up, picks something up or throws a
+  snowball.
 - Snow, fireworks and Dan are separate downloads now, so you get only what is on show, once the page is
   ready. Dan also takes a lot less work to draw.
 - Pointing at an app gets only that app ready, and a shared link starts loading its history right
   away.
+- On phones, the facts below a forecast are in two even rows.
+
+### Fixed
+
+- Dan's hats no longer float on top of his head, and his eyes no longer run into his mouth. They are
+  always the same size now, too.
+- Dan's yo-yo no longer flies past his face, a hat he loses lies on the floor instead of in it, and he
+  no longer hops back and forth between the same two lines at the bottom of the page.
+- Short version numbers always change with an update. Gmail, Gemini, Teams and Copilot could look the
+  same before and after one.
+- Pressing Enter in the search of the Updates view stays there when it found updates.
+- Times like "2h ago" keep up while a page stays open.
+- Searching for a number like "2048" finds the game with that name.
+- Long notes full of emoji can be translated without breaking the page. If something else ever does
+  break it, AppWatch says so and offers to try again, instead of going blank.
 
 ## 2.6.0 - 2026-12-25
 

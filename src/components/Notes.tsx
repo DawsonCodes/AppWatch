@@ -52,7 +52,8 @@ export function Notes({
   const [showOriginal, setShowOriginal] = useState(false);
   const foreign = useMemo(() => looksNonEnglish(text), [text]);
 
-  const translated = translate.phase === 'done' && !showOriginal ? translate.result : null;
+  const translation = translate.phase === 'done' ? translate.result : null;
+  const translated = showOriginal ? null : translation;
   const full = translated ? translated.text : text;
   const { short, long } = useMemo(() => {
     const compact = full.replace(/\n\s*\n/g, '\n');
@@ -87,7 +88,7 @@ export function Notes({
 
   return (
     <div class={`notes${folded ? ' notes--clamped' : ''}`} style={{ '--lines': String(lines) }}>
-      <p class="notes__text" ref={textRef} lang={translated ? 'en' : undefined}>
+      <p class="notes__text" ref={textRef} lang={translated ? 'en' : translation?.source}>
         {folded ? short : full}
       </p>
       <div class="notes__actions">
@@ -102,13 +103,13 @@ export function Notes({
           </button>
         ) : null}
         {foreign ? (
-          translate.phase === 'done' ? (
+          translation ? (
             <span class="translate translate--done">
               <TranslateIcon size={14} />
               <span>
                 {showOriginal
-                  ? `Original (${languageName(translate.result.source)})`
-                  : `Translated from ${languageName(translate.result.source)}`}
+                  ? `Original (${languageName(translation.source)})`
+                  : `Translated from ${languageName(translation.source)}`}
               </span>
               <button
                 type="button"

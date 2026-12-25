@@ -227,7 +227,9 @@ const WOBBLES = 0.12;
 /** How fast he gets up to his pace, and slows down again, per second. */
 const SPEED_UP = 300;
 const SLOW_DOWN = 170;
-const TURN_S = 0.38;
+/** He turns around at up to this speed, and gets to it and stops this quickly, in radians. */
+const TURNS = 8.8;
+const TURNS_UP = 95;
 const LOUNGE_S = 3.2;
 const WAVE_S = 2.4;
 /** He never goes longer than this without firing, unless he is busy. */
@@ -269,6 +271,8 @@ const FLIGHT_PER_PX = 1 / 1100;
 const HAT_LOST = 0.15;
 const HAT_GRAVITY = 420;
 const HAT_THROW = 130;
+/** How far the middle of its brim is off the floor when it lies there. */
+const HAT_RESTS = 2.8;
 /** Bending down for something, and putting it where it belongs. */
 const BEND_S = 0.45;
 const PUT_ON_S = 0.6;
@@ -290,7 +294,7 @@ const LET_GO = 0.66;
 const THROW_SPEED = 430;
 const BALL_GRAVITY = 900;
 /** How far next to what he points at he stands, and how high his shoulders are. */
-const POINTS_FROM = 64;
+export const POINTS_FROM = 64;
 const SHOULDERS = 48;
 /** Taking out a hat for the logo, how high he holds it, and how far he can toss it. */
 const CROWN_S = 0.75;
@@ -409,8 +413,9 @@ export function createDan(
   /** Along the floor, and down when he falls, per second. */
   let speed = 0;
   let drop = 0;
-  /** 0 when he is turned to the right, half a turn when to the left. */
+  /** 0 when he is turned to the right, half a turn when to the left. And how fast he turns. */
   let yaw = 0;
+  let spin = 0;
   /** Seconds since he came down, and how hard. */
   let landed = 1;
   let hard = 1;
@@ -530,6 +535,7 @@ export function createDan(
     clock: 0,
   };
   const springs = {
+    walking: createSpring(0, 32),
     lift: createSpring(CARRY, 14),
     shoulder: createSpring(0, 16),
     sling: createSpring(0, 13),
@@ -565,9 +571,10 @@ export function createDan(
     wide: createSpring(1, 18),
     smile: createSpring(1, 14),
   };
-  /** Where each hand has to be, and how far it still is from there after that has changed. */
+  /** Where each hand has to be, how far that moved, and how far it still is from there. */
   const reaching = [0, 1].map(() => ({
     to: null as Point | null,
+    moved: { x: 0, y: 0 },
     x: createSpring(0, HAND_OVER),
     y: createSpring(0, HAND_OVER),
   }));
@@ -689,8 +696,8 @@ export function createDan(
     pace = PACE * between(0.65, 1);
     if (stand && idea === 'fire') [wanted, idea] = [idea, 'takeup'];
     if (stand && idea === 'cross') {
-      // He mostly leaves it where it is, if he can get there without it.
-      if (random() < 0.75 && cross(floor, () => true)) return;
+      // He mostly leaves it where it is, if he can get there without it. But only for a while.
+      if (random() < 0.75 / (1 + stayed / 25) && cross(floor, () => true)) return;
       [wanted, idea] = [idea, 'takeup'];
     }
     if (idea === 'takeup') fetchStand(floor);
@@ -1017,17 +1024,20 @@ export function createDan(
     // Rather one that is near, the words and the search box, and fresh snow above all.
     const fresh = ({ yard }: Floor) => yard && yard.depth > ENOUGH_SNOW && !yard.balls.heads.length;
     const isNew = (floor: Floor) => !visited.includes(placeOf(floor));
+    const isElsewhere = (floor: Floor) => Math.abs(floor.y - around) >= AROUND;
     // He climbs if he can get somewhere new that way.
     const canWalk = options.some(
-      ({ floor, route: one }) =>
-        one!.way.kind !== 'fly' && isNew(floor) && Math.abs(floor.y - around) >= AROUND,
+      ({ floor, route: one }) => one!.way.kind !== 'fly' && isNew(floor) && isElsewhere(floor),
     );
     const chosen = oneOf(options, ({ floor, route: one }) => {
       const flies = one!.way.kind === 'fly';
       const snowy = fresh(floor) ? 4 : floor.yard && world.quiet ? 2 : 1;
       // How far it is doesn't matter to him when he flies.
       const near = flies ? 1 : 1 / (1 + Math.abs(floor.y - from.y) / 300);
-      return floor.charm * snowy * near * (flies && canWalk ? 0.12 : 1) * (isNew(floor) ? 1 : 0.2);
+      // Up and down between the same two lines gets old.
+      const old = isElsewhere(floor) ? 1 : 1 / (1 + stayed / 12);
+      const been = isNew(floor) ? 1 : 0.2;
+      return floor.charm * snowy * near * been * old * (flies && canWalk ? 0.12 : 1);
     });
     if (!chosen) return false;
     route = chosen.route!.way;
@@ -1142,8 +1152,7 @@ export function createDan(
   function hoist(floor: Floor): void {
     const part = Math.min(1, since / HOIST_S);
     const surface = floor.row.heightAt(hold.x);
-    y =
-      surface + (floor.y - surface + HANG * size) * (1 - smooth(part)) + (floor.y - surface) * part;
+    y = surface + HANG * size * (1 - smooth(part)) + (floor.y - surface) * part;
     const over = smooth(Math.min(1, Math.max(0, (part - 0.45) / 0.55)));
     const [from, to] = [hold.x + hold.side * (GRIP + 3) * size, hold.x - hold.side * 12 * size];
     x = from + (within(to, floor) - from) * over;
@@ -1219,7 +1228,7 @@ export function createDan(
     for (const name of Object.keys(springs) as (keyof typeof springs)[]) {
       pose[name] = springs[name].set();
     }
-    Object.assign(pose, { walking: 0, flash: 0, scarf: 0.5, scarfTip: 0.4 });
+    Object.assign(pose, { flash: 0, scarf: 0.5, scarfTip: 0.4 });
     Object.assign(pose, { strapX: 0, strapY: 0, swing: 0, bounce: 0 });
     Object.assign(swing, { near: 0, far: 0 });
     // Coming from somewhere else isn't a movement.
@@ -1227,6 +1236,7 @@ export function createDan(
     Object.assign(tip, { x: NaN, y: NaN, speed: 0 });
     toy.grown = 0;
     landed = 1;
+    spin = 0;
   }
 
   /** Back into view: leaning there at first, and after that from above or below. */
@@ -1449,17 +1459,18 @@ export function createDan(
 
   /** How long the hat takes to reach the floor. */
   const fallTime = (up: number) =>
-    (HAT_THROW + Math.sqrt(HAT_THROW ** 2 + 2 * HAT_GRAVITY * (up - HAT_Y))) / HAT_GRAVITY;
+    (HAT_THROW + Math.sqrt(HAT_THROW ** 2 + 2 * HAT_GRAVITY * (up - HAT_Y - HAT_RESTS))) /
+    HAT_GRAVITY;
 
   function stepHat(seconds: number, floor: Floor | null): void {
     const top = headTop(pose);
     const head = { x: x + (top.x - pose.turn * pose.recoil * 3) * size, y: y + top.y * size };
-    const surface = floor?.row.heightAt(hat.x) ?? hat.y;
+    const surface = floor ? floor.row.heightAt(hat.x) - HAT_RESTS * size : hat.y;
     const moves = hatMoves;
     if (hat.state === 'on') {
-      if (doing === 'greet') {
-        moves.up = hatLift(since);
-        moves.vy = 0;
+      const greets = doing === 'greet';
+      if (greets) {
+        Object.assign(moves, hatLift(since), { vy: 0 });
       } else if (moves.vy < 0 || moves.up > 0) {
         moves.vy += HAT_GRAVITY * seconds;
         moves.up = Math.max(0, moves.up - moves.vy * seconds);
@@ -1467,7 +1478,7 @@ export function createDan(
       }
       hat.x = head.x;
       hat.y = head.y - moves.up * size;
-      hat.angle = top.angle + moves.lean * Math.min(1, moves.up / 12);
+      hat.angle = top.angle + moves.lean * (greets ? 1 : Math.min(1, moves.up / 12));
     } else if (hat.state === 'falling' && floor) {
       moves.time += seconds;
       moves.vy += HAT_GRAVITY * size * seconds;
@@ -2172,7 +2183,8 @@ export function createDan(
     whimLeft -= seconds;
     if (whimLeft < 0) whim = {};
     nextWhim -= seconds;
-    if (nextWhim < 0) {
+    // Not in the middle of one that he has a reason for.
+    if (nextWhim < 0 && whimLeft < 0) {
       whim = WHIMS[Math.floor(random() * WHIMS.length)]!;
       if (world.cold && random() < 0.15) whim = CATCHES_FLAKES;
       whimLeft = between(0.6, 1.6);
@@ -2200,7 +2212,7 @@ export function createDan(
     }
     if (isPlay(doing)) {
       if (since === 0) return [null, null];
-      const spots = GAMES[doing].hands(since);
+      const spots = GAMES[doing].hands(since, lasts - since, world.cold === true);
       const onPage = (spot: Point | null) =>
         spot && { x: x + spot.x * size, y: y + (spot.y + dropOf(pose)) * size };
       return [onPage(spots[0]), onPage(spots[1])];
@@ -2271,7 +2283,6 @@ export function createDan(
 
   /** Bring how he looks closer to what he is doing. */
   function adjust(seconds: number): void {
-    const turning = (Math.PI / TURN_S) * seconds;
     // Towards us when he leans on something, or hangs in front of it.
     const inFront =
       isPlay(doing) ||
@@ -2280,8 +2291,13 @@ export function createDan(
     const side = inFront ? Math.PI / 2 - 0.25 * facing : facing > 0 ? 0 : Math.PI;
     // The launcher has to come off his shoulder before he can turn around with it.
     if (pose.shoulder < 0.05 || pose.sling > 0.95 || pose.apart > 0.95) {
-      yaw += Math.min(turning, Math.max(-turning, side - yaw));
-    }
+      const left = side - yaw;
+      const fastest = Math.min(TURNS, Math.sqrt(2 * TURNS_UP * Math.abs(left)));
+      const more = Math.sign(left) * fastest - spin;
+      spin += Math.max(-TURNS_UP * seconds, Math.min(TURNS_UP * seconds, more));
+      if (Math.abs(left) < Math.max(0.03, Math.abs(spin * seconds))) [yaw, spin] = [side, 0];
+      else yaw += spin * seconds;
+    } else spin = 0;
     pose.turn = Math.cos(yaw);
     pose.clock += seconds;
     pose.flash *= Math.exp(-9 * seconds);
@@ -2296,7 +2312,6 @@ export function createDan(
           ? 0
           : Math.abs(speed) / size / PACE;
     if (falling || dangling) pose.stride += (falling ? 15 : 8) * seconds;
-    pose.walking += (Math.min(1.45, going) - pose.walking) * ease(18, seconds);
     landed += seconds;
     // He keeps the launcher up for a moment after the last shot.
     const firing = shots > 0 ? aimed() : shotLift;
@@ -2369,6 +2384,7 @@ export function createDan(
     wonder(seconds);
     const holds = hands();
     const goals = {
+      walking: Math.min(1.45, going),
       lift: lifted,
       shoulder: Number(up || busy || pose.sling > 0.04),
       sling: Number(onBack),
@@ -2424,11 +2440,14 @@ export function createDan(
     const to = spot && { x: (spot.x - x) / size, y: (spot.y - y) / size };
     if (to) {
       const free = (index === 0 ? pose.gripA : pose.gripB) < 0.05;
-      const gone = !hand.to || Math.hypot(to.x - hand.to.x, to.y - hand.to.y) > HAND_JUMP;
+      const moved = hand.to && { x: to.x - hand.to.x, y: to.y - hand.to.y };
+      // It may be quick, as in a throw, but not all at once.
+      const gone = !moved || Math.hypot(moved.x - hand.moved.x, moved.y - hand.moved.y) > HAND_JUMP;
       if (free || gone) {
         hand.x.set(free ? 0 : pose[atX] - to.x);
         hand.y.set(free ? 0 : pose[atY] - to.y);
       }
+      hand.moved = gone ? { x: 0, y: 0 } : moved;
       pose[atX] = to.x + hand.x.step(0, seconds);
       pose[atY] = to.y + hand.y.step(0, seconds);
     }
@@ -2684,14 +2703,9 @@ export function createDan(
   /** Whatever he holds in his hand moves along with him. */
   function carryItem(seconds: number): void {
     if (!item || item.kind === 'hat' || doing === 'dress') return;
-    if (doing === 'stoop') {
-      const part = smooth(Math.min(1, Math.max(0, since - BEND_S) / 0.25));
-      item.x += (x + facing * 15 * size - item.x) * part;
-      item.y += (y - 40 * size - item.y) * part;
-    } else {
-      item.x = x + pose.turn * 15 * size;
-      item.y = y + (dropOf(pose) - 40) * size;
-    }
+    const lifted = doing === 'stoop' ? Math.min(1, Math.max(0, since - BEND_S) / 0.25) : 1;
+    item.x += (x + pose.turn * 15 * size - item.x) * smooth(lifted);
+    item.y += (y + (dropOf(pose) - 40) * size - item.y) * smooth(lifted);
     // A nose points ahead, and a twig up.
     const angle = item.kind === 'arm' ? 1 : 0.1;
     item.tipX += (Math.cos(angle) * item.long * facing - item.tipX) * ease(13, seconds);

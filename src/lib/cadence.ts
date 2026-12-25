@@ -56,6 +56,8 @@ export interface ForecastDay {
 export interface NextRelease {
   /** Every day ahead, today first. */
   days: ForecastDay[];
+  /** The part of today's chance that it is out already, just not visible yet. */
+  out: number;
   /** The chance that it takes longer than that. */
   later: number;
   /** The start of the first and last day of the expected window, and its chance. */
@@ -74,8 +76,8 @@ export type Reason =
   /** It tends to come out this many days after another listing of the app. */
   | { kind: 'follows'; id: string; days: number }
   | { kind: 'quiet'; spell: QuietSpell }
-  /** The chance that it is out already, but not visible yet. */
-  | { kind: 'unseen'; chance: number };
+  /** It may be out already, but not visible yet. Slow stores often take a day or more. */
+  | { kind: 'unseen'; slow: boolean };
 
 export interface Cadence {
   /** All recorded releases, oldest first. */
@@ -156,6 +158,8 @@ function byLocalDay(outlook: Outlook, now: number, hours: readonly number[]): Fo
 
 /** A store is slow when at least this share of its updates shows a day or more late. */
 const SLOW_STORE = 0.3;
+/** From this chance on it is worth a mention that the next release may be out already. */
+const OUT_WORTH_SAYING = 0.25;
 /** How much another listing must add to the chance for the next two days to be worth a mention. */
 const FOLLOW_GAIN = 0.1;
 
@@ -201,6 +205,7 @@ export function cadenceOf(
   const window = windowOf(ahead.map((day) => day.chance));
   const next: NextRelease | null = window && {
     days: ahead,
+    out: outlook.out,
     later: outlook.later,
     from: ahead[window.from]!.start,
     to: ahead[window.to]!.start,
@@ -211,6 +216,8 @@ export function cadenceOf(
   };
 
   let reason: Reason | null = null;
+  const soon = next && soonWord(next);
+  const slow = (model.unseen[source][1] ?? 0) >= SLOW_STORE;
   // Another listing of the app is ahead: does that change the next days much?
   const leaders = company.filter((other) => (other.days[other.days.length - 1] ?? last) > last);
   const soonChance = ({ out, chances }: Outlook) => out + (chances[0] ?? 0) + (chances[1] ?? 0);
@@ -232,9 +239,9 @@ export function cadenceOf(
       id: followed.id,
       days: followed.lift.findIndex((value) => value > 0) + 1,
     };
-  } else if (outlook.out >= 0.25 && (model.unseen[source][1] ?? 0) >= SLOW_STORE) {
-    reason = { kind: 'unseen', chance: outlook.out };
-  } else if (window && window.likely > 1) {
+  } else if (outlook.out >= OUT_WORTH_SAYING || soon === 'out') {
+    reason = { kind: 'unseen', slow };
+  } else if (window && (soon === null || soon === 'within')) {
     for (let i = 0; i <= window.to && window.to < WIDE_WINDOW && !reason; i++) {
       const spell = quietSpellOn(outlook.today + i);
       if (spell && spell !== 'independence') reason = { kind: 'quiet', spell };
@@ -317,11 +324,50 @@ export function roughDate(time: number): string {
   return `${part}${monthName.format(time)}`;
 }
 
-/** "today" or "tomorrow" when that is likely enough to say, "soon" if not, or null. */
-export function soonWord(next: NextRelease): 'today' | 'tomorrow' | 'soon' | null {
+/** Whether an update by today is most likely out already, rather than still to come. */
+export function mostlyOut(next: NextRelease): boolean {
+  return next.out > next.days[0]!.chance / 2;
+}
+
+/**
+ * "today" or "tomorrow" when that is likely enough to say, and "out" when it is
+ * more likely out already than still to come today. When neither is, "soon" if
+ * it is likely in the next few days, or "within" if it may be any of the
+ * expected ones. Null when there is a later day to name.
+ */
+export function soonWord(
+  next: NextRelease,
+): 'out' | 'today' | 'tomorrow' | 'soon' | 'within' | null {
   const day = next.days.findIndex(({ start }) => start === next.likely);
-  if (day > 1) return null;
-  return next.likelyChance < 0.3 ? 'soon' : day === 0 ? 'today' : 'tomorrow';
+  // The middle of several weeks says little when it is only days away.
+  if (day > (next.wide ? 3 : 1)) return null;
+  if (next.wide || next.likelyChance < 0.3) {
+    return chanceWithin(next, 4) >= 0.5 ? 'soon' : 'within';
+  }
+  return day === 1 ? 'tomorrow' : mostlyOut(next) ? 'out' : 'today';
+}
+
+/** Whether the next release is still to come: not late or quiet, and not most likely out already. */
+export function isComing({ state, next }: Cadence): boolean {
+  return state === 'expected' && next !== null && soonWord(next) !== 'out';
+}
+
+/** "12 days", "about 2 weeks": how long the expected days last from today. */
+export function expectedSpan(next: NextRelease): string {
+  return describeDays(next.days.findIndex(({ start }) => start === next.to));
+}
+
+const SOON_LABELS = {
+  out: 'May be out already',
+  today: 'Likely today',
+  tomorrow: 'Likely tomorrow',
+  soon: 'Any day now',
+};
+
+/** How a list or a title says it, or null when there is a later day to name. */
+export function soonLabel(next: NextRelease): string | null {
+  const word = soonWord(next);
+  return word === 'within' ? `Within ${expectedSpan(next)}` : word && SOON_LABELS[word];
 }
 
 /** Short "when" for lists: "Likely today", "Any day now", "In ~3 days", "Later than usual". */
@@ -329,9 +375,9 @@ export function whenLabel(cadence: Cadence, now: Date = new Date()): string | nu
   if (cadence.state === 'quiet') return 'Gone quiet';
   if (cadence.state === 'late') return 'Later than usual';
   if (!cadence.next) return null;
+  const soon = soonLabel(cadence.next);
+  if (soon) return soon;
   if (cadence.next.wide) return `Around ${roughDate(cadence.next.likely)}`;
-  const soon = soonWord(cadence.next);
-  if (soon) return soon === 'soon' ? 'Any day now' : `Likely ${soon}`;
   return relativeDay(cadence.next.likely, now).replace(/^in /, 'In ~');
 }
 
@@ -345,7 +391,8 @@ export function nextSortTime(cadence: Cadence | null | undefined): number {
   if (cadence.state === 'quiet' && cadence.last) return 1e14 - cadence.last.time;
   if (!cadence.next) return Number.POSITIVE_INFINITY;
   const { days, likely, likelyChance } = cadence.next;
-  if (cadence.state === 'expected' && soonWord(cadence.next) !== 'soon') {
+  const soon = soonWord(cadence.next);
+  if (cadence.state === 'expected' && soon !== 'soon' && soon !== 'within') {
     return likely + (1 - likelyChance) * (DAY_MS / 2);
   }
   let left = 0.5;

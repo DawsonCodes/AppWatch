@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeEntities, htmlToPlainText, truncate } from '../src/shared/text.ts';
+import { decodeEntities, htmlToPlainText, startOf, truncate } from '../src/shared/text.ts';
 
 describe('htmlToPlainText', () => {
   it('converts break tags to newlines and strips other markup', () => {
@@ -50,5 +50,10 @@ describe('truncate', () => {
     expect(result.length).toBeLessThanOrEqual(21);
     expect(result.endsWith('…')).toBe(true);
     expect(result).toBe('The quick brown fox…');
+  });
+
+  it('keeps emoji whole', () => {
+    expect(truncate('🎉🎉🎉', 3)).toBe('🎉…');
+    expect(startOf('🎉🎉🎉', 4)).toBe('🎉🎉');
   });
 });

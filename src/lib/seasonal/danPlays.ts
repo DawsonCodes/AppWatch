@@ -4,7 +4,7 @@
  * his knees or sits down, and the first of two hands is the one on our left.
  */
 
-import { circle, SKIN } from './danLooks.ts';
+import { circle, HAT_Y, INK, SKIN, SKIN_SHADE } from './danLooks.ts';
 import type { Pose } from './danLooks.ts';
 import type { Point } from './fireworks.ts';
 
@@ -36,7 +36,8 @@ interface Game {
   seconds: [least: number, most: number];
   /** He can do it sitting, too. */
   seated?: true;
-  hands(time: number): Hands;
+  /** `left` is how much longer he goes on. */
+  hands(time: number, left: number, winter: boolean): Hands;
   face(time: number): Partial<Face>;
   /** What he has in his hands. `grown` goes from 0 to 1 as he takes it out. */
   draw?(
@@ -97,6 +98,8 @@ export function juggled(ball: number, time: number): Point {
 // ------------------------------------------------------------------ The others
 
 const SIP_S = 2.5;
+/** Where his mouth is. */
+const LIPS = { x: 0.4, y: -58.6 };
 const sipping = (time: number) => {
   const now = wrap(time, SIP_S);
   return rise(now, 0.9, 1.35) - rise(now, 1.95, 2.35);
@@ -112,10 +115,16 @@ const flashOf = (time: number) =>
 const YOYO_S = 1.1;
 const SPIN_FROM = 1.5 * YOYO_S;
 const SPIN_S = 1.7;
-function yoyoAt(time: number): { long: number; angle: number } {
+/** Where it is from his hand, and how far he holds that out: he doesn't want it in his face. */
+function yoyoAt(time: number): Point & { out: number } {
   const spun = Math.min(SPIN_S, Math.max(0, time - SPIN_FROM));
-  const down = Math.abs(Math.sin(((time - spun) / YOYO_S) * Math.PI));
-  return { long: 5 + 26 * down ** 0.8, angle: smooth(spun / SPIN_S) * Math.PI * 4 };
+  const long = 5 + 26 * Math.abs(Math.sin(((time - spun) / YOYO_S) * Math.PI)) ** 0.8;
+  const angle = smooth(spun / SPIN_S) * Math.PI * 4;
+  return {
+    x: Math.sin(angle) * long * 0.5,
+    y: Math.cos(angle) * long,
+    out: Math.min(1, 2 * Math.sin((spun / SPIN_S) * Math.PI)),
+  };
 }
 
 const JACK_S = 0.76;
@@ -125,9 +134,21 @@ export const jackAt = (time: number) => ({
   hop: 5 * Math.abs(Math.sin((time / JACK_S) * Math.PI * 2)),
 });
 
-/** He turns a page of his newspaper this often. */
-const PAGE_S = 3.4;
-const turning = (time: number) => rise(wrap(time, PAGE_S), PAGE_S - 0.7, PAGE_S - 0.05);
+/** This often he turns a page of his newspaper: he folds it shut, and opens it again. */
+const PAGE_S = 4.6;
+const folded = (time: number, left: number) => {
+  const now = wrap(time, PAGE_S);
+  const turning = rise(now, PAGE_S - 1.05, PAGE_S - 0.65) - rise(now, PAGE_S - 0.5, PAGE_S - 0.1);
+  // It is folded when he takes it out, and before he puts it away.
+  return Math.max(turning, 1 - rise(time, 0.3, 0.8), 1 - rise(left, 0.3, 0.8));
+};
+/** On every other page there is something that he has to look up for. */
+const amazed = (time: number) => {
+  const now = wrap(time, PAGE_S * 2);
+  return rise(now, 2.2, 2.4) - rise(now, 3.2, 3.4);
+};
+/** A page is this wide, and this high at the fold. */
+const PAGE = { wide: 19, high: 27 };
 
 /** The magnifying glass goes up to his eye, and down again to look at something. */
 const peering = (time: number) => rise(time, 0.2, 0.7) - rise(time, 4.3, 4.8);
@@ -137,8 +158,175 @@ const WARM_S = 2.6;
 const blowing = (time: number) =>
   rise(wrap(time, WARM_S), 1.45, 1.7) - rise(wrap(time, WARM_S), 2.35, 2.6);
 
-/** How far he lifts his hat. */
-export const hatLift = (time: number) => 12 * (rise(time, 0.35, 0.65) - rise(time, 1.3, 1.6));
+/** How far he lifts his hat, and how much it hangs down on the side where he doesn't hold it. */
+const lifting = (time: number) => rise(time, 0.35, 0.65) - rise(time, 1.3, 1.6);
+export const hatLift = (time: number) => ({ up: 8 * lifting(time), lean: 0.24 * lifting(time) });
+/** How far from the middle of its brim he holds it. */
+const BRIM = 9.5;
+
+type Line = readonly (readonly [x: number, y: number])[];
+/** What the newspaper is called, a letter in every square. */
+const NEWS: readonly Line[] = [
+  [
+    [0, 1],
+    [0, 0],
+    [1, 1],
+    [1, 0],
+  ],
+  [
+    [1, 0],
+    [0, 0],
+    [0, 0.5],
+    [0.8, 0.5],
+    [0, 0.5],
+    [0, 1],
+    [1, 1],
+  ],
+  [
+    [0, 0],
+    [0.22, 1],
+    [0.5, 0.3],
+    [0.78, 1],
+    [1, 0],
+  ],
+  [
+    [1, 0],
+    [0, 0],
+    [0, 0.5],
+    [1, 0.5],
+    [1, 1],
+    [0, 1],
+  ],
+];
+
+/** His fingers around the edge of something at (x, y), from the left (-1) or the right. */
+function drawFingers(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  side: number,
+  size: number,
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(side * size, size);
+  ctx.fillStyle = SKIN;
+  ctx.beginPath();
+  ctx.roundRect(-3.4, -3.7, 4.6, 7.4, 2);
+  ctx.fill();
+  ctx.strokeStyle = SKIN_SHADE;
+  ctx.lineWidth = 0.6;
+  ctx.lineCap = 'butt';
+  ctx.beginPath();
+  for (const between of [-1.8, 0, 1.8]) {
+    ctx.moveTo(-3, between);
+    ctx.lineTo(-0.4, between);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** His newspaper from the outside, as wide as his hands are apart. Its front page is on the right. */
+function drawNewspaper(
+  ctx: CanvasRenderingContext2D,
+  [left, right]: readonly [Point, Point],
+  grown: number,
+): void {
+  const half = Math.max(2, (right.x - left.x) / 2);
+  const flat = Math.min(1, half / PAGE.wide);
+  // The fold is closest to us.
+  const away = 0.9 + 1.1 * (1 - flat);
+  const [top, bottom] = [-PAGE.high / 2, PAGE.high / 2];
+  ctx.save();
+  ctx.translate((left.x + right.x) / 2, (left.y + right.y) / 2 - 1);
+  ctx.scale(grown, grown);
+  ctx.lineCap = 'butt';
+  ctx.lineJoin = 'round';
+  const rule = (color: string, size: number, ...lines: Line[]) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = size;
+    ctx.beginPath();
+    for (const line of lines) {
+      line.forEach(([x, y], index) => (index === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+    }
+    ctx.stroke();
+  };
+  /** Lines of text from one x to another, below each other. */
+  const text = (from: number, to: number, y: number, count: number) =>
+    rule(
+      '#8f97a3',
+      0.9,
+      ...Array.from({ length: count }, (_, i): Line => [
+        [from, y + i * 2.1],
+        [to, y + i * 2.1],
+      ]),
+    );
+  for (const side of [-1, 1]) {
+    const edge = side * half;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, top);
+    ctx.quadraticCurveTo(edge * 0.55, top - 1.3 * flat, edge, top + away);
+    ctx.lineTo(edge, bottom - away);
+    ctx.quadraticCurveTo(edge * 0.55, bottom - 1.3 * flat, 0, bottom);
+    ctx.closePath();
+    ctx.fillStyle = side < 0 ? '#e4dfd1' : '#f8f5ec';
+    ctx.fill();
+    ctx.strokeStyle = '#7f8792';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.clip();
+    ctx.scale(flat, 1);
+    if (side < 0) {
+      rule('#59616d', 2, [
+        [-17, -9.6],
+        [-5, -9.6],
+      ]);
+      text(-17, -10.4, -6.2, 4);
+      text(-8.6, -2, -6.2, 8);
+      // An ad for a launcher like his.
+      ctx.fillStyle = '#ffdf9e';
+      ctx.fillRect(-17, 2.6, 6.6, 7);
+      const tube: Line = [
+        [-15.9, 8.3],
+        [-11.5, 3.9],
+      ];
+      rule('#ef7f3b', 2.8, tube);
+      ctx.setLineDash([1.2, 1.4]);
+      ctx.lineDashOffset = -1.4;
+      rule('#ffffff', 2.8, tube);
+      ctx.setLineDash([]);
+    } else {
+      rule(
+        INK,
+        1.25,
+        ...NEWS.map((letter, i) =>
+          letter.map(([x, y]) => [2.4 + i * 4 + x * 2.8, -10.6 + y * 4.4] as const),
+        ),
+      );
+      rule('#59616d', 0.6, [
+        [2, -4.2],
+        [17, -4.2],
+      ]);
+      // Look who is on the front page.
+      ctx.fillStyle = '#b5d2f5';
+      ctx.fillRect(2, -2.6, 7.8, 8.4);
+      ctx.fillStyle = '#3b7df0';
+      ctx.fillRect(3.3, 4.2, 5.2, 1.6);
+      ctx.fillStyle = SKIN;
+      circle(ctx, 5.9, 2.2, 2.5);
+      ctx.fillStyle = '#3b7df0';
+      ctx.beginPath();
+      ctx.arc(5.9, 1.7, 2.7, Math.PI, 0);
+      ctx.fill();
+      text(11.4, 17, -2.1, 4);
+      text(2, 17, 7.9, 2);
+    }
+    ctx.restore();
+    drawFingers(ctx, edge, 1.1, side, 1);
+  }
+  ctx.restore();
+}
 
 export const GAMES: Record<Play, Game> = {
   sit: {
@@ -202,10 +390,17 @@ export const GAMES: Record<Play, Game> = {
   drink: {
     seconds: [SIP_S * 2, SIP_S * 2],
     seated: true,
-    hands: (time) => [null, mix({ x: 13, y: -35 }, { x: 7.5, y: -56 }, sipping(time))],
+    // A mug goes up to his mouth. From a cup it's only the straw.
+    hands: (time, _left, winter) => [
+      null,
+      mix({ x: 13, y: -35 }, winter ? { x: 7.5, y: -56 } : { x: 10, y: -46.5 }, sipping(time)),
+    ],
     face: (time) => {
       const sip = sipping(time);
-      return { look: 0.3, gaze: -0.4, eyes: 1 - 0.95 * sip, brows: 0.5 * sip, smile: 1.2 - sip };
+      return {
+        ...{ look: 0.3, gaze: -0.4, eyes: 1 - 0.95 * sip, brows: 0.5 * sip },
+        ...{ wide: 1 - 0.55 * sip, smile: 1.2 - sip },
+      };
     },
     draw(ctx, time, [, hand], grown, winter) {
       const sip = sipping(time);
@@ -226,8 +421,8 @@ export const GAMES: Record<Play, Game> = {
         }
         ctx.globalAlpha = 1;
       }
-      ctx.rotate(-0.6 * sip);
       if (winter) {
+        ctx.rotate(-0.6 * sip);
         ctx.strokeStyle = '#c23340';
         ctx.lineWidth = 1.7;
         ctx.beginPath();
@@ -240,16 +435,34 @@ export const GAMES: Record<Play, Game> = {
         ctx.fillStyle = '#6d412a';
         ctx.fillRect(-3.7, -4.8, 7.4, 1.3);
       } else {
+        // The end of the straw bends over to his lips.
+        const tip = mix(
+          { x: -5.6, y: -12 },
+          { x: LIPS.x - hand.x + 1, y: LIPS.y - hand.y + 1 },
+          sip,
+        );
         ctx.strokeStyle = '#e0414d';
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = 1.4;
+        ctx.lineCap = ctx.lineJoin = 'round';
         ctx.beginPath();
-        ctx.moveTo(0.5, 2);
-        ctx.lineTo(-2.2, -9.5);
+        ctx.moveTo(0.6, -5);
+        ctx.lineTo(-0.4, -9.8);
+        ctx.lineTo(tip.x, tip.y);
         ctx.stroke();
         ctx.fillStyle = '#ffd95e';
-        ctx.fillRect(-4, -4, 8, 9);
-        ctx.fillStyle = '#ffeeb0';
-        ctx.fillRect(-4, -5.5, 8, 2);
+        ctx.beginPath();
+        ctx.moveTo(-4.2, -4.6);
+        ctx.lineTo(4.2, -4.6);
+        ctx.lineTo(3.1, 6);
+        ctx.lineTo(-3.1, 6);
+        ctx.fill();
+        ctx.fillStyle = '#ef7f3b';
+        ctx.fillRect(-3.8, -1.2, 7.6, 3.4);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(-5, -6.4, 10, 2.4, 1);
+        ctx.fill();
+        drawFingers(ctx, 3.8, 1.4, 1, 0.78);
       }
       ctx.restore();
     },
@@ -322,19 +535,13 @@ export const GAMES: Record<Play, Game> = {
   yoyo: {
     seconds: [SPIN_S + 3 * YOYO_S, SPIN_S + 3 * YOYO_S],
     hands: (time) => {
-      const { long, angle } = yoyoAt(time);
-      return [null, { x: 18 + Math.sin(angle) * 2, y: -47 + long * 0.12 }];
+      const { x, y, out } = yoyoAt(time);
+      return [null, { x: 18 + 7 * out + x * 0.1, y: -47 + Math.hypot(x, y) * 0.12 }];
     },
-    face: (time) => {
-      const { long, angle } = yoyoAt(time);
-      return { look: 0.8, gaze: 0.7 - (Math.cos(angle) * long) / 18, brows: 0.4, smile: 1.1 };
-    },
+    face: (time) => ({ look: 0.8, gaze: 0.7 - yoyoAt(time).y / 18, brows: 0.4, smile: 1.1 }),
     draw(ctx, time, [, hand], grown) {
-      const { long, angle } = yoyoAt(time);
-      const at = {
-        x: hand.x + Math.sin(angle) * long * grown,
-        y: hand.y + Math.cos(angle) * long * grown,
-      };
+      const { x, y } = yoyoAt(time);
+      const at = { x: hand.x + x * grown, y: hand.y + y * grown };
       ctx.strokeStyle = '#98a3b1';
       ctx.lineWidth = 0.8;
       ctx.beginPath();
@@ -366,65 +573,25 @@ export const GAMES: Record<Play, Game> = {
   read: {
     seconds: [PAGE_S * 2, PAGE_S * 3],
     seated: true,
-    hands: (time) => {
-      const page = Math.sin(turning(time) * Math.PI);
+    hands: (time, left) => {
+      const shut = folded(time, left);
+      const aside = PAGE.wide - 14.5 * shut;
+      const y = -38.5 - 2 * shut + 1.8 * amazed(time) + 0.4 * Math.sin(time * 2.1);
       return [
-        { x: -13, y: -38 },
-        { x: 13 - 9 * page, y: -38 - 5 * page },
+        { x: -aside, y },
+        { x: aside, y },
       ];
     },
     face: (time) => {
-      // Line by line, and now and then he can't believe it.
-      const news = rise(wrap(time, PAGE_S * 2), 2.1, 2.3) - rise(wrap(time, PAGE_S * 2), 3.3, 3.5);
+      const news = amazed(time);
+      // Line by line, from his left to his right.
+      const line = 0.7 - (wrap(time, 0.95) / 0.95) * 1.4;
       return {
-        ...{ look: (wrap(time, 0.8) / 0.8) * 1.3 - 0.65, gaze: -0.8, eyes: 0.85 + 0.45 * news },
+        ...{ look: line * (1 - news), gaze: -0.9 + 0.9 * news, eyes: 0.9 + 0.4 * news },
         ...{ brows: 0.1 + 0.9 * news, open: 0.5 * news, wide: 1 - 0.35 * news, smile: 0.8 - news },
       };
     },
-    draw(ctx, time, [far, near], grown) {
-      const turned = turning(time);
-      ctx.save();
-      ctx.translate((far.x + 13 + (near.x - 13 + 9 * Math.sin(turned * Math.PI))) / 2, far.y + 1);
-      ctx.scale(grown, grown);
-      /** A page from the fold to `edge`, which is further down when it isn't flat. */
-      const page = (edge: number, paper: string, printed: boolean) => {
-        ctx.beginPath();
-        ctx.moveTo(0, -8);
-        ctx.lineTo(edge, -9.6);
-        ctx.lineTo(edge, 8);
-        ctx.lineTo(0, 9.6);
-        ctx.closePath();
-        ctx.fillStyle = paper;
-        ctx.fill();
-        ctx.strokeStyle = '#8d96a3';
-        ctx.lineWidth = 0.7;
-        ctx.stroke();
-        if (!printed || Math.abs(edge) < 3) return;
-        const at = (part: number, y: number) => [edge * part, y - 1.6 * part] as const;
-        ctx.strokeStyle = '#7b8696';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        for (const y of [-0.5, 2, 4.5, 7]) {
-          ctx.moveTo(...at(0.14, y));
-          ctx.lineTo(...at(y === 7 ? 0.6 : 0.86, y));
-        }
-        ctx.stroke();
-        ctx.strokeStyle = edge < 0 ? '#e0414d' : '#3b7df0';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(...at(0.16, -4.2));
-        ctx.lineTo(...at(0.84, -4.2));
-        ctx.stroke();
-      };
-      page(-14, '#f4f1e8', true);
-      page(14, '#f4f1e8', true);
-      // The one he turns goes over from the right to the left.
-      if (turned > 0.02 && turned < 0.98) page(14 * Math.cos(turned * Math.PI), '#e6e1d3', false);
-      ctx.restore();
-      ctx.fillStyle = SKIN;
-      circle(ctx, far.x, far.y, 2.6 * grown);
-      circle(ctx, near.x, near.y, 2.6 * grown);
-    },
+    draw: (ctx, _time, hands, grown) => drawNewspaper(ctx, hands, grown),
   },
   magnify: {
     seconds: [5, 5],
@@ -525,7 +692,10 @@ export const GAMES: Record<Play, Game> = {
   },
   greet: {
     seconds: [1.9, 1.9],
-    hands: (time) => [{ x: -9.5, y: -74.5 - hatLift(time) }, null],
+    hands: (time) => {
+      const { up, lean } = hatLift(time);
+      return [{ x: -BRIM * Math.cos(lean), y: HAT_Y - up - BRIM * Math.sin(lean) }, null];
+    },
     face: (time) => ({
       ...{ look: 0, brows: 0.8, smile: 1.2 },
       wink: Number(Math.abs(time - 1) < 0.25),

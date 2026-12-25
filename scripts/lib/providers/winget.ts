@@ -13,7 +13,7 @@
  * the API limit.
  */
 
-import { htmlToPlainText } from '../../../src/shared/text.ts';
+import { htmlToPlainText, truncate } from '../../../src/shared/text.ts';
 import { desktopSourceFor, wingetManifestPath } from '../../../src/shared/desktop.ts';
 import { compareVersions } from '../../../src/shared/version.ts';
 import type { TrackTarget } from '../config.ts';
@@ -186,8 +186,7 @@ function minimumWindows(value: string | null): string | null {
 function cleanNotes(text: string | undefined): string | null {
   if (!text) return null;
   const plain = (/<[a-z][^>]*>/i.test(text) ? htmlToPlainText(text) : text).trim();
-  if (!plain) return null;
-  return plain.length > MAX_NOTES ? `${plain.slice(0, MAX_NOTES).trimEnd()}…` : plain;
+  return plain ? truncate(plain, MAX_NOTES) : null;
 }
 
 function httpsUrl(value: string | undefined): string | null {
