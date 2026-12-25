@@ -15,7 +15,8 @@ public/data/*.json        (generated, version-controlled)
   forecast-log.json    forecasts recorded before each release, then scored
         │
         ▼
-GitHub Pages              (static Vite + Preact frontend reads the JSON)
+GitHub Pages              (static Vite + Preact frontend reads the JSON;
+                           the build splits the history into small files)
 ```
 
 There is **no server, no database, no accounts and no API keys**. The data lives in git, the checker
@@ -154,7 +155,10 @@ The checker writes these files into `public/data/` (do not edit by hand):
 - **`history.json`** — version history per app id, newest first; one entry per version with release
   date, notes and the detection timestamp (plus `url`, the official announcement, for desktop
   releases). For listings that publish no version, entries have `version: null` and are unique by
-  release date.
+  release date. The build also writes it in parts, in the same format, which is what the site loads:
+  **`history/<app>.json`** has everything about one app on all its platforms (for its page), and
+  **`updates.json`** every version with only the start of its notes (for the Updates view and sorting
+  by next update). Those two are not in the repository.
 - **`status.json`** — last run time, success/failure counts, updates detected. Rewritten on every
   run and deployed straight to the site; it is only committed alongside real app changes, so the git
   history stays meaningful.

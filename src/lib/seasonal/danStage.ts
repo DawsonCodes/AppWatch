@@ -27,14 +27,14 @@ const PLACES: readonly Place[] = [
   { selector: '.view-tabs, .platform-tabs, .search', feel: FEELS.tiles, charm: 2.5 },
   { selector: '.categories .tabs__item', feel: FEELS.tiles, charm: 0.5 },
   { selector: '.filters .chip, .filters .dropdown__button', feel: FEELS.tiles, charm: 0.4 },
-  { selector: '.card, .forecast, .section, .expected__item', feel: FEELS.tiles, charm: 1 },
+  { selector: '.card, .forecast, .section, .expected__item, .since', feel: FEELS.tiles, charm: 1 },
   { selector: '.release', feel: FEELS.tiles, charm: 1, inside: '.timeline__list' },
   { selector: '.version', feel: FEELS.tiles, charm: 1, inside: '.section' },
 ];
 /** Words of which every letter gives way (see Letters.tsx). */
 const WORDS = '.intro__title, .app-hero__name, .site-footer__brand';
 /** What the fireworks go off behind. */
-const PANELS = '.card, .section, .forecast, .timeline__list, .site-header';
+const PANELS = '.card, .section, .forecast, .timeline__list, .since, .site-header';
 
 /** How big he is: smaller on a phone, and bigger in the footer, where he has room. */
 const SIZE = 0.94;

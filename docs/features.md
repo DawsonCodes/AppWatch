@@ -11,6 +11,18 @@ same collection, store, watchlist and search filters as the grid, and it only co
 checker actually saw — the version each listing had when tracking began (marked "first recorded")
 plus every change since.
 
+## New since your last visit
+
+When you come back, a line above the apps says how many got updates since you were last here. The
+apps you watch come first. Press it to see only those, as cards or in the Updates view; new updates
+are marked in both. Dismiss it and nothing counts as new until your next visit.
+
+A new visit starts after an hour away, also in a tab that stayed open. What counts is when AppWatch
+_found_ an update, compared with the last check you saw, so an update that was found but not yet
+published while you were looking isn't missed. The browser keeps that in `localStorage`, and it is
+never sent anywhere. The first visit has nothing to compare with, so the line shows from the second
+one on.
+
 ## App pages
 
 Tapping an app opens its own page at a readable link — `#/chatgpt`, or `#/chatgpt/google-play` for

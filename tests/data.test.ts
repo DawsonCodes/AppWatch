@@ -93,13 +93,16 @@ describe('loadDashboardData', () => {
 
 describe('loadHistory', () => {
   it('loads and validates history.json', async () => {
-    const history = await loadHistory(fetchFor({ 'history.json': { body: validHistory } }));
+    const history = await loadHistory(
+      'updates.json',
+      fetchFor({ 'updates.json': { body: validHistory } }),
+    );
     expect(history.entries).toEqual({});
   });
 
   it('throws on invalid history payloads', async () => {
     await expect(
-      loadHistory(fetchFor({ 'history.json': { body: { entries: 'bad' } } })),
+      loadHistory('updates.json', fetchFor({ 'updates.json': { body: { entries: 'bad' } } })),
     ).rejects.toThrow(DataLoadError);
   });
 });

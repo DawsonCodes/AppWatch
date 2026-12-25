@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import preact from '@preact/preset-vite';
 import { defineConfig } from 'vite';
+import { historyPlugin } from './scripts/lib/historyPlugin.ts';
 
 /**
  * Content Security Policy for the deployed site. Injected at build time only,
@@ -30,6 +31,7 @@ export default defineConfig({
   base: '/AppWatch/',
   plugins: [
     preact(),
+    historyPlugin(),
     {
       name: 'appwatch:inject-csp',
       apply: 'build',

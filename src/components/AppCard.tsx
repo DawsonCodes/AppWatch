@@ -1,7 +1,6 @@
 import { memo } from 'preact/compat';
 import type { AppGroup } from '../lib/groups.ts';
 import { groupDeveloper, groupIconUrl, primaryListing } from '../lib/groups.ts';
-import { isRecentlyUpdated } from '../lib/filtering.ts';
 import { compactAgo, formatDateTime } from '../lib/format.ts';
 import { groupHref } from '../lib/route.ts';
 import { useDisplayVersion } from '../lib/versionDisplay.ts';
@@ -13,6 +12,8 @@ import { WatchButton } from './WatchButton.tsx';
 interface AppCardProps {
   group: AppGroup;
   watched: boolean;
+  /** Listings with an update since the last visit. */
+  newIds: ReadonlySet<string>;
   /** A short extra line (e.g. the next expected update when sorting by it). */
   hint?: string;
   onToggleWatch: (group: AppGroup) => void;
@@ -22,7 +23,7 @@ interface AppCardProps {
  * One app across all its platforms. The whole card is a link to the app's
  * page; the star toggles the watchlist without opening it.
  */
-function AppCardImpl({ group, watched, hint, onToggleWatch }: AppCardProps) {
+function AppCardImpl({ group, watched, newIds, hint, onToggleWatch }: AppCardProps) {
   const primary = primaryListing(group);
   const developer = groupDeveloper(group);
   const local = group.source === 'local';
@@ -45,7 +46,7 @@ function AppCardImpl({ group, watched, hint, onToggleWatch }: AppCardProps) {
 
       <ul class="card__stores">
         {group.listings.map((listing) => {
-          const fresh = isRecentlyUpdated(listing);
+          const isNew = newIds.has(listing.id);
           // Games have no version numbers; their row names the latest update.
           const updateTitle = namesUpdates(listing)
             ? splitUpdateTitle(listing.releaseNotes).title
@@ -81,14 +82,14 @@ function AppCardImpl({ group, watched, hint, onToggleWatch }: AppCardProps) {
                 </span>
               ) : null}
               <span
-                class={`store-row__when${fresh ? ' is-fresh' : ''}`}
+                class={`store-row__when${isNew ? ' is-new' : ''}`}
                 title={
                   listing.releaseDate
                     ? `Released ${formatDateTime(listing.releaseDate)}`
                     : undefined
                 }
               >
-                {fresh ? <span class="visually-hidden">New this week, </span> : null}
+                {isNew ? <span class="visually-hidden">New since your last visit, </span> : null}
                 {compactAgo(listing.releaseDate) ?? ''}
               </span>
             </li>

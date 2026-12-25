@@ -1101,6 +1101,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Got an update since the last visit (also said for screen readers). */
+.store-row__when.is-new {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 /* Platform dots: always next to the platform's name, never color alone. */
 .dot {
   display: inline-block;
@@ -2008,6 +2014,116 @@
 
 /* ================================ Updates ================================ */
 
+/* Takes the focus when what had it goes away. */
+.view:focus {
+  outline: none;
+}
+
+/* What got updates since the last visit. */
+.since {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.since__show {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 52px 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--accent-soft), transparent 55%), var(--surface);
+  text-align: left;
+  transition: border-color var(--dur-1) ease;
+}
+
+.since__show:hover {
+  border-color: var(--border-strong);
+}
+
+.since__icons {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.since__icons .app-icon {
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+/* Solid, so the icon below doesn't show through a letter. */
+.since__icons .app-icon:not(.is-loaded) {
+  background: linear-gradient(hsl(var(--icon-hue) 45% 50% / 0.2) 0 0), var(--surface);
+}
+
+.since__icons .app-icon + .app-icon {
+  margin-left: -6px;
+}
+
+.since__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.since__title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.since__when {
+  font-weight: 450;
+  color: var(--text-muted);
+}
+
+.since__names {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.since__go {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.since__close {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-xs);
+  color: var(--text-faint);
+  transform: translateY(-50%);
+}
+
+.since__close:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* On phones, only what it says: the apps themselves come right after. */
+@media (max-width: 559px) {
+  .since__icons,
+  .since__when,
+  .since__go {
+    display: none;
+  }
+}
+
 .expected {
   margin-bottom: 22px;
 }
@@ -2141,6 +2257,12 @@
 
 .release__name {
   font-size: 14.5px;
+  font-weight: 600;
+}
+
+.release__new {
+  color: var(--accent);
+  font-size: 12.5px;
   font-weight: 600;
 }
 

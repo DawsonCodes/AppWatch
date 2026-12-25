@@ -180,6 +180,7 @@
 [data-theme='ms-paint'] .card,
 [data-theme='ms-paint'] .section,
 [data-theme='ms-paint'] .timeline__list,
+[data-theme='ms-paint'] .since__show,
 [data-theme='ms-paint'] .expected__item {
   border: 2px solid #000000;
   background: #ffffff;
@@ -187,9 +188,14 @@
 }
 
 [data-theme='ms-paint'] .card:hover,
+[data-theme='ms-paint'] .since__show:hover,
 [data-theme='ms-paint'] .expected__item:hover {
   border-color: #000080;
   box-shadow: 4px 4px 0 #000080;
+}
+
+[data-theme='ms-paint'] .since__icons .app-icon {
+  box-shadow: 0 0 0 1px #000000;
 }
 
 [data-theme='ms-paint'] .release:hover {
@@ -199,6 +205,7 @@
 
 [data-theme='ms-paint'] .release:hover .release__notes,
 [data-theme='ms-paint'] .release:hover .release__time,
+[data-theme='ms-paint'] .release:hover .release__new,
 [data-theme='ms-paint'] .release:hover .release__old,
 [data-theme='ms-paint'] .release:hover .release__first,
 [data-theme='ms-paint'] .release:hover .release__versions,

@@ -4,7 +4,9 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app.tsx';
-import type { AppRecord, VersionHistoryEntry } from '../src/shared/types.ts';
+import { CATALOG } from '../src/lib/catalogData.ts';
+import { historiesByApp, updatesOf } from '../src/shared/historyFiles.ts';
+import type { AppRecord, HistoryFile, VersionHistoryEntry } from '../src/shared/types.ts';
 
 const CHATGPT = 'apple:6448311069';
 const GROK = 'google:ai.x.grok';
@@ -122,9 +124,15 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async (url: string) => {
     const name = String(url).split('/').at(-1)!.split('?')[0]!;
     requested.push(name);
-    if (name === 'history.json') {
+    const whole = files['history.json']!() as HistoryFile;
+    const parts: Record<string, HistoryFile | undefined> = {
+      'updates.json': updatesOf(whole),
+      'chatgpt.json': historiesByApp(whole, CATALOG).get('chatgpt'),
+      'grok.json': historiesByApp(whole, CATALOG).get('grok'),
+    };
+    if (parts[name]) {
       await holdHistory;
-      if (!historyWorks) return new Response('', { status: 500 });
+      return historyWorks ? Response.json(parts[name]) : new Response('', { status: 500 });
     }
     const file = files[name];
     return file ? Response.json(file()) : new Response('', { status: 404 });
@@ -175,27 +183,36 @@ describe('the version history on an app page', () => {
   });
 });
 
-describe('the version history, by far the biggest file', () => {
+describe('the version history, in parts', () => {
+  const over = async (selector: string) => {
+    act(() => void $(selector)!.dispatchEvent(new Event('pointerover', { bubbles: true })));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 80)));
+    await settle();
+  };
+
   it('is left alone until someone is about to open an app', async () => {
     await start();
     expect(root.querySelectorAll('.card')).toHaveLength(2);
-    expect(loaded('history.json')).toBe(0);
-    act(() => void $('.intro')!.dispatchEvent(new Event('pointerover', { bubbles: true })));
-    await settle();
-    expect(loaded('history.json')).toBe(0);
-    act(() => void $('.card a')!.dispatchEvent(new Event('pointerover', { bubbles: true })));
-    await settle();
-    expect(loaded('history.json')).toBe(1);
+    await over('.intro');
+    expect(requested).toEqual(['apps.json', 'status.json']);
+    await over('.card .watch');
+    expect(loaded('chatgpt.json')).toBe(1);
+    expect(loaded('grok.json')).toBe(0);
+    expect(loaded('updates.json')).toBe(0);
+    await over('.view-tabs');
+    expect(loaded('updates.json')).toBe(1);
   });
 
-  it('loads right away on an app page and for the updates', async () => {
+  it('is only that of the app on its page, and all of it for the updates', async () => {
     await start('#/chatgpt');
-    expect(loaded('history.json')).toBe(1);
     expect(root.querySelectorAll('.versions li')).toHaveLength(3);
+    expect(loaded('chatgpt.json')).toBe(1);
+    expect(loaded('updates.json')).toBe(0);
     render(null, root);
     await start();
     await click('Updates');
     expect(root.querySelectorAll('.release')).toHaveLength(5);
+    expect(loaded('chatgpt.json')).toBe(1);
   });
 
   it('stays on the page while a newer check comes in', async () => {
@@ -206,7 +223,7 @@ describe('the version history, by far the biggest file', () => {
     version = '1.3';
     checkedAt = day(21);
     await refresh();
-    expect(loaded('history.json')).toBe(2);
+    expect(loaded('updates.json')).toBe(2);
     expect(root.querySelectorAll('.release')).toHaveLength(5);
     arrive();
     await settle();
@@ -219,7 +236,7 @@ describe('the version history, by far the biggest file', () => {
     historyWorks = false;
     checkedAt = day(21);
     await refresh();
-    expect(loaded('history.json')).toBe(2);
+    expect(loaded('chatgpt.json')).toBe(2);
     expect(root.querySelectorAll('.versions li')).toHaveLength(3);
   });
 
@@ -354,5 +371,86 @@ describe('apps saved in this browser', () => {
     expect(text()).not.toContain('Your watches');
     await click('Undo');
     expect(root.querySelectorAll('.card')).toHaveLength(3);
+  });
+});
+
+describe('coming back', () => {
+  /** An earlier visit that saw the check of the given day, a few days ago. */
+  const sawCheckOf = (seen: string) =>
+    localStorage.setItem(
+      'appwatch:visit:v1',
+      JSON.stringify({ since: null, before: null, seen, at: Date.parse(day(21)) }),
+    );
+  const strip = () => $('.since')?.textContent?.replace(/\s+/g, ' ') ?? null;
+  const updatedOn = (chatgpt: string, grok: string) => {
+    files['apps.json'] = () => ({
+      schemaVersion: 1,
+      generatedAt: checkedAt,
+      apps: [
+        { ...record(CHATGPT, 'ChatGPT', version), lastUpdatedAt: chatgpt },
+        { ...record(GROK, 'Grok', '7.1'), lastUpdatedAt: grok },
+      ],
+    });
+  };
+
+  it('says nothing on the first visit', async () => {
+    await start();
+    expect(strip()).toBeNull();
+  });
+
+  it('shows the apps that got updates since', async () => {
+    checkedAt = day(23);
+    updatedOn(day(23), day(19));
+    sawCheckOf(day(21));
+    await start();
+    expect(strip()).toContain('One app updated since your last visit 3 days ago');
+    expect(strip()).toContain('ChatGPT');
+    expect(text()).toContain('New since your last visit');
+    act(() => $('.since__show')!.click());
+    await settle();
+    expect(text()).toContain('1 of 2 apps');
+    // The updates show the same, down to the one release that is new.
+    const entries = releases('1.2', '1.1', '1.0');
+    entries[0]!.detectedAt = day(23);
+    files['history.json'] = () => ({ schemaVersion: 1, entries: { [CHATGPT]: entries } });
+    await click('Updates');
+    expect(root.querySelectorAll('.release')).toHaveLength(1);
+    await click('New since last visit');
+    expect(root.querySelectorAll('.release')).toHaveLength(3);
+    expect(root.querySelectorAll('.release__new')).toHaveLength(1);
+  });
+
+  it('starts with the watched ones, and is over when dismissed', async () => {
+    checkedAt = day(23);
+    updatedOn(day(23), day(22));
+    sawCheckOf(day(21));
+    localStorage.setItem('appwatch:watchlist:v1', JSON.stringify([GROK]));
+    await start();
+    expect(strip()).toContain('2 apps updated');
+    act(() => $('.since__show')!.click());
+    await settle();
+    expect(strip()).toBeNull();
+    expect([...root.querySelectorAll('.card__name')].map((name) => name.textContent)).toEqual([
+      'Grok',
+      'ChatGPT',
+    ]);
+    await click('New since last visit');
+    act(() => $('.since__close')!.click());
+    await settle();
+    expect(strip()).toBeNull();
+    expect(document.activeElement?.id).toBe('view-panel');
+    render(null, root);
+    await start();
+    expect(strip()).toBeNull();
+  });
+
+  it('stays the same visit after a reload', async () => {
+    checkedAt = day(23);
+    updatedOn(day(23), day(19));
+    sawCheckOf(day(21));
+    await start();
+    render(null, root);
+    await start();
+    expect(strip()).toContain('One app updated');
   });
 });

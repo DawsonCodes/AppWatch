@@ -21,6 +21,7 @@ import { Footer } from './components/Footer.tsx';
 import { Header } from './components/Header.tsx';
 import { CheckIcon, GridIcon, PulseIcon, SortIcon } from './components/Icons.tsx';
 import { SearchBar } from './components/SearchBar.tsx';
+import { SinceVisit } from './components/SinceVisit.tsx';
 import { Dan } from './components/Dan.tsx';
 import { Letters } from './components/Letters.tsx';
 import { Snow } from './components/Snow.tsx';
@@ -32,14 +33,7 @@ import { UpdatesTimeline } from './components/UpdatesTimeline.tsx';
 import type { Cadence } from './lib/cadence.ts';
 import { cadenceOf, nextSortTime, whenLabel } from './lib/cadence.ts';
 import { CATALOG } from './lib/catalogData.ts';
-import {
-  DataLoadError,
-  isDataStale,
-  loadDashboardData,
-  loadForecastModel,
-  loadHistory,
-  STALE_AFTER_HOURS,
-} from './lib/data.ts';
+import { DataLoadError, isDataStale, loadDashboardData, STALE_AFTER_HOURS } from './lib/data.ts';
 import type { DiscoveredApp } from './lib/discovery.ts';
 import { lookupAppleById, searchAppleByName } from './lib/discovery.ts';
 import { isUnresolved } from './lib/filtering.ts';
@@ -55,6 +49,8 @@ import {
   isGroupWatched,
   visibleCollections,
 } from './lib/groups.ts';
+import type { HistoryLoad } from './lib/histories.ts';
+import { useHistories } from './lib/histories.ts';
 import { createLocalAppsStore, LOCAL_APPS_KEY, makeLocalApp } from './lib/localApps.ts';
 import type { LocalApp } from './lib/localApps.ts';
 import { themeReveal } from './lib/motion.ts';
@@ -78,29 +74,25 @@ import {
   SNOW_PREF_KEY,
   useSeason,
 } from './lib/seasonal/season.ts';
+import type { TimelineEvent } from './lib/timeline.ts';
 import { buildTimeline } from './lib/timeline.ts';
+import { isNewEvent, isNewSince, useVisit } from './lib/visit.ts';
 import { createWatchlist, WATCHLIST_KEY } from './lib/watchlist.ts';
+import { appHistoryFile, UPDATES_FILE } from './shared/historyFiles.ts';
 import { parseStoreInput, storeUrlFor } from './shared/storeRefs.ts';
-import type {
-  AppRecord,
-  ForecastModelFile,
-  HistoryFile,
-  Platform,
-  StatusFile,
-  StorePlatform,
-} from './shared/types.ts';
+import type { AppRecord, Platform, StatusFile, StorePlatform } from './shared/types.ts';
 import { appId, PLATFORMS } from './shared/types.ts';
 
 type LoadState =
   | { phase: 'loading' }
   | { phase: 'error'; message: string }
-  | { phase: 'ready'; apps: AppRecord[]; status: StatusFile | null };
-
-type HistoryLoad =
-  | { phase: 'idle' }
-  | { phase: 'loading' }
-  | { phase: 'error' }
-  | { phase: 'ready'; file: HistoryFile; model: ForecastModelFile | null };
+  | {
+      phase: 'ready';
+      apps: AppRecord[];
+      /** When the check ran that wrote them. */
+      checkedAt: string | null;
+      status: StatusFile | null;
+    };
 
 type View = 'apps' | 'updates';
 
@@ -135,12 +127,26 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: 'collection', label: 'Category' },
 ];
 
+type CadenceFor = (id: string) => Cadence;
+
+/** When each listing's next update is likely, worked out when first needed. */
+function cadencesOf(load: HistoryLoad | undefined, now: Date): CadenceFor | null {
+  if (load?.phase !== 'ready') return null;
+  const { file, model } = load;
+  const known = new Map<string, Cadence>();
+  return (id) => {
+    const cadence = known.get(id) ?? cadenceOf(id, file.entries, now, model);
+    known.set(id, cadence);
+    return cadence;
+  };
+}
+
 function historyFor(
-  load: HistoryLoad,
+  load: HistoryLoad | undefined,
   id: string,
-  cadenceFor: ((id: string) => Cadence) | null,
+  cadenceFor: CadenceFor | null,
 ): HistoryState {
-  if (load.phase === 'ready' && cadenceFor) {
+  if (load?.phase === 'ready' && cadenceFor) {
     return {
       phase: 'ready',
       entries: load.file.entries[id] ?? [],
@@ -148,13 +154,8 @@ function historyFor(
       record: load.model?.listings[id] ?? null,
     };
   }
-  if (load.phase === 'error') return { phase: 'error' };
+  if (load?.phase === 'error') return { phase: 'error' };
   return { phase: 'loading' };
-}
-
-async function loadHistoryFiles(): Promise<{ file: HistoryFile; model: ForecastModelFile | null }> {
-  const [file, model] = await Promise.all([loadHistory(), loadForecastModel()]);
-  return { file, model };
 }
 
 function localToListing(local: LocalApp): Listing {
@@ -220,7 +221,7 @@ export function App() {
   );
   const [theme, setTheme] = useState<ThemeId>(currentTheme);
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash));
-  const [historyLoad, setHistoryLoad] = useState<HistoryLoad>({ phase: 'idle' });
+  const histories = useHistories();
   const [discovery, setDiscovery] = useState<DiscoveryState>({ phase: 'idle' });
   const [localRefreshing, setLocalRefreshing] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -265,8 +266,8 @@ export function App() {
   const searchRef = useRef<HTMLInputElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const refreshing = useRef(false);
-  const historyPhase = useRef(historyLoad.phase);
-  historyPhase.current = historyLoad.phase;
+  /** The file with the history of the app that is open. */
+  const openFile = useRef<string | null>(null);
 
   const watchlist = useMemo(() => createWatchlist(), []);
   const [watchedIds, setWatchedIds] = useState<ReadonlySet<string>>(() => watchlist.ids());
@@ -298,6 +299,8 @@ export function App() {
   }, []);
   const dropToast = useCallback(() => setToast(null), []);
 
+  const { loads, want: wantHistory, retry: retryHistory, refresh: refreshHistories } = histories;
+
   /**
    * Load the app data. A soft refresh (when a newer check has been deployed)
    * swaps the data in place, keeping filters, scroll position and the open
@@ -309,13 +312,11 @@ export function App() {
       refreshing.current = true;
       if (!soft) setLoad({ phase: 'loading' });
       // With the history that goes with it, if that is in use.
-      const withHistory = soft && historyPhase.current === 'ready';
-      Promise.all([loadDashboardData(), withHistory ? loadHistoryFiles().catch(() => null) : null])
-        .then(([{ apps, status }, files]) => {
-          setLoad({ phase: 'ready', apps: apps.apps, status });
+      Promise.all([loadDashboardData(), soft ? refreshHistories(openFile.current) : null])
+        .then(([{ apps, status }, showHistories]) => {
+          setLoad({ phase: 'ready', apps: apps.apps, checkedAt: apps.generatedAt, status });
           setNow(new Date());
-          if (files) setHistoryLoad({ phase: 'ready', ...files });
-          else if (soft && historyPhase.current === 'error') setHistoryLoad({ phase: 'idle' });
+          showHistories?.();
           if (soft) {
             const updates = status?.updatesDetected ?? 0;
             showToast(
@@ -337,29 +338,33 @@ export function App() {
           refreshing.current = false;
         });
     },
-    [showToast],
+    [showToast, refreshHistories],
   );
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
 
-  // The version history is by far the biggest file. It loads for the pages that
-  // show it, or a moment earlier, when someone is about to open one.
-  const [historySoon, setHistorySoon] = useState(false);
-  const needsHistory =
-    historySoon || route.page === 'app' || view === 'updates' || filters.sort === 'next';
-  useEffect(() => {
-    if (load.phase !== 'ready' || historyLoad.phase !== 'idle' || !needsHistory) return;
-    setHistoryLoad({ phase: 'loading' });
-    loadHistoryFiles()
-      .then((files) => setHistoryLoad({ phase: 'ready', ...files }))
-      .catch(() => setHistoryLoad({ phase: 'error' }));
-  }, [load.phase, historyLoad.phase, needsHistory]);
-  const retryHistory = useCallback(() => setHistoryLoad({ phase: 'idle' }), []);
-  const expectHistory = useCallback((event: Event) => {
-    if ((event.target as Element).closest?.('.card, .view-tabs')) setHistorySoon(true);
-  }, []);
+  // Someone is about to open an app or the updates: load their history a moment earlier.
+  const aboutToOpen = useRef<ReturnType<typeof setTimeout>>();
+  const expectHistory = useCallback(
+    (event: Event) => {
+      clearTimeout(aboutToOpen.current);
+      const target = event.target as Element;
+      const link =
+        target.closest?.('.card')?.querySelector('.card__link') ??
+        target.closest?.('a[href^="#/"]');
+      const next = link ? parseRoute(link.getAttribute('href') ?? '') : null;
+      const name = target.closest?.('.view-tabs')
+        ? UPDATES_FILE
+        : next && 'appKey' in next
+          ? appHistoryFile(next.appKey)
+          : null;
+      // Not for every card that the pointer passes over.
+      if (name) aboutToOpen.current = setTimeout(() => wantHistory(name), 60);
+    },
+    [wantHistory],
+  );
 
   // While the page is visible, re-check the site's own status.json every few
   // minutes and when the tab regains focus; a newer deployed check is loaded
@@ -494,18 +499,9 @@ export function App() {
     [trackedIds, localListings],
   );
 
-  // When each listing's next update is likely, worked out when first needed.
-  // Shared, so the cards, the Updates view and the app page all say the same.
-  const cadenceFor = useMemo(() => {
-    if (historyLoad.phase !== 'ready') return null;
-    const { file, model } = historyLoad;
-    const known = new Map<string, Cadence>();
-    return (id: string): Cadence => {
-      const cadence = known.get(id) ?? cadenceOf(id, file.entries, now, model);
-      known.set(id, cadence);
-      return cadence;
-    };
-  }, [historyLoad, now]);
+  const updates = loads[UPDATES_FILE];
+  // Shared, so the cards and the Updates view say the same.
+  const cadenceFor = useMemo(() => cadencesOf(updates, now), [updates, now]);
   /**
    * The listing of an app expected to update soonest, among those given;
    * with `dueOnly`, leaving out the ones that are late or have gone quiet.
@@ -547,9 +543,43 @@ export function App() {
     },
     [cadenceFor, soonest, now],
   );
+  // What got updates since the last visit, the watched apps first.
+  const {
+    since,
+    before: lastVisit,
+    dismiss: dismissNew,
+  } = useVisit(load.phase === 'ready' ? load.checkedAt : null, FRESHNESS_POLL_MS);
+  const newIds = useMemo(
+    () => new Set(trackedListings.filter((l) => isNewSince(l, since)).map((l) => l.id)),
+    [trackedListings, since],
+  );
+  const newGroups = useMemo(
+    () =>
+      filterGroups(
+        groups,
+        { ...DEFAULT_GROUP_FILTERS, newOnly: true },
+        watchedIds,
+        undefined,
+        undefined,
+        undefined,
+        newIds,
+      ),
+    [groups, watchedIds, newIds],
+  );
+  const panelRef = useRef<HTMLDivElement>(null);
+  /** Both buttons go away when pressed. The keyboard goes on from the same place. */
+  const showNew = useCallback(() => {
+    setFilters(({ sort }) => ({ ...DEFAULT_GROUP_FILTERS, sort, newOnly: true }));
+    panelRef.current?.focus({ preventScroll: true });
+  }, []);
+  const hideNew = useCallback(() => {
+    dismissNew();
+    panelRef.current?.focus({ preventScroll: true });
+  }, [dismissNew]);
+
   const filteredGroups = useMemo(
-    () => filterGroups(groups, filters, watchedIds, collectionOrder, undefined, nextTimes),
-    [groups, filters, watchedIds, collectionOrder, nextTimes],
+    () => filterGroups(groups, filters, watchedIds, collectionOrder, undefined, nextTimes, newIds),
+    [groups, filters, watchedIds, collectionOrder, nextTimes, newIds],
   );
   // How many apps a search without results would find without the other filters.
   const elsewhere = useMemo(
@@ -569,9 +599,17 @@ export function App() {
   const updatesScope = useMemo(
     () =>
       view === 'updates'
-        ? filterGroups(groups, { ...filters, recentOnly: false }, watchedIds, collectionOrder)
+        ? filterGroups(
+            groups,
+            { ...filters, recentOnly: false },
+            watchedIds,
+            collectionOrder,
+            undefined,
+            undefined,
+            newIds,
+          )
         : [],
-    [view, groups, filters, watchedIds, collectionOrder],
+    [view, groups, filters, watchedIds, collectionOrder, newIds],
   );
   const expected = useMemo<ExpectedItem[]>(() => {
     const items: ExpectedItem[] = [];
@@ -583,10 +621,12 @@ export function App() {
     }
     return items.sort((a, b) => nextSortTime(a.cadence) - nextSortTime(b.cadence)).slice(0, 8);
   }, [updatesScope, soonest, now]);
-  const timeline = useMemo(
-    () => (historyLoad.phase === 'ready' ? buildTimeline(updatesScope, historyLoad.file) : []),
-    [historyLoad, updatesScope],
-  );
+  const isNew = useCallback((event: TimelineEvent) => isNewEvent(event, since), [since]);
+  const timeline = useMemo(() => {
+    if (updates?.phase !== 'ready') return [];
+    const events = buildTimeline(updatesScope, updates.file);
+    return filters.newOnly ? events.filter(isNew) : events;
+  }, [updates, updatesScope, filters.newOnly, isNew]);
 
   const found =
     route.page !== 'app'
@@ -594,6 +634,26 @@ export function App() {
       : 'listingId' in route
         ? findByListingId(groups, route.listingId)
         : findByAppKey(groups, route.appKey, route.platform);
+
+  // The version history that this page needs. A link says which app it is before
+  // the apps are in.
+  const openKey =
+    route.page !== 'app'
+      ? null
+      : 'appKey' in route
+        ? route.appKey
+        : found?.group.source === 'tracked'
+          ? found.group.key
+          : null;
+  openFile.current = openKey === null ? null : appHistoryFile(openKey);
+  const openName = openFile.current;
+  const openHistory = openName === null ? undefined : loads[openName];
+  const openCadenceFor = useMemo(() => cadencesOf(openHistory, now), [openHistory, now]);
+  const wantsUpdates = route.page === 'list' && (view === 'updates' || filters.sort === 'next');
+  useEffect(() => {
+    if (openName !== null) wantHistory(openName);
+    if (wantsUpdates) wantHistory(UPDATES_FILE);
+  }, [openName, wantsUpdates, loads, wantHistory]);
 
   // Older links (#app=apple%3A123) are rewritten to the readable form.
   useEffect(() => {
@@ -815,10 +875,10 @@ export function App() {
           visited={visited}
           listing={found.listing}
           collectionLabel={collectionLabels.get(found.group.collection) ?? null}
-          history={historyFor(historyLoad, found.listing.id, cadenceFor)}
+          history={historyFor(openHistory, found.listing.id, openCadenceFor)}
           watched={isGroupWatched(found.group, watchedIds)}
           now={now}
-          onRetryHistory={retryHistory}
+          onRetryHistory={() => openName !== null && retryHistory(openName)}
           onSelectListing={selectListing}
           onToggleWatch={() => toggleWatch(found.group)}
           onBack={goBack}
@@ -967,7 +1027,11 @@ export function App() {
                     value={filters.platform}
                     onChange={(platform) => updateFilters({ platform })}
                   />
-                  {view === 'apps' ? (
+                  {filters.newOnly ? (
+                    <Chip on onToggle={() => updateFilters({ newOnly: false })}>
+                      New since last visit
+                    </Chip>
+                  ) : view === 'apps' ? (
                     <Chip
                       on={filters.recentOnly}
                       onToggle={() => updateFilters({ recentOnly: !filters.recentOnly })}
@@ -995,9 +1059,9 @@ export function App() {
                           ? filteredGroups.length === groups.length
                             ? `${groups.length} apps`
                             : `${filteredGroups.length} of ${groups.length} apps`
-                          : historyLoad.phase === 'ready'
+                          : updates?.phase === 'ready'
                             ? `${timeline.length.toLocaleString()} update${timeline.length === 1 ? '' : 's'}`
-                            : historyLoad.phase === 'error'
+                            : updates?.phase === 'error'
                               ? null
                               : 'Loading updates…'}
                     </span>
@@ -1022,14 +1086,26 @@ export function App() {
               ) : null}
 
               <div
+                ref={panelRef}
                 class="view"
                 id="view-panel"
                 role="tabpanel"
+                tabIndex={-1}
                 aria-label={view === 'apps' ? 'Apps' : 'Updates'}
               >
                 {loading ? <LoadingGrid /> : null}
                 {load.phase === 'error' ? (
                   <LoadFailed message={load.message} onRetry={() => fetchData()} />
+                ) : null}
+
+                {newGroups.length > 0 && !filters.newOnly && filters.query === '' ? (
+                  <SinceVisit
+                    groups={newGroups}
+                    watched={newGroups.filter((group) => isGroupWatched(group, watchedIds)).length}
+                    before={lastVisit}
+                    onShow={showNew}
+                    onDismiss={hideNew}
+                  />
                 ) : null}
 
                 {ready && view === 'apps' ? (
@@ -1054,10 +1130,11 @@ export function App() {
                             key={group.key}
                             group={group}
                             watched={isGroupWatched(group, watchedIds)}
+                            newIds={newIds}
                             hint={
                               filters.sort === 'next' && group.source === 'tracked'
                                 ? (nextHint(group) ??
-                                  (historyLoad.phase === 'error'
+                                  (updates?.phase === 'error'
                                     ? 'Forecasts couldn’t be loaded'
                                     : 'Loading forecast…'))
                                 : undefined
@@ -1077,20 +1154,21 @@ export function App() {
                 ) : null}
 
                 {ready && view === 'updates' ? (
-                  historyLoad.phase === 'ready' ? (
+                  updates?.phase === 'ready' ? (
                     <>
-                      <ExpectedSoon items={expected} now={now} />
+                      {filters.newOnly ? null : <ExpectedSoon items={expected} now={now} />}
                       <UpdatesTimeline
                         events={timeline}
+                        isNew={isNew}
                         onClearFilters={clearFilters}
                         filtered={active || filters.collection !== 'all'}
                       />
                     </>
-                  ) : historyLoad.phase === 'error' ? (
+                  ) : updates?.phase === 'error' ? (
                     <LoadFailed
                       title="Couldn’t load the updates"
                       message="The rest of the site still works. Try again in a moment."
-                      onRetry={retryHistory}
+                      onRetry={() => retryHistory(UPDATES_FILE)}
                     />
                   ) : (
                     <div class="loading-lines" aria-hidden="true">

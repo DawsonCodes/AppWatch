@@ -5,6 +5,7 @@ import { isDateOnly } from '../lib/format.ts';
 import { groupIconUrl } from '../lib/groups.ts';
 import { appHref } from '../lib/route.ts';
 import { displayPair, shortVersion, ShortVersionsContext } from '../lib/versionDisplay.ts';
+import { PREVIEW_NOTES } from '../shared/historyFiles.ts';
 import { truncate } from '../shared/text.ts';
 import { AppIcon } from './AppIcon.tsx';
 import { ArrowRightIcon } from './Icons.tsx';
@@ -23,6 +24,8 @@ function timeOfDay(iso: string | null): string | null {
 
 interface UpdatesTimelineProps {
   events: readonly TimelineEvent[];
+  /** The ones to mark as new. */
+  isNew: (event: TimelineEvent) => boolean;
   onClearFilters: () => void;
   filtered: boolean;
 }
@@ -31,7 +34,7 @@ interface UpdatesTimelineProps {
  * Every recorded update, newest first, grouped by day. Built from the saved
  * version history, so it only lists releases AppWatch actually saw.
  */
-export function UpdatesTimeline({ events, onClearFilters, filtered }: UpdatesTimelineProps) {
+export function UpdatesTimeline({ events, isNew, onClearFilters, filtered }: UpdatesTimelineProps) {
   const short = useContext(ShortVersionsContext);
   const [limit, setLimit] = useState(PAGE);
   const days = useMemo(() => groupByDay(events.slice(0, limit)), [events, limit]);
@@ -89,6 +92,7 @@ export function UpdatesTimeline({ events, onClearFilters, filtered }: UpdatesTim
                             key={platform}
                           />
                         ))}
+                        {isNew(event) ? <span class="release__new">New</span> : null}
                         {at ? <span class="release__time">{at}</span> : null}
                       </span>
                       <span class="release__versions">
@@ -120,7 +124,7 @@ export function UpdatesTimeline({ events, onClearFilters, filtered }: UpdatesTim
                         ) : null}
                       </span>
                       {named.body ? (
-                        <span class="release__notes">{truncate(named.body, 200)}</span>
+                        <span class="release__notes">{truncate(named.body, PREVIEW_NOTES)}</span>
                       ) : null}
                     </span>
                   </a>
