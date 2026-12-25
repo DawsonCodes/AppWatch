@@ -285,12 +285,297 @@ describe('the filters above the updates', () => {
   });
 });
 
-describe('"All apps"', () => {
-  const app = () => $('.app-page');
-  const back = async () => {
-    act(() => history.back());
+const back = async () => {
+  act(() => history.back());
+  await settle();
+};
+
+describe('the link to the updates', () => {
+  const tab = () => $('.view-tabs [aria-selected="true"]')!.textContent;
+  const shown = () => root.querySelectorAll('.release').length;
+
+  it('opens them, also in a new tab', async () => {
+    await start('#/updates');
+    expect(tab()).toBe('Updates');
+    expect(shown()).toBe(5);
+    expect(document.title).toBe('All updates · AppWatch');
+    expect($('.view-tabs [data-value="updates"]')!.getAttribute('href')).toBe('#/updates');
+  });
+
+  it('is the address of the view, and Back leads from one to the other', async () => {
+    await start();
+    await click('Updates');
+    expect(location.hash).toBe('#/updates');
+    await click('Apps');
+    expect(location.href.endsWith('/')).toBe(true);
+    expect(shown()).toBe(0);
+    await back();
+    expect([location.hash, tab(), shown()]).toEqual(['#/updates', 'Updates', 5]);
+    await back();
+    expect([location.hash, tab(), shown()]).toEqual(['', 'Apps', 0]);
+  });
+
+  it('is where the site opens when they were on show the last time', async () => {
+    const again = async (hash = '') => {
+      render(null, root);
+      await start(hash);
+    };
+    await start();
+    await click('Updates');
+    await again();
+    expect([location.hash, tab()]).toEqual(['#/updates', 'Updates']);
+    // But not when it is only loaded again, or when a link says otherwise.
+    await back();
+    await click('Apps');
+    localStorage.setItem('appwatch:view:v1', 'updates');
+    render(null, root);
+    act(() => render(<App />, root));
+    await settle();
+    expect(tab()).toBe('Apps');
+    await again('#/chatgpt');
+    expect($('.app-page')).not.toBeNull();
+    // Someone else's link says nothing about what this visitor wants to see.
+    localStorage.setItem('appwatch:view:v1', 'apps');
+    await again('#/updates');
+    expect(tab()).toBe('Updates');
+    await again();
+    expect(tab()).toBe('Apps');
+  });
+
+  it('is what the back link of an app leads to, if it was opened from there', async () => {
+    await start('#/updates');
+    act(() => $('.release')!.click());
+    await settle();
+    expect($('.app-page')).not.toBeNull();
+    const steps = history.length;
+    expect($('.back-link')!.getAttribute('href')).toBe('#/updates');
+    await click('All updates');
+    expect([history.length, tab(), shown()]).toEqual([steps, 'Updates', 5]);
+  });
+
+  it('leaves links alone that are opened somewhere else', async () => {
+    await start();
+    const press = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true });
+    // The browser would open it in a new tab. There are none in here.
+    let handled = true;
+    const last = (event: Event) => {
+      handled = event.defaultPrevented;
+      event.preventDefault();
+    };
+    addEventListener('click', last);
+    act(() => void $('.view-tabs [data-value="updates"]')!.dispatchEvent(press));
+    removeEventListener('click', last);
+    await settle();
+    expect([handled, tab()]).toEqual([false, 'Apps']);
+  });
+
+  it('keeps how far each page was scrolled', async () => {
+    const scrolled = vi.fn();
+    vi.stubGlobal('scrollTo', scrolled);
+    await start('#/updates');
+    vi.stubGlobal('scrollY', 700);
+    act(() => $('.release')!.click());
+    await settle();
+    expect(scrolled).toHaveBeenLastCalledWith(0, 0);
+    vi.stubGlobal('scrollY', 0);
+    await back();
+    expect(scrolled).toHaveBeenLastCalledWith(0, 700);
+    // The tabs are at the top of both views. Nothing jumps when they are used.
+    scrolled.mockClear();
+    vi.stubGlobal('scrollY', 90);
+    await click('Apps');
+    expect(scrolled).not.toHaveBeenCalled();
+    await back();
+    expect(scrolled).toHaveBeenLastCalledWith(0, 90);
+  });
+
+  it('still has the older updates on the way back from one of them', async () => {
+    const daily = Array.from({ length: 70 }, (_, index) => ({
+      ...{ version: `1.${70 - index}`, releaseNotes: null, detectedAt: day(20) },
+      releaseDate: new Date(Date.parse(day(20)) - index * 86_400_000).toISOString(),
+    }));
+    files['history.json'] = () => ({ schemaVersion: 1, entries: { [CHATGPT]: daily } });
+    await start('#/updates');
+    expect(shown()).toBe(60);
+    await click('Show older updates (10)');
+    expect(shown()).toBe(70);
+    act(() => [...root.querySelectorAll<HTMLElement>('.release')].at(-1)!.click());
+    await settle();
+    expect($('.app-page')).not.toBeNull();
+    await back();
+    expect(shown()).toBe(70);
+  });
+});
+
+describe('a year in updates', () => {
+  const press = async (selector: string) => {
+    act(() => $(selector)!.click());
     await settle();
   };
+  const said = (selector: string) => $(selector)?.textContent?.replace(/\s+/g, ' ').trim();
+  const all = (selector: string) =>
+    [...root.querySelectorAll(selector)].map((element) => element.textContent);
+  const picked = () => [said('.day-apps .section__title'), all('.wall__app .visually-hidden')];
+  /** November 1 is day 304 of the year, from 0 on. */
+  const nov = (date: number) => `[data-day="${303 + date}"]`;
+  const step = (label: string) => $(`.day-apps [aria-label="${label}"]`) as HTMLButtonElement;
+
+  it('opens from the updates, and leads back there', async () => {
+    await start('#/updates');
+    $('.year-link')!.focus();
+    await click('2026 in updates');
+    expect(location.hash).toBe('#/updates/2026');
+    expect(document.title).toBe('2026 in updates · AppWatch');
+    expect(document.activeElement?.textContent).toBe('2026 in updates');
+    expect(said('.year-total')).toBe('5 updates from 2 apps so far');
+    expect(all('.rank__name')).toEqual(['ChatGPT', 'Grok']);
+    expect(all('.rank__track .visually-hidden')).toEqual([
+      ' updates: 3 on the App Store',
+      ' updates: 2 on Google Play',
+    ]);
+    // They are only on record since November.
+    expect(said('.calendar__note')).toContain('2 of 2 listings begin later, most of them in Nov');
+    await click('All updates');
+    expect(location.hash).toBe('#/updates');
+    expect(document.activeElement?.textContent).toBe('2026 in updates');
+  });
+
+  it('shows the apps of the busiest day, or of the one that someone picks', async () => {
+    await start('#/updates/2026');
+    // The rest of it is still to come.
+    expect(root.querySelectorAll('.calendar [data-day]')).toHaveLength(304 + 24);
+    expect(root.querySelectorAll('.calendar [data-shade="ahead"]')).toHaveLength(6 + 31);
+    expect(picked()).toEqual(['Tuesday, November 17', ['ChatGPT', 'Grok']]);
+    expect(said('.day-apps .tag')).toBe('Busiest day');
+    const steps = history.length;
+    await press(nov(14));
+    expect(picked()).toEqual(['Saturday, November 14', ['ChatGPT']]);
+    expect($('.day-apps .tag')).toBeNull();
+    // Another day is no other page: Back leads out of this one.
+    expect([location.hash, history.length]).toEqual(['#/updates/2026-11-14', steps]);
+    expect([step('The day before').disabled, step('The day after').disabled]).toEqual([
+      true,
+      false,
+    ]);
+    act(() => step('The day after').click());
+    act(() => step('The day after').click());
+    expect(picked()[0]).toBe('Friday, November 20');
+    expect(step('The day after').disabled).toBe(true);
+    await press(nov(18));
+    expect(picked()).toEqual(['Wednesday, November 18', []]);
+    expect(said('.day-apps .section__meta')).toBe('No updates');
+  });
+
+  it('opens on the day of a link', async () => {
+    await start('#/updates/2026-11-14');
+    expect(picked()[0]).toBe('Saturday, November 14');
+    render(null, root);
+    // One that is still to come has nothing to show.
+    await start('#/updates/2026-12-24');
+    expect(picked()[0]).toBe('Tuesday, November 17');
+  });
+
+  it('is all there for the keyboard', async () => {
+    await start('#/updates/2026');
+    const calendar = $('.calendar')!;
+    const key = (name: string) =>
+      act(() => void calendar.dispatchEvent(new KeyboardEvent('keydown', { key: name })));
+    act(() => calendar.focus());
+    const readout = () => said('.calendar [role="status"]');
+    expect(readout()).toBe('2 apps updated Tuesday, November 17 · 2 updates');
+    key('ArrowDown');
+    expect(readout()).toBe('No updates Wednesday, November 18');
+    key('ArrowLeft');
+    expect(readout()).toBe('No updates Wednesday, November 11');
+    key('End');
+    expect(readout()).toContain('Tuesday, November 24');
+    key('ArrowRight');
+    expect(readout()).toContain('Tuesday, November 24');
+    key('Home');
+    key('ArrowUp');
+    expect(readout()).toContain('Thursday, January 1');
+    key('Enter');
+    expect(location.hash).toBe('#/updates/2026-01-01');
+    key('Escape');
+    expect(readout()).toBe('');
+  });
+
+  it('keeps its filters while an app is open, and the place of its link', async () => {
+    await start('#/updates/2026');
+    expect(all('.year-page .filters .chip')).toEqual([]);
+    await click('All platforms');
+    await click('Google Play');
+    expect(all('.rank__name')).toEqual(['Grok']);
+    expect(said('.year-total')).toBe('2 updates from 1 app so far');
+    $('.rank__link')!.focus();
+    await press('.rank__link');
+    expect(location.hash).toBe('#/grok/google-play');
+    expect(said('.back-link')).toBe('2026 in updates');
+    await click('2026 in updates');
+    expect(all('.rank__name')).toEqual(['Grok']);
+    expect(document.activeElement).toBe($('.rank__link'));
+  });
+
+  it('can be about the watched apps only', async () => {
+    localStorage.setItem('appwatch:watchlist:v1', JSON.stringify([GROK]));
+    await start('#/updates/2026');
+    await click('Watching');
+    expect(all('.rank__name')).toEqual(['Grok']);
+    await click('All platforms');
+    await click('App Store');
+    expect(said('.empty h2')).toBe('No updates match');
+    await click('Clear filters');
+    expect(all('.rank__name')).toEqual(['ChatGPT', 'Grok']);
+  });
+
+  it('is there for every year since AppWatch began, and for no other', async () => {
+    await start('#/updates/2031');
+    expect(said('.empty h2')).toBe('2031 is still to come');
+    await click('See 2026 in updates');
+    expect(said('.year-total')).toContain('5 updates');
+    render(null, root);
+    await start('#/updates/2020');
+    expect(said('.empty')).toContain('AppWatch keeps a record since 2026.');
+    render(null, root);
+    vi.setSystemTime(new Date(2027, 1, 1));
+    await start('#/updates/2027');
+    expect(said('.empty h2')).toBe('No updates in 2027 yet');
+    expect(all('.year-tabs a')).toEqual(['2026', '2027']);
+    const steps = history.length;
+    await click('2026');
+    expect([location.hash, history.length]).toEqual(['#/updates/2026', steps]);
+    // All of it, now that it is over.
+    expect(said('.year-total')).toBe('5 updates from 2 apps');
+    expect(root.querySelectorAll('.calendar [data-day]')).toHaveLength(365);
+  });
+
+  it('has a link on the front page around the end of the year', async () => {
+    const link = async (...date: [year: number, month: number, day: number]) => {
+      vi.setSystemTime(new Date(date[0], date[1] - 1, date[2]));
+      render(null, root);
+      await start();
+      return $('.year-link')?.getAttribute('href') ?? null;
+    };
+    expect(await link(2026, 11, 30)).toBeNull();
+    expect(await link(2026, 12, 1)).toBe('#/updates/2026');
+    expect(await link(2027, 1, 31)).toBe('#/updates/2026');
+    expect(await link(2027, 2, 1)).toBeNull();
+    await click('Updates');
+    expect($('.year-link')?.getAttribute('href')).toBe('#/updates/2027');
+  });
+
+  it('says so when the updates cannot be loaded', async () => {
+    historyWorks = false;
+    await start('#/updates/2026');
+    expect(text()).toContain('Couldn’t load the updates');
+    historyWorks = true;
+    await click('Try again');
+    expect(said('.year-total')).toContain('5 updates');
+  });
+});
+
+describe('"All apps"', () => {
+  const app = () => $('.app-page');
 
   it('goes one step back when the app was opened from the list', async () => {
     await start();

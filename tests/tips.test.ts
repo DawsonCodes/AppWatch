@@ -2,8 +2,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cadenceOf } from '../src/lib/cadence.ts';
 import type { Cadence } from '../src/lib/cadence.ts';
 import type { AppGroup, Listing } from '../src/lib/groups.ts';
-import { appTips, createMemory, listTips, SAID_KEY, URGENT, watchTip } from '../src/lib/tips.ts';
+import {
+  appTips,
+  createMemory,
+  listTips,
+  SAID_KEY,
+  URGENT,
+  watchTip,
+  yearTips,
+} from '../src/lib/tips.ts';
 import type { TipSource } from '../src/lib/tips.ts';
+import type { UpdateYear } from '../src/lib/year.ts';
 import type { VersionHistoryEntry } from '../src/shared/types.ts';
 
 const NOW = new Date('2026-09-24T12:00:00.000Z');
@@ -17,12 +26,13 @@ const listing = (id: string, hoursAgo: number, more: Partial<Listing> = {}) =>
   }) as Listing;
 const group = (key: string, ...listings: Listing[]): AppGroup => ({
   ...{ key, name: key.toUpperCase(), collection: 'x', listings, source: listings[0]!.source },
+  icon: null,
 });
 
 const from = (groups: AppGroup[], more: Partial<TipSource> = {}) =>
   listTips({
     ...{ groups, watchedIds: new Set(['other']), newIds: new Set<string>(), expected: [] },
-    ...{ storeName: () => 'App Store', view: 'apps', now: NOW, ...more },
+    ...{ storeName: () => 'App Store', view: 'apps', year: null, now: NOW, ...more },
   });
 const updates = (groups: AppGroup[], more: Partial<TipSource> = {}) =>
   from(groups, more).filter(({ id }) => id.startsWith('update|'));
@@ -126,6 +136,61 @@ describe('what Dan points out', () => {
     expect(at).toContain('.card[data-key="we\\"ird"]');
     expect(at).toContain('.release[href="#');
     expect(watchTip(group('mine', listing('apple:1', 3))).at).toContain('.card[data-key="mine"]');
+  });
+
+  it('is the year in updates, first of all when that is about to end', () => {
+    const groups = [group('new', listing('apple:1', 3)), group('mine', listing('apple:2', 3))];
+    const tellsOf = (year: number, now: string) =>
+      from(groups, { year, now: new Date(now), watchedIds: new Set(['apple:2']) }).find(({ id }) =>
+        id.startsWith('year|'),
+      )!;
+    const summer = tellsOf(2027, '2027-07-01T12:00:00');
+    const december = tellsOf(2027, '2027-12-01T12:00:00');
+    const january = tellsOf(2027, '2028-01-31T12:00:00');
+    expect(january).toMatchObject({
+      ...{ text: 'Who shipped the most in 2027?', at: '.year-link', href: '#/updates/2027' },
+    });
+    // He says it once more at the end of the year, but not again in January.
+    expect(december.id).not.toBe(summer.id);
+    expect(january.id).toBe(december.id);
+    const [news, watched] = updates(groups, { watchedIds: new Set(['apple:2']) });
+    expect(summer.worth).toBeLessThan(news!.worth);
+    expect(december.worth).toBeGreaterThan(news!.worth);
+    expect(december.worth).toBeLessThan(watched!.worth);
+  });
+
+  it('is the winner on the page of a year, its busiest day, and what he has read too often', () => {
+    const counted = (key: string, updates: number) => ({
+      ...{ group: group(key, listing(`apple:${key}`, 5)), updates, on: [] },
+    });
+    const apps = [1346, 52, 9, 8, 7].map((updates, i) => counted('abcde'[i]!, updates));
+    const days = [apps.slice(0, 1), apps].map((updated, i) => ({
+      ...{ key: `2026-01-0${i + 1}`, date: new Date(2026, 0, i + 1), updates: 60, apps: updated },
+    }));
+    const year: UpdateYear = {
+      ...{ year: 2026, updates: 1422, apps, days, busiest: days[1]!, weekdays: [] },
+      ...{ streak: null, wait: null, opening: { text: 'Bug fixes', updates: 119, apps: 7 } },
+      record: { listings: 2, whole: 2, mostSince: null },
+    };
+    const [most, busiest, words] = yearTips(year, new Date(2026, 11, 5));
+    expect(most).toMatchObject({
+      text: 'A is ahead, with 1,346 updates!',
+      at: '.rank[data-key="a"]',
+    });
+    expect(busiest).toMatchObject({
+      text: 'Look at January 2! 5 apps got an update.',
+      at: '[data-day="1"]',
+    });
+    expect(words!.text).toBe('I’ve read “Bug fixes” 119 times.');
+    const texts = (some: Partial<UpdateYear>) =>
+      yearTips({ ...year, opening: null, ...some }, new Date(2027, 0, 5)).map(({ text }) => text);
+    expect(texts({ busiest: days[0]! })).toEqual(['And the winner is… A, with 1,346 updates!']);
+    expect(texts({ apps: [counted('a', 52), counted('b', 52)], busiest: null })).toEqual([
+      'It’s a tie! A and B both have 52 updates.',
+    ]);
+    // On the first days of a year, nobody has won anything yet.
+    expect(texts({ apps: [counted('a', 1), counted('b', 1)], busiest: days[0]! })).toEqual([]);
+    expect(texts({ apps: [], busiest: null })).toEqual([]);
   });
 
   it('is the forecast on the page of an app, and how to watch it', () => {

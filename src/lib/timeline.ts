@@ -18,8 +18,8 @@ export interface TimelineEvent {
   alsoOn: Platform[];
   /** Null for listings that publish no version number. */
   version: string | null;
-  /** The previously recorded version of the same listing, when known. */
-  previousVersion: string | null;
+  /** The previously recorded version of the same listing, when known. Looked up when it is read. */
+  readonly previousVersion: string | null;
   releaseDate: string | null;
   detectedAt: string;
   releaseNotes: string | null;
@@ -91,7 +91,10 @@ export function buildTimeline(groups: readonly AppGroup[], history: HistoryFile)
           listing,
           alsoOn: [],
           version: entry.version,
-          previousVersion: versionBefore(entries, index),
+          // Comparing versions is slow, and only the ones on show need it.
+          get previousVersion() {
+            return versionBefore(entries, index);
+          },
           releaseDate: entry.releaseDate,
           detectedAt: entry.detectedAt,
           releaseNotes: entry.releaseNotes,

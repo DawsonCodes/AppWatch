@@ -3,6 +3,7 @@ import '@fontsource-variable/geist-mono';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
+import './styles/year.css';
 import './styles/motion.css';
 import './styles/paint.css';
 import { render } from 'preact';

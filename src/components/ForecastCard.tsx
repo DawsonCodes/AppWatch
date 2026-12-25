@@ -11,18 +11,13 @@ import {
   soonWord,
 } from '../lib/cadence.ts';
 import type { ForecastModelFile, Platform } from '../shared/types.ts';
-import { ChanceColumns, GapColumns, percent } from './RhythmCharts.tsx';
-import { storeLabel } from './StoreBadge.tsx';
+import { percent } from './Chart.tsx';
+import { ChanceColumns, GapColumns } from './RhythmCharts.tsx';
+import { ON_STORE, storeLabel } from './StoreBadge.tsx';
 
 /** What the checker found out about a listing's forecasts. */
 export type ListingRecord = ForecastModelFile['listings'][string];
 
-const PLACES: Record<Platform, string> = {
-  apple: 'on the App Store',
-  google: 'on Google Play',
-  windows: 'on Windows',
-  mac: 'on Mac',
-};
 const WEEKDAYS = ['Sun', 'Mon', 'Tues', 'Wednes', 'Thurs', 'Fri', 'Satur'];
 const dayFormat = new Intl.DateTimeFormat(undefined, {
   weekday: 'short',
@@ -96,7 +91,7 @@ function reasonLine(cadence: Cadence, platform: Platform): string | null {
   const { reason, state, next } = cadence;
   switch (reason?.kind) {
     case 'follows':
-      return `Already out ${PLACES[reason.id.split(':')[0] as Platform]}. ${storeLabel(platform)} usually follows within ${reason.days === 1 ? 'a day' : `${reason.days} days`}.`;
+      return `Already out ${ON_STORE[reason.id.split(':')[0] as Platform]}. ${storeLabel(platform)} usually follows within ${reason.days === 1 ? 'a day' : `${reason.days} days`}.`;
     case 'quiet':
       return reason.spell === 'holiday'
         ? 'Few apps update around the holiday, so it may take longer.'

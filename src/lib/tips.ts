@@ -11,7 +11,8 @@ import { isDateOnly, relativeTime, shownDate } from './format.ts';
 import type { AppGroup, Listing } from './groups.ts';
 import { isGroupWatched } from './groups.ts';
 import { readJsonPref, writeJsonPref } from './prefs.ts';
-import { appHref } from './route.ts';
+import { appHref, VIEW_HREFS, yearHref } from './route.ts';
+import type { UpdateYear } from './year.ts';
 
 export interface Tip {
   /** He says every one of them once. */
@@ -65,12 +66,14 @@ export interface TipSource {
   /** What a listing's store is called. */
   storeName: (listing: Listing) => string;
   view: 'apps' | 'updates';
+  /** The year in updates that the page has a link to, if it has one. */
+  year: number | null;
   now: Date;
 }
 
 /** What there is to say about the list of apps. */
 export function listTips(source: TipSource): Tip[] {
-  const { groups, watchedIds, newIds, expected, storeName, view, now } = source;
+  const { groups, watchedIds, newIds, expected, storeName, view, year, now } = source;
   const tips: Tip[] = [];
   for (const group of groups) {
     const news = newsOf(group, newIds, now.getTime());
@@ -125,7 +128,62 @@ export function listTips(source: TipSource): Tip[] {
       id: 'hint|updates',
       text: 'Every release is in Updates, the newest first.',
       at: '.view-tabs [role="tab"]:not([aria-selected="true"])',
+      href: VIEW_HREFS.updates,
       worth: 1,
+    });
+  }
+  if (year !== null) {
+    const isEnding = year < now.getFullYear() || now.getMonth() === 11;
+    tips.push({
+      // Once along the way, and once more at the end of it.
+      id: `year|${year}${isEnding ? '|end' : ''}`,
+      text: `Who shipped the most in ${year}?`,
+      at: '.year-link',
+      href: yearHref(year),
+      worth: isEnding ? 30 : 2,
+    });
+  }
+  return tips;
+}
+
+const monthDay = new Intl.DateTimeFormat(undefined, { month: 'long', day: 'numeric' });
+/** With fewer updates or apps than this, a year has only just begun. */
+const ENOUGH = 5;
+
+/** What there is to say about a year in updates. */
+export function yearTips({ year, apps, days, busiest, opening }: UpdateYear, now: Date): Tip[] {
+  const tips: Tip[] = [];
+  const [first, second] = apps;
+  if (first && first.updates >= ENOUGH) {
+    const { name, key } = first.group;
+    const many = `${first.updates.toLocaleString()} updates`;
+    tips.push({
+      // Whoever takes the lead is news again.
+      id: `most|${year}|${key}`,
+      text:
+        second?.updates === first.updates
+          ? `It’s a tie! ${name} and ${second.group.name} both have ${many}.`
+          : year < now.getFullYear()
+            ? `And the winner is… ${name}, with ${many}!`
+            : `${name} is ahead, with ${many}!`,
+      at: `.rank[data-key=${quoted(key)}]`,
+      worth: 30,
+    });
+  }
+  if (busiest && busiest.apps.length >= ENOUGH) {
+    tips.push({
+      id: `busiest|${busiest.key}`,
+      text: `Look at ${monthDay.format(busiest.date)}! ${busiest.apps.length} apps got an update.`,
+      at: `[data-day="${days.indexOf(busiest)}"]`,
+      worth: 25,
+    });
+  }
+  if (opening) {
+    tips.push({
+      id: `words|${year}`,
+      text: `I’ve read “${opening.text}” ${opening.updates} times.`,
+      at: '.record__icon',
+      worth: 20,
     });
   }
   return tips;

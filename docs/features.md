@@ -9,7 +9,30 @@ The **Updates** view lists every release AppWatch has recorded, newest first and
 (`1.4 → 1.5`) and the start of its release notes; tap one to open that app's page. It honors the
 same collection, store, watchlist and search filters as the grid, and it only contains releases the
 checker actually saw — the version each listing had when tracking began (marked "first recorded")
-plus every change since.
+plus every change since. It has a link of its own, `#/updates`.
+
+## A year in updates
+
+What the Updates view adds up to, year by year (`#/updates/2027`). The link to it is next to the
+title of the Updates view, and in December and January on the home page as well.
+
+- **Every day of the year** in a calendar: the darker a day, the more apps got an update. The busiest
+  one is picked at first, with the icons of its apps below the calendar. Press any other day to see
+  the apps of that one. The link changes along (`#/updates/2027-03-28`).
+- **Who shipped the most**, and how many of its updates came out on each platform.
+- **The day of the week** on which most updates come out.
+- **Records:** the most days in a row with an update, the longest wait for one, and the words that the
+  most release notes begin with.
+
+All of it can be about one platform, or only about the apps you watch. There is a page for every year
+since AppWatch began, and the next one starts by itself on January 1.
+
+The numbers come from the same record as the Updates view, so they are only as complete as that is.
+The App Store and Google Play only tell the current version of an app. What came out before AppWatch
+began to track it is missing, which for most apps is everything before September 2026. The page says
+how many listings that is about, and 2027 is the first year with everything in it. Days are compared
+by how many apps got an update on them, not by how many updates there were, as some package catalogs
+give several versions of an app the same date.
 
 ## New since your last visit
 
@@ -30,8 +53,8 @@ one platform — so Back, new tabs and shared links all work (older `#app=…` l
 tidied to the new form). It shows the current version's release notes, how often the app updates,
 every recorded version, and a details column (version, dates, price, rating, size, store ID and
 more). Notes that are the same as the version above say so in two words instead of repeating them.
-Apps on several platforms get a tab per platform. Going back returns to the list exactly
-where you left it.
+Apps on several platforms get a tab per platform. Going back returns to the list, the updates or the
+year that you came from, exactly where you left it.
 
 ## Search
 
@@ -131,6 +154,7 @@ Now and then he has something to tell. He goes there, points at it, and says it 
   mentions those from further away too. Press the bubble to open the app.
 - On an app's page, when the forecast expects the next update. In the Updates view, an app that most
   likely updates today.
+- In a year of updates, who is ahead or who has won, and which day was the busiest.
 - When you press a star, that he will keep an eye on that app. A few hints for new visitors, too.
 
 He only repeats what is on the page already, says nothing twice, and leaves more and more time in
@@ -140,7 +164,8 @@ remembered in the browser. His bubble stays while the mouse is on it, and never 
 On the page:
 
 - He stands on whatever is there: the title, the search box, the category buttons, the cards of apps
-  and updates, and the footer. Everything gives way under his feet and bounces back.
+  and updates, the icons and the ranking of a year, and the footer. Everything gives way under his feet
+  and bounces back.
 - He walks, runs (and sometimes trips), jumps and climbs from one thing to the next, and keeps up when
   the page scrolls. When what he stands on goes away, he falls and grabs hold of something else, and
   when the cards change places under his feet he jumps up in surprise.
@@ -177,9 +202,10 @@ Things move to show where they come from, or what a press did. The page itself a
 once, so nothing has to wait for an animation, gets stuck because of one, or is in the way of a click:
 
 - **Cards glide to their new places** after a search, a filter, another order, or a check that brought
-  news. The ones that go fade out where they were, and new ones come up.
+  news. The ones that go fade out where they were, and new ones come up. The ranking of a year and the
+  apps of a day do the same.
 - **An app's icon and name go along** from its card to the top of its page, and fly back when you go
-  back. They also do that from the Updates view and from "Expected soon".
+  back. They also do that from the Updates view, from "Expected soon" and from a year in updates.
 - Apps and Updates, and an app's platforms, come in from the side on which their tab is, while the
   highlight slides to the option picked.
 - On an app page, the forecast's columns grow up from their baseline, left to right, before the

@@ -7,6 +7,8 @@
  * everything can be pressed right away and nothing can end up in the wrong place.
  */
 
+import type { RefObject } from 'preact';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { eased, GLIDE, mayAnimate } from './motion.ts';
 
 const GLIDE_MS = 340;
@@ -130,4 +132,25 @@ export function cascade(elements: Iterable<Element>, stepMs: number): void {
     if (inView(element.getBoundingClientRect())) comeUp(element, count * stepMs);
     if (count < AT_ONCE) count++;
   }
+}
+
+/**
+ * For an element whose children come and go: when that or their order changes, they
+ * glide to their new places. `order` has the `data-key` of every child.
+ */
+export function useGlide<T extends HTMLElement>(order: readonly string[]): RefObject<T> {
+  const grid = useRef<T>(null);
+  const before = useRef<Places | null>(null);
+  const now = order.join('\n');
+  const shown = useRef(now);
+  // What is on the page is still what it was.
+  if (grid.current && now !== shown.current)
+    before.current = placesOf(grid.current, new Set(order));
+
+  useLayoutEffect(() => {
+    shown.current = now;
+    if (before.current && grid.current) glide(grid.current, before.current);
+    before.current = null;
+  }, [now]);
+  return grid;
 }

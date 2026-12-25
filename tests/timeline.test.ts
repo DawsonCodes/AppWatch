@@ -37,6 +37,7 @@ const group: AppGroup = {
   collection: 'ai',
   listings: [apple, google],
   source: 'tracked',
+  icon: null,
 };
 
 const history: HistoryFile = {

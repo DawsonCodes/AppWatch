@@ -3,6 +3,7 @@ import { AppCard } from './components/AppCard.tsx';
 import { AppGrid } from './components/AppGrid.tsx';
 import { AppPage } from './components/AppPage.tsx';
 import type { HistoryState } from './components/AppPage.tsx';
+import { Chip } from './components/Chip.tsx';
 import { DiscoverySection } from './components/DiscoverySection.tsx';
 import type { DiscoveryState } from './components/DiscoverySection.tsx';
 import { Dropdown } from './components/Dropdown.tsx';
@@ -20,7 +21,7 @@ import type { ExpectedItem } from './components/ExpectedSoon.tsx';
 import { Fireworks } from './components/Fireworks.tsx';
 import { Footer } from './components/Footer.tsx';
 import { Header } from './components/Header.tsx';
-import { CheckIcon, GridIcon, PulseIcon, SortIcon } from './components/Icons.tsx';
+import { CalendarIcon, GridIcon, PulseIcon, SortIcon } from './components/Icons.tsx';
 import { SearchBar } from './components/SearchBar.tsx';
 import { SinceVisit } from './components/SinceVisit.tsx';
 import { Dan } from './components/Dan.tsx';
@@ -32,7 +33,9 @@ import { listingLabel, storeLabel } from './components/StoreBadge.tsx';
 import { Tabs } from './components/Tabs.tsx';
 import { Toast } from './components/Toast.tsx';
 import type { ToastMessage } from './components/Toast.tsx';
-import { UpdatesTimeline } from './components/UpdatesTimeline.tsx';
+import { UPDATES_AT_ONCE, UpdatesTimeline } from './components/UpdatesTimeline.tsx';
+import type { YearChoice } from './components/YearPage.tsx';
+import { DEFAULT_YEAR_CHOICE, YearPage } from './components/YearPage.tsx';
 import type { Cadence } from './lib/cadence.ts';
 import { cadenceOf, isComing, nextSortTime, whenLabel } from './lib/cadence.ts';
 import { CATALOG } from './lib/catalogData.ts';
@@ -58,10 +61,11 @@ import { useHistories } from './lib/histories.ts';
 import { createLocalAppsStore, LOCAL_APPS_KEY, makeLocalApp } from './lib/localApps.ts';
 import type { LocalApp } from './lib/localApps.ts';
 import { comeIn, themeReveal } from './lib/motion.ts';
+import { usePages } from './lib/pages.ts';
 import { readPref, writePref } from './lib/prefs.ts';
 import { SHORT_VERSIONS_PREF_KEY, ShortVersionsContext } from './lib/versionDisplay.ts';
-import type { Route } from './lib/route.ts';
-import { appHref, parseRoute } from './lib/route.ts';
+import type { View } from './lib/route.ts';
+import { appHref, parseRoute, VIEW_HREFS, yearHref } from './lib/route.ts';
 import { applyTheme, currentTheme, persistTheme } from './lib/theme.ts';
 import type { ThemeId } from './lib/theme.ts';
 import type { Visit as DanVisit } from './lib/seasonal/danLooks.ts';
@@ -84,9 +88,10 @@ import {
 import type { TimelineEvent } from './lib/timeline.ts';
 import { buildTimeline } from './lib/timeline.ts';
 import type { Tip } from './lib/tips.ts';
-import { appTips, listTips, watchTip } from './lib/tips.ts';
+import { appTips, listTips, watchTip, yearTips } from './lib/tips.ts';
 import { isNewEvent, isNewSince, useVisit } from './lib/visit.ts';
 import { createWatchlist, WATCHLIST_KEY } from './lib/watchlist.ts';
+import { yearOf, yearsOnRecord, yearToSee } from './lib/year.ts';
 import { appHistoryFile, UPDATES_FILE } from './shared/historyFiles.ts';
 import { parseStoreInput, storeUrlFor } from './shared/storeRefs.ts';
 import type { AppRecord, Platform, StatusFile, StorePlatform } from './shared/types.ts';
@@ -103,28 +108,8 @@ type LoadState =
       status: StatusFile | null;
     };
 
-type View = 'apps' | 'updates';
-
-/**
- * Whether the page we're on was opened from the list, so the list is one step
- * back. Kept with the page in the browser's own history, where it also is after
- * a reload or after going back and forth. Undefined for a page that is new there.
- */
-function openedFromList(): boolean | undefined {
-  return (history.state as { fromList?: boolean } | null)?.fromList;
-}
-
-function rememberOrigin(fromList: boolean): void {
-  try {
-    history.replaceState({ ...history.state, fromList }, '');
-  } catch {
-    // Ignore: "All apps" then follows its link.
-  }
-}
-
 /** How old "now" may get while the page is open. */
 const NOW_KEPT_MS = 3_600_000;
-const VIEW_PREF_KEY = 'appwatch:view:v1';
 const BASE_TITLE = typeof document === 'undefined' ? 'AppWatch' : document.title;
 /** How far ahead "Expected soon" looks. */
 const SOON_MS = 21 * 86_400_000;
@@ -223,23 +208,22 @@ function discoveredToLocal(app: DiscoveredApp): LocalApp {
   });
 }
 
-function Chip({ on, onToggle, children }: { on: boolean; onToggle: () => void; children: string }) {
-  return (
-    <button type="button" class={`chip${on ? ' is-on' : ''}`} aria-pressed={on} onClick={onToggle}>
-      <CheckIcon size={13} />
-      {children}
-    </button>
-  );
-}
-
 export function App() {
   const [load, setLoad] = useState<LoadState>({ phase: 'loading' });
   const [filters, setFilters] = useState<GroupFilters>(DEFAULT_GROUP_FILTERS);
-  const [view, setView] = useState<View>(() =>
-    readPref(VIEW_PREF_KEY) === 'updates' ? 'updates' : 'apps',
-  );
+  const { route, from, arrival, showView, swap, goBack } = usePages();
+  /** What the list shows, or did before another page was opened. */
+  const lastList = useRef<View>('apps');
+  if (route.page === 'list') lastList.current = route.view;
+  const view = lastList.current;
+  /** The same for the year in updates. */
+  const lastYear = useRef<number | null>(null);
+  if (route.page === 'year') lastYear.current = route.year;
+  const openYear = lastYear.current;
+  const [yearChoice, setYearChoice] = useState<YearChoice>(DEFAULT_YEAR_CHOICE);
+  /** Kept here as well, or the way back from one of the older updates would lead to the top. */
+  const [updatesShown, setUpdatesShown] = useState(UPDATES_AT_ONCE);
   const [theme, setTheme] = useState<ThemeId>(currentTheme);
-  const [route, setRoute] = useState<Route>(() => parseRoute(location.hash));
   const histories = useHistories();
   const [discovery, setDiscovery] = useState<DiscoveryState>({ phase: 'idle' });
   const [localRefreshing, setLocalRefreshing] = useState(false);
@@ -390,11 +374,12 @@ export function App() {
         target.closest?.('.card')?.querySelector('.card__link') ??
         target.closest?.('a[href^="#/"]');
       const next = link ? parseRoute(link.getAttribute('href') ?? '') : null;
-      const name = target.closest?.('.view-tabs')
-        ? UPDATES_FILE
-        : next && 'appKey' in next
-          ? appHistoryFile(next.appKey)
-          : null;
+      const name =
+        target.closest?.('.view-tabs') || next?.page === 'list' || next?.page === 'year'
+          ? UPDATES_FILE
+          : next && 'appKey' in next
+            ? appHistoryFile(next.appKey)
+            : null;
       // Not for every card that the pointer passes over.
       if (name) aboutToOpen.current = setTimeout(() => wantHistory(name), 60);
     },
@@ -423,73 +408,8 @@ export function App() {
     };
   }, [load.phase, loadedRunAt, fetchData]);
 
-  /* -------------------------------- Routing ------------------------------- */
-
-  // Pages are hash links (#app=apple:123). The list's scroll position is
-  // kept while an app page is open and restored on the way back.
-  const routeRef = useRef(route);
-  const listScroll = useRef(0);
-  const leftGroupKey = useRef<string | null>(null);
-  const pendingScroll = useRef<number | null>(null);
-
-  useEffect(() => {
-    try {
-      history.scrollRestoration = 'manual';
-    } catch {
-      // Not supported: the browser keeps its default behavior.
-    }
-    if (openedFromList() === undefined) rememberOrigin(false);
-    const onHashChange = () => {
-      const prev = routeRef.current;
-      const next = parseRoute(location.hash);
-      // Going back or forward to a page keeps what was remembered for it.
-      if (openedFromList() === undefined) {
-        rememberOrigin(prev.page === 'list' && next.page === 'app');
-      }
-      if (prev.page === 'list' && next.page === 'app') {
-        listScroll.current = window.scrollY;
-        pendingScroll.current = 0;
-      } else if (prev.page === 'app' && next.page === 'list') {
-        pendingScroll.current = listScroll.current;
-      } else if (next.page === 'app') {
-        pendingScroll.current = 0;
-      }
-      // A bare "#" (the logo or the back link) leaves the URL clean.
-      if (next.page === 'list' && location.hash === '' && location.href.endsWith('#')) {
-        try {
-          history.replaceState(history.state, '', location.pathname + location.search);
-        } catch {
-          // Ignore.
-        }
-      }
-      routeRef.current = next;
-      setRoute(next);
-    };
-    addEventListener('hashchange', onHashChange);
-    return () => removeEventListener('hashchange', onHashChange);
-  }, []);
-
-  // Back to the list: step back in history when the list is the previous
-  // page, so Back and Forward stay in sync; otherwise follow the link.
-  const goBack = useCallback((event: MouseEvent) => {
-    if (openedFromList()) {
-      event.preventDefault();
-      history.back();
-    }
-  }, []);
-
-  // Switching platform tabs on an app page replaces the URL instead of
-  // adding a history entry for every tab.
-  const selectListing = useCallback((listingId: string) => {
-    try {
-      history.replaceState(history.state, '', appHref(listingId));
-    } catch {
-      // Ignore: the page still switches.
-    }
-    const next: Route = { page: 'app', listingId };
-    routeRef.current = next;
-    setRoute(next);
-  }, []);
+  // Another platform of the same app isn't another page: Back leads out of it.
+  const selectListing = useCallback((listingId: string) => swap(appHref(listingId)), [swap]);
 
   /* ------------------------------ Data model ------------------------------ */
 
@@ -663,6 +583,23 @@ export function App() {
     return filters.newOnly ? events.filter(isNew) : events;
   }, [updates, updatesScope, filters.newOnly, isNew]);
 
+  // The year in updates, which has filters of its own. It is kept while an app is open.
+  const years = useMemo(() => yearsOnRecord(groups, now), [groups, now]);
+  const review = useMemo(() => {
+    if (openYear === null || !years.includes(openYear)) return null;
+    if (updates?.phase !== 'ready' || load.phase !== 'ready') return null;
+    const { platform, watchedOnly } = yearChoice;
+    const scope = filterGroups(
+      groups,
+      { ...DEFAULT_GROUP_FILTERS, platform, watchedOnly: watchedOnly && watchedIds.size > 0 },
+      watchedIds,
+    );
+    return yearOf(openYear, scope, updates.file);
+  }, [openYear, years, updates, load.phase, yearChoice, groups, watchedIds]);
+  // The way to it: with the updates, and for everyone around the end of the year.
+  const seeYear =
+    load.phase === 'ready' && (view === 'updates' || snowSeason) ? yearToSee(years, now) : null;
+
   const found =
     route.page !== 'app'
       ? null
@@ -684,7 +621,9 @@ export function App() {
   const openName = openFile.current;
   const openHistory = openName === null ? undefined : loads[openName];
   const openCadenceFor = useMemo(() => cadencesOf(openHistory, now), [openHistory, now]);
-  const wantsUpdates = route.page === 'list' && (view === 'updates' || filters.sort === 'next');
+  const wantsUpdates =
+    route.page === 'year' ||
+    (route.page === 'list' && (view === 'updates' || filters.sort === 'next'));
   useEffect(() => {
     if (openName !== null) wantHistory(openName);
     if (wantsUpdates) wantHistory(UPDATES_FILE);
@@ -699,8 +638,13 @@ export function App() {
       const cadence = group.source === 'tracked' ? (openCadenceFor?.(listing.id) ?? null) : null;
       return appTips(group, listing, cadence, isGroupWatched(group, watchedIds), now);
     }
+    if (route.page === 'year') {
+      // Of all apps, or he would find another winner with every filter.
+      const isAll = yearChoice.platform === 'all' && !yearChoice.watchedOnly;
+      return review && isAll ? yearTips(review, now) : [];
+    }
     return listTips({
-      ...{ watchedIds, newIds, expected, view, now },
+      ...{ watchedIds, newIds, expected, view, now, year: seeYear },
       groups: view === 'apps' ? filteredGroups : updatesScope,
       storeName: listingLabel,
     });
@@ -717,34 +661,36 @@ export function App() {
     now,
     filteredGroups,
     updatesScope,
+    review,
+    yearChoice,
+    seeYear,
   ]);
 
   // Older links (#app=apple%3A123) are rewritten to the readable form.
   useEffect(() => {
-    if (!found || !location.hash.startsWith('#app=')) return;
-    try {
-      history.replaceState(history.state, '', appHref(found.listing.id));
-    } catch {
-      // Ignore: the page still shows.
-    }
+    if (found && location.hash.startsWith('#app=')) swap(appHref(found.listing.id));
   }, [found?.listing.id]);
 
   // Scroll and focus after the page has switched, before it is painted.
+  const leftGroupKey = useRef<string | null>(null);
   useLayoutEffect(() => {
-    const target = pendingScroll.current;
-    if (target === null) return;
-    if (route.page === 'list' && load.phase !== 'ready') return; // wait for the list
-    pendingScroll.current = null;
-    window.scrollTo(0, target);
-    if (route.page === 'app') {
-      document.getElementById('app-title')?.focus({ preventScroll: true });
-    } else if (leftGroupKey.current) {
-      document
-        .querySelector<HTMLElement>(
-          `.card[data-key="${CSS.escape(leftGroupKey.current)}"] .card__link`,
-        )
-        ?.focus({ preventScroll: true });
-    }
+    const place = arrival.current;
+    if (place === null) return;
+    // Not before there is something to scroll to.
+    const isThere = route.page === 'year' ? review !== null : load.phase === 'ready';
+    if (route.page !== 'app' && !isThere && place.top > 0) return;
+    arrival.current = null;
+    window.scrollTo(0, place.top);
+    const goal =
+      route.page === 'app'
+        ? document.getElementById('app-title')
+        : (place.link() ??
+          document.querySelector<HTMLElement>(
+            route.page === 'year'
+              ? '#year-title'
+              : `.card[data-key="${CSS.escape(leftGroupKey.current ?? '')}"] .card__link`,
+          ));
+    goal?.focus({ preventScroll: true });
   });
 
   useFlight(found?.group.key ?? null);
@@ -752,19 +698,27 @@ export function App() {
   const arrives = useRef(route.page === 'list');
   const showsCards = route.page === 'list' && load.phase === 'ready' && view === 'apps';
   useEffect(() => {
-    if (showsCards || route.page === 'app') arrives.current = false;
+    if (showsCards || route.page !== 'list') arrives.current = false;
   }, [showsCards, route.page]);
   // Updates are to the right of the apps.
-  const lastView = useRef(view);
+  const lastRoute = useRef(route);
   useLayoutEffect(() => {
-    if (lastView.current !== view) comeIn(panelRef.current, view === 'updates' ? 1 : -1);
-    lastView.current = view;
-  }, [view]);
+    const switched = lastRoute.current.page === 'list' && lastRoute.current.view !== view;
+    if (switched) comeIn(panelRef.current, view === 'updates' ? 1 : -1);
+    lastRoute.current = route;
+  }, [route]);
 
   useEffect(() => {
     if (found) leftGroupKey.current = found.group.key;
-    document.title = found ? `${found.group.name} updates · AppWatch` : BASE_TITLE;
-  }, [found?.group.key, found?.group.name]);
+    const title = found
+      ? `${found.group.name} updates`
+      : route.page === 'year'
+        ? `${route.year} in updates`
+        : route.page === 'list' && view === 'updates'
+          ? 'All updates'
+          : null;
+    document.title = title ? `${title} · AppWatch` : BASE_TITLE;
+  }, [found?.group.key, found?.group.name, route, view]);
 
   /* ------------------------------- Actions -------------------------------- */
 
@@ -780,11 +734,6 @@ export function App() {
   /** Keep the search (and the order), drop what narrows it. */
   const searchAll = useCallback(() => {
     setFilters(({ query, sort }) => ({ ...DEFAULT_GROUP_FILTERS, query, sort }));
-  }, []);
-
-  const changeView = useCallback((next: View) => {
-    writePref(VIEW_PREF_KEY, next);
-    setView(next);
   }, []);
 
   const changeTheme = useCallback((next: ThemeId, origin: HTMLElement | null) => {
@@ -844,7 +793,7 @@ export function App() {
     if (view === 'updates') {
       // Its updates are right here already.
       if (updatesScope.length > 0) return;
-      changeView('apps');
+      showView('apps');
     }
     if (parsedRef && knownIds.has(appId(parsedRef.platform, parsedRef.storeId))) return;
     if (parsedRef?.platform === 'google') return; // offered as a local save; nothing to fetch
@@ -860,7 +809,7 @@ export function App() {
           : current,
       );
     });
-  }, [filters.query, parsedRef, knownIds, view, updatesScope, changeView]);
+  }, [filters.query, parsedRef, knownIds, view, updatesScope, showView]);
 
   const addDiscovered = useCallback(
     (app: DiscoveredApp) => {
@@ -964,6 +913,7 @@ export function App() {
           onRetryHistory={() => openName !== null && retryHistory(openName)}
           onSelectListing={selectListing}
           onToggleWatch={() => toggleWatch(found.group)}
+          from={from}
           onBack={goBack}
           onRefreshLocal={selectedLocal ? refreshLocal : undefined}
           localRefreshing={localRefreshing}
@@ -982,6 +932,28 @@ export function App() {
           </div>
         </div>
       )
+    ) : null;
+
+  const yearPage =
+    route.page === 'year' ? (
+      <YearPage
+        year={route.year}
+        day={route.day}
+        years={ready ? years : null}
+        review={review}
+        failed={load.phase === 'error' || updates?.phase === 'error'}
+        choice={yearChoice}
+        platforms={platformOptions}
+        watching={watchedIds.size > 0}
+        now={now}
+        visited={dan}
+        from={from}
+        returns={lastRoute.current.page === 'app'}
+        onBack={goBack}
+        onChoose={(next) => setYearChoice((before) => ({ ...before, ...next }))}
+        onRetry={() => (load.phase === 'error' ? fetchData() : retryHistory(UPDATES_FILE))}
+        onSwap={swap}
+      />
     ) : null;
 
   return (
@@ -1045,12 +1017,21 @@ export function App() {
           onPointerOver={expectHistory}
           onFocusIn={expectHistory}
         >
-          {appPage ?? (
+          {appPage ?? yearPage ?? (
             <div class="list-page">
               <section class="intro" aria-labelledby="intro-title">
                 <h1 class="intro__title" id="intro-title">
                   {dan ? <Letters text="App updates" /> : 'App updates'}
                 </h1>
+                {seeYear !== null ? (
+                  <a class="chip year-link" href={yearHref(seeYear)}>
+                    <CalendarIcon size={14} />
+                    <span>
+                      {seeYear}
+                      <span class="year-link__what"> in updates</span>
+                    </span>
+                  </a>
+                ) : null}
               </section>
 
               {ready && isDataStale(status) ? (
@@ -1073,10 +1054,16 @@ export function App() {
                   label="View"
                   controls="view-panel"
                   value={view}
-                  onChange={changeView}
+                  onChange={showView}
                   items={[
-                    { value: 'apps', label: 'Apps', icon: <GridIcon size={15} /> },
-                    { value: 'updates', label: 'Updates', icon: <PulseIcon size={15} /> },
+                    {
+                      ...{ value: 'apps', href: VIEW_HREFS.apps },
+                      ...{ label: 'Apps', icon: <GridIcon size={15} /> },
+                    },
+                    {
+                      ...{ value: 'updates', href: VIEW_HREFS.updates },
+                      ...{ label: 'Updates', icon: <PulseIcon size={15} /> },
+                    },
                   ]}
                 />
                 <SearchBar
@@ -1251,6 +1238,8 @@ export function App() {
                       {filters.newOnly ? null : <ExpectedSoon items={expected} now={now} />}
                       <UpdatesTimeline
                         events={timeline}
+                        limit={updatesShown}
+                        onShowMore={() => setUpdatesShown((shown) => shown + UPDATES_AT_ONCE)}
                         isNew={isNew}
                         now={now}
                         onClearFilters={clearFilters}

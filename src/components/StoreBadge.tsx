@@ -8,6 +8,14 @@ const LABELS: Record<Platform, string> = {
   mac: 'Mac',
 };
 
+/** Where a listing is, in a sentence: "expected on the App Store". */
+export const ON_STORE: Record<Platform, string> = {
+  apple: 'on the App Store',
+  google: 'on Google Play',
+  windows: 'on Windows',
+  mac: 'on Mac',
+};
+
 export function storeLabel(platform: Platform): string {
   return LABELS[platform];
 }

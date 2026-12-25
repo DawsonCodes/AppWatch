@@ -1,6 +1,6 @@
 import { memo } from 'preact/compat';
 import type { AppGroup } from '../lib/groups.ts';
-import { groupDeveloper, groupIconUrl, primaryListing } from '../lib/groups.ts';
+import { groupDeveloper, primaryListing } from '../lib/groups.ts';
 import { compactAgo, formatDateTime } from '../lib/format.ts';
 import { groupHref } from '../lib/route.ts';
 import { useDisplayVersion } from '../lib/versionDisplay.ts';
@@ -34,7 +34,7 @@ function AppCardImpl({ group, watched, newIds, now, hint, onToggleWatch }: AppCa
   return (
     <article class="card" data-key={group.key}>
       <div class="card__head">
-        <AppIcon name={group.name} iconUrl={groupIconUrl(group)} size={48} />
+        <AppIcon name={group.name} iconUrl={group.icon} size={48} />
         <div class="card__title">
           <h3 class="card__name">
             <a class="card__link" href={groupHref(group, primary.id)}>

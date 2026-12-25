@@ -161,8 +161,8 @@ The checker writes these files into `public/data/` (do not edit by hand):
   releases). For listings that publish no version, entries have `version: null` and are unique by
   release date. The build also writes it in parts, in the same format, which is what the site loads:
   **`history/<app>.json`** has everything about one app on all its platforms (for its page), and
-  **`updates.json`** every version with only the start of its notes (for the Updates view and sorting
-  by next update). Those two are not in the repository.
+  **`updates.json`** every version with only the start of its notes (for the Updates view, a year in
+  updates and sorting by next update). Those two are not in the repository.
 - **`status.json`** — last run time, success/failure counts, updates detected. Rewritten on every
   run and deployed straight to the site; it is only committed alongside real app changes, so the git
   history stays meaningful.
