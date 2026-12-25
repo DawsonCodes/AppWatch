@@ -11,12 +11,20 @@ What changed in each version of AppWatch, newest first. The format follows
 - **New since your last visit.** When you come back, a line above the apps says how many got updates
   while you were gone, starting with the ones you watch. Press it to see only those, as cards or in
   the Updates view. New updates are marked in both. What you saw last is saved only in your browser.
+- **Dan, the sidekick.** He is here every day now, not only in December and on the days with fireworks.
+  When an app just got an update he walks over, points at it and says so in a speech bubble, which you
+  can press to open the app. Apps you watch come first, and he says nothing twice. On an app's page he
+  tells you when he expects the next update.
+- Dan has a cap for most of the year and a knitted hat for January. He reads the newspaper and looks
+  through a magnifying glass. The "Dan" switch in the theme menu still turns him off.
 
 ### Changed
 
 - **App pages load much faster.** Opening an app loads only its own history, usually a few
   kilobytes, instead of the history of every app (over 800). The Updates view loads a quarter of
   what it did.
+- Snow, fireworks and Dan are separate downloads now, so you get only what is on show, once the page is
+  ready. Dan also takes a lot less work to draw.
 - Pointing at an app gets only that app ready, and a shared link starts loading its history right
   away.
 

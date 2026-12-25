@@ -6,6 +6,9 @@ import type { Visit } from '../lib/seasonal/danLooks.ts';
 import type { DanScene } from '../lib/seasonal/danStage.ts';
 import type { SnowScene } from '../lib/seasonal/snow.ts';
 import { useScene } from '../lib/seasonal/useScene.ts';
+import type { Tip } from '../lib/tips.ts';
+
+const download = () => import('../lib/seasonal/danStage.ts');
 
 interface DanProps {
   visit: Visit;
@@ -13,45 +16,60 @@ interface DanProps {
   /** The sky he fires into, and the snow he plays in. */
   show: RefObject<FireworksScene>;
   snow: RefObject<SnowScene>;
+  /** What he can point out, and what he has to say right away. */
+  tips: readonly Tip[];
+  news: Tip | null;
   /** He has put the hat on the logo. */
   onCrown: () => void;
 }
 
-/** The man with the fireworks. Purely decorative, and never in the way of a click. */
-export function Dan({ visit, theme, show, snow, onCrown }: DanProps) {
+/**
+ * The sidekick. Purely decorative: everything he says is on the page already, so
+ * screen readers and the keyboard leave him out. Only his speech bubble can be pressed.
+ */
+export function Dan({ visit, theme, show, snow, tips, news, onCrown }: DanProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const danRef = useRef<HTMLCanvasElement>(null);
   const leftRef = useRef<HTMLCanvasElement>(null);
   const skyRef = useRef<HTMLCanvasElement>(null);
+  const bubbleRef = useRef<HTMLAnchorElement>(null);
   const scene = useRef<DanScene | null>(null);
+  const known = useRef(tips);
+  known.current = tips;
 
   useScene(
     scene,
+    download,
     useCallback(
       ({ createDanScene }) => {
-        if (!stageRef.current || !danRef.current || !leftRef.current || !skyRef.current)
-          return null;
+        const [stage, canvas, left] = [stageRef.current, danRef.current, leftRef.current];
+        const [sky, bubble] = [skyRef.current, bubbleRef.current];
+        if (!stage || !canvas || !left || !sky || !bubble) return null;
         return createDanScene(
-          stageRef.current,
-          danRef.current,
-          leftRef.current,
-          skyRef.current,
-          visit,
-          () => show.current,
-          () => snow.current,
-          onCrown,
+          { stage, canvas, left, sky, bubble },
+          {
+            visit,
+            findShow: () => show.current,
+            findSnow: () => snow.current,
+            findTips: () => known.current,
+            onCrown,
+          },
         );
       },
       [visit, show, snow, onCrown],
     ),
   );
   useEffect(() => scene.current?.refreshTheme(), [theme]);
+  useEffect(() => scene.current?.tell(news), [news]);
 
   return (
     <div ref={stageRef} class="dan-stage" aria-hidden="true">
       <canvas ref={skyRef} class="dan-sky" />
       <canvas ref={leftRef} class="dan dan--launcher" hidden />
       <canvas ref={danRef} class="dan" hidden />
+      <a ref={bubbleRef} class="dan-says" tabIndex={-1}>
+        <span class="dan-says__text" />
+      </a>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createFireworks } from '../src/lib/seasonal/fireworks.ts';
 import type { Point } from '../src/lib/seasonal/fireworks.ts';
 import { createDan } from '../src/lib/seasonal/dan.ts';
-import type { Dan, Doing, Floor, World } from '../src/lib/seasonal/dan.ts';
+import type { Dan, Doing, Errand, Floor, World } from '../src/lib/seasonal/dan.ts';
 import { inRows, wallsOf } from '../src/lib/seasonal/danStage.ts';
 import type { Box } from '../src/lib/seasonal/danStage.ts';
 import { GAMES } from '../src/lib/seasonal/danPlays.ts';
@@ -16,8 +16,9 @@ import {
 } from '../src/lib/seasonal/danLooks.ts';
 import { atRest, createRow, FEELS } from '../src/lib/seasonal/ground.ts';
 import type { Feel } from '../src/lib/seasonal/ground.ts';
-import { BITS, createSnowballs } from '../src/lib/seasonal/snowballs.ts';
-import type { Bit } from '../src/lib/seasonal/snowballs.ts';
+import { createSnowballs } from '../src/lib/seasonal/snowballs.ts';
+import { BITS } from '../src/lib/seasonal/snowman.ts';
+import type { Bit } from '../src/lib/seasonal/snowman.ts';
 import { COLUMN_PX, createSnowPile } from '../src/lib/seasonal/snowPile.ts';
 
 const TICK = 1 / 60;
@@ -159,6 +160,114 @@ describe('Dan', () => {
     world.findTarget = findTarget;
     run(14);
     expect(shots.length).toBeGreaterThan(0);
+  });
+
+  describe('when there is something to tell', () => {
+    const about = (at: Point, spot: Floor | null, more: Partial<Errand> = {}): Errand => ({
+      ...{ at, seconds: 5, prompt: false, held: false, done: () => undefined, ...more },
+      spot: spot && { floor: spot, left: spot.left, right: spot.right },
+    });
+    const onDutyFor = (seed: number, make: (floors: readonly Floor[]) => Errand) => {
+      const all = onDuty(seed);
+      const { world, run } = all;
+      world.findTarget = null;
+      world.quiet = true;
+      run(6);
+      let told = 0;
+      const errand = make(world.floors);
+      errand.done = () => {
+        told++;
+        world.errand = null;
+      };
+      world.errand = errand;
+      return { ...all, errand, told: () => told };
+    };
+
+    it('goes there, points at it, and says it once', () => {
+      for (const [seed, row, x] of [
+        ...[[1, 2, 420] as const, [2, 3, 90] as const, [3, 2, 1200] as const],
+        ...[[4, 1, 60] as const, [5, 3, 760] as const],
+      ]) {
+        const { dan, run, errand, told } = onDutyFor(seed, (floors) =>
+          about({ x, y: floors[row]!.y + 40 }, floors[row]!),
+        );
+        let said = 0;
+        run(40, () => {
+          if (dan.telling !== errand) return;
+          said += TICK;
+          expect(dan.y).toBe(errand.spot!.floor.y);
+          expect(Math.abs(dan.x - x)).toBeLessThan(110);
+          expect(dan.facing).toBe(Math.sign(x - dan.x));
+          if (said < 1) return;
+          // His arm goes there, with one finger out.
+          expect(dan.pose.finger).toBeGreaterThan(0.9);
+          expect(dan.pose.holdAX * dan.facing).toBeGreaterThan(8);
+          expect(dan.pose.holdAY).toBeGreaterThan(-48);
+        });
+        expect(told()).toBe(1);
+        expect(said).toBeCloseTo(5, 0);
+        expect(dan.telling).toBeNull();
+      }
+    });
+
+    it('says it from wherever he is when it is out of view', () => {
+      const { dan, run, errand, told } = onDutyFor(6, () => about({ x: 700, y: 2600 }, null));
+      const floors = new Set<number>();
+      run(25, () => dan.telling === errand && floors.add(dan.y));
+      expect(told()).toBe(1);
+      expect(floors.size).toBe(1);
+    });
+
+    it('drops what he plays with when it cannot wait', () => {
+      const waited = (prompt: boolean) => {
+        const { dan, world, run } = onDuty(8);
+        world.findTarget = null;
+        world.quiet = true;
+        let time = 0;
+        while (dan.doing !== 'read' && time++ < 60 * 900) run(TICK);
+        world.errand = about({ x: dan.x + 100, y: 400 }, null, { prompt });
+        for (time = 0; !dan.telling && time < 60 * 30; time++) run(TICK);
+        return time / 60;
+      };
+      expect(waited(true)).toBeLessThan(1);
+      expect(waited(false)).toBeGreaterThan(2);
+    });
+
+    it('goes on for as long as someone is about to press it', () => {
+      const { dan, run, errand, told } = onDutyFor(9, (floors) =>
+        about({ x: 500, y: 380 }, floors[2]!, { held: true }),
+      );
+      run(40);
+      expect(dan.telling).toBe(errand);
+      errand.held = false;
+      run(1.5);
+      expect(told()).toBe(1);
+    });
+
+    it('forgets about it when it is gone', () => {
+      const { dan, world, run, errand } = onDutyFor(10, (floors) =>
+        about({ x: 500, y: 380 }, floors[2]!),
+      );
+      let waited = 0;
+      while (dan.telling !== errand && waited++ < 60 * 40) run(TICK);
+      run(1);
+      world.errand = null;
+      run(0.1);
+      expect(dan.telling).toBeNull();
+      expect(dan.doing).not.toBe('point');
+    });
+  });
+
+  it('only warms his hands and catches snow when it is cold', () => {
+    const done = new Set<Doing>();
+    for (const seed of [51, 52]) {
+      const { dan, world, run } = onDuty(seed);
+      world.findTarget = null;
+      world.quiet = true;
+      run(300, () => done.add(dan.doing));
+    }
+    expect(done).not.toContain('warm');
+    expect([...done]).toEqual(expect.arrayContaining(['read', 'magnify']));
   });
 
   it('never fires on a quiet day, and keeps the launcher on his back or puts it down', () => {
@@ -440,7 +549,8 @@ describe('Dan', () => {
     });
     expect(away).toBeGreaterThan(10);
     const { left } = dan;
-    if (left) expect(world.floors.map(({ y }) => y)).toContain(Math.round(left.y));
+    // What it stands on may give way a bit.
+    if (left) expect(world.floors.some(({ y }) => Math.abs(y - left.y) < 10)).toBe(true);
   });
 
   it('flies up when there is no other way', () => {
@@ -471,6 +581,7 @@ describe('Dan', () => {
       const { dan, world, run } = onDuty(seed);
       world.findTarget = null;
       world.quiet = true;
+      world.cold = true;
       run(300, () => {
         done.add(dan.doing);
         if (Math.abs(dan.pose.flip) > 3) flips++;
@@ -720,7 +831,7 @@ describe('Dan', () => {
       world.quiet = true;
       run(300, () => {
         const { turn, gripA, gripB } = dan.pose;
-        if (!['jacks', 'drink', 'juggle', 'sit', 'photo'].includes(dan.doing)) return;
+        if (!['jacks', 'drink', 'juggle', 'sit', 'photo', 'read'].includes(dan.doing)) return;
         if (Math.abs(turn) > 0.3 || gripB < 0.98 || (dan.doing !== 'drink' && gripA < 0.98)) return;
         seen.add(dan.doing);
         const [far, near] = armsOf(drawn(dan)).map(([, elbow]) => elbow!) as [number[], number[]];
@@ -734,7 +845,7 @@ describe('Dan', () => {
         }
       });
     }
-    expect(seen.size).toBe(5);
+    expect(seen.size).toBe(6);
   });
 
   it('fires from his launcher, the way he faces', () => {

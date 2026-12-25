@@ -17,6 +17,9 @@ export type Play =
   | 'photo'
   | 'yoyo'
   | 'jacks'
+  /** The news, with its pages, and anything small through a magnifying glass. */
+  | 'read'
+  | 'magnify'
   /** Rubbing his hands and blowing on them. */
   | 'warm'
   /** Lifting his hat for us. */
@@ -121,6 +124,13 @@ export const jackAt = (time: number) => ({
   out: 0.5 - 0.5 * Math.cos((time / JACK_S) * Math.PI * 2),
   hop: 5 * Math.abs(Math.sin((time / JACK_S) * Math.PI * 2)),
 });
+
+/** He turns a page of his newspaper this often. */
+const PAGE_S = 3.4;
+const turning = (time: number) => rise(wrap(time, PAGE_S), PAGE_S - 0.7, PAGE_S - 0.05);
+
+/** The magnifying glass goes up to his eye, and down again to look at something. */
+const peering = (time: number) => rise(time, 0.2, 0.7) - rise(time, 4.3, 4.8);
 
 /** He rubs his hands, and then blows on them. */
 const WARM_S = 2.6;
@@ -352,6 +362,116 @@ export const GAMES: Record<Play, Game> = {
       ...{ look: 0, eyes: 0.85, brows: 0.3, frown: 0.4, wide: 0.7, smile: 0.7 },
       open: 0.15 + 0.4 * jackAt(time).out,
     }),
+  },
+  read: {
+    seconds: [PAGE_S * 2, PAGE_S * 3],
+    seated: true,
+    hands: (time) => {
+      const page = Math.sin(turning(time) * Math.PI);
+      return [
+        { x: -13, y: -38 },
+        { x: 13 - 9 * page, y: -38 - 5 * page },
+      ];
+    },
+    face: (time) => {
+      // Line by line, and now and then he can't believe it.
+      const news = rise(wrap(time, PAGE_S * 2), 2.1, 2.3) - rise(wrap(time, PAGE_S * 2), 3.3, 3.5);
+      return {
+        ...{ look: (wrap(time, 0.8) / 0.8) * 1.3 - 0.65, gaze: -0.8, eyes: 0.85 + 0.45 * news },
+        ...{ brows: 0.1 + 0.9 * news, open: 0.5 * news, wide: 1 - 0.35 * news, smile: 0.8 - news },
+      };
+    },
+    draw(ctx, time, [far, near], grown) {
+      const turned = turning(time);
+      ctx.save();
+      ctx.translate((far.x + 13 + (near.x - 13 + 9 * Math.sin(turned * Math.PI))) / 2, far.y + 1);
+      ctx.scale(grown, grown);
+      /** A page from the fold to `edge`, which is further down when it isn't flat. */
+      const page = (edge: number, paper: string, printed: boolean) => {
+        ctx.beginPath();
+        ctx.moveTo(0, -8);
+        ctx.lineTo(edge, -9.6);
+        ctx.lineTo(edge, 8);
+        ctx.lineTo(0, 9.6);
+        ctx.closePath();
+        ctx.fillStyle = paper;
+        ctx.fill();
+        ctx.strokeStyle = '#8d96a3';
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+        if (!printed || Math.abs(edge) < 3) return;
+        const at = (part: number, y: number) => [edge * part, y - 1.6 * part] as const;
+        ctx.strokeStyle = '#7b8696';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (const y of [-0.5, 2, 4.5, 7]) {
+          ctx.moveTo(...at(0.14, y));
+          ctx.lineTo(...at(y === 7 ? 0.6 : 0.86, y));
+        }
+        ctx.stroke();
+        ctx.strokeStyle = edge < 0 ? '#e0414d' : '#3b7df0';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(...at(0.16, -4.2));
+        ctx.lineTo(...at(0.84, -4.2));
+        ctx.stroke();
+      };
+      page(-14, '#f4f1e8', true);
+      page(14, '#f4f1e8', true);
+      // The one he turns goes over from the right to the left.
+      if (turned > 0.02 && turned < 0.98) page(14 * Math.cos(turned * Math.PI), '#e6e1d3', false);
+      ctx.restore();
+      ctx.fillStyle = SKIN;
+      circle(ctx, far.x, far.y, 2.6 * grown);
+      circle(ctx, near.x, near.y, 2.6 * grown);
+    },
+  },
+  magnify: {
+    seconds: [5, 5],
+    hands: (time) => [null, mix({ x: 19, y: -36 }, { x: 14.5, y: -52 }, peering(time))],
+    face: (time) => {
+      const up = peering(time);
+      return {
+        ...{ look: Math.sin(time * 1.9) * 0.9, gaze: 0.1 - 0.5 * (1 - up), brows: 0.5 },
+        ...{ eyes: 0.95, quirk: 0.8 * up, open: 0.15, wide: 0.6, smile: 0.7 },
+      };
+    },
+    draw(ctx, time, [, hand], grown) {
+      const up = peering(time);
+      // Its handle is in his hand, and the glass in front of his eye.
+      const glass = mix({ x: hand.x + 5, y: hand.y - 13 }, { x: 4.6, y: -63.4 }, up);
+      ctx.save();
+      ctx.translate(hand.x, hand.y);
+      ctx.scale(grown, grown);
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#7a5236';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo((glass.x - hand.x) * 0.5, (glass.y - hand.y) * 0.5);
+      ctx.stroke();
+      ctx.translate(glass.x - hand.x, glass.y - hand.y);
+      ctx.fillStyle = up > 0.6 ? '#e8f3ff' : 'rgba(190, 220, 255, 0.45)';
+      circle(ctx, 0, 0, 6.6);
+      if (up > 0.6) {
+        // What a big eye he has.
+        const wide = (up - 0.6) / 0.4;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 5.6, 5 * wide, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#23272e';
+        circle(ctx, Math.sin(time * 1.9) * 2.4, 0.2, 2.7 * wide);
+        ctx.fillStyle = '#ffffff';
+        circle(ctx, Math.sin(time * 1.9) * 2.4 - 0.9, -0.9, 0.8 * wide);
+      }
+      ctx.strokeStyle = '#d9a33a';
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.arc(0, 0, 6.9, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    },
   },
   warm: {
     seconds: [WARM_S * 2, WARM_S * 2],

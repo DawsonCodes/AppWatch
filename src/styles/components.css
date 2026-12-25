@@ -88,17 +88,112 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 640px;
-  height: 400px;
-}
-
-.dan--launcher {
-  width: 240px;
-  height: 230px;
 }
 
 .dan[hidden] {
   display: none;
+}
+
+/* What he says. It is moved to where he is, and only the text in it pops up. */
+.dan-says {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: min(258px, calc(100% - 20px));
+  color: inherit;
+  text-decoration: none;
+  visibility: hidden;
+  transition: visibility 0s 160ms;
+}
+
+.dan-says.is-on {
+  visibility: visible;
+  pointer-events: auto;
+  transition: none;
+}
+
+.dan-says__text {
+  position: relative;
+  display: block;
+  padding: 9px 13px 10px;
+  border: 1px solid var(--dan-says-edge);
+  border-radius: 14px;
+  background: var(--dan-says);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 550;
+  line-height: 1.4;
+  text-wrap: balance;
+  opacity: 0;
+  transform: scale(0.6);
+  transform-origin: var(--tail, 50%) calc(100% + 8px);
+  transition:
+    opacity 140ms ease-in,
+    transform 160ms ease-in;
+}
+
+.dan-says.is-on .dan-says__text {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 120ms ease-out,
+    transform 380ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* The corner that points at him. */
+.dan-says__text::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: calc(var(--tail, 50%) - 6px);
+  width: 11px;
+  height: 11px;
+  border: solid var(--dan-says-edge);
+  border-width: 0 1px 1px 0;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+.dan-says[data-side='right'] .dan-says__text {
+  transform-origin: -8px 50%;
+}
+
+.dan-says[data-side='right'] .dan-says__text::after {
+  bottom: calc(50% - 6px);
+  left: -6px;
+  border-width: 0 0 1px 1px;
+}
+
+.dan-says[data-side='left'] .dan-says__text {
+  transform-origin: calc(100% + 8px) 50%;
+}
+
+.dan-says[data-side='left'] .dan-says__text::after {
+  bottom: calc(50% - 6px);
+  left: auto;
+  right: -6px;
+  border-width: 1px 1px 0 0;
+}
+
+/* It can be pressed. */
+.dan-says[href] .dan-says__text::before {
+  content: '›';
+  float: right;
+  margin: 0 -2px 0 8px;
+  color: var(--accent);
+  font-size: 17px;
+  line-height: 18px;
+}
+
+@media (hover: hover) {
+  .dan-says[href]:hover .dan-says__text {
+    border-color: var(--accent);
+  }
+
+  .dan-says[href]:hover .dan-says__text::after {
+    border-color: var(--accent);
+  }
 }
 
 /* The visible part of it, for a rocket that has just left. */

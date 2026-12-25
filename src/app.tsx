@@ -60,6 +60,7 @@ import type { Route } from './lib/route.ts';
 import { appHref, parseRoute } from './lib/route.ts';
 import { applyTheme, currentTheme, persistTheme } from './lib/theme.ts';
 import type { ThemeId } from './lib/theme.ts';
+import type { Visit as DanVisit } from './lib/seasonal/danLooks.ts';
 import type { FireworksScene } from './lib/seasonal/fireworks.ts';
 import type { SnowScene } from './lib/seasonal/snow.ts';
 import {
@@ -76,6 +77,8 @@ import {
 } from './lib/seasonal/season.ts';
 import type { TimelineEvent } from './lib/timeline.ts';
 import { buildTimeline } from './lib/timeline.ts';
+import type { Tip } from './lib/tips.ts';
+import { appTips, listTips, watchTip } from './lib/tips.ts';
 import { isNewEvent, isNewSince, useVisit } from './lib/visit.ts';
 import { createWatchlist, WATCHLIST_KEY } from './lib/watchlist.ts';
 import { appHistoryFile, UPDATES_FILE } from './shared/historyFiles.ts';
@@ -126,6 +129,15 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: 'name', label: 'Name' },
   { value: 'collection', label: 'Category' },
 ];
+
+/** What Dan is up to today, for his switch in the theme menu. */
+const DAN_IS: Record<DanVisit, string> = {
+  'new-year': 'The man with the fireworks',
+  'fourth-of-july': 'The man with the fireworks',
+  december: 'Points out updates, plays in the snow',
+  winter: 'Points out updates, plays in the snow',
+  everyday: 'Walks around, points out updates',
+};
 
 type CadenceFor = (id: string) => Cadence;
 
@@ -246,12 +258,20 @@ export function App() {
     persistEffect(DAN_PREF_KEY, on);
     setDan(on);
   }, []);
-  /** What Dan is here for, unless its snow or fireworks are turned off. */
-  const winterVisit = newYear ? 'new-year' : hatSeason ? 'december' : null;
-  const visit =
-    snow && winterVisit ? winterVisit : fourthOfJuly && fireworks ? 'fourth-of-july' : null;
-  const visited = visit !== null && dan;
-  /** In December Dan puts the hat on the logo, if he is here. */
+  /** What Dan is here for. Without snow or fireworks it is an ordinary day. */
+  const visit: DanVisit =
+    snowSeason && snow
+      ? newYear
+        ? 'new-year'
+        : hatSeason
+          ? 'december'
+          : 'winter'
+      : fourthOfJuly && fireworks
+        ? 'fourth-of-july'
+        : 'everyday';
+  /** What he has to say right away. */
+  const [danNews, setDanNews] = useState<Tip | null>(null);
+  /** In December he puts the hat on the logo, if he is here. */
   const [crowned, setCrowned] = useState(false);
   const crown = useCallback(() => setCrowned(true), []);
   const changeSnow = useCallback((on: boolean) => {
@@ -655,6 +675,35 @@ export function App() {
     if (wantsUpdates) wantHistory(UPDATES_FILE);
   }, [openName, wantsUpdates, loads, wantHistory]);
 
+  // What there is on this page for Dan to point out.
+  const tips = useMemo((): Tip[] => {
+    if (!dan) return [];
+    if (route.page === 'app') {
+      if (!found) return [];
+      const { group, listing } = found;
+      const cadence = group.source === 'tracked' ? (openCadenceFor?.(listing.id) ?? null) : null;
+      return appTips(group, listing, cadence, isGroupWatched(group, watchedIds), now);
+    }
+    return listTips({
+      ...{ watchedIds, newIds, expected, view, now },
+      groups: view === 'apps' ? filteredGroups : updatesScope,
+      storeName: listingLabel,
+    });
+  }, [
+    dan,
+    route.page,
+    found?.group,
+    found?.listing,
+    openCadenceFor,
+    watchedIds,
+    newIds,
+    expected,
+    view,
+    now,
+    filteredGroups,
+    updatesScope,
+  ]);
+
   // Older links (#app=apple%3A123) are rewritten to the readable form.
   useEffect(() => {
     if (!found || !location.hash.startsWith('#app=')) return;
@@ -751,6 +800,7 @@ export function App() {
         !watching,
       );
       setWatchedIds(watchlist.ids());
+      setDanNews(watching ? null : watchTip(group));
     },
     [removeLocalGroup, watchedIds, watchlist],
   );
@@ -872,7 +922,7 @@ export function App() {
         <AppPage
           key={found.group.key}
           group={found.group}
-          visited={visited}
+          visited={dan}
           listing={found.listing}
           collectionLabel={collectionLabels.get(found.group.collection) ?? null}
           history={historyFor(openHistory, found.listing.id, openCadenceFor)}
@@ -909,7 +959,7 @@ export function App() {
       {fourthOfJuly ? (
         <Fireworks occasion="fourth-of-july" on={fireworks} theme={theme} scene={show} />
       ) : null}
-      <div class={`layout${visited ? ' is-visited' : ''}`}>
+      <div class={`layout${dan ? ' is-visited' : ''}`}>
         <a
           class="skip-link"
           href="#main"
@@ -925,7 +975,7 @@ export function App() {
           onThemeChange={changeTheme}
           shortVersions={shortVersions}
           onShortVersionsChange={changeShortVersions}
-          hat={hatSeason && (crowned ? 'new' : !visited)}
+          hat={hatSeason && (crowned ? 'new' : !(dan && visit === 'december'))}
           season={
             snowSeason
               ? {
@@ -943,13 +993,7 @@ export function App() {
                   }
                 : null
           }
-          dan={
-            visit && {
-              on: dan,
-              description:
-                visit === 'december' ? 'He plays in the snow' : 'The man with the fireworks',
-            }
-          }
+          dan={{ on: dan, description: DAN_IS[visit] }}
           onDanChange={changeDan}
         />
 
@@ -965,7 +1009,7 @@ export function App() {
             <div class="list-page">
               <section class="intro" aria-labelledby="intro-title">
                 <h1 class="intro__title" id="intro-title">
-                  {visited ? <Letters text="App updates" /> : 'App updates'}
+                  {dan ? <Letters text="App updates" /> : 'App updates'}
                 </h1>
               </section>
 
@@ -1183,9 +1227,17 @@ export function App() {
           )}
         </main>
 
-        <Footer visited={visited} />
-        {visited ? (
-          <Dan visit={visit} theme={theme} show={show} snow={snowScene} onCrown={crown} />
+        <Footer visited={dan} />
+        {dan ? (
+          <Dan
+            visit={visit}
+            theme={theme}
+            show={show}
+            snow={snowScene}
+            tips={tips}
+            news={danNews}
+            onCrown={crown}
+          />
         ) : null}
       </div>
 

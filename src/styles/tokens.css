@@ -65,6 +65,8 @@
   --warn-soft: rgba(241, 180, 76, 0.13);
   --danger-soft: rgba(255, 125, 136, 0.12);
 
+  --dan-says: var(--surface-3);
+  --dan-says-edge: #4b535e;
   --star: #ffc53d;
   --spark-1: #ffd466;
   --spark-2: #ff9a3c;
@@ -202,6 +204,8 @@
   --warn-soft: rgba(154, 88, 0, 0.1);
   --danger-soft: rgba(195, 40, 57, 0.08);
 
+  --dan-says: #ffffff;
+  --dan-says-edge: var(--border-strong);
   --star: #f0a800;
   --spark-1: #ffb800;
   --spark-2: #ff7a1a;
@@ -267,6 +271,8 @@
   --warn-soft: #f4e6c8;
   --danger-soft: #f5d8d8;
 
+  --dan-says: #ffffe1;
+  --dan-says-edge: #000000;
   --star: #c08000;
   --spark-1: #ffff00;
   --spark-2: #ff0000;

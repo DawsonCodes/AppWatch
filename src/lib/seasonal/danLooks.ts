@@ -52,6 +52,8 @@ export interface Pose {
   holdAY: number;
   holdBX: number;
   holdBY: number;
+  /** One finger out, to point with. */
+  finger: number;
   /** His feet against what he climbs, and how far up he has got. */
   perch: number;
   climbed: number;
@@ -95,14 +97,17 @@ export interface Outfit {
   tube: string;
   stripes: string;
   rim: string;
-  hat: 'top' | 'santa';
+  hat: 'top' | 'santa' | 'knit' | 'cap';
   /** For winter: its colour, and that of its ends. */
   scarf: { wool: string; shade: string } | null;
   strap: string;
 }
 
-/** What Dan is here for: to fire, or just to play in the snow. */
-export type Visit = Occasion | 'december';
+/**
+ * What Dan is here for: to fire, to put a hat on the logo and play in the snow,
+ * just to play in it, or on any other day of the year.
+ */
+export type Visit = Occasion | 'december' | 'winter' | 'everyday';
 
 const WINTER: Outfit = {
   shirt: '#7a4bd0',
@@ -120,6 +125,19 @@ const WINTER: Outfit = {
 export const OUTFITS: Record<Visit, Outfit> = {
   'new-year': WINTER,
   december: WINTER,
+  winter: { ...WINTER, hat: 'knit' },
+  everyday: {
+    shirt: '#3b7df0',
+    pants: '#3a4662',
+    shoes: '#e8edf4',
+    shade: { shirt: '#2a5dbb', pants: '#273049', shoes: '#9aa7b8' },
+    tube: '#ef7f3b',
+    stripes: '#fff1df',
+    rim: '#8f431b',
+    hat: 'cap',
+    scarf: null,
+    strap: '#c98d4e',
+  },
   'fourth-of-july': {
     shirt: '#3f74e6',
     pants: '#22336b',
@@ -562,7 +580,7 @@ export function drawMan(
   ctx.save();
   ctx.translate(hat.x, hat.y);
   ctx.rotate(hat.angle);
-  drawHat(ctx, outfit, hat.flop);
+  drawHat(ctx, outfit, hat.flop, hat.worn ? turn : undefined);
   ctx.restore();
   if (!hat.worn) {
     ctx.save();
@@ -575,6 +593,11 @@ export function drawMan(
   ctx.fillStyle = SKIN;
   circle(ctx, ...trigger, 3.4);
   circle(ctx, ...hand, 3.3);
+  if (pose.finger > 0.05) {
+    const [ahead, down] = [hand[0] - elbow[0], hand[1] - elbow[1]];
+    const long = (7.5 * pose.finger) / (Math.hypot(ahead, down) || 1);
+    limb(ctx, SKIN, 2.3, hand, [hand[0] + ahead * long, hand[1] + down * long]);
+  }
   ctx.restore();
   ctx.restore();
 }
@@ -846,13 +869,17 @@ const HAT_PARTS = 16;
 /**
  * Around the middle of its brim. The tip of a Santa hat hangs over to one side:
  * all the way to the left at -1, straight up at 0, and all the way to the right at 1.
+ * The peak of a cap is where he is turned to.
  */
 export function drawHat(
   ctx: CanvasRenderingContext2D,
-  outfit: Pick<Outfit, 'hat' | 'tube' | 'stripes' | 'rim'>,
+  outfit: Pick<Outfit, 'hat' | 'tube' | 'stripes' | 'rim' | 'shirt' | 'shade' | 'scarf'>,
   flop: number,
+  turn = flop > 0 ? -1 : 1,
 ): void {
   if (outfit.hat === 'santa') return drawSantaHat(ctx, flop);
+  if (outfit.hat === 'cap') return drawCap(ctx, outfit, turn);
+  if (outfit.hat === 'knit') return drawKnitHat(ctx, outfit.scarf!, flop);
   ctx.fillStyle = outfit.stripes;
   ctx.fillRect(-8, -16, 16, 16);
   ctx.fillStyle = outfit.tube;
@@ -860,6 +887,83 @@ export function drawHat(
   ctx.fillStyle = outfit.rim;
   ctx.fillRect(-8, -5, 16, 4.5);
   limb(ctx, outfit.rim, 2.8, [-11.5, 0], [11.5, 0]);
+}
+
+/** The top of a hat that fits closely: `high` above its brim, and half as wide as `half`. */
+function dome(ctx: CanvasRenderingContext2D, half: number, high: number): void {
+  ctx.beginPath();
+  ctx.moveTo(-half, 0);
+  ctx.bezierCurveTo(-half, -high * 1.05, -half * 0.55, -high, 0, -high);
+  ctx.bezierCurveTo(half * 0.55, -high, half, -high * 1.05, half, 0);
+  ctx.closePath();
+}
+
+function drawCap(
+  ctx: CanvasRenderingContext2D,
+  { shirt, shade, stripes }: Pick<Outfit, 'shirt' | 'shade' | 'stripes'>,
+  turn: number,
+): void {
+  dome(ctx, 10.4, 11.5);
+  ctx.fillStyle = shirt;
+  ctx.fill();
+  // Its panels meet at the button on top, and come around with him.
+  ctx.strokeStyle = shade.shirt;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const at of [-0.55, 0.55]) {
+    const x = Math.max(-9, Math.min(9, 7 * turn + 11 * at));
+    ctx.moveTo(0, -11.3);
+    ctx.quadraticCurveTo(x, -9.5, x, -1.5);
+  }
+  ctx.stroke();
+  ctx.fillStyle = shade.shirt;
+  circle(ctx, 0, -11.6, 1.5);
+  // The badge in front.
+  ctx.fillStyle = stripes;
+  circle(ctx, 5.4 * turn, -5.4, 2.5 * (1 - 0.35 * Math.abs(turn)));
+  // Towards us, the peak is short and wide.
+  const out = 8.5 * turn;
+  limb(
+    ctx,
+    shade.shirt,
+    3.6,
+    [-7 + Math.max(0, out) * 1.2, 0.3],
+    [7 + Math.min(0, out) * 1.2, 0.3],
+  );
+  limb(ctx, shade.shirt, 3.4, [0, 0.4], [out + 7.5 * Math.sign(turn) * Math.abs(turn), 0.9]);
+}
+
+function drawKnitHat(
+  ctx: CanvasRenderingContext2D,
+  { wool, shade }: NonNullable<Outfit['scarf']>,
+  flop: number,
+): void {
+  // It bobs along when he moves.
+  const tip = { x: flop * 1.8, y: -14.5 - (1 - Math.min(1, Math.abs(flop))) * 1.5 };
+  ctx.fillStyle = FUR_SHADE;
+  circle(ctx, tip.x, tip.y + 0.5, 4);
+  ctx.fillStyle = FUR;
+  circle(ctx, tip.x, tip.y, 3.5);
+  dome(ctx, 10.2, 12.5);
+  ctx.fillStyle = wool;
+  ctx.fill();
+  ctx.strokeStyle = shade;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const x of [-5.5, 0, 5.5]) {
+    ctx.moveTo(x, -2);
+    ctx.quadraticCurveTo(x * 0.95, -8, x * 0.5, -11.4);
+  }
+  ctx.stroke();
+  limb(ctx, shade, 6, [-8, -0.2], [8, -0.2]);
+  ctx.strokeStyle = wool;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = -8; x <= 8; x += 3.2) {
+    ctx.moveTo(x, -2.2);
+    ctx.lineTo(x, 1.8);
+  }
+  ctx.stroke();
 }
 
 function drawSantaHat(ctx: CanvasRenderingContext2D, flop: number): void {
