@@ -4,6 +4,13 @@ What changed in each version of AppWatch, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- In winter, Dan holds his mug with both hands and drinks from the front of it, instead of tipping it
+  next to his mouth with no hand in sight.
+
 ## 2.7.0 - 2026-12-25
 
 Dan is here every day now and tells you what just got an update, AppWatch remembers what is new since
