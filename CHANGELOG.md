@@ -4,6 +4,22 @@ What changed in each version of AppWatch, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- **New since your last visit.** When you come back, a line above the apps says how many got updates
+  while you were gone, starting with the ones you watch. Press it to see only those, as cards or in
+  the Updates view. New updates are marked in both. What you saw last is saved only in your browser.
+
+### Changed
+
+- **App pages load much faster.** Opening an app loads only its own history, usually a few
+  kilobytes, instead of the history of every app (over 800). The Updates view loads a quarter of
+  what it did.
+- Pointing at an app gets only that app ready, and a shared link starts loading its history right
+  away.
+
 ## 2.6.0 - 2026-12-25
 
 New forecasts, a search that forgives, cleaner app pages, and a Dan with a jetpack and a lot more to do.

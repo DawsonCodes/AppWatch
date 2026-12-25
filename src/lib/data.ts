@@ -61,9 +61,12 @@ export async function loadDashboardData(fetchFn: typeof fetch = fetch): Promise<
   return { apps: appsResult.value as AppsFile, status };
 }
 
-/** History is only needed for the detail view, so it loads lazily. */
-export async function loadHistory(fetchFn: typeof fetch = fetch): Promise<HistoryFile> {
-  const raw = await fetchJson(dataUrl('history.json'), fetchFn);
+/** One of the files with version history (see historyFiles.ts). */
+export async function loadHistory(
+  name: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<HistoryFile> {
+  const raw = await fetchJson(dataUrl(name), fetchFn);
   if (validateHistoryFile(raw).length > 0) {
     throw new DataLoadError('Version history data failed validation.');
   }

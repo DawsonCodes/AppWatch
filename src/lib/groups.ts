@@ -37,6 +37,8 @@ export interface GroupFilters {
   platform: 'all' | Platform;
   recentOnly: boolean;
   watchedOnly: boolean;
+  /** Only apps with an update since the last visit. */
+  newOnly: boolean;
   sort: SortKey;
 }
 
@@ -46,6 +48,7 @@ export const DEFAULT_GROUP_FILTERS: GroupFilters = {
   platform: 'all',
   recentOnly: false,
   watchedOnly: false,
+  newOnly: false,
   sort: 'updated',
 };
 
@@ -242,6 +245,8 @@ export function filterGroups(
   now: Date = new Date(),
   /** Listing id -> when its next update is expected (for the "next" sort). */
   nextTimes?: ReadonlyMap<string, number>,
+  /** The listings with an update since the last visit (for `newOnly`). */
+  newIds: ReadonlySet<string> = new Set(),
 ): AppGroup[] {
   const ref = parseStoreInput(filters.query);
   const refId = ref ? appId(ref.platform, ref.storeId) : null;
@@ -257,6 +262,7 @@ export function filterGroups(
     const narrowed = listings === group.listings ? group : { ...group, listings };
     if (filters.recentOnly && !isGroupRecent(narrowed, now)) continue;
     if (filters.watchedOnly && !isGroupWatched(group, watchedIds)) continue;
+    if (filters.newOnly && !narrowed.listings.some((l) => newIds.has(l.id))) continue;
     if (!matchesQuery(narrowed, filters.query, refId)) continue;
     result.push(narrowed);
   }
@@ -292,9 +298,15 @@ export function filterGroups(
       );
       break;
     }
-    case 'updated':
-      result.sort((a, b) => groupLatestTime(b) - groupLatestTime(a) || byName(a, b));
+    case 'updated': {
+      // What is new since the last visit starts with the apps you watch.
+      const rank = (group: AppGroup) =>
+        filters.newOnly && isGroupWatched(group, watchedIds) ? 0 : 1;
+      result.sort(
+        (a, b) => rank(a) - rank(b) || groupLatestTime(b) - groupLatestTime(a) || byName(a, b),
+      );
       break;
+    }
   }
   return result;
 }
@@ -305,7 +317,8 @@ export function hasActiveGroupFilters(filters: GroupFilters): boolean {
     filters.query.trim() !== '' ||
     filters.platform !== 'all' ||
     filters.recentOnly ||
-    filters.watchedOnly
+    filters.watchedOnly ||
+    filters.newOnly
   );
 }
 
