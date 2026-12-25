@@ -6,6 +6,7 @@ import { groupHref } from '../lib/route.ts';
 import { useDisplayVersion } from '../lib/versionDisplay.ts';
 import { AppIcon } from './AppIcon.tsx';
 import { AlertIcon } from './Icons.tsx';
+import { Rolling } from './Rolling.tsx';
 import { listingLabel, namesUpdates, shortUpdateTitle, splitUpdateTitle } from './StoreBadge.tsx';
 import { WatchButton } from './WatchButton.tsx';
 
@@ -59,9 +60,11 @@ function AppCardImpl({ group, watched, newIds, now, hint, onToggleWatch }: AppCa
                 {listingLabel(listing)}
               </span>
               {listing.currentVersion ? (
-                <span class="store-row__version mono" title={listing.currentVersion}>
-                  {displayVersion(listing.currentVersion)}
-                </span>
+                <Rolling
+                  class="store-row__version mono"
+                  title={listing.currentVersion}
+                  text={displayVersion(listing.currentVersion)}
+                />
               ) : updateTitle ? (
                 <span class="store-row__version store-row__update" title={updateTitle}>
                   {shortUpdateTitle(updateTitle, group.name)}

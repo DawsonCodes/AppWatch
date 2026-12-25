@@ -142,7 +142,8 @@ On the page:
 - He stands on whatever is there: the title, the search box, the category buttons, the cards of apps
   and updates, and the footer. Everything gives way under his feet and bounces back.
 - He walks, runs (and sometimes trips), jumps and climbs from one thing to the next, and keeps up when
-  the page scrolls. When what he stands on goes away, he falls and grabs hold of something else.
+  the page scrolls. When what he stands on goes away, he falls and grabs hold of something else, and
+  when the cards change places under his feet he jumps up in surprise.
 - On New Year's Day and the Fourth of July he fires from his shoulder, over the page. The other
   fireworks go on behind it. On any other day he saves his rockets.
 - On Valentine's Day he has a bow instead. He reaches over his shoulder for an arrow, puts it on the
@@ -156,8 +157,8 @@ On the page:
   while he climbs around. To get it back he walks over to it, or whistles and it flies to him.
 - The launcher is his jetpack, too: he flies to places that he can't climb to.
 - In between he sits down, reads the newspaper, looks through a magnifying glass, juggles, plays with a
-  yo-yo, takes pictures, drinks something, does jumping jacks, slides and does flips. He dozes off when
-  nobody moves the mouse or scrolls for a while.
+  yo-yo, takes pictures, drinks something, dances, does jumping jacks, slides and does flips. He dozes
+  off when nobody moves the mouse or scrolls for a while.
 - His hat hops at every shot. Now and then it falls off, and he goes to pick it up.
 - He wears a cap most of the year. In winter he has boots and a scarf that blows in the wind, with a
   Santa hat until New Year's Day and a knitted hat after that. On Valentine's Day he has a headband
@@ -172,16 +173,23 @@ On the page:
 
 ## Motion
 
-Motion is kept small on purpose, so nothing can get stuck, overlap or hide content:
+Things move to show where they come from, or what a press did. The page itself always changes at
+once, so nothing has to wait for an animation, gets stuck because of one, or is in the way of a click:
 
-- Pages rise in quickly, switching an app's platform fades its content, and menus drop in. Cards
-  lift a little under the pointer (not on touch screens), and buttons and chips give a little when
-  pressed.
+- **Cards glide to their new places** after a search, a filter, another order, or a check that brought
+  news. The ones that go fade out where they were, and new ones come up.
+- **An app's icon and name go along** from its card to the top of its page, and fly back when you go
+  back. They also do that from the Updates view and from "Expected soon".
+- Apps and Updates, and an app's platforms, come in from the side on which their tab is, while the
+  highlight slides to the option picked.
 - On an app page, the forecast's columns grow up from their baseline, left to right, before the
   likeliest day gets its number, and the days-between-releases columns do the same when "How this
-  forecast works" opens.
-- The highlight of a switch (Apps and Updates, or an app's platforms) slides to the option picked.
-- Nothing that animates moves the rest of the page.
+  forecast works" opens. While a forecast is loading, a placeholder of the same size keeps the rest of
+  the page in its place.
+- Numbers and versions roll over when they change, long notes fold out and in, menus come out of their
+  button and go back into it, and check marks are drawn.
+- Cards lift a little under the pointer (not on touch screens), and buttons and chips give a little
+  when pressed.
 - App icons show the app's first letter (on a tile tinted from the app's name) straight away and
   fade in once loaded. Store apps use their store icon, games their official Steam icon, and
   desktop-only software its developer's official GitHub logo where there is one (Unity, Godot,
@@ -191,8 +199,10 @@ Motion is kept small on purpose, so nothing can get stuck, overlap or hide conte
   cover art. Every icon is requested at one size and remembered for the visit, so an icon that has
   loaded once shows instantly everywhere else, and one that can't load keeps its letter instead of
   popping in later.
-- The theme switch reveals the new theme in a circle from the theme button (in pixel steps for MS
-  Paint), and watching an app gives the star a small pop.
+- The theme switch reveals the new theme in a circle from the theme button. Watching an app makes the
+  star turn, with a few sparks, and the season button does what is on it: the snowflake turns, the
+  heart beats and the firework bursts.
+- In MS Paint everything moves in a few big steps, like a cartoon with too few pictures.
 - Everything becomes an instant change under `prefers-reduced-motion`.
 
 ## Translating release notes

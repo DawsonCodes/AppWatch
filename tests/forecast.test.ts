@@ -238,6 +238,18 @@ describe('windowOf', () => {
     expect(windowOf([])).toBeNull();
   });
 
+  it('names a day of the likeliest week when it ends weeks from now', () => {
+    // Day 21 is the likeliest one, but the week before it holds more.
+    const days = new Array<number>(30).fill(0.002);
+    for (let day = 14; day < 21; day++) days[day] = 0.07;
+    days[17] = 0.09;
+    days[21] = 0.12;
+    days[22] = 0.08;
+    expect(windowOf(days)).toMatchObject({ from: 14, to: 22, likely: 17 });
+    // Days that are near are told apart one by one.
+    expect(windowOf(days.slice(9))).toMatchObject({ from: 5, to: 13, likely: 12 });
+  });
+
   it('names the middle when it spans weeks', () => {
     const flat = [0.03, ...new Array<number>(60).fill(1 / 62)];
     const { from, to, likely } = windowOf(flat)!;

@@ -135,10 +135,11 @@ export function CopyIcon({ size }: IconProps) {
   );
 }
 
+/** It is drawn when it shows up. */
 export function CheckIcon({ size }: IconProps) {
   return (
-    <svg {...base(size)}>
-      <path d="m4 12.5 5 5L20 6.5" />
+    <svg {...base(size, 'check')}>
+      <path d="m4 12.5 5 5L20 6.5" pathLength={1} />
     </svg>
   );
 }
@@ -160,9 +161,9 @@ export function PlusIcon({ size }: IconProps) {
   );
 }
 
-export function RefreshIcon({ size }: IconProps) {
+export function RefreshIcon({ size, class: c }: IconProps) {
   return (
-    <svg {...base(size)}>
+    <svg {...base(size, c)}>
       <path d="M21 12a9 9 0 1 1-2.6-6.4" />
       <path d="M21 3v6h-6" />
     </svg>

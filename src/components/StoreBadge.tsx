@@ -46,11 +46,18 @@ export function splitUpdateTitle(notes: string | null): {
 }
 
 /**
- * An update title without the game's own name in front, for tight spaces:
- * "Counter-Strike 2 Update" on Counter-Strike 2's card reads "Update",
- * "Apex Legends: Latest Update 11/12" reads "Latest Update 11/12".
+ * An update title for tight spaces: without the game's own name in front, and
+ * without "Patch Notes" where a number says enough. "Counter-Strike 2 Update"
+ * on Counter-Strike 2's card reads "Update", and "Marvel Rivals Version
+ * 20261224 Patch Notes" reads "Version 20261224".
  */
 export function shortUpdateTitle(title: string, appName: string): string {
+  const short = withoutName(title, appName);
+  const plain = short.replace(/^patch notes\s*[:–—-]\s*|\s+patch notes$/gi, '');
+  return /\d/.test(plain) ? plain : short;
+}
+
+function withoutName(title: string, appName: string): string {
   const plain = (text: string) => text.replace(/[™®©]/g, '').toLowerCase();
   const name = plain(appName).trim();
   if (!name || !plain(title).startsWith(name)) return title;

@@ -20,6 +20,7 @@
   --surface: #1b1e22;
   --surface-2: #22262b;
   --surface-3: #2b3036;
+  --shine: rgba(255, 255, 255, 0.07);
   --border: #2a2e34;
   --border-strong: #3c424a;
   --text: #eceef1;
@@ -162,11 +163,12 @@
   --surface: #ffffff;
   --surface-2: #f1f3f6;
   --surface-3: #e7eaef;
+  --shine: rgba(255, 255, 255, 0.75);
   --border: #e3e6eb;
   --border-strong: #c7cdd5;
   --text: #13161b;
   --text-muted: #525a66;
-  --text-faint: #69717d;
+  --text-faint: #656d79;
 
   --accent: #0a63d8;
   --accent-solid: #0a63d8;

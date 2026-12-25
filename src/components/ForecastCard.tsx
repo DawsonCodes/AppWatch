@@ -142,6 +142,26 @@ function Fact({
   );
 }
 
+/** Columns in a hill, like those of most forecasts (px). */
+const HILL = [6, 8, 12, 20, 32, 48, 64, 72, 60, 44, 30, 20, 12, 8, 6];
+
+/** A forecast that is on its way: in the same shape, so the page doesn't jump when it's there. */
+export function ForecastWaiting({ platform }: { platform: Platform }) {
+  return (
+    <section class={`forecast forecast--${platform} forecast--waiting`} aria-label="Next update">
+      <h2 class="forecast__eyebrow">Next update</h2>
+      <span class="skeleton" aria-hidden="true" style={{ width: '56%', height: '28px' }} />
+      <span class="skeleton skeleton--line" aria-hidden="true" style={{ width: '70%' }} />
+      <span class="forecast__hill" aria-hidden="true">
+        {HILL.map((height, i) => (
+          <i key={i} class="skeleton" style={{ height: `${height}px` }} />
+        ))}
+      </span>
+      <span class="skeleton skeleton--line" aria-hidden="true" style={{ width: '88%' }} />
+    </section>
+  );
+}
+
 /** When the next update is likely, day by day, and how good that guess has been. */
 export function ForecastCard({
   cadence,

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
+import { leave } from '../lib/motion.ts';
 import { CloseIcon } from './Icons.tsx';
 
 export interface ToastMessage {
@@ -13,12 +14,14 @@ export interface ToastMessage {
  * dismissed.
  */
 export function Toast({ toast, onDone }: { toast: ToastMessage; onDone: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const duration = toast.action ? 7000 : 4500;
+  const go = () => leave(ref.current, onDone);
 
   const start = () => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(onDone, duration);
+    timer.current = setTimeout(go, duration);
   };
   const pause = () => clearTimeout(timer.current);
 
@@ -29,6 +32,7 @@ export function Toast({ toast, onDone }: { toast: ToastMessage; onDone: () => vo
 
   return (
     <div
+      ref={ref}
       class="toast"
       role="status"
       onMouseEnter={pause}
@@ -43,7 +47,7 @@ export function Toast({ toast, onDone }: { toast: ToastMessage; onDone: () => vo
           class="toast__action"
           onClick={() => {
             toast.action?.run();
-            onDone();
+            go();
           }}
         >
           {toast.action.label}
@@ -53,7 +57,7 @@ export function Toast({ toast, onDone }: { toast: ToastMessage; onDone: () => vo
         type="button"
         class="icon-button icon-button--small"
         aria-label="Dismiss"
-        onClick={onDone}
+        onClick={go}
       >
         <CloseIcon size={14} />
       </button>

@@ -1,3 +1,4 @@
+import { seasonPop } from '../lib/motion.ts';
 import type { ThemeId } from '../lib/theme.ts';
 import { THEMES } from '../lib/theme.ts';
 import { Dropdown } from './Dropdown.tsx';
@@ -89,7 +90,10 @@ export function Header({
               aria-pressed={season.on}
               aria-label={season.label}
               title={`Turn ${season.label.toLowerCase()} ${season.on ? 'off' : 'on'}`}
-              onClick={() => season.onChange(!season.on)}
+              onClick={(event) => {
+                if (!season.on) seasonPop(event.currentTarget.firstElementChild, season.icon);
+                season.onChange(!season.on);
+              }}
             >
               <SeasonIcon size={17} />
             </button>

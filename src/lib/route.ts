@@ -84,9 +84,8 @@ export function parseRoute(hash: string, catalog: Catalog = CATALOG): Route {
   if (first === null || second === null) return { page: 'list' };
 
   if (indexOf(catalog).keys.has(first)) {
-    if (second === undefined) return { page: 'app', appKey: first, platform: null };
-    const platform = platformFromSlug(second);
-    return platform ? { page: 'app', appKey: first, platform } : { page: 'list' };
+    // With a word that is no platform ("#/chatgpt/ios"), its page is still what was meant.
+    return { page: 'app', appKey: first, platform: second ? platformFromSlug(second) : null };
   }
   const platform = platformFromSlug(first);
   if (platform && second) return { page: 'app', listingId: appId(platform, second) };

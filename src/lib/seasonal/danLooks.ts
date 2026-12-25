@@ -6,6 +6,8 @@
 import type { Occasion, Point } from './fireworks.ts';
 import type { BowPose } from './danBow.ts';
 import { drawBow, drawHeldArrow, drawQuiver, pullOf, quiverEnds, stowing } from './danBow.ts';
+import type { Step } from './danSteps.ts';
+import { armOf, bobOf, stepOf } from './danSteps.ts';
 import { fillHeart } from './hearts.ts';
 
 /** How he looks right now. All of it changes gradually, so that he never snaps from one to another. */
@@ -15,6 +17,11 @@ export interface Pose {
   /** Where he is in his stride, and how much of one it is: 0 when he stands still. */
   stride: number;
   walking: number;
+  /** How far each of his feet still is from where it belongs, and how far off the ground for that. */
+  frontSlip: number;
+  frontLift: number;
+  backSlip: number;
+  backLift: number;
   /** The angle of the launcher above level, and whether it is on his shoulder (1) or in his hands (0). */
   lift: number;
   shoulder: number;
@@ -44,6 +51,11 @@ export interface Pose {
   /** Leaning forward (or back, below 0), in radians, and his arm waving about to keep his balance. */
   lean: number;
   flail: number;
+  /** His hips to the right of his feet, and his upper body leaning that way, in radians. */
+  hips: number;
+  bend: number;
+  /** His arms swung back (-1) or thrown up (1), for a jump. */
+  fling: number;
   /** His arms folded, and one leg crossed over the other. */
   fold: number;
   /** All of him leaning over, in radians: to the right from his feet, or swinging from his hands. */
@@ -215,7 +227,7 @@ export function launcherAt(
 
 /** How much lower than standing straight his body is. */
 export function dropOf({ crouch, stride, walking, clock, sink, sit, hop }: Pose): number {
-  const bob = (1 - Math.cos(stride * 2)) * 0.9 * walking + Math.sin(clock * 2.4) * 0.4;
+  const bob = bobOf(stride, walking) + Math.sin(clock * 2.4) * 0.4;
   return crouch * 7 - bob + sink + sit * SEAT - hop;
 }
 
@@ -227,45 +239,63 @@ function clearOfGround([x, y]: Spot, { lean, turn }: Pose, drop: number): number
   return off - Math.acos(Math.min(1, Math.max(-0.2, (high - 1.5) / reach))) + lean;
 }
 
-/** How high his hips are: he leans from there. */
+/** How high his hips are: he leans from there. His ankles are this high, and his legs this long. */
 export const HIPS = -28;
+const ANKLE = -5.5;
+const LEG = 23.6;
+/** The last bit of it that he stretches, and closer than this his foot is at his hip. */
+const SOFT = 1.8;
+const NEAR = 11;
 /** How much lower he is when he sits, and how far his feet hang down then. */
 const SEAT = 23;
 const DANGLE = 17;
 /** What he turns around in a flip. */
 const MIDDLE = -40;
 
+/** The angle of his upper body, as it is seen. */
+export const leaning = ({ lean, turn, bend }: Pose): number => lean * turn + bend;
+
 /** Where his hat belongs, from where he stands. */
 export function headTop(pose: Pose): Point & { angle: number } {
-  const angle = pose.lean * pose.turn;
+  const angle = leaning(pose);
   const above = HIPS - HAT_Y;
   return {
-    x: Math.sin(angle) * above,
+    x: pose.hips + Math.sin(angle) * above,
     y: HIPS + dropOf(pose) - Math.cos(angle) * above,
     angle,
   };
 }
 
-/** Where a foot is, to the side of him, and how far it is off the ground. */
-export function footOf(pose: Pose, front: boolean): { x: number; raised: number } {
-  const { stride, walking, tuck, turn, fold, perch, climbed, sit, spread, clock } = pose;
-  const phase = front ? stride : stride + Math.PI;
+/** Where a foot is by itself, to the side of him, and whether he stands on it. */
+export function stanceOf(pose: Pose, front: boolean): Step & { x: number } {
+  const { stride, walking, tuck, turn, fold, spread } = pose;
+  const step = stepOf(front ? stride : stride + Math.PI, walking);
   // In a jump he pulls his legs up, one more than the other.
-  const forward = Math.sin(phase) * 11 * walking + tuck * (front ? 5 : -6);
+  const forward = step.forward + tuck * (front ? 5 : -6);
   const apart = (front ? 1 : -1) * (4.5 + 8 * spread) * Math.max(0, 1 - walking) * (1 - 1.9 * fold);
+  return { ...step, x: forward * turn + apart };
+}
+
+/** Where a foot is, how far it is off the ground, and its angle: above 0 its toes are up. */
+export function footOf(pose: Pose, front: boolean): { x: number; raised: number; pitch: number } {
+  const { tuck, turn, perch, climbed, sit, clock } = pose;
+  const step = stanceOf(pose, front);
   // Sitting down, he swings his legs.
   const dangle = Math.sin(clock * 2.7 + (front ? 0 : 2)) * sit;
-  const step = 0.5 + 0.5 * Math.sin(climbed + (front ? 0 : Math.PI));
+  const climbs = 0.5 + 0.5 * Math.sin(climbed + (front ? 0 : Math.PI));
+  const [slip, lift] = front ? [pose.frontSlip, pose.frontLift] : [pose.backSlip, pose.backLift];
   return {
-    x: mix(forward * turn + apart, 7 * turn, perch) + dangle * 1.6,
+    x: mix(step.x + slip, 7 * turn, perch) + dangle * 1.6,
     raised:
-      mix(
-        Math.max(0, Math.cos(phase)) * 5 * walking + tuck * (front ? 11 : 5),
-        3 + 11 * step,
-        perch,
-      ) +
+      mix(step.raised + lift + tuck * (front ? 11 : 5), 3 + 11 * climbs, perch) +
       pose.hop -
       sit * (DANGLE + dangle * 1.5),
+    // His toes point down when he pushes off, and hang when he pulls his legs up.
+    pitch: mix(
+      step.pitch - (tuck < 0 ? -1.7 * tuck : tuck * (front ? 0.25 : 0.6)),
+      0,
+      Math.max(perch, sit),
+    ),
   };
 }
 
@@ -310,6 +340,34 @@ function elbowTo(from: Spot, to: Spot, pole: readonly [number, number, number]):
   return [from[0] + dx / 2 + x * out, from[1] + dy / 2 + y * out];
 }
 
+/**
+ * His knee, which is always ahead of his leg: his thigh and his shin stay as long as they are.
+ * Turned to us it comes towards us, and a bit to its own side.
+ */
+function kneeOf(
+  { turn, sit, perch, hips: from }: Pose,
+  hips: number,
+  ankle: Spot,
+  below: number,
+  side: number,
+): [number, number] {
+  const [dx, dy] = [ankle[0] - from, ankle[1] - hips];
+  const long = Math.hypot(dx, dy);
+  // It is never quite straight, or it would jerk when it starts to bend.
+  const spare = long - LEG + SOFT;
+  const straight = spare > 0 ? LEG - SOFT * Math.exp(-spare / SOFT) : long;
+  // Close to a wall that he climbs, his knees are out to the side.
+  const out = (Math.sqrt(LEG ** 2 - straight ** 2) / 2) * (1 - 0.7 * perch);
+  // With his foot at his hip it would be on any side of them. It is in front of him then.
+  const far = Math.max(long, NEAR);
+  const loose = 1 - long / far;
+  const aside = 0.3 * side * out * (1 - Math.abs(turn));
+  return [
+    mix(from + dx / 2 + (dy / far + loose) * out * turn + aside, below, sit),
+    mix(hips + dy / 2 - ((dx / far) * turn + 0.2 * loose) * out, hips + 3, sit),
+  ];
+}
+
 /** He puts his shoulder into it when he has to reach further than his arm is long. */
 function shoulderOf(at: Spot, hand: Spot): [number, number] {
   const [dx, dy] = [hand[0] - at[0], hand[1] - at[1]];
@@ -317,6 +375,10 @@ function shoulderOf(at: Spot, hand: Spot): [number, number] {
   const more = Math.min(SHRUG, Math.max(0, long - ARM * 0.96)) / long;
   return [at[0] + dx * more, at[1] + dy * more];
 }
+
+/** Where the ends of his foot are, from his ankle. */
+const HEEL = -1;
+const TOES = 4.6;
 
 /** How many straight bits the strap is drawn with. */
 const STRAP_PARTS = 26;
@@ -332,12 +394,7 @@ const CLOSE = 13;
 const STRETCHED = 0.86;
 
 /** A limb or anything else that is a thick line. */
-function limb(
-  ctx: CanvasRenderingContext2D,
-  color: string,
-  size: number,
-  ...points: [x: number, y: number][]
-): void {
+function limb(ctx: CanvasRenderingContext2D, color: string, size: number, ...points: Spot[]): void {
   ctx.strokeStyle = color;
   ctx.lineWidth = size;
   ctx.lineCap = 'round';
@@ -357,7 +414,7 @@ export function drawMan(
   pose: Pose,
   hat: Point & { angle: number; flop: number; worn: boolean },
 ): void {
-  const { turn, walking, shoulder, sling, wave, reach, crouch, flail, fold, clock, bow } = pose;
+  const { turn, walking, shoulder, sling, wave, reach, flail, fold, clock, bow } = pose;
   const drop = dropOf(pose);
   // He lowers the launcher while it passes in front of him.
   const pointed = pose.lift * (0.2 + 0.8 * turn ** 2);
@@ -450,13 +507,23 @@ export function drawMan(
   ];
   // With the launcher on his back, his arms swing as he walks.
   const free = Math.min(1, Math.max(0, (Math.max(sling, apart) - 0.25) / 0.6));
-  const sway = Math.sin(pose.stride) * 13 * walking;
+  const walks = Math.min(1, walking);
   const toFront = 1 - Math.abs(turn);
   const facing = 10 * toFront;
-  const loose = (side: number): [number, number] => [
-    (2.5 + side * (3.5 - sway)) * turn - side * facing,
-    -23.5 - Math.min(1, walking) * (5.5 + 7 * Math.abs(Math.sin(pose.stride))),
-  ];
+  const loose = (side: number): [number, number] => {
+    const arm = armOf(side === 1 ? pose.stride : pose.stride + Math.PI, walking);
+    const hangs: Spot = [
+      (2.5 + side * 3.5 * (1 - 0.8 * walks) + arm.ahead) * turn - side * facing,
+      -48 + mix(24.5, arm.down, walks),
+    ];
+    const much = Math.min(1, Math.abs(pose.fling));
+    const way = pose.fling * (pose.fling < 0 ? 1 : 2.2 + 0.25 * side);
+    const flung: Spot = [
+      (2 * side + 24 * Math.sin(way)) * turn - side * (facing + 9 * much * toFront),
+      -48 + 24 * Math.cos(way),
+    ];
+    return spot(hangs, flung, much);
+  };
   // Pointing up, he can hold it further from its end.
   const held = on(mix(13 + 11 * Math.sin(lift) ** 2, 40, shoulder), mix(-4, 4, shoulder));
   const grip = spot(held, loose(1), free);
@@ -465,8 +532,8 @@ export function drawMan(
     from * (1 - wave) ** 2 + 2 * by * wave * (1 - wave) + to * wave ** 2;
   // Wherever his body is, his hands stay on what he holds.
   const holds = (x: number, y: number): [number, number] => {
-    const [dx, dy] = [x, y - drop - HIPS];
-    const back = -pose.lean * turn;
+    const [dx, dy] = [x - pose.hips, y - drop - HIPS];
+    const back = -leaning(pose);
     return [
       dx * Math.cos(back) - dy * Math.sin(back),
       dx * Math.sin(back) + dy * Math.cos(back) + HIPS,
@@ -515,8 +582,8 @@ export function drawMan(
   /** From his hips up, he leans. */
   const lean = () => {
     ctx.save();
-    ctx.translate(0, HIPS + drop);
-    ctx.rotate(pose.lean * turn);
+    ctx.translate(pose.hips, HIPS + drop);
+    ctx.rotate(leaning(pose));
     ctx.translate(0, -HIPS);
   };
 
@@ -562,16 +629,18 @@ export function drawMan(
     const foot = footOf(pose, front);
     const sole = (front ? pose.frontFoot : pose.backFoot) - foot.raised;
     const hips = HIPS + drop;
-    const forward = foot.x / 2 + (2.5 * walking + 5 * crouch) * turn;
-    const knee: [number, number] = [
-      mix(forward, foot.x, pose.sit),
-      mix((hips + sole) / 2 - 1.5 + crouch * 0.4, hips + 3, pose.sit),
+    // The end of it that is on the ground stays there while the rest of it comes up.
+    const [cos, sin] = [Math.cos(foot.pitch), Math.sin(foot.pitch)];
+    const end = foot.pitch > 0 ? HEEL : TOES;
+    const part = (at: number, up: number): [number, number] => [
+      foot.x + (end + (at - end) * cos - up * sin) * turn,
+      sole - 2.9 - (at - end) * sin - up * cos,
     ];
-    const ankle: [number, number] = [foot.x, -5.5 + sole];
-    if (front) limb(ctx, outfit.shade.pants, 7.8, [knee[0] / 2, (hips + knee[1]) / 2], knee, ankle);
-    limb(ctx, outfit.pants, 6.5, [0, hips], knee, ankle);
-    const heel: [number, number] = [foot.x - turn, -2.9 + sole];
-    const toes: [number, number] = [foot.x + 4.6 * turn, -2.9 + sole];
+    const [heel, toes, ankle] = [part(HEEL, 0), part(TOES, 0), part(0, -ANKLE - 2.9)];
+    const knee = kneeOf(pose, hips, ankle, foot.x, front ? 1 : -1);
+    const thigh: Spot = [(pose.hips + knee[0]) / 2, (hips + knee[1]) / 2];
+    if (front) limb(ctx, outfit.shade.pants, 7.8, thigh, knee, ankle);
+    limb(ctx, outfit.pants, 6.5, [pose.hips, hips], knee, ankle);
     if (front) limb(ctx, outfit.shade.shoes, 6.8, heel, toes);
     limb(ctx, outfit.shoes, 5.8, heel, toes);
   }

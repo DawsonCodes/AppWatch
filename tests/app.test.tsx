@@ -215,6 +215,18 @@ describe('the version history, in parts', () => {
     expect(loaded('chatgpt.json')).toBe(1);
   });
 
+  it('keeps a place for the forecast until it is there', async () => {
+    let arrive = () => undefined as void;
+    holdHistory = new Promise((resolve) => (arrive = resolve));
+    await start('#/chatgpt');
+    expect($('.forecast--waiting h2')?.textContent).toBe('Next update');
+    expect($('.forecast__title')).toBeNull();
+    arrive();
+    await settle();
+    expect($('.forecast--waiting')).toBeNull();
+    expect($('.forecast__title')).not.toBeNull();
+  });
+
   it('stays on the page while a newer check comes in', async () => {
     await start();
     await click('Updates');

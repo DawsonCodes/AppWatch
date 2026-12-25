@@ -2,6 +2,7 @@ import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Cadence, NextRelease } from '../lib/cadence.ts';
 import { describeDays, mostlyOut } from '../lib/cadence.ts';
+import { BY_DAY } from '../shared/forecast.ts';
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
 
@@ -134,7 +135,7 @@ interface Column {
 }
 
 /** One column per day, or per week or month for listings that update rarely. */
-function columnsFor(
+export function columnsFor(
   next: NextRelease,
   width: number,
   quiet: boolean,
@@ -143,7 +144,7 @@ function columnsFor(
   const lastExpected = days.findIndex(({ start }) => start === next.to);
   // A little past the expected days, and at least two weeks where there is room.
   const wanted = Math.max(Math.min(14, Math.floor(width / 28)), Math.ceil(lastExpected * 1.2) + 2);
-  const daily = !quiet && wanted <= Math.max(21, Math.floor(width / 36));
+  const daily = !quiet && lastExpected <= BY_DAY;
   const unit = daily ? 'day' : quiet || wanted <= 126 ? 'week' : 'month';
   const shown = days.slice(0, quiet ? 56 : unit === 'week' ? Math.ceil(wanted / 7) * 7 : wanted);
   const columns: Column[] = [];

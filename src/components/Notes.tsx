@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { fadeOver, unfold } from '../lib/motion.ts';
 import type { Translation } from '../lib/language.ts';
 import {
   canTranslateOnDevice,
@@ -46,6 +47,9 @@ export function Notes({
   children?: ComponentChildren;
 }) {
   const textRef = useRef<HTMLParagraphElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  /** How high the text was, and where the button to fold it was on the screen. */
+  const before = useRef<{ height: number; button: number } | null>(null);
   const [box, setBox] = useState({ width: 0, fontSize: 14 });
   const [expanded, setExpanded] = useState(false);
   const [translate, setTranslate] = useState<TranslateState>({ phase: 'idle' });
@@ -79,6 +83,21 @@ export function Notes({
     return () => observer.disconnect();
   }, []);
 
+  function toggle() {
+    const [el, button] = [textRef.current!, toggleRef.current!];
+    before.current = { height: el.offsetHeight, button: button.getBoundingClientRect().top };
+    setExpanded((v) => !v);
+  }
+  useLayoutEffect(() => {
+    const [was, el] = [before.current, textRef.current!];
+    before.current = null;
+    if (!was) return;
+    if (expanded || el.getBoundingClientRect().top >= 0) return unfold(el, was.height);
+    // Nobody who has read all of it gets lost: the button stays where it was.
+    window.scrollBy(0, toggleRef.current!.getBoundingClientRect().top - was.button);
+    fadeOver(el);
+  }, [expanded]);
+
   async function runTranslate() {
     setTranslate({ phase: 'working' });
     const result = await translateOnDevice(text);
@@ -97,7 +116,8 @@ export function Notes({
             type="button"
             class="notes__toggle"
             aria-expanded={expanded}
-            onClick={() => setExpanded((v) => !v)}
+            ref={toggleRef}
+            onClick={toggle}
           >
             {expanded ? 'Show less' : 'Show more'}
           </button>

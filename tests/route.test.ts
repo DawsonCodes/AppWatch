@@ -22,7 +22,7 @@ const catalog = parseCatalog({
 
 describe('parseRoute', () => {
   it('treats an empty or unrelated hash as the list', () => {
-    for (const hash of ['', '#', '#main', '#app=', '#/', '#/chatgpt/nowhere', '#/a/b/c']) {
+    for (const hash of ['', '#', '#main', '#app=', '#/', '#/nothing/here', '#/a/b/c']) {
       expect(parseRoute(hash, catalog)).toEqual({ page: 'list' });
     }
   });
@@ -42,6 +42,14 @@ describe('parseRoute', () => {
       page: 'app',
       appKey: 'baldurs-gate-3',
       platform: 'windows',
+    });
+  });
+
+  it("opens an app's page when the word after it is no platform", () => {
+    expect(parseRoute('#/chatgpt/ios', catalog)).toEqual({
+      page: 'app',
+      appKey: 'chatgpt',
+      platform: null,
     });
   });
 
