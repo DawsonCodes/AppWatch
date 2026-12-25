@@ -6,10 +6,23 @@ What changed in each version of AppWatch, newest first. The format follows
 
 ## Unreleased
 
+### Added
+
+- **Hearts on Valentine's Day.** On February 14 a big heart goes up when you open the page. An arrow
+  flies right through it, it beats a few times, and falls apart into little ones. After that, hearts go
+  off behind the page all day. A heart button in the header turns them off and on.
+- **Dan has a bow that day.** He reaches over his shoulder for an arrow, draws, shuts one eye and shoots
+  it into the sky, where it bursts into a heart. His launcher waits on the title of the page meanwhile.
+  When he needs it he whistles, and it carries him around like a surfboard. Now and then he blows you
+  a kiss.
+
 ### Fixed
 
 - In winter, Dan holds his mug with both hands and drinks from the front of it, instead of tipping it
   next to his mouth with no hand in sight.
+- Dan's rockets no longer show up double for a moment on their way behind the page.
+- The snowflake and the firework button have their color right after you turn them on, and not only once
+  the mouse has left them.
 
 ## 2.7.0 - 2026-12-25
 

@@ -5,6 +5,7 @@ import type { Dan, Doing, Floor, World } from '../src/lib/seasonal/dan.ts';
 import { wallsOf } from '../src/lib/seasonal/danStage.ts';
 import type { Box } from '../src/lib/seasonal/danStage.ts';
 import { OUTFITS } from '../src/lib/seasonal/danLooks.ts';
+import type { Outfit } from '../src/lib/seasonal/danLooks.ts';
 import { atRest, createRow, FEELS } from '../src/lib/seasonal/ground.ts';
 import type { Feel } from '../src/lib/seasonal/ground.ts';
 
@@ -45,12 +46,14 @@ export function linesOf(draw: (ctx: CanvasRenderingContext2D) => void): Line[] {
   draw(canvas as unknown as CanvasRenderingContext2D);
   return lines;
 }
-export const drawn = (dan: Dan) => linesOf((ctx) => dan.draw(ctx, OUTFITS.december));
+export const drawn = (dan: Dan, outfit = OUTFITS.december) =>
+  linesOf((ctx) => dan.draw(ctx, outfit));
 
 /** His arms are the only lines in the colour of his shirt with one bend: shoulder, elbow and hand. */
-export const isArm = ({ color, points }: Line) =>
-  color === OUTFITS.december.shirt && points.length === 3;
-export const armsOf = (lines: Line[]) => lines.filter(isArm).map(({ points }) => points);
+export const isArm = ({ color, points }: Line, { shirt }: Outfit = OUTFITS.december) =>
+  color === shirt && points.length === 3;
+export const armsOf = (lines: Line[], outfit = OUTFITS.december) =>
+  lines.filter((line) => isArm(line, outfit)).map(({ points }) => points);
 
 export type Shape = [left: number, right: number, top: number, bottom: number];
 
@@ -80,11 +83,12 @@ export function floorOf(
   };
 }
 
-export const title = () =>
+export const title = (more: Partial<Floor> = {}) =>
   floorOf(
     Array.from({ length: 11 }, (_, i): Shape => [40 + i * 18, 57 + i * 18, 130, 160]),
     FEELS.letters,
     3,
+    more,
   );
 export const search = (more: Partial<Floor> = {}) =>
   floorOf(
@@ -105,12 +109,31 @@ export const cards = (row: number) =>
 /** The top of the home page. */
 export const home = () => [title(), search(), cards(0), cards(1), cards(2)];
 
-export function onDuty(seed = 11, floors: readonly Floor[] = home()) {
+/** Something he has shot, and where he and his hands were at that moment. */
+export interface Fired {
+  from: Point;
+  to: Point;
+  seconds: number;
+  size: number;
+  x: number;
+  facing: number;
+  hands: [Point, Point];
+}
+
+export function onDuty(seed = 11, floors: readonly Floor[] = home(), hasBow = false) {
   const random = steadyRandom(seed);
-  const shots: { from: Point; to: Point; seconds: number; x: number; facing: number }[] = [];
+  const shots: Fired[] = [];
   const dan = createDan(
-    (from, to, seconds) => shots.push({ from, to, seconds, x: dan.x, facing: dan.facing }),
+    (from, to, seconds, size) => {
+      const { holdAX, holdAY, holdBX, holdBY } = dan.pose;
+      const hands: Fired['hands'] = [
+        { x: holdAX, y: holdAY },
+        { x: holdBX, y: holdBY },
+      ];
+      shots.push({ from, to, seconds, size, x: dan.x, facing: dan.facing, hands });
+    },
     random,
+    hasBow,
   );
   const world: World = {
     floors,
@@ -128,4 +151,4 @@ export function onDuty(seed = 11, floors: readonly Floor[] = home()) {
   return { dan, shots, world, run };
 }
 
-export const IN_THE_AIR: Doing[] = ['jump', 'climb', 'hang', 'hoist', 'fall', 'fly'];
+export const IN_THE_AIR: Doing[] = ['jump', 'climb', 'hang', 'hoist', 'fall', 'fly', 'ride'];

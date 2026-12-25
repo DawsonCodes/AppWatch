@@ -337,7 +337,10 @@ describe('Dan', () => {
       // The words and the search box are always there.
       world.floors = [all[0]!, all[1]!, ...[cards(0), cards(1), cards(2)].slice(0, i % 4)];
       run(0.2);
-      for (const value of Object.values(dan.pose)) expect(Number.isFinite(value)).toBe(true);
+      // His bow is for one day only.
+      const { bow, ...pose } = dan.pose;
+      expect(bow).toBeNull();
+      for (const value of Object.values(pose)) expect(Number.isFinite(value)).toBe(true);
       expect(dan.x).toBeGreaterThan(0);
       expect(dan.x).toBeLessThan(1400);
     }
@@ -466,8 +469,10 @@ describe('Dan', () => {
         if (dan.pose.sit > 0.5) expect(IN_THE_AIR).not.toContain(dan.doing);
       });
     }
-    const plays = Object.keys(GAMES) as Doing[];
+    // Kisses are for Valentine's Day.
+    const plays = (Object.keys(GAMES) as Doing[]).filter((play) => play !== 'kiss');
     expect([...done]).toEqual(expect.arrayContaining([...plays, 'slide', 'fly']));
+    expect(done).not.toContain('kiss');
     expect(flips).toBeGreaterThan(0);
   });
 

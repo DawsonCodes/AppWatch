@@ -7,6 +7,7 @@
 import { circle, HAT_Y, INK, SKIN, SKIN_SHADE } from './danLooks.ts';
 import type { Pose } from './danLooks.ts';
 import type { Point } from './fireworks.ts';
+import { fillHeart } from './hearts.ts';
 
 export type Play =
   /** On the edge of something, with his legs over it. He may fall asleep there. */
@@ -23,7 +24,9 @@ export type Play =
   /** Rubbing his hands and blowing on them. */
   | 'warm'
   /** Lifting his hat for us. */
-  | 'greet';
+  | 'greet'
+  /** Blowing us two, on Valentine's Day. */
+  | 'kiss';
 
 type Hands = [Point | null, Point | null];
 type Face = Pick<
@@ -451,6 +454,21 @@ function drawNewspaper(
   ctx.restore();
 }
 
+/** A kiss on one hand, which he holds out, and then blows it away. After that the same with both. */
+const KISS_S = 2.2;
+const OFF_S = 1.2;
+const PALM = { x: 16.5, y: -50.5 };
+const kissing = (time: number) => {
+  const now = Math.min(time, 2 * KISS_S - 0.001) % KISS_S;
+  return { now, both: time >= KISS_S, out: rise(now, 0.72, 1.05), over: now > 1.9 };
+};
+/** What flies off each hand: when, how big it gets, and how far to the side. */
+const KISSES = [
+  [0, 9.5, 1],
+  [0.13, 6, 1.7],
+  [0.24, 7, 0.35],
+] as const;
+
 export const GAMES: Record<Play, Game> = {
   sit: {
     seconds: [3, 6],
@@ -771,6 +789,52 @@ export const GAMES: Record<Play, Game> = {
       wink: Number(Math.abs(time - 1) < 0.25),
       open: 0.35 * rise(time, 0.3, 0.6),
     }),
+  },
+  kiss: {
+    seconds: [2 * KISS_S + 0.5, 2 * KISS_S + 0.5],
+    hands: (time) => {
+      const { both, out, over } = kissing(time);
+      const hand = (side: number) =>
+        over ? null : mix({ x: side * 3.4, y: -55.6 }, { x: side * PALM.x, y: PALM.y }, out);
+      return [both ? hand(-1) : null, hand(1)];
+    },
+    face: (time) => {
+      const { now, both } = kissing(time);
+      // Mwah! And again to blow it away.
+      const lips = rise(now, 0.2, 0.42) - rise(now, 0.74, 0.9);
+      const blows = rise(now, OFF_S - 0.16, OFF_S) - rise(now, OFF_S + 0.35, OFF_S + 0.55);
+      const over = rise(now, OFF_S + 0.4, OFF_S + 0.6);
+      return {
+        ...{ look: both ? 0 : 0.45 * blows, gaze: -0.25 * blows, brows: 0.4 + 0.4 * over },
+        ...{ eyes: 1 - 0.95 * lips - 0.3 * blows, open: 0.16 * lips + 0.3 * blows },
+        ...{ wide: 1 - 0.68 * Math.max(lips, blows), smile: 1.2 - 1.2 * Math.max(lips, blows) },
+        wink: Number(both && now > OFF_S + 0.45 && now < OFF_S + 0.85),
+      };
+    },
+    draw(ctx, time, hands) {
+      ctx.fillStyle = '#ff4f7e';
+      for (const [start, index] of [
+        [0, 1],
+        [KISS_S, 0],
+        [KISS_S, 1],
+      ] as const) {
+        const [off, side] = [time - start - OFF_S, index ? 1 : -1];
+        for (const [late, size, aside] of KISSES) {
+          // The first one is on his hand before that.
+          const waits = late === 0 ? rise(off, -0.24, -0.04) : 0;
+          const part = Math.max(0, off - late) / 1.35;
+          if (part >= 1 || (part === 0 && waits === 0)) continue;
+          const from = part === 0 ? hands[index] : { x: side * PALM.x, y: PALM.y };
+          const up = 1 - (1 - part) ** 2;
+          const x = from.x + side * (4 + 15 * aside) * up + 2.6 * Math.sin(part * 9 + size) * part;
+          const grown =
+            late === 0 ? waits * (0.72 + 0.28 * rise(part, 0, 0.3)) : rise(part, 0, 0.25);
+          ctx.globalAlpha = 1 - rise(part, 0.62, 1);
+          fillHeart(ctx, x, from.y - 5.5 - 46 * up, size * grown, 0.2 * Math.sin(part * 8 + size));
+        }
+      }
+      ctx.globalAlpha = 1;
+    },
   },
 };
 

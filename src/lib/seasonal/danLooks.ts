@@ -4,6 +4,9 @@
  */
 
 import type { Occasion, Point } from './fireworks.ts';
+import type { BowPose } from './danBow.ts';
+import { drawBow, drawHeldArrow, drawQuiver, pullOf, quiverEnds, stowing } from './danBow.ts';
+import { fillHeart } from './hearts.ts';
 
 /** How he looks right now. All of it changes gradually, so that he never snaps from one to another. */
 export interface Pose {
@@ -86,6 +89,8 @@ export interface Pose {
   wide: number;
   smile: number;
   clock: number;
+  /** His bow, on the day that he has one. His launcher isn't on him then. */
+  bow: BowPose | null;
 }
 
 export interface Outfit {
@@ -97,7 +102,7 @@ export interface Outfit {
   tube: string;
   stripes: string;
   rim: string;
-  hat: 'top' | 'santa' | 'knit' | 'cap';
+  hat: 'top' | 'santa' | 'knit' | 'cap' | 'hearts';
   /** For winter: its colour, and that of its ends. */
   scarf: { wool: string; shade: string } | null;
   strap: string;
@@ -150,6 +155,18 @@ export const OUTFITS: Record<Visit, Outfit> = {
     scarf: null,
     strap: '#c98d4e',
   },
+  valentines: {
+    shirt: '#e0416a',
+    pants: '#45375c',
+    shoes: '#f6eef2',
+    shade: { shirt: '#a82a4c', pants: '#2e2440', shoes: '#b5a3b1' },
+    tube: '#f0668a',
+    stripes: '#fff1f4',
+    rim: '#8c2243',
+    hat: 'hearts',
+    scarf: null,
+    strap: '#b26b3d',
+  },
 };
 
 export const SKIN = '#e5b083';
@@ -161,7 +178,7 @@ export const INK = '#23272e';
  * need, but clear of him at any angle. Pointing up, it is further out.
  */
 const HELD = { x: 14, out: 5.2, y: -42 };
-const BARREL = 52;
+export const BARREL = 52;
 export const BARREL_WIDTH = 12.5;
 /** How far from its back end the launcher rests on his shoulder. */
 const RESTS_AT = 22;
@@ -200,6 +217,14 @@ export function launcherAt(
 export function dropOf({ crouch, stride, walking, clock, sink, sit, hop }: Pose): number {
   const bob = (1 - Math.cos(stride * 2)) * 0.9 * walking + Math.sin(clock * 2.4) * 0.4;
   return crouch * 7 - bob + sink + sit * SEAT - hop;
+}
+
+/** How far a bow in that hand may point up without its lower end touching the ground. */
+function clearOfGround([x, y]: Spot, { lean, turn }: Pose, drop: number): number {
+  const [reach, off] = [19.5, 0.185];
+  const angle = lean * turn;
+  const high = -(HIPS + drop + x * Math.sin(angle) + (y - HIPS) * Math.cos(angle));
+  return off - Math.acos(Math.min(1, Math.max(-0.2, (high - 1.5) / reach))) + lean;
 }
 
 /** How high his hips are: he leans from there. */
@@ -332,7 +357,7 @@ export function drawMan(
   pose: Pose,
   hat: Point & { angle: number; flop: number; worn: boolean },
 ): void {
-  const { turn, walking, shoulder, sling, wave, reach, crouch, flail, fold, clock } = pose;
+  const { turn, walking, shoulder, sling, wave, reach, crouch, flail, fold, clock, bow } = pose;
   const drop = dropOf(pose);
   // He lowers the launcher while it passes in front of him.
   const pointed = pose.lift * (0.2 + 0.8 * turn ** 2);
@@ -363,14 +388,14 @@ export function drawMan(
   // The strap goes from one end of the launcher around him to the other. It hangs loose
   // when he holds the launcher or has put it down, and is tight around his chest when
   // that is on his back. There, it goes from his hip over his shoulder.
-  const [low, top] = [on(9, 3), on(mix(38, 45, sling), 3)];
+  const [low, top] = bow ? quiverEnds(turn) : [on(9, 3), on(mix(38, 45, sling), 3)];
   const loop = on(18, 15);
   const slack = [
     mix(mix(-13, 1, shoulder) * turn + pose.strapX * 1.6, loop[0], apart),
     mix(mix(-55, -22, shoulder) + pose.strapY * 1.6, loop[1], apart),
   ] as const;
   const toUs = Math.sqrt(1 - turn ** 2);
-  const wrapped = sling * (1 - apart);
+  const wrapped = bow ? 1 : sling * (1 - apart);
   const strapAt = (part: number): { x: number; y: number; near: number } => {
     const curve = (axis: 0 | 1) =>
       low[axis] * (1 - part) ** 2 + 2 * slack[axis] * part * (1 - part) + top[axis] * part ** 2;
@@ -417,71 +442,6 @@ export function drawMan(
   // On his far shoulder it is behind his head. It changes over while it is clear of him.
   const behind = shoulder > 0.06 || apart > 0.5;
 
-  /** From his hips up, he leans. */
-  const lean = () => {
-    ctx.save();
-    ctx.translate(0, HIPS + drop);
-    ctx.rotate(pose.lean * turn);
-    ctx.translate(0, -HIPS);
-  };
-
-  // He leans over from his feet, but swings from his hands.
-  ctx.save();
-  const pivot = -HANG * pose.gripA * (1 - pose.perch);
-  ctx.translate(0, pivot);
-  ctx.rotate(pose.tilt);
-  ctx.translate(0, -pivot);
-  if (pose.flip !== 0) {
-    ctx.translate(0, MIDDLE);
-    ctx.rotate(pose.flip);
-    ctx.translate(0, -MIDDLE);
-  }
-
-  const alone = apart > 0.002;
-  // Once it stands there it is drawn by itself (see drawLeft).
-  if (alone && apart < 1) {
-    // By itself, it doesn't lean or swing along with him.
-    ctx.save();
-    ctx.translate(0, pivot);
-    ctx.rotate(-pose.tilt * apart);
-    ctx.translate(0, drop - pivot);
-    if (behind) launcher();
-    strap(true);
-    ctx.restore();
-  } else if (!alone) {
-    lean();
-    strap(false);
-    // It is a jetpack, too.
-    if (pose.jet > 0.02) drawJet(ctx, on(0, 0), -ahead * 0.35, pose.jet, clock);
-    if (behind) launcher();
-    ctx.restore();
-  }
-  for (const front of [false, true]) {
-    const foot = footOf(pose, front);
-    const sole = (front ? pose.frontFoot : pose.backFoot) - foot.raised;
-    const hips = HIPS + drop;
-    const forward = foot.x / 2 + (2.5 * walking + 5 * crouch) * turn;
-    const knee: [number, number] = [
-      mix(forward, foot.x, pose.sit),
-      mix((hips + sole) / 2 - 1.5 + crouch * 0.4, hips + 3, pose.sit),
-    ];
-    const ankle: [number, number] = [foot.x, -5.5 + sole];
-    if (front) limb(ctx, outfit.shade.pants, 7.8, [knee[0] / 2, (hips + knee[1]) / 2], knee, ankle);
-    limb(ctx, outfit.pants, 6.5, [0, hips], knee, ankle);
-    const heel: [number, number] = [foot.x - turn, -2.9 + sole];
-    const toes: [number, number] = [foot.x + 4.6 * turn, -2.9 + sole];
-    if (front) limb(ctx, outfit.shade.shoes, 6.8, heel, toes);
-    limb(ctx, outfit.shoes, 5.8, heel, toes);
-  }
-
-  lean();
-  // His neck, in the shade of his chin.
-  limb(ctx, SKIN_SHADE, 6.4, [0, -48], [0, -58]);
-  limb(ctx, outfit.shirt, 15, [0, -33], [0, -45]);
-  if (!behind) launcher();
-  if (!alone) strap(true);
-  // Seen from the front, his scarf hangs down behind his arms.
-  if (outfit.scarf) drawScarfEnd(ctx, outfit.scarf, pose);
   // His other arm holds the launcher too, until it swings down and up behind him
   // to wave, or goes to his hat.
   const spot = (from: readonly number[], to: readonly number[], part: number): [number, number] => [
@@ -528,6 +488,102 @@ export function drawMan(
     holds(pose.holdAX, pose.holdAY),
     pose.gripA,
   );
+  // The nearer arm holds the side of the launcher that is closest to him.
+  const steep = Math.min(1, Math.max(0, (lift - 0.6) / 0.4)) * (1 - shoulder);
+  const wild: [number, number] = [(15 - Math.cos(round) * 12) * turn, -55 - Math.sin(round) * 14];
+  const near = spot(on(mix(3, 28, shoulder), 4 - 8 * steep), spot(loose(-1), wild, flail), free);
+  const own = spot(spot(near, [-6.5, -40], fold), holds(pose.holdBX, pose.holdBY), pose.gripB);
+  // The bow points where the string is pulled from. Hanging down, it stays clear of the ground.
+  const tilt = !bow
+    ? 0
+    : bow.strung
+      ? Math.atan2(hand[1] - own[1], (own[0] - hand[0]) * (turn < 0 ? -1 : 1))
+      : Math.min(bow.tilt, clearOfGround(own, pose, drop));
+  const pull = bow?.strung
+    ? pullOf(Math.hypot(own[0] - hand[0], own[1] - hand[1]))
+    : (bow?.pull ?? 0);
+  const stowed = bow && stowing(own, { stow: bow.stow, tilt }, turn);
+  const trigger = stowed ? ([...stowed.hand] as [number, number]) : own;
+  const drawIt = () =>
+    drawBow(ctx, stowed!.bow, { pull, twang: bow!.twang }, clock, bow!.strung ? hand : null);
+  const arrow = () => {
+    if (bow!.arrow > 0.02) {
+      drawHeldArrow(ctx, hand, bow!.strung ? tilt : bow!.arrowTilt, turn, bow!.arrow);
+    }
+  };
+
+  /** From his hips up, he leans. */
+  const lean = () => {
+    ctx.save();
+    ctx.translate(0, HIPS + drop);
+    ctx.rotate(pose.lean * turn);
+    ctx.translate(0, -HIPS);
+  };
+
+  // He leans over from his feet, but swings from his hands.
+  ctx.save();
+  const pivot = -HANG * pose.gripA * (1 - pose.perch);
+  ctx.translate(0, pivot);
+  ctx.rotate(pose.tilt);
+  ctx.translate(0, -pivot);
+  if (pose.flip !== 0) {
+    ctx.translate(0, MIDDLE);
+    ctx.rotate(pose.flip);
+    ctx.translate(0, -MIDDLE);
+  }
+
+  const alone = apart > 0.002;
+  // Once it stands there it is drawn by itself (see drawLeft).
+  if (alone && apart < 1) {
+    // By itself, it doesn't lean or swing along with him.
+    ctx.save();
+    ctx.translate(0, pivot);
+    ctx.rotate(-pose.tilt * apart);
+    ctx.translate(0, drop - pivot);
+    if (behind) launcher();
+    strap(true);
+    ctx.restore();
+  } else if (!alone) {
+    lean();
+    strap(false);
+    // It is a jetpack, too.
+    if (pose.jet > 0.02) drawJet(ctx, on(0, 0), -ahead * 0.35, pose.jet, clock);
+    if (behind) launcher();
+    ctx.restore();
+  }
+  if (bow) {
+    lean();
+    strap(false);
+    drawQuiver(ctx, turn, bow.next, () => bow.inside && arrow());
+    if (stowed!.hung) drawIt();
+    ctx.restore();
+  }
+  for (const front of [false, true]) {
+    const foot = footOf(pose, front);
+    const sole = (front ? pose.frontFoot : pose.backFoot) - foot.raised;
+    const hips = HIPS + drop;
+    const forward = foot.x / 2 + (2.5 * walking + 5 * crouch) * turn;
+    const knee: [number, number] = [
+      mix(forward, foot.x, pose.sit),
+      mix((hips + sole) / 2 - 1.5 + crouch * 0.4, hips + 3, pose.sit),
+    ];
+    const ankle: [number, number] = [foot.x, -5.5 + sole];
+    if (front) limb(ctx, outfit.shade.pants, 7.8, [knee[0] / 2, (hips + knee[1]) / 2], knee, ankle);
+    limb(ctx, outfit.pants, 6.5, [0, hips], knee, ankle);
+    const heel: [number, number] = [foot.x - turn, -2.9 + sole];
+    const toes: [number, number] = [foot.x + 4.6 * turn, -2.9 + sole];
+    if (front) limb(ctx, outfit.shade.shoes, 6.8, heel, toes);
+    limb(ctx, outfit.shoes, 5.8, heel, toes);
+  }
+
+  lean();
+  // His neck, in the shade of his chin.
+  limb(ctx, SKIN_SHADE, 6.4, [0, -48], [0, -58]);
+  limb(ctx, outfit.shirt, 15, [0, -33], [0, -45]);
+  if (!behind) launcher();
+  if (!alone || bow) strap(true);
+  // Seen from the front, his scarf hangs down behind his arms.
+  if (outfit.scarf) drawScarfEnd(ctx, outfit.scarf, pose);
   // From the side, his elbows point behind him.
   const sideways = Math.min(1, Math.max(0, (Math.abs(turn) - 0.35) / 0.4));
   // Turned to us, his arm comes towards us when his hand is in front of him, and his elbow
@@ -537,12 +593,29 @@ export function drawMan(
   const farArm = shoulderOf([-3 * turn - facing * 0.8, -48], hand);
   // With his hand up, his elbow is behind him.
   const raised = Math.max(wave, reach) * (1 - pose.gripA);
-  const elbow = spot(
+  let elbow = spot(
     spot(elbowOn(farArm, hand, -1), elbowTo(farArm, hand, [-turn, 0.4, 0]), raised),
     [-11.5, -39],
     fold * (1 - pose.gripA),
   );
+  if (bow) {
+    // Up beside his head to get to his arrows, and straight behind the one he is about to shoot.
+    elbow = spot(elbow, elbowTo(farArm, hand, [0.7 * turn, -1, 0.2]), bow.over * pose.gripA);
+    const ahead = turn < 0 ? -1 : 1;
+    const straight: Spot = [
+      hand[0] - Math.cos(tilt) * (ARM / 2) * ahead,
+      hand[1] + Math.sin(tilt) * (ARM / 2) + 1.2,
+    ];
+    const long = Math.hypot(straight[0] - farArm[0], straight[1] - farArm[1]);
+    const part = Math.min(1, ARM / 2 / long);
+    elbow = spot(elbow, spot(farArm, straight, part), bow.back * pose.gripA);
+  }
   drawArm(ctx, outfit, farArm, elbow, hand);
+  if (bow?.behind) {
+    if (!bow.inside) arrow();
+    ctx.fillStyle = SKIN;
+    circle(ctx, ...hand, 3.3);
+  }
 
   drawFace(ctx, pose);
   if (outfit.scarf) {
@@ -550,14 +623,11 @@ export function drawMan(
     limb(ctx, outfit.scarf.wool, 5, [-6, -53.5], [6, -53.5]);
   }
 
-  // The nearer arm holds the side of the launcher that is closest to him.
-  const steep = Math.min(1, Math.max(0, (lift - 0.6) / 0.4)) * (1 - shoulder);
-  const wild: [number, number] = [(15 - Math.cos(round) * 12) * turn, -55 - Math.sin(round) * 14];
-  const near = spot(on(mix(3, 28, shoulder), 4 - 8 * steep), spot(loose(-1), wild, flail), free);
-  const trigger = spot(spot(near, [-6.5, -40], fold), holds(pose.holdBX, pose.holdBY), pose.gripB);
   const nearArm = shoulderOf([2 * turn + facing * 0.8, -47], trigger);
   const bent = spot(elbowOn(nearArm, trigger, 1), [11.5, -38], fold * (1 - pose.gripB));
   drawArm(ctx, outfit, nearArm, bent, trigger);
+  if (bow && !bow.behind) arrow();
+  if (stowed && !stowed.hung) drawIt();
   // From the side it is in front of them, and never in between.
   if (outfit.scarf && sideways > 0) {
     ctx.save();
@@ -592,7 +662,7 @@ export function drawMan(
 
   ctx.fillStyle = SKIN;
   circle(ctx, ...trigger, 3.4);
-  circle(ctx, ...hand, 3.3);
+  if (!bow?.behind) circle(ctx, ...hand, 3.3);
   if (pose.finger > 0.05) {
     const [ahead, down] = [hand[0] - elbow[0], hand[1] - elbow[1]];
     const long = (7.5 * pose.finger) / (Math.hypot(ahead, down) || 1);
@@ -796,7 +866,9 @@ export function drawLeft(
 ): void {
   ctx.save();
   ctx.rotate(lean);
-  if (power > 0.02) drawJet(ctx, [0, 0], -lean, power, clock);
+  // They blow down when it leans a little, and straight out of it when it lies flat.
+  const aside = -Math.sin(lean) * Math.max(0, Math.cos(lean));
+  if (power > 0.02) drawJet(ctx, [0, 0], aside, power, clock);
   drawLauncher(ctx, outfit, [0, 0], [0, -BARREL], 0);
   const [low, loop, top] = [
     [3 * turn, -9],
@@ -911,6 +983,7 @@ export function drawHat(
 ): void {
   if (outfit.hat === 'santa') return drawSantaHat(ctx, flop);
   if (outfit.hat === 'cap') return drawCap(ctx, outfit, turn);
+  if (outfit.hat === 'hearts') return drawHearts(ctx, outfit, flop);
   if (outfit.hat === 'knit') return drawKnitHat(ctx, outfit.scarf!, flop);
   ctx.fillStyle = outfit.stripes;
   ctx.fillRect(-9, -16, 18, 16);
@@ -973,6 +1046,46 @@ function drawCap(
   ctx.lineWidth = 1.6;
   ctx.lineJoin = 'round';
   ctx.stroke();
+}
+
+/** A band with two hearts on springs, which bounce along with him. */
+function drawHearts(
+  ctx: CanvasRenderingContext2D,
+  { shirt, rim }: Pick<Outfit, 'shirt' | 'rim'>,
+  flop: number,
+): void {
+  // It goes over the top of his head, from ear to ear.
+  ctx.strokeStyle = rim;
+  ctx.lineWidth = 2.6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-9.6, 0.6);
+  ctx.bezierCurveTo(-8.6, -6.4, 8.6, -6.4, 9.6, 0.6);
+  ctx.stroke();
+  // At rest they hang back a little, and the slightest move makes them bounce.
+  const back = 0.2 * flop + 0.45 * flop * (flop ** 2 - 1);
+  for (const side of [-1, 1]) {
+    const bend = 0.36 * side + back * (side < 0 ? 1 : 0.8);
+    const [fromX, fromY] = [side * 4.6, -4.4];
+    const [x, y] = [fromX + Math.sin(bend) * 12, fromY - Math.cos(bend) * 11];
+    ctx.strokeStyle = '#8f8a99';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(fromX, fromY);
+    for (let i = 1; i <= 9; i++) {
+      const [part, out] = [i / 10, i % 2 ? 1.5 : -1.5];
+      ctx.lineTo(
+        fromX + (x - fromX) * part + Math.cos(bend) * out,
+        fromY + (y - fromY) * part + Math.sin(bend) * out,
+      );
+    }
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.fillStyle = rim;
+    fillHeart(ctx, x, y - 1.6, 10.6, bend * 0.7);
+    ctx.fillStyle = shirt;
+    fillHeart(ctx, x, y - 1.6, 8.8, bend * 0.7);
+  }
 }
 
 function drawKnitHat(

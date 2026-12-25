@@ -8,7 +8,8 @@
  *
  * On New Year's Day and the Fourth of July he fires real rockets (see
  * fireworks.ts). Now and then a shot knocks his hat off, and he has to go and get
- * it. In the snow he builds snowmen, and looks after them.
+ * it. On Valentine's Day he has a bow instead, and shoots hearts (see danBow.ts).
+ * In the snow he builds snowmen, and looks after them.
  *
  * He stays with the visible part of the page. When what he stands on goes away,
  * he falls, and when he is left behind, he comes back in from the outside.
@@ -18,7 +19,25 @@
  */
 
 import type { Point } from './fireworks.ts';
-import { angleOfFire } from './aim.ts';
+import { angleOfFire, steepness } from './aim.ts';
+import { createBoard, HOVERS, THICK } from './danBoard.ts';
+import {
+  arrowAt,
+  CARRIED,
+  DRAWN_S,
+  GRABS_S,
+  leanFor,
+  letGoAt,
+  NOCKS_S,
+  OUT_S,
+  pullOf,
+  restingBow,
+  SHORTER,
+  shotAt,
+  STEEPEST,
+} from './danBow.ts';
+import type { Shot } from './danBow.ts';
+import { ARROW } from './hearts.ts';
 import type { Outfit, Pose } from './danLooks.ts';
 import type { Row } from './ground.ts';
 import { nearestPiece } from './ground.ts';
@@ -78,8 +97,10 @@ export type Doing =
   | 'throw'
   /** Holding a hat up, for the logo. */
   | 'crown'
-  /** Up and over to something with his launcher for a jetpack, and sliding along after a run. */
+  /** Up and over to something with his launcher for a jetpack, or on top of it. */
   | 'fly'
+  | 'ride'
+  /** Sliding along after a run. */
   | 'slide'
   /** At what he has to tell something about. */
   | 'point'
@@ -115,6 +136,8 @@ export interface Floor {
   charm: number;
   /** Where he can lean against a word: its end, and which way he leans. */
   lean?: { x: number; side: number };
+  /** Where his launcher waits for him when he has his bow. */
+  shelf?: number;
   yard?: Yard | undefined;
   /** There is no edge to sit on. */
   flat?: true;
@@ -211,8 +234,8 @@ export interface Dan {
   readonly telling: Errand | null;
   /** Something of his is flying around, further away from him than `REACH`. */
   readonly scattered: boolean;
-  /** Where his launcher is, when it stands by itself. */
-  readonly left: Readonly<Point & { size: number }> | null;
+  /** Where his launcher is when he doesn't have it on him, and whether its smoke is far from it. */
+  readonly left: Readonly<Point & { size: number; smokes: boolean }> | null;
   drawLeft(ctx: CanvasRenderingContext2D, outfit: Outfit): void;
   step(seconds: number, world: World): void;
   draw(ctx: CanvasRenderingContext2D, outfit: Outfit): void;
@@ -235,10 +258,15 @@ const WAVE_S = 2.4;
 /** He never goes longer than this without firing, unless he is busy. */
 const RESTLESS_S = 6;
 const RELOAD_S = 0.5;
+/** The same with his bow. He is slower with that, and has more to look at. */
+const BOW_RESTLESS_S = 9;
+/** He never points it lower than this, in radians above level. */
+const LOWEST = 0.06;
 /** How he carries the launcher, in radians above level. */
 const CARRY = 0.55;
 /** He doesn't aim at anything closer to him sideways than this. */
 const NEAREST = 90;
+const BOW_NEAREST = 170;
 /** He bends his knees before a jump, and again when he lands. */
 const CROUCH_S = 0.17;
 /** How far above the higher floor he gets. */
@@ -267,8 +295,14 @@ export const REACH = { side: 80, up: 122, down: 30 };
 /** How long a rocket flies: this, and longer the further it goes. */
 const FLIGHT_S = 0.75;
 const FLIGHT_PER_PX = 1 / 1100;
+/** And an arrow. */
+const ARROW_S = 0.42;
+const ARROW_PER_PX = 1 / 950;
 /** How often a shot knocks his hat off, and how it falls. */
 const HAT_LOST = 0.15;
+const BOW_HAT_LOST = 0.06;
+/** How often he blows a kiss after his last arrow. */
+const KISSES_AFTER = 0.15;
 const HAT_GRAVITY = 420;
 const HAT_THROW = 130;
 /** How far the middle of its brim is off the floor when it lies there. */
@@ -301,9 +335,20 @@ const CROWN_S = 0.75;
 const HOLDS_UP = 78;
 const HOLDS_OUT = 16;
 const TOSS = 290;
+/** How often he flies somewhere just for fun, and with his bow, rides there. */
+const FLIES = 0.14;
+const RIDES = 0.3;
 /** Firing up his jetpack, and how fast he flies. */
 const IGNITE_S = 0.55;
 const FLYING = 185;
+/** Getting onto it when it carries him, how fast that goes, and how far its nose goes up and down. */
+const HOP_S = 0.46;
+const RIDING = 290;
+const PITCHES = [-0.42, 0.62] as const;
+/** How far ahead of him it waits for that, in the middle. */
+const AHEAD = 27;
+/** How far he is turned away from us on it, in radians. */
+const RIDES_TURNED = 0.62;
 /** How far from what he flies over he stays. */
 const CLEAR = 65;
 /** Sliding: how fast he has to run for it, and how much room he needs. */
@@ -317,6 +362,8 @@ const ENOUGH_SNOW = 4;
 const ROLLING = 44;
 /** The page has to have stopped this long before he comes after it. */
 const SETTLES_S = 0.3;
+
+const SMOKE = '#aab2bd';
 
 /** How quickly a hand goes from one thing to the next, and what is too far to be the same thing. */
 const HAND_OVER = 26;
@@ -372,9 +419,15 @@ const WHIMS: Partial<Face>[] = [
   { gaze: 1, brows: 0.7, eyes: 1.1 },
 ];
 
+/**
+ * `fire` sends something from one spot to another in that many seconds. With
+ * `hasBow` he has his bow today. An arrow starts where the middle of it is, and
+ * is drawn as big as he is.
+ */
 export function createDan(
-  fire: (from: Point, to: Point, seconds: number) => void,
+  fire: (from: Point, to: Point, seconds: number, size: number) => void,
   random: () => number = Math.random,
+  hasBow = false,
 ): Dan {
   let x = 0;
   let y = 0;
@@ -405,6 +458,10 @@ export function createDan(
   } | null = null;
   let jump = { from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, peak: 0, up: 0, time: 0, gravity: 0 };
   let flight = { from: { x: 0, y: 0 }, top: 0, time: 1, vx: 0, vy: 0 };
+  /** His launcher when it isn't on him all day, and how he rides on it. */
+  const board = hasBow ? createBoard() : null;
+  const RESTLESS = hasBow ? BOW_RESTLESS_S : RESTLESS_S;
+  let voyage = { from: { x: 0, y: 0 }, start: { x: 0, y: 0 }, time: 1, pitch: 0 };
   /** What his hands are on when he hangs. */
   let hold = { x: 0, side: 0 };
   /** Where he means to come down, if he does. */
@@ -421,6 +478,8 @@ export function createDan(
   let hard = 1;
   let shots = 0;
   let target: Point = { x: 0, y: 0 };
+  /** He has only just let go of the last arrow when he takes the next one. */
+  let again = false;
   /** How he held the launcher at the last shot. */
   let shotLift = CARRY;
   /** How much of a shout is left. */
@@ -533,6 +592,7 @@ export function createDan(
     wide: 1,
     smile: 1,
     clock: 0,
+    bow: hasBow ? restingBow() : null,
   };
   const springs = {
     walking: createSpring(0, 32),
@@ -570,6 +630,12 @@ export function createDan(
     open: createSpring(0, 26),
     wide: createSpring(1, 18),
     smile: createSpring(1, 14),
+  };
+  const bowSprings = {
+    stow: createSpring(1, 11),
+    tilt: createSpring(CARRIED, 15),
+    over: createSpring(0, 18),
+    back: createSpring(0, 22),
   };
   /** Where each hand has to be, how far that moved, and how far it still is from there. */
   const reaching = [0, 1].map(() => ({
@@ -625,6 +691,7 @@ export function createDan(
     read: between(0.6, 1.6),
     magnify: between(0.5, 1.5),
     greet: between(0.4, 1.2),
+    kiss: 1.2,
   };
   type Idea = keyof typeof likes;
   let lastIdea: Idea = 'wave';
@@ -677,6 +744,7 @@ export function createDan(
       if (idea === 'slide') return roomToSlide(floor) > 0 && lastIdea !== 'slide';
       if (idea === 'sit' && floor.flat) return false;
       if (idea === 'warm' && !world.cold) return false;
+      if (idea === 'kiss' && !hasBow) return false;
       if (isPlay(idea)) return !played.includes(idea);
       return idea !== lastIdea && (idea !== 'cross' || floors.length > 1);
     });
@@ -686,14 +754,18 @@ export function createDan(
       if (one === 'takeup') return likes.takeup * (0.4 + without / 16);
       if (one === 'cross') return likes.cross * (0.9 + stayed / 9 + (stayed / 12) ** 2);
       const twice = (one === 'hop' && floor.charm > 1) || (one === 'throw' && world.quiet);
-      return likes[one] * (twice ? 2 : 1);
+      // He would rather have his bow in his hands than anything else.
+      const less = hasBow && isPlay(one) && one !== 'kiss';
+      return likes[one] * (twice ? 2 : less ? 0.6 : 1);
     };
     let idea = oneOf(ideas, liking)!;
-    if (findTarget && sinceShot > (stand ? 2.5 : 1) * RESTLESS_S) idea = 'fire';
+    if (findTarget && sinceShot > (stand ? 2.5 : 1) * RESTLESS) idea = 'fire';
     if (wanted === 'takeup' && !stand) wanted = null;
     if (wanted) [idea, wanted] = [wanted, null];
     lastIdea = idea;
     pace = PACE * between(0.65, 1);
+    const stays = isPlay(idea) || ['fire', 'wave', 'dance'].includes(idea);
+    if (stays && stepsAside(floor)) return;
     if (stand && idea === 'fire') [wanted, idea] = [idea, 'takeup'];
     if (stand && idea === 'cross') {
       // He mostly leaves it where it is, if he can get there without it. But only for a while.
@@ -705,7 +777,8 @@ export function createDan(
       slung = false;
       begin('putdown', PUT_DOWN_S);
     } else if (idea === 'fire') {
-      shots = 2 + Math.floor(random() * 4);
+      shots = hasBow ? 1 + Math.floor(random() * 3) : 2 + Math.floor(random() * 4);
+      again = false;
       takeAim(findTarget!);
     } else if (idea === 'walk' || idea === 'run') {
       const [near, far] = idea === 'walk' ? [60, 330] : [180, 600];
@@ -773,7 +846,7 @@ export function createDan(
     const next = (['nap', 'drink', 'photo', 'read'] as const).filter(
       (one) => !played.includes(one) && (one !== 'nap' || (world.quiet && still > DOZES_S)),
     );
-    const busy = world.errand || (world.findTarget && sinceShot > RESTLESS_S);
+    const busy = world.errand || (world.findTarget && sinceShot > RESTLESS);
     if (next.length === 0 || busy || random() < 0.35) return begin('look', 0.6);
     startPlay(next.includes('nap') ? 'nap' : oneOf(next)!);
   }
@@ -794,8 +867,20 @@ export function createDan(
   /** It turns its strap to him before he takes it. */
   const turnedToMe = () => since > 0.28 && Math.abs((stand?.turn ?? facing) - facing) < 0.04;
 
+  /** He doesn't stay right in front of his launcher when it waits there, if there is room next to it. */
+  function stepsAside({ shelf, left, right }: Floor): boolean {
+    const room = 1.4 * BESIDE * size;
+    if (shelf === undefined || Math.abs(shelf - x) > room) return false;
+    const spots = [shelf - room - 4, shelf + room + 4].filter((at) => at >= left && at <= right);
+    if (spots.length === 0) return false;
+    goal = oneOf(spots, (at) => 1 / Math.abs(at - x))!;
+    begin('walk', 5);
+    return true;
+  }
+
   /** Whether there is room in front of him to put it down. */
   function mayPutDown(floor: Floor): boolean {
+    if (hasBow) return false;
     const at = x + facing * BESIDE * floor.size;
     const { yard } = floor;
     const inTheWay = yard?.balls.all.some((ball) => Math.abs(yard.x + ball.x - at) < ball.r + 14);
@@ -955,6 +1040,17 @@ export function createDan(
     return { start, way: { kind: 'fly', to, key: keyAt(to, at), x: at } };
   }
 
+  /** The same on top of it. That can't go straight up, so it goes a bit further to the side. */
+  function rideTo(from: Floor, to: Floor): { start: number; way: NonNullable<typeof route> } {
+    const aside = Math.min(44 * to.size, (to.right - to.left) / 4);
+    const middle = { left: to.left + aside, right: to.right - aside };
+    const far = Math.max(180, Math.abs(to.y - from.y) * 0.9) * between(0.9, 1.6);
+    const spots = [-1, 1].map((side) => within(x + side * far, middle));
+    const at = oneOf(spots, (spot) => (spot - x) ** 2)!;
+    const start = within(x + between(-20, 20) * size, from);
+    return { start, way: { kind: 'fly', to, key: keyAt(to, at), x: at } };
+  }
+
   /** Sparks and smoke first, and then up, over, and down onto it. */
   function fly(seconds: number): void {
     if (!route) return tumble();
@@ -995,14 +1091,93 @@ export function createDan(
     land(to);
   }
 
-  /** Smoke and sparks out of a jetpack. */
-  function blow(list: Puff[], from: Point, seconds: number, power: number, vy: number): void {
+  /** Where the middle of his launcher waits for him to hop onto it, ahead of him. */
+  const boarding = () => {
+    const from = doing === 'ride' ? voyage.from : { x, y };
+    return { x: from.x + facing * AHEAD * size, y: from.y - HOVERS * size, size };
+  };
+
+  /** He hops onto it, off they go, and he hops off again when they are there. */
+  function ride(seconds: number): void {
+    if (!route || !board) return tumble();
+    if (since < CROUCH_S) return;
+    here = null;
+    const { to } = route;
+    const { from, start, time } = voyage;
+    const [on, there] = [CROUCH_S + HOP_S, CROUCH_S + HOP_S + time];
+    const landing = { x: within(route.x, to), y: to.y };
+    const end = {
+      x: landing.x - facing * AHEAD * to.size,
+      y: to.y - (HOVERS + THICK) * to.size,
+    };
+    const hop = (a: Point, b: Point, part: number, high: number) => {
+      x = a.x + (b.x - a.x) * part;
+      y = a.y + (b.y - a.y) * part - high * size * 4 * part * (1 - part);
+    };
+    if (since < on) return hop(from, start, (since - CROUCH_S) / HOP_S, 13);
+    if (since >= there) {
+      const part = Math.min(1, (since - there) / HOP_S);
+      // It goes down a bit as he pushes himself off, and stays there until he is on his feet.
+      const down = 7 * Math.exp(-4 * part) * Math.sin(part * 9) * size;
+      board.carry({ x: end.x, y: end.y + down }, voyage.pitch * (1 - part), size);
+      hop(end, landing, part, 11);
+      if (part < 1) return;
+      drop = 150 * size;
+      return land(to);
+    }
+    const done = smooth((since - on) / time);
+    const before = { x, y };
+    const far = Math.abs(end.x - start.x);
+    const bow = facing * Math.max(80, Math.min(far * 0.45, 320));
+    const curve = (a: number, b: number, c: number, d: number) =>
+      a * (1 - done) ** 3 +
+      3 * b * done * (1 - done) ** 2 +
+      3 * c * done ** 2 * (1 - done) +
+      d * done ** 3;
+    x = curve(start.x, start.x + bow, end.x - bow, end.x);
+    const top = Math.min(world.view.top + (TALL + 12) * size, start.y, end.y);
+    // It gives way when he lands on it.
+    const age = since - on;
+    const dip = 9 * Math.exp(-5 * age) * Math.sin(10 * age) * size;
+    y = Math.max(top, curve(start.y, start.y - 22 * size, end.y - 34 * size, end.y)) + dip;
+    if (seconds > 0) {
+      flight.vx = (x - before.x) / seconds;
+      flight.vy = (y - before.y) / seconds;
+    }
+    const [down, up] = PITCHES;
+    const steep = Math.atan2(-flight.vy, Math.max(70, Math.abs(flight.vx))) * 0.8;
+    voyage.pitch += (Math.max(down, Math.min(up, steep)) - voyage.pitch) * ease(6, seconds);
+    board.carry({ x, y }, voyage.pitch, size);
+  }
+
+  /** It is here: get ready to hop onto it. */
+  function getOn(to: Floor): void {
+    const { x: middleX, y: middleY } = boarding();
+    const start = { x: middleX, y: middleY - THICK * size };
+    const far = Math.hypot(within(route!.x, to) - x, to.y - y);
+    const time = Math.min(3.7, Math.max(1.5, 0.75 + far / (RIDING * size)));
+    voyage = { from: { x, y }, start, time, pitch: 0 };
+    Object.assign(flight, { vx: 0, vy: 0 });
+    begin('ride');
+  }
+
+  /** Smoke and sparks out of a jetpack, that way: usually down. */
+  function blow(
+    list: Puff[],
+    from: Point,
+    seconds: number,
+    power: number,
+    vy: number,
+    way: Point = { x: 0, y: 1 },
+  ): void {
     for (let left = 48 * power * seconds; left > random(); left--) {
       const spark = random() < 0.45;
+      const aside = between(-22, 22) * size;
+      const fast = (spark ? between(110, 210) : between(60, 110)) * size;
       list.push({
-        ...{ x: from.x, y: from.y + 4 * size },
-        vx: between(-22, 22) * size,
-        vy: (spark ? between(110, 210) : between(60, 110)) * size + vy,
+        ...{ x: from.x + way.x * 4 * size, y: from.y + way.y * 4 * size },
+        vx: way.x * fast + way.y * aside,
+        vy: way.y * fast + way.x * aside + vy,
         size: (spark ? between(0.9, 1.6) : between(2, 3.6)) * size,
         age: spark ? 0.5 : 0.1,
         ...(spark && { spark }),
@@ -1012,13 +1187,17 @@ export function createDan(
 
   /** Set off to another floor in view that is `good`. */
   function cross(from: Floor, good: (floor: Floor) => boolean, hurry = false): boolean {
+    // When he has to call his launcher first, that takes too long while nobody can see him.
+    const mayFly = board ? inView(from) : !stand;
     const options = world.floors
       .filter((floor) => floor !== from && inView(floor) && good(floor))
       .map((floor) => {
         const onFoot = routeTo(from, floor);
         // Too far for that, or just for fun.
-        const flies = !onFoot || (Math.abs(floor.y - from.y) > 60 && random() < 0.14);
-        return { floor, route: flies && !stand ? flightTo(from, floor) : onFoot };
+        const likesTo = random() < (board ? RIDES * Number(!hurry) : FLIES);
+        const flies = !onFoot || (Math.abs(floor.y - from.y) > 60 && likesTo);
+        const flown = flies && mayFly;
+        return { floor, route: flown ? (board ? rideTo : flightTo)(from, floor) : onFoot };
       })
       .filter((option) => option.route !== null);
     // Rather one that is near, the words and the search box, and fresh snow above all.
@@ -1037,7 +1216,8 @@ export function createDan(
       // Up and down between the same two lines gets old.
       const old = isElsewhere(floor) ? 1 : 1 / (1 + stayed / 12);
       const been = isNew(floor) ? 1 : 0.2;
-      return floor.charm * snowy * near * been * old * (flies && canWalk ? 0.12 : 1);
+      const rather = flies && canWalk ? (board ? 0.4 : 0.12) : 1;
+      return floor.charm * snowy * near * been * old * rather;
     });
     if (!chosen) return false;
     route = chosen.route!.way;
@@ -1231,6 +1411,10 @@ export function createDan(
     Object.assign(pose, { flash: 0, scarf: 0.5, scarfTip: 0.4 });
     Object.assign(pose, { strapX: 0, strapY: 0, swing: 0, bounce: 0 });
     Object.assign(swing, { near: 0, far: 0 });
+    if (pose.bow) {
+      for (const spring of Object.values(bowSprings)) spring.set();
+      Object.assign(pose.bow, restingBow());
+    }
     // Coming from somewhere else isn't a movement.
     Object.assign(strap, { x: NaN, y: NaN, vx: 0, vy: 0, swing: 0, bounce: 0 });
     Object.assign(tip, { x: NaN, y: NaN, speed: 0 });
@@ -1248,9 +1432,10 @@ export function createDan(
     // His launcher is still where he left it, or on his back if nobody can see that.
     if (stand && !isSeen(stand)) stand = null;
     slung = true;
-    pose.apart = springs.apart.set(Number(stand !== null));
+    const alone = stand !== null || hasBow;
+    pose.apart = springs.apart.set(Number(alone));
     for (const name of ['shoulder', 'sling'] as const) {
-      pose[name] = springs[name].set(Number(stand === null));
+      pose[name] = springs[name].set(Number(!alone));
     }
     const corner = spots.find((floor) => floor.lean);
     if (!arrived && corner) {
@@ -1263,6 +1448,7 @@ export function createDan(
       for (const name of ['fold', 'tilt'] as const) pose[name] = springs[name].set(lounging(name));
       goal = x;
       standOn(corner);
+      if (hasBow) return begin('lounge', LOUNGE_S);
       // His launcher is next to him.
       slung = false;
       stand = putAt(x + 2 * BESIDE * size, corner);
@@ -1328,11 +1514,13 @@ export function createDan(
           speed = (jump.to.x - jump.from.x) / jump.time;
           return tumble();
         }
-        if (doing === 'climb' || (doing === 'fly' && !here)) {
-          drop = doing === 'fly' ? flight.vy : drop;
+        if (doing === 'climb') return tumble();
+        if ((doing === 'fly' || doing === 'ride') && !here) {
+          drop = Math.max(0, flight.vy);
+          speed = flight.vx;
           return tumble();
         }
-        if ((doing === 'jump' || doing === 'fly') && here) begin('look', 0.3);
+        if (['jump', 'fly', 'ride', 'call'].includes(doing) && here) begin('look', 0.3);
       }
     }
     if (!here) return;
@@ -1346,8 +1534,23 @@ export function createDan(
 
   // ---------------------------------------------------------------- Firing
 
-  /** Where rockets come out. */
+  /** Where something on him is that leans with him: `ahead` of him, and that high. */
+  const onHim = ([ahead, up]: Shot['hand'], lean = pose.lean): Point => {
+    const { turn } = pose;
+    const [dx, dy, angle] = [ahead * turn, up - HIPS, lean * turn];
+    const at = {
+      x: dx * Math.cos(angle) - dy * Math.sin(angle),
+      y: dx * Math.sin(angle) + dy * Math.cos(angle) + HIPS + dropOf(pose),
+    };
+    return { x: x + at.x * size, y: y + at.y * size };
+  };
+
+  /** Where rockets come out, or where the middle of an arrow is when he lets go of it. */
   function muzzle(lift: number): Point {
+    if (hasBow) {
+      const lean = leanFor(lift);
+      return onHim(arrowAt(lift + lean), lean);
+    }
     const { front } = launcherAt(lift, 0, 1);
     return { x: x + facing * front.x * size, y: y + (dropOf(pose) + front.y) * size };
   }
@@ -1355,7 +1558,7 @@ export function createDan(
   /** How to hold the launcher, for the rocket to leave straight along it. */
   function aimed(): number {
     // Where it leaves from depends on the angle too, so close in on it.
-    let [low, high] = [0, Math.PI / 2];
+    let [low, high] = hasBow ? [LOWEST, STEEPEST] : [0, Math.PI / 2];
     for (let i = 0; i < 18; i++) {
       const angle = (low + high) / 2;
       if (angleOfFire(muzzle(angle), target) > angle) low = angle;
@@ -1364,29 +1567,53 @@ export function createDan(
     return low;
   }
 
-  function takeAim(findTarget: () => Point, again = false): void {
+  function takeAim(findTarget: () => Point, next = false): void {
+    const nearest = (hasBow ? BOW_NEAREST : NEAREST) * size;
     target = findTarget();
-    // Several in a row mostly go the same way, or he would keep turning around.
-    for (let tries = 0; again && tries < 3 && (target.x - x) * facing < 0; tries++) {
+    // Several in a row mostly go the same way, or he would keep turning around. And with his
+    // bow he needs some distance.
+    for (let tries = 0; tries < 4; tries++) {
+      const behind = next && (target.x - x) * facing < 0;
+      if (!behind && !(hasBow && Math.abs(target.x - x) < nearest)) break;
       target = findTarget();
     }
+    const before = facing;
     facing = target.x < x ? -1 : 1;
+    again = next && facing === before;
     // Not back over his own head.
-    if (Math.abs(target.x - x) < NEAREST * size) target.x = x + facing * NEAREST * size;
+    if (Math.abs(target.x - x) < nearest) target.x = x + facing * nearest;
     // He never points the launcher down.
     target.y = Math.min(target.y, y - 90 * size);
-    begin('aim', between(0.45, 1));
+    if (!hasBow) return begin('aim', between(0.45, 1));
+    // With his bow he can't shoot straight up.
+    const at = (angle: number) =>
+      y - SHOULDERS * size - (Math.abs(target.x - x) * Math.tan(angle)) / steepness(true);
+    target.y = Math.max(at(STEEPEST - 0.06), Math.min(at(LOWEST + 0.04), target.y));
+    begin('aim', DRAWN_S + between(0.1, 0.4));
   }
 
-  /** Whether he is turned the right way, with the launcher on his shoulder and pointed. */
-  const ready = () =>
-    pose.turn === facing &&
-    pose.shoulder > 0.985 &&
-    pose.sling < 0.005 &&
-    pose.apart < 0.005 &&
-    Math.abs(pose.tilt) < 0.01 &&
-    Math.abs(pose.lean) < 0.01 &&
-    Math.abs(pose.lift - aimed()) < 0.02;
+  /** How he holds his bow, if he is about to shoot or just has. */
+  function shotNow(): Shot | null {
+    // He has to be turned the right way first, with the bow in his hand.
+    if (doing !== 'aim' || !pose.bow || (since === 0 && !again)) return null;
+    const angle = pose.lift + pose.lean;
+    return shots > 0 ? shotAt(since, angle, again) : letGoAt(since, angle);
+  }
+
+  /** Whether he is turned the right way, with the launcher on his shoulder, or his bow drawn, and pointed. */
+  function ready(): boolean {
+    const lift = aimed();
+    const inPlace = pose.bow
+      ? pose.bow.strung
+      : pose.shoulder > 0.985 && pose.sling < 0.005 && pose.apart < 0.005;
+    return (
+      inPlace &&
+      pose.turn === facing &&
+      Math.abs(pose.tilt) < 0.01 &&
+      Math.abs(pose.lean - (hasBow ? leanFor(lift) : 0)) < 0.01 &&
+      Math.abs(pose.lift - lift) < 0.02
+    );
+  }
 
   /** How fast to go to get to that spot and stop there, or null once he is there. */
   function towards(to: number): number | null {
@@ -1418,7 +1645,8 @@ export function createDan(
     springs.lift.at = lift;
     shotLift = lift;
     const from = muzzle(lift);
-    fire(from, target, FLIGHT_S + Math.hypot(target.x - from.x, target.y - from.y) * FLIGHT_PER_PX);
+    const far = Math.hypot(target.x - from.x, target.y - from.y);
+    fire(from, target, FLIGHT_S + far * FLIGHT_PER_PX, size);
     floor.row.press(x, 4);
     pose.flash = 1;
     shout = 1;
@@ -1437,6 +1665,31 @@ export function createDan(
         age: 0,
       });
     }
+  }
+
+  /** He lets go of the string, and the arrow leaves from where it is. */
+  function letFly(floor: Floor): void {
+    const { bow } = pose;
+    if (!bow) return;
+    const [dx, dy] = [pose.holdBX - pose.holdAX, pose.holdBY - pose.holdAY];
+    const long = Math.hypot(dx, dy);
+    const half = ARROW / 2 / long;
+    const from = {
+      x: x + (pose.holdAX + dx * half) * size,
+      y: y + (pose.holdAY + dy * half) * size,
+    };
+    const far = Math.hypot(target.x - from.x, target.y - from.y);
+    fire(from, target, ARROW_S + far * ARROW_PER_PX, size);
+    floor.row.press(x, 2.5);
+    Object.assign(bow, { arrow: 0, twang: 1 });
+    shotLift = pose.lift;
+    shout = 1;
+    sinceShot = 0;
+    shots -= 1;
+    if (shots === 0 && random() < KISSES_AFTER) wanted = 'kiss';
+    if (hat.state !== 'on') return;
+    if (random() < BOW_HAT_LOST) loseHat(floor);
+    else hatMoves = { ...hatMoves, vy: -between(20, 45), lean: between(-0.12, 0.12) };
   }
 
   /** Off it goes, backwards if there is room, to come down on this floor. */
@@ -1844,7 +2097,7 @@ export function createDan(
     begin('look', 1.1);
   }
 
-  const handsFree = () => pose.sling > 0.9 || pose.apart > 0.99;
+  const handsFree = () => (pose.bow ? pose.bow.stow > 0.97 : pose.sling > 0.9 || pose.apart > 0.99);
 
   /** He is where the work is. */
   function work(floor: Floor): void {
@@ -1854,7 +2107,8 @@ export function createDan(
       const { errand } = job;
       if (errand !== world.errand) return resume(floor);
       facing = errand.at.x < x ? -1 : 1;
-      if (pose.turn === facing && handsFree()) begin('point', errand.seconds);
+      // One hand is enough for that.
+      if (pose.turn === facing && (hasBow || handsFree())) begin('point', errand.seconds);
       return;
     }
     if (!job || !yard) return decide(floor);
@@ -2070,6 +2324,10 @@ export function createDan(
         ...GAMES[doing].face(since, world.cold === true),
         ...(doing === 'sit' && whim),
       };
+    if (doing === 'ride') {
+      const up = here || flight.vy < 30 ? 0.3 : -0.7;
+      return { ...calm, eyes: 1.15, brows: 0.8, gaze: up, open: 0.6, wide: 1.15, smile: 1.25 };
+    }
     if (doing === 'fly') {
       const up = since < IGNITE_S || flight.vy < 0;
       return up
@@ -2118,11 +2376,14 @@ export function createDan(
       return { ...calm, look: facing, gaze: -0.6, eyes: 0.9, brows: 0.5, open: 0.15, smile: 1.1 };
     }
     if (doing === 'call') {
-      const whistles = since < WHISTLE_S;
-      const look = stand ? Math.sign(stand.x - x) : facing;
-      return whistles
-        ? { ...calm, eyes: 0.8, brows: 0.5, open: 0.35, wide: 0.3, smile: 0 }
-        : { ...calm, look, gaze: 0.5, eyes: 1.15, brows: 0.8, open: 0.2 };
+      if (since < WHISTLE_S) {
+        return { ...calm, eyes: 0.8, brows: 0.5, open: 0.35, wide: 0.3, smile: 0 };
+      }
+      const one = stand ?? board?.at;
+      const [dx, dy] = one ? [one.x - x, y - 60 * size - one.y] : [facing, 1];
+      const far = Math.hypot(dx, dy) || 1;
+      const at = { look: dx / far, gaze: stand ? 0.5 : dy / far };
+      return { ...calm, ...at, eyes: 1.15, brows: 0.8, open: 0.2 };
     }
     if (job?.kind === 'mend' && doing === 'look') {
       return { ...calm, ...shocked, look: facing, gaze: -0.6 };
@@ -2152,9 +2413,19 @@ export function createDan(
       // Phew.
       return { ...calm, eyes: 0.4, brows: 0.8, frown: -0.5, open: 0.25, look: 0 };
     }
-    // The bang makes him squint, and then he is delighted.
-    if (shout > 0.6) return { ...calm, eyes: 0.25, frown: 0.7, open: 0.9, wide: 0.9, gaze: 1 };
+    // The bang makes him squint, and then he is delighted. A bow doesn't make one.
+    if (shout > 0.6 && !hasBow) {
+      return { ...calm, eyes: 0.25, frown: 0.7, open: 0.9, wide: 0.9, gaze: 1 };
+    }
     if (shout > 0.25) return { ...calm, eyes: 1.25, brows: 1, open: 0.8, wide: 0.85, gaze: 1 };
+    if (doing === 'aim' && shots > 0 && hasBow) {
+      // He feels for an arrow, watches it on its way to the string, and aims.
+      if (since < GRABS_S) return { ...calm, look: -0.4 * facing, gaze: 0.2, brows: 0.4 };
+      if (since < OUT_S) return { ...calm, look: facing, gaze: 0.5, eyes: 0.9 };
+      if (since < NOCKS_S + 0.1) return { ...calm, look: facing, gaze: -0.6, smile: 0.7 };
+      const eyes = { eyes: 0.75, wink: 1, brows: -0.4, frown: 0.9 };
+      return { ...calm, ...eyes, look: facing, gaze: 0.6, wide: 0.6, smile: 0.2 };
+    }
     if (doing === 'aim' && shots > 0) {
       // One eye shut, to aim with the other.
       const aiming = pose.shoulder > 0.5;
@@ -2228,6 +2499,17 @@ export function createDan(
       ];
     }
     if (doing === 'point' && job?.kind === 'tell') return [pointer(job.errand), null];
+    const shot = shotNow();
+    if (shot) return [onHim(shot.hand), onHim(shot.bow)];
+    // Both out to keep his balance.
+    if (doing === 'ride' && !here) {
+      const sway = 3.5 * Math.sin(since * 3.1);
+      const out = (ahead: number, up: number) => ({
+        x: x + facing * ahead * size,
+        y: y + (up + dropOf(pose)) * size,
+      });
+      return [out(-24, -51 - sway), out(26, -46 + sway)];
+    }
     // One fist ahead, like a superhero.
     if (doing === 'fly' && !here && flight.vy < -20) {
       // It leans along with him.
@@ -2287,12 +2569,13 @@ export function createDan(
 
   /** Bring how he looks closer to what he is doing. */
   function adjust(seconds: number): void {
-    // Towards us when he leans on something, or hangs in front of it.
+    // Towards us when he leans on something, or hangs in front of it. Half, when he rides.
     const inFront =
       isPlay(doing) ||
       doing === 'lounge' ||
       ((doing === 'hang' || doing === 'hoist') && !hold.side);
-    const side = inFront ? Math.PI / 2 - 0.25 * facing : facing > 0 ? 0 : Math.PI;
+    const aside = inFront ? 0.25 : doing === 'ride' && since > CROUCH_S ? RIDES_TURNED : 0;
+    const side = aside > 0 ? Math.PI / 2 - aside * facing : facing > 0 ? 0 : Math.PI;
     // The launcher has to come off his shoulder before he can turn around with it.
     if (pose.shoulder < 0.05 || pose.sling > 0.95 || pose.apart > 0.95) {
       const left = side - yaw;
@@ -2341,7 +2624,14 @@ export function createDan(
       if (since < IGNITE_S) bent = 1.3 * smooth(since / IGNITE_S);
       else tuck = flight.vy < 0 ? 0.15 : 0.5;
     } else if (doing === 'slide') bent = 0.8;
-    else if (doing === 'point') bent = 0.25;
+    else if (doing === 'ride') {
+      // Down for the jump, and in the knees while he is on it.
+      const on = CROUCH_S + HOP_S;
+      const off = since - on - voyage.time;
+      bent = since < CROUCH_S ? 1.3 : since < on || off > 0 ? 0 : 0.95;
+      const hop = off > 0 ? off : since - CROUCH_S;
+      if (bent === 0) tuck = 0.8 * Math.sin(Math.min(1, hop / HOP_S) * Math.PI);
+    } else if (doing === 'point') bent = 0.25;
     // Shivering.
     else if (doing === 'warm') bent = 0.35 + 0.13 * Math.sin(since * 23);
     if (landed < 0.1 + 0.1 * (hard - 1)) bent = Math.max(bent, 0.9 * hard);
@@ -2367,6 +2657,10 @@ export function createDan(
     else if (doing === 'nap') lean = 0.7 + 0.12 * Math.sin(since * 1.9);
     else if (doing === 'fly') {
       lean = Math.min(0.4, Math.max(-0.2, (flight.vx * facing) / size / 420));
+    } else if (doing === 'ride' && !here) lean = 0.14 + 0.25 * voyage.pitch;
+    else if (doing === 'aim' && hasBow) {
+      // Back, to shoot up. In between he straightens up again.
+      lean = shots === 0 || since > NOCKS_S - 0.12 ? leanFor(firing) : 0;
     }
     let tilt = 0;
     if (doing === 'lounge') tilt = lounging('tilt');
@@ -2374,9 +2668,10 @@ export function createDan(
       const part = Math.min(1, since / lasts);
       tilt = 0.24 * Math.min(1.4, hard) * Math.sin(since * 6.4) * (1 - part) * facing;
     }
-    const up = doing === 'aim' && pose.turn === facing;
+    const up = doing === 'aim' && pose.turn === facing && !hasBow;
     const busy =
       !stand &&
+      !hasBow &&
       (['lounge', 'climb', 'hang', 'hoist', 'fall', 'fly', 'slide', 'away'].includes(doing) ||
         isPlay(doing) ||
         job !== null ||
@@ -2392,11 +2687,16 @@ export function createDan(
       lift: lifted,
       shoulder: Number(up || busy || pose.sling > 0.04),
       sling: Number(onBack),
-      apart: Number(stand !== null && !(doing === 'takeup' && turnedToMe())),
+      apart: Number(hasBow || (stand !== null && !(doing === 'takeup' && turnedToMe()))),
       fold: Number(doing === 'lounge'),
       tilt,
       sit: Number(seated && since > 0),
-      spread: doing === 'jacks' ? jackAt(since).out : Number(doing === 'slide') * 0.6,
+      spread:
+        doing === 'jacks'
+          ? jackAt(since).out
+          : doing === 'ride' && !here
+            ? 0.85
+            : Number(doing === 'slide') * 0.6,
       hop: doing === 'jacks' ? jackAt(since).hop : 0,
       jet: doing === 'fly' ? (here ? 0.45 : flight.vy < 0 ? 1 : 0.65) : 0,
       gripA: Number(holds[0] !== null),
@@ -2433,6 +2733,47 @@ export function createDan(
       pose.standY = (stand.y - y) / size;
     }
     holds.forEach((spot, index) => moveHand(index as 0 | 1, spot, seconds));
+    stepBow(seconds);
+  }
+
+  /** He needs both of his hands for this, so his bow goes onto his back. */
+  const needsHands = () =>
+    // He catches himself before he takes it from his back.
+    (pose.flail > 0.2 && pose.bow!.stow > 0.9) ||
+    isPlay(doing) ||
+    ['away', 'lounge', 'climb', 'hang', 'hoist', 'fall'].includes(doing) ||
+    route?.kind === 'climb' ||
+    route?.kind === 'leap';
+
+  /** What his bow does, and the arrows. */
+  function stepBow(seconds: number): void {
+    const { bow } = pose;
+    if (!bow) return;
+    const shot = shotNow();
+    bow.stow = bowSprings.stow.step(Number(needsHands()), seconds);
+    bow.over = bowSprings.over.step(shot?.over ?? 0, seconds);
+    bow.back = bowSprings.back.step(shot?.back ?? 0, seconds);
+    bow.strung = shot?.strung ?? false;
+    if (bow.strung) {
+      // Where it points and how far it is bent comes from his hands, and stays so when he lets go.
+      const [dx, dy] = [(pose.holdBX - pose.holdAX) * facing, pose.holdBY - pose.holdAY];
+      bow.tilt = bowSprings.tilt.set(Math.atan2(-dy, dx) + pose.lean);
+      bow.pull = pullOf(Math.hypot(dx, dy));
+    } else {
+      bow.tilt = bowSprings.tilt.step(shot?.tilt ?? CARRIED, seconds);
+      bow.pull *= Math.exp(-45 * seconds);
+    }
+    bow.twang *= Math.exp(-6 * seconds);
+    // His hand goes behind his head, and comes back from there if someone interrupts him.
+    bow.behind = shot ? shot.behind : bow.behind && pose.gripA > 0.4;
+    bow.inside = shot?.inside ?? false;
+    if (shot?.holds) {
+      bow.arrowTilt = shot.arrowTilt;
+      bow.arrow = SHORTER + (1 - SHORTER) * smooth(Math.min(1, Math.max(0, since - 0.5) / 0.5));
+    } else bow.arrow = bow.arrow < 0.05 ? 0 : bow.arrow * Math.exp(-14 * seconds);
+    // The next one comes up once that one is out.
+    if (shot?.holds && shot.inside) bow.next = 0;
+    else bow.next += (1 - bow.next) * ease(5, seconds);
   }
 
   /** Keep a hand on what it holds. When that is suddenly somewhere else, it goes there smoothly. */
@@ -2530,8 +2871,10 @@ export function createDan(
     const onFeet = row && !['jump', 'climb', 'hang', 'hoist', 'fall'].includes(doing);
     const crouching = row && doing === 'jump' && since < CROUCH_S;
     const grounded = onFeet || crouching;
+    // On his launcher, one is higher when its nose is up.
+    const slope = doing === 'ride' && !here ? -Math.tan(voyage.pitch) * facing : 0;
     const lower = (foot: { x: number }) =>
-      grounded ? (row.heightAt(x + foot.x * size) - y) / size : 0;
+      grounded ? (row.heightAt(x + foot.x * size) - y) / size : slope * foot.x;
     const [frontAt, backAt] = [lower(front), lower(back)];
     pose.frontFoot = springs.frontFoot.step(frontAt, seconds);
     pose.backFoot = springs.backFoot.step(backAt, seconds);
@@ -2564,6 +2907,10 @@ export function createDan(
       fly(seconds);
       return 0;
     }
+    if (doing === 'ride') {
+      ride(seconds);
+      return 0;
+    }
     if (doing === 'climb') {
       if (route?.wall) climb(seconds, route.wall, route.to);
       else tumble();
@@ -2575,7 +2922,11 @@ export function createDan(
       if (since > lasts) begin('hoist');
     } else if (doing === 'hoist') hoist(floor);
     else if (isPlay(doing)) goOnPlaying(floor);
-    else if (doing === 'call') {
+    else if (doing === 'call' && board) {
+      if (!route || since > lasts) decide(floor);
+      else if (board.ready) getOn(route.to);
+      else if (since > WHISTLE_S) board.come(facing, boarding(), world.view);
+    } else if (doing === 'call') {
       if (stand && !stand.flight && !isOn(floor) && since > WHISTLE_S) sendBack(stand);
       if (since > lasts || isOn(floor) || !stand) decide(floor);
     } else if (doing === 'slide') return slide(seconds, floor);
@@ -2635,8 +2986,12 @@ export function createDan(
       }
       if (since > lasts) resume(floor);
     } else if (doing === 'aim' && shots > 0 && world.findTarget) {
-      if (since > lasts && ready()) {
-        shoot(floor);
+      // He turns around first, and takes his bow.
+      const waits = pose.bow && !again && (pose.turn !== facing || pose.bow.stow > 0.03);
+      if (waits) since = 0;
+      else if (since > lasts && ready()) {
+        if (hasBow) letFly(floor);
+        else shoot(floor);
         if (shots > 0) takeAim(world.findTarget, true);
         else begin('aim', RELOAD_S);
       }
@@ -2655,7 +3010,7 @@ export function createDan(
       // Until the number is over, he just watches.
       if (since > lasts && (world.findTarget || world.quiet)) {
         slung = false;
-        sinceShot = RESTLESS_S;
+        sinceShot = RESTLESS;
         wanted = 'wave';
         if (stand) fetchStand(floor);
         else begin('wave', WAVE_S);
@@ -2686,12 +3041,14 @@ export function createDan(
   /** He is where he can leave for the other floor. */
   function depart(): number {
     const { kind, to, wall, x: landing } = route!;
-    if (kind !== 'jump' && !handsFree()) return 0;
+    const rides = kind === 'fly' && board !== null;
+    if (kind !== 'jump' && !rides && !handsFree()) return 0;
     if (kind === 'fly') {
       if (Math.abs(landing - x) > 3) facing = landing < x ? -1 : 1;
       if (pose.turn !== facing) return 0;
       speed = 0;
-      begin('fly');
+      if (rides) begin('call', 7);
+      else begin('fly');
     } else if (kind === 'climb') {
       facing = -wall!.side;
       if (pose.turn !== facing) return 0;
@@ -2744,7 +3101,8 @@ export function createDan(
       if (hat.state === 'lying') recallHat();
       return tumble();
     }
-    if (!idle || (doing === 'walk' && route && inView(route.to))) return;
+    const leaves = (doing === 'walk' || doing === 'call') && route && inView(route.to);
+    if (!idle || leaves) return;
     if (hidden > 0.25 && pose.flash < 0.05) {
       if (hat.state === 'lying') recallHat();
       endJob();
@@ -2783,12 +3141,61 @@ export function createDan(
     hat.state === 'on' &&
     (isPlay(doing) || ['walk', 'look', 'dance', 'wave', 'aim'].includes(doing));
 
-  /** They are gone before they get to the edge of the canvas, below `floor`. */
-  function drawPuffs(ctx: CanvasRenderingContext2D, list: readonly Puff[], floor: number): void {
+  /** The launcher on the day that he has his bow: it waits on its shelf, or does what it was told. */
+  function stepBoard(seconds: number): void {
+    if (!board) return;
+    if (doing !== 'call' && doing !== 'ride') board.leave();
+    const on = world.floors.find(({ shelf }) => shelf !== undefined);
+    const spot = on?.shelf ?? 0;
+    const home = on && {
+      ...{ x: spot, y: on.row.heightAt(spot), size: on.size },
+      press: (weight: number) => on.row.press(spot, weight),
+    };
+    board.step(seconds, home ?? null, boarding(), world.view);
+    if (board.at.power > 0) blow(trail, board.at, seconds, board.at.power, 0, board.blows);
+  }
+
+  /** Two bits of a circle that spread from his mouth, once he blows. */
+  function drawWhistle(ctx: CanvasRenderingContext2D): void {
+    if (doing !== 'call' || since < WHISTLE_S * 0.45 || since > WHISTLE_S * 1.5) return;
+    const mouth = { x: x + facing * 8 * size, y: y + (dropOf(pose) - 61) * size };
+    const ahead = facing > 0 ? -0.35 : Math.PI + 0.35;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = SMOKE;
+    ctx.lineWidth = 1.7 * size;
+    for (const late of [0, 0.14]) {
+      const part = (since - WHISTLE_S * 0.45 - late) / 0.38;
+      if (part < 0 || part > 1) continue;
+      ctx.globalAlpha = Math.sin(part * Math.PI);
+      ctx.beginPath();
+      ctx.arc(mouth.x, mouth.y, (9 + 15 * part) * size, ahead - 0.42, ahead + 0.42);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function stepPuffs(seconds: number): void {
+    for (const puff of [...puffs, ...trail]) {
+      puff.age += seconds;
+      puff.vx *= Math.exp(-3 * seconds);
+      puff.vy = puff.vy * Math.exp(-3 * seconds) - 12 * seconds;
+      puff.x += puff.vx * seconds;
+      puff.y += puff.vy * seconds;
+      if (!puff.spark) puff.size += 7 * size * seconds;
+    }
+    // Its smoke stays when he takes it.
+    if (!board && (!stand || pose.apart < 1)) [puffs, trail] = [[...puffs, ...trail], []];
+    puffs = puffs.filter((puff) => puff.age < 1.1);
+    trail = trail.filter((puff) => puff.age < 1.1);
+  }
+
+  /** They are gone before they get to the edge of the canvas around that spot. */
+  function drawPuffs(ctx: CanvasRenderingContext2D, list: readonly Puff[], at: Point): void {
     for (const puff of list) {
-      const near = Math.min(1, Math.max(0, (108 - (puff.y - floor)) / 45));
+      const [aside, below] = [Math.abs(puff.x - at.x), puff.y - at.y];
+      const near = Math.min(1, Math.max(0, Math.min((310 - aside) / 90, (108 - below) / 45)));
       ctx.globalAlpha = (puff.spark ? 0.95 : 0.45) * near * (1 - puff.age / 1.1);
-      ctx.fillStyle = puff.spark ? '#ffb53a' : '#aab2bd';
+      ctx.fillStyle = puff.spark ? '#ffb53a' : SMOKE;
       circle(ctx, puff.x, puff.y, puff.size);
     }
     ctx.globalAlpha = 1;
@@ -2820,16 +3227,18 @@ export function createDan(
       return hat.state !== 'on' || !!item || !!tossed || puffs.length > 0 || between;
     },
     get left() {
-      return stand && pose.apart === 1 ? stand : null;
+      const one = board ? board.out && board.at : pose.apart === 1 && stand;
+      return one ? { x: one.x, y: one.y, size: one.size, smokes: trail.length > 0 } : null;
     },
 
     drawLeft(ctx, outfit) {
-      if (!stand) return;
-      drawPuffs(ctx, trail, stand.y);
+      const one = board?.at ?? stand;
+      if (!one) return;
+      drawPuffs(ctx, trail, one);
       ctx.save();
-      ctx.translate(stand.x, stand.y);
-      ctx.scale(stand.size, stand.size);
-      drawLeft(ctx, outfit, { ...stand, clock: pose.clock });
+      ctx.translate(one.x, one.y);
+      ctx.scale(one.size, one.size);
+      drawLeft(ctx, outfit, { clock: pose.clock, ...one });
       ctx.restore();
     },
 
@@ -2844,6 +3253,8 @@ export function createDan(
       still = rush > 30 || world.pointer ? 0 : still + seconds;
       stayed += seconds;
       without = stand ? without + seconds : 0;
+      stepPuffs(seconds);
+      stepBoard(seconds);
       if (doing === 'away') {
         if (settled < SETTLES_S || (arrived && since < 0.3)) return;
         enter();
@@ -2864,16 +3275,15 @@ export function createDan(
         if (world.errand?.prompt && here && mayInterrupt()) decide(here);
       }
       // His size changes on the way, when he goes to where he is bigger.
-      const flying = doing === 'fly' && !here;
+      const flying = (doing === 'fly' || doing === 'ride') && !here;
       const nextSize =
         route && (doing === 'jump' || flying) ? route.to.size : (plan?.floor.size ?? size);
       size += (nextSize - size) * ease(7, seconds);
       const going = act(seconds, here);
       // It may have changed since.
       const now = doing as Doing;
-      if (here && !['jump', 'climb', 'hang', 'hoist', 'fall', 'fly', 'away'].includes(now)) {
-        move(going, seconds, here);
-      }
+      const off = ['jump', 'climb', 'hang', 'hoist', 'fall', 'fly', 'ride', 'away'].includes(now);
+      if (here && !off) move(going, seconds, here);
       adjust(seconds);
       carryItem(seconds);
       blowScarf(seconds);
@@ -2882,24 +3292,11 @@ export function createDan(
       stepHat(seconds, here);
       swingTip(seconds);
       flyHat(seconds);
-
-      for (const puff of [...puffs, ...trail]) {
-        puff.age += seconds;
-        puff.vx *= Math.exp(-3 * seconds);
-        puff.vy = puff.vy * Math.exp(-3 * seconds) - 12 * seconds;
-        puff.x += puff.vx * seconds;
-        puff.y += puff.vy * seconds;
-        if (!puff.spark) puff.size += 7 * size * seconds;
-      }
-      // Its smoke stays when he takes it.
-      if (!stand || pose.apart < 1) [puffs, trail] = [[...puffs, ...trail], []];
-      puffs = puffs.filter((puff) => puff.age < 1.1);
-      trail = trail.filter((puff) => puff.age < 1.1);
     },
 
     draw(ctx, outfit) {
       if (doing === 'away') return;
-      drawPuffs(ctx, puffs, y);
+      drawPuffs(ctx, puffs, { x, y });
       const at = { x: x - pose.turn * pose.recoil * 3 * size, y };
       ctx.save();
       ctx.translate(at.x, at.y);
@@ -2918,6 +3315,7 @@ export function createDan(
         draw(ctx, toy.time, held, toy.grown, outfit.scarf !== null);
       }
       ctx.restore();
+      drawWhistle(ctx);
       drawTossed(ctx);
       if (!item) return;
       if (item.kind !== 'hat') return drawShape(ctx, item);

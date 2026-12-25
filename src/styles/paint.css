@@ -61,6 +61,10 @@
   box-shadow: var(--bevel-pressed);
 }
 
+[data-theme='ms-paint'] .site-header .season-toggle--hearts.is-on {
+  color: var(--heart);
+}
+
 [data-theme='ms-paint'] .chip.is-on {
   background: #ffffff;
   color: #000080;
