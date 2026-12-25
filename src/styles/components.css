@@ -214,8 +214,19 @@
   cursor: grabbing !important;
 }
 
-.season-toggle.is-on {
+/* Also while the pointer is on it, which it is right after it was turned on. */
+.season-toggle.is-on,
+.season-toggle.is-on:hover {
   color: var(--accent);
+}
+
+.season-toggle--hearts.is-on,
+.season-toggle--hearts.is-on:hover {
+  color: var(--heart);
+}
+
+.season-toggle--hearts.is-on svg {
+  fill: currentColor;
 }
 
 @media print {

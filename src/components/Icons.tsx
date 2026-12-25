@@ -62,6 +62,14 @@ export function SnowflakeIcon({ size, class: c }: IconProps) {
   );
 }
 
+export function HeartIcon({ size, class: c }: IconProps) {
+  return (
+    <svg {...base(size, c)}>
+      <path d="M12 20.5C7 16.8 3 13.3 3 8.9 3 6 5.2 4 7.8 4c1.7 0 3.3.9 4.2 2.6C12.9 4.9 14.5 4 16.2 4 18.8 4 21 6 21 8.9c0 4.4-4 7.9-9 11.6Z" />
+    </svg>
+  );
+}
+
 export function FireworkIcon({ size, class: c }: IconProps) {
   return (
     <svg {...base(size, c)}>

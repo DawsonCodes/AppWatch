@@ -37,6 +37,9 @@ const WORDS = '.intro__title, .app-hero__name, .site-footer__brand';
 /** What the fireworks go off behind. */
 const PANELS = '.card, .section, .forecast, .timeline__list, .since, .site-header';
 
+/** The days on which there is something to shoot. */
+const SHOOTS: readonly Visit[] = ['new-year', 'valentines', 'fourth-of-july'];
+
 /** How big he is: smaller on a phone, and bigger in the footer, where he has room. */
 const SIZE = 0.94;
 const PHONE_SIZE = 0.8;
@@ -66,10 +69,12 @@ const sheetFor = (size: number): Sheet => ({
   x: Math.ceil(REACH.side * size),
   y: Math.ceil(REACH.up * size),
 });
-/** That is when his hat or anything else flies around. */
+/** That is when his hat or anything else flies around, and for the launcher with its smoke. */
 const WIDE_SHEET: Sheet = { width: 640, height: 400, x: 320, y: 285 };
 /** And the launcher on one of its own, when he has left it somewhere. */
 const LEFT: Sheet = { width: 240, height: 230, x: 120, y: 112 };
+/** Where it stands on a title when he has his bow: on the letter that is the closest to here. */
+const SHELF_AT = 0.42;
 /** Fast screens don't need all of their frames for him, and nobody watches him sleep that closely. */
 const FRAME_MS = 9.5;
 const DOZING_FRAME_MS = 45;
@@ -211,7 +216,6 @@ export function createDanScene(
   let origin = { x: 0, y: 0 };
   let scrolling = 0;
   let pointer: (Point & { time: number }) | null = null;
-  let skyUsed = false;
   const memory = createMemory();
   let telling: Telling | null = null;
   /** How much he has said, how long until he has something to say again, and when he last looked for it. */
@@ -228,8 +232,10 @@ export function createDanScene(
   /** How far below the top of a letter's box its shape starts. */
   let shapes = new WeakMap<Element, number>();
 
-  const dan = createDan((from, to, seconds) =>
-    findShow()?.shoot(onScreen(from), onScreen(to), seconds),
+  const dan = createDan(
+    (from, to, seconds, size) => findShow()?.shoot(onScreen(from), onScreen(to), seconds, size),
+    Math.random,
+    visit === 'valentines',
   );
   const onScreen = ({ x, y }: Point): Point => ({ x: x + origin.x, y: y + origin.y });
 
@@ -308,6 +314,15 @@ export function createDanScene(
     return floor && { ...floor, walls: [] };
   }
 
+  /** Where the launcher waits on a title while he has his bow. */
+  function shelfOn({ row }: Floor): number {
+    const letters = row.pieces.filter(({ key }) => /\S/.test((key as Element).textContent));
+    const [first, last] = [row.pieces[0]!, row.pieces.at(-1)!];
+    const spot = first.left + (last.right - first.left) * SHELF_AT;
+    const middles = letters.map(({ left, right }) => (left + right) / 2);
+    return middles.sort((a, b) => Math.abs(a - spot) - Math.abs(b - spot))[0] ?? spot;
+  }
+
   /** Find out where everything is. */
   function look(): void {
     const size = window.innerWidth < PHONE ? PHONE_SIZE : SIZE;
@@ -341,6 +356,7 @@ export function createDanScene(
       if (!isNear(boxOf(element))) continue;
       const inFooter = element.matches('.site-footer__brand');
       const floor = wordsOf(element, inFooter ? (size * FOOTER_SIZE) / SIZE : size);
+      if (floor && !inFooter) floor.shelf = shelfOn(floor);
       if (floor) words.push({ floor, element });
       found.push(floor);
       if (inFooter) found.push(groundOf(element.closest('.site-footer')!, floor, size));
@@ -738,29 +754,11 @@ export function createDanScene(
   }
 
   function draw(): void {
-    paint(leftCtx!, LEFT, dan.left, () => dan.drawLeft(leftCtx!, OUTFITS[visit]));
+    const around = dan.left?.smokes ? WIDE_SHEET : LEFT;
+    paint(leftCtx!, around, dan.left, () => dan.drawLeft(leftCtx!, OUTFITS[visit]));
     // Of a few sizes only, so that it isn't made anew all the time while he grows.
     const sheet = dan.scattered ? WIDE_SHEET : sheetFor(Math.ceil(dan.size * 5) / 5);
     paint(ctx!, sheet, dan.doing === 'away' ? null : dan, () => dan.draw(ctx!, OUTFITS[visit]));
-  }
-
-  /** His rockets start in front of the page, where he is. */
-  function drawSky(show: FireworksScene | null): void {
-    const needed = show?.hasNear ?? false;
-    if (!needed && !skyUsed) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    const [width, height] = [
-      Math.round(sky.clientWidth * ratio),
-      Math.round(sky.clientHeight * ratio),
-    ];
-    if (sky.width !== width || sky.height !== height) {
-      sky.width = width;
-      sky.height = height;
-    }
-    skyCtx!.setTransform(ratio, 0, 0, ratio, 0, 0);
-    skyCtx!.clearRect(0, 0, sky.clientWidth, sky.clientHeight);
-    if (needed) show!.drawNear(skyCtx!);
-    skyUsed = needed;
   }
 
   function tick(time: number): void {
@@ -779,11 +777,13 @@ export function createDanScene(
       lookedAt = time;
     }
     const show = findShow();
+    // His rockets start in front of the page, where he is.
+    if (show) show.near = skyCtx!;
     dan.step(seconds, {
       floors,
       view: { top: -top, bottom: -top + window.innerHeight },
       findTarget: show && !show.spelling ? findTarget : null,
-      quiet: visit !== 'new-year' && visit !== 'fourth-of-july',
+      quiet: !SHOOTS.includes(visit),
       cold: OUTFITS[visit].scarf !== null && visit !== 'fourth-of-july',
       errand: telling?.errand ?? null,
       crown: findCrown(),
@@ -798,7 +798,6 @@ export function createDanScene(
     movePieces(seconds);
     draw();
     drawBubble();
-    drawSky(show);
   }
 
   const listening = new AbortController();
@@ -844,6 +843,8 @@ export function createDanScene(
       if (aimAt(next)) telling = next;
     },
     destroy() {
+      const show = findShow();
+      if (show?.near === skyCtx) show.near = null;
       bubble.classList.remove('is-on');
       cancelAnimationFrame(frame);
       listening.abort();

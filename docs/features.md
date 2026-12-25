@@ -104,6 +104,14 @@ on New Year's Day there are fireworks. They all come and go at midnight, even on
 - Snow never takes a click meant for something on the page, pauses in hidden tabs, and starts
   switched off under `prefers-reduced-motion`.
 
+## Valentine's Day
+
+On February 14 it is all hearts, for everyone. When the page opens, a big one goes up in front of the
+dimmed page, an arrow flies right through it, and it beats a few times before it falls apart into
+little ones. That happens once per visit. After it, single hearts go off now and then behind the page
+for the rest of the day. A heart button takes the snowflake's place in the header, and Dan has a bow
+(see below).
+
 ## Fourth of July
 
 On July 4, visitors in the United States get the same fireworks in red, white and blue. The number is
@@ -137,6 +145,13 @@ On the page:
   the page scrolls. When what he stands on goes away, he falls and grabs hold of something else.
 - On New Year's Day and the Fourth of July he fires from his shoulder, over the page. The other
   fireworks go on behind it. On any other day he saves his rockets.
+- On Valentine's Day he has a bow instead. He reaches over his shoulder for an arrow, puts it on the
+  string, pulls it back, shuts one eye and lets go. It flies off behind the page and bursts into a
+  heart. Now and then he blows a kiss, too.
+- With the arrows on his back there is no room for the launcher that day, so it waits on the title of
+  the page. When he wants to go somewhere he whistles, it comes flying, and he rides on it like on a
+  surfboard. After that it goes back up by itself. When he needs both hands, to climb for example, he
+  hangs the bow on his back.
 - He carries the launcher in his hands or on his back by its strap, or leaves it standing somewhere
   while he climbs around. To get it back he walks over to it, or whistles and it flies to him.
 - The launcher is his jetpack, too: he flies to places that he can't climb to.
@@ -145,8 +160,8 @@ On the page:
   nobody moves the mouse or scrolls for a while.
 - His hat hops at every shot. Now and then it falls off, and he goes to pick it up.
 - He wears a cap most of the year. In winter he has boots and a scarf that blows in the wind, with a
-  Santa hat until New Year's Day and a knitted hat after that. On the Fourth of July he has a striped
-  top hat.
+  Santa hat until New Year's Day and a knitted hat after that. On Valentine's Day he has a headband
+  with two hearts on springs, and on the Fourth of July a striped top hat.
 - In December he starts by putting the Santa hat on the logo. Without him, it is there right away.
 - In the snow he leaves footprints. He builds snowmen, gives them a hat, and puts their nose, eyes and
   arms back when they fall off. He throws snowballs, too, and not always past the snowmen.

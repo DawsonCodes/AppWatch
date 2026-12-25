@@ -482,3 +482,48 @@ describe('Dan', () => {
     expect(dan()).toBeNull();
   });
 });
+
+describe('the button for the season', () => {
+  const button = () => $('.season-toggle');
+  const startOn = async (...date: [month: number, day: number]) => {
+    vi.setSystemTime(new Date(2027, date[0] - 1, date[1], 12));
+    render(null, root);
+    await start();
+  };
+
+  it('is there in season only, and is a heart on Valentine’s Day', async () => {
+    await startOn(2, 13);
+    expect(button()).toBeNull();
+    await startOn(1, 14);
+    expect(button()!.getAttribute('aria-label')).toBe('Snow');
+    await startOn(2, 14);
+    expect(button()!.getAttribute('aria-label')).toBe('Hearts');
+    // Off for reduced motion, until someone asks for them.
+    expect(button()!.getAttribute('aria-pressed')).toBe('false');
+    expect(button()!.title).toBe('Turn hearts on');
+  });
+
+  it('remembers what was picked, and gives Dan his bow', async () => {
+    const danIs = () => {
+      act(() => $('.dropdown__button--theme')!.click());
+      const said = [...root.querySelectorAll('[role="switch"]')].find((one) =>
+        one.textContent!.startsWith('Dan'),
+      )!.textContent;
+      act(() => $('.dropdown__button--theme')!.click());
+      return said;
+    };
+    await startOn(2, 14);
+    expect(danIs()).toContain('Walks around, points out updates');
+    act(() => button()!.click());
+    await settle();
+    expect(button()!.getAttribute('aria-pressed')).toBe('true');
+    expect(button()!.title).toBe('Turn hearts off');
+    expect($('.fireworks')).not.toBeNull();
+    expect(danIs()).toContain('The man with the bow and arrows');
+    await startOn(2, 14);
+    expect(button()!.getAttribute('aria-pressed')).toBe('true');
+    await startOn(2, 15);
+    expect(button()).toBeNull();
+    expect(danIs()).toContain('Walks around, points out updates');
+  });
+});

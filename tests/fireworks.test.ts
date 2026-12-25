@@ -6,6 +6,8 @@ import {
   styleFor,
   STYLES,
 } from '../src/lib/seasonal/fireworks.ts';
+import { cupidFor } from '../src/lib/seasonal/hearts.ts';
+import { linesOf } from './danWorld.ts';
 
 const TICK = 1 / 60;
 const [WIDTH, HEIGHT] = [1280, 800];
@@ -105,6 +107,83 @@ describe('fireworks', () => {
       expect(Math.max(...white!) - Math.min(...white!)).toBeLessThan(50);
       expect(blue![2]).toBeGreaterThan(blue![0]);
     }
+  });
+
+  describe("on Valentine's Day", () => {
+    const hearts = () => {
+      const all = show();
+      all.fireworks.setStyle(styleFor('valentines', 'gray-dark'));
+      return all;
+    };
+
+    it('are red and pink in every theme', () => {
+      expect(numberFor('valentines', new Date(2027, 1, 14))).toBe(2027);
+      for (const theme of ['gray-dark', 'light', 'ms-paint', null]) {
+        const { colors, hearts: only } = styleFor('valentines', theme);
+        expect(only).toBe(true);
+        for (const [red, green, blue] of colors) {
+          expect(red).toBeGreaterThan(180);
+          expect(red).toBeGreaterThan(green);
+          expect(red).toBeGreaterThanOrEqual(blue);
+        }
+      }
+    });
+
+    it('start with a big heart that an arrow goes through, and that beats', () => {
+      const { fireworks, run } = hearts();
+      const cupid = cupidFor(WIDTH, HEIGHT, () => 0);
+      const standing = () => fireworks.sparks.filter((spark) => spark.home).length;
+      fireworks.pierce(cupid);
+      expect(fireworks.spelling).toBe(true);
+      // The arrow is still on its way when the heart is there.
+      while (standing() === 0) run(TICK);
+      expect(standing()).toBe(cupid.heart.length);
+      expect(fireworks.rockets).toHaveLength(1);
+      while (fireworks.rockets.length > 0) run(TICK);
+      expect(standing()).toBe(cupid.heart.length + cupid.arrow.length);
+      // Its right side goes back and forth.
+      run(0.9);
+      const right = Array.from({ length: 70 }, () => {
+        run(TICK);
+        const lines = linesOf((ctx) => fireworks.draw(ctx));
+        return Math.max(...lines.flatMap(({ points }) => points.map((point) => point.at(-2)!)));
+      });
+      const { x } = cupid.middle;
+      const wider = (Math.max(...right) - x) / (Math.min(...right) - x);
+      expect(wider).toBeGreaterThan(1.03);
+      expect(wider).toBeLessThan(1.25);
+      // Little ones fly out of it at the end, and are gone soon after.
+      expect(fireworks.balloons).toHaveLength(0);
+      while (standing() > 0) run(TICK);
+      expect(fireworks.balloons.length).toBeGreaterThan(15);
+      run(3.5);
+      expect(fireworks.spelling).toBe(false);
+    });
+
+    it('go off as hearts, with a few that float up', () => {
+      const { fireworks, run } = hearts();
+      fireworks.shoot({ x: 300, y: 600 }, { x: 800, y: 200 }, 0.9, 0.94);
+      expect(fireworks.rockets[0]!.size).toBe(0.94);
+      while (fireworks.rockets.some((rocket) => rocket.whole)) run(TICK);
+      const [light] = fireworks.lights;
+      expect(Math.hypot(light!.x - 800, light!.y - 200)).toBeLessThan(20);
+      const before = fireworks.balloons.map(({ y }) => y);
+      expect(before.length).toBeGreaterThan(4);
+      run(1.5);
+      const after = fireworks.balloons.slice(0, before.length);
+      expect(after.filter(({ y }, i) => y < before[i]!).length).toBeGreaterThan(before.length / 2);
+    });
+
+    it('never fill the page with them', () => {
+      const { fireworks, run } = hearts();
+      for (let i = 0; i < 60; i++) {
+        fireworks.shoot({ x: 300, y: 600 }, { x: 200 + i * 15, y: 200 }, 0.5, 1);
+        run(0.2);
+        expect(fireworks.balloons.length).toBeLessThanOrEqual(60);
+      }
+      fireworks.clear();
+      expect(fireworks.balloons).toHaveLength(0);
+    });
   });
 
   it('fit the number on any screen', () => {

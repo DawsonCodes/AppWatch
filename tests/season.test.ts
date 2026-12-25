@@ -2,12 +2,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   FIREWORKS_PREF_KEY,
+  HEARTS_PREF_KEY,
   initialEffect,
   isFourthOfJuly,
   isInUnitedStates,
   isHatSeason,
   isNewYearsDay,
   isSnowSeason,
+  isValentinesDay,
   msUntilMidnight,
   persistEffect,
   SNOW_PREF_KEY,
@@ -71,6 +73,21 @@ describe('snow season', () => {
     }
   });
 
+  it("has hearts on Valentine's Day only, every year and everywhere", () => {
+    for (const zone of ['America/Chicago', 'Asia/Tokyo', 'UTC']) {
+      process.env.TZ = zone;
+      for (const year of [2027, 2028, 2100]) {
+        expect(isValentinesDay(new Date(year, 1, 13, 23, 59, 59))).toBe(false);
+        expect(isValentinesDay(new Date(year, 1, 14))).toBe(true);
+        expect(isValentinesDay(new Date(year, 1, 14, 23, 59, 59))).toBe(true);
+        expect(isValentinesDay(new Date(year, 1, 15))).toBe(false);
+        expect(isValentinesDay(new Date(year, 6, 14))).toBe(false);
+        // The snow is long gone by then.
+        expect(isSnowSeason(new Date(year, 1, 14))).toBe(false);
+      }
+    }
+  });
+
   it('has fireworks on the Fourth of July, in the United States only', () => {
     process.env.TZ = 'America/Chicago';
     expect(isFourthOfJuly(new Date(2027, 6, 3, 23, 59, 59))).toBe(false);
@@ -118,7 +135,8 @@ describe('the snow preference', () => {
     persistEffect(SNOW_PREF_KEY, false);
     expect(localStorage.getItem(SNOW_PREF_KEY)).toBe('0');
     expect(initialEffect(SNOW_PREF_KEY)).toBe(false);
-    // Turning off the snow doesn't turn off the fireworks in July.
+    // Turning off the snow doesn't turn off the hearts, or the fireworks in July.
+    expect(initialEffect(HEARTS_PREF_KEY)).toBe(true);
     expect(initialEffect(FIREWORKS_PREF_KEY)).toBe(true);
     motion(true);
     persistEffect(SNOW_PREF_KEY, true);
@@ -131,6 +149,7 @@ describe('the number in fireworks', () => {
     sessionStorage.clear();
     expect(isFirstShowing('new-year 2027')).toBe(true);
     expect(isFirstShowing('new-year 2027')).toBe(false);
+    expect(isFirstShowing('valentines 2027')).toBe(true);
     expect(isFirstShowing('fourth-of-july 251')).toBe(true);
     // A reloaded page only has the storage to go by.
     sessionStorage.setItem('appwatch:fireworks-shown:v1', 'new-year 2028');

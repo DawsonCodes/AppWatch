@@ -1,21 +1,23 @@
 /**
  * Seasonal touches, by the visitor's own clock and time zone: snow through
- * December and January, a Santa hat on the logo in December, and fireworks on
- * New Year's Day and, in the United States, on the Fourth of July. They start
- * and end at midnight; outside its season each doesn't exist at all. Dan is here
- * every day, and joins in.
+ * December and January, a Santa hat on the logo in December, hearts on
+ * Valentine's Day, and fireworks on New Year's Day and, in the United States, on
+ * the Fourth of July. They start and end at midnight; outside its season each
+ * doesn't exist at all. Dan is here every day, and joins in.
  */
 
 import { useEffect, useState } from 'preact/hooks';
 import { prefersReducedMotion } from '../motion.ts';
 import { readPref, writePref } from '../prefs.ts';
 
-/** Where the header button's choice is remembered: with the snow, and without. */
+/** Where the header button's choice is remembered, for each thing that it turns on and off. */
 export const SNOW_PREF_KEY = 'appwatch:snow:v1';
+export const HEARTS_PREF_KEY = 'appwatch:hearts:v1';
 export const FIREWORKS_PREF_KEY = 'appwatch:fireworks:v1';
 export const DAN_PREF_KEY = 'appwatch:dan:v1';
 
 const JANUARY = 0;
+const FEBRUARY = 1;
 const JULY = 6;
 const DECEMBER = 11;
 /** Timers are unreliable over long sleeps, so re-check at least this often. */
@@ -31,6 +33,10 @@ export function isHatSeason(now: Date): boolean {
 
 export function isNewYearsDay(now: Date): boolean {
   return now.getMonth() === JANUARY && now.getDate() === 1;
+}
+
+export function isValentinesDay(now: Date): boolean {
+  return now.getMonth() === FEBRUARY && now.getDate() === 14;
 }
 
 /** Time zones used in the United States, its states and territories. */
@@ -88,8 +94,8 @@ export function useSeason(isOn: (now: Date) => boolean): boolean {
 }
 
 /**
- * Snow, fireworks and Dan are on by default, except for people who ask their system for
- * reduced motion. Either way, a choice made with the button is remembered.
+ * Snow, hearts, fireworks and Dan are on by default, except for people who ask their
+ * system for reduced motion. Either way, a choice made with the button is remembered.
  */
 export function initialEffect(prefKey: string): boolean {
   const saved = readPref(prefKey);

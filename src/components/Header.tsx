@@ -1,10 +1,19 @@
 import type { ThemeId } from '../lib/theme.ts';
 import { THEMES } from '../lib/theme.ts';
 import { Dropdown } from './Dropdown.tsx';
-import { FireworkIcon, GitHubIcon, LogoIcon, PaletteIcon, SnowflakeIcon } from './Icons.tsx';
+import {
+  FireworkIcon,
+  GitHubIcon,
+  HeartIcon,
+  LogoIcon,
+  PaletteIcon,
+  SnowflakeIcon,
+} from './Icons.tsx';
+
+const SEASON_ICONS = { snow: SnowflakeIcon, hearts: HeartIcon, fireworks: FireworkIcon };
 
 export interface SeasonToggle {
-  icon: 'snow' | 'fireworks';
+  icon: keyof typeof SEASON_ICONS;
   label: string;
   on: boolean;
   onChange: (on: boolean) => void;
@@ -17,7 +26,7 @@ interface HeaderProps {
   onShortVersionsChange: (on: boolean) => void;
   /** Whether the logo wears its Santa hat. */
   hat: boolean | 'new';
-  /** The button for the snow or fireworks, or null when there are none to turn off. */
+  /** The button for the snow, hearts or fireworks, or null when there are none to turn off. */
   season: SeasonToggle | null;
   /** Whether Dan is around, and what he is up to today. */
   dan: { on: boolean; description: string };
@@ -60,6 +69,7 @@ export function Header({
   onDanChange,
 }: HeaderProps) {
   const current = THEMES.find((option) => option.id === theme);
+  const SeasonIcon = season && SEASON_ICONS[season.icon];
   return (
     <header class="site-header">
       <div class="site-header__inner">
@@ -72,16 +82,16 @@ export function Header({
         </a>
 
         <div class="site-header__actions">
-          {season ? (
+          {season && SeasonIcon ? (
             <button
               type="button"
-              class={`icon-button season-toggle${season.on ? ' is-on' : ''}`}
+              class={`icon-button season-toggle season-toggle--${season.icon}${season.on ? ' is-on' : ''}`}
               aria-pressed={season.on}
               aria-label={season.label}
               title={`Turn ${season.label.toLowerCase()} ${season.on ? 'off' : 'on'}`}
               onClick={() => season.onChange(!season.on)}
             >
-              {season.icon === 'snow' ? <SnowflakeIcon size={17} /> : <FireworkIcon size={17} />}
+              <SeasonIcon size={17} />
             </button>
           ) : null}
           <Dropdown

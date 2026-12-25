@@ -67,11 +67,13 @@ import type { SnowScene } from './lib/seasonal/snow.ts';
 import {
   FIREWORKS_PREF_KEY,
   DAN_PREF_KEY,
+  HEARTS_PREF_KEY,
   initialEffect,
   isFourthOfJuly,
   isHatSeason,
   isNewYearsDay,
   isSnowSeason,
+  isValentinesDay,
   persistEffect,
   SNOW_PREF_KEY,
   useSeason,
@@ -134,6 +136,7 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
 /** What Dan is up to today, for his switch in the theme menu. */
 const DAN_IS: Record<DanVisit, string> = {
   'new-year': 'The man with the fireworks',
+  valentines: 'The man with the bow and arrows',
   'fourth-of-july': 'The man with the fireworks',
   december: 'Points out updates, plays in the snow',
   winter: 'Points out updates, plays in the snow',
@@ -249,9 +252,11 @@ export function App() {
   const snowSeason = useSeason(isSnowSeason);
   const newYear = useSeason(isNewYearsDay);
   const hatSeason = useSeason(isHatSeason);
+  const valentinesDay = useSeason(isValentinesDay);
   const fourthOfJuly = useSeason(isFourthOfJuly);
   const show = useRef<FireworksScene>(null);
   const [snow, setSnow] = useState(() => initialEffect(SNOW_PREF_KEY));
+  const [hearts, setHearts] = useState(() => initialEffect(HEARTS_PREF_KEY));
   const [fireworks, setFireworks] = useState(() => initialEffect(FIREWORKS_PREF_KEY));
   const snowScene = useRef<SnowScene>(null);
   const [dan, setDan] = useState(() => initialEffect(DAN_PREF_KEY));
@@ -259,7 +264,7 @@ export function App() {
     persistEffect(DAN_PREF_KEY, on);
     setDan(on);
   }, []);
-  /** What Dan is here for. Without snow or fireworks it is an ordinary day. */
+  /** What Dan is here for. Without snow, hearts or fireworks it is an ordinary day. */
   const visit: DanVisit =
     snowSeason && snow
       ? newYear
@@ -267,9 +272,11 @@ export function App() {
         : hatSeason
           ? 'december'
           : 'winter'
-      : fourthOfJuly && fireworks
-        ? 'fourth-of-july'
-        : 'everyday';
+      : valentinesDay && hearts
+        ? 'valentines'
+        : fourthOfJuly && fireworks
+          ? 'fourth-of-july'
+          : 'everyday';
   /** What he has to say right away. */
   const [danNews, setDanNews] = useState<Tip | null>(null);
   /** In December he puts the hat on the logo, if he is here. */
@@ -278,6 +285,10 @@ export function App() {
   const changeSnow = useCallback((on: boolean) => {
     persistEffect(SNOW_PREF_KEY, on);
     setSnow(on);
+  }, []);
+  const changeHearts = useCallback((on: boolean) => {
+    persistEffect(HEARTS_PREF_KEY, on);
+    setHearts(on);
   }, []);
   const changeFireworks = useCallback((on: boolean) => {
     persistEffect(FIREWORKS_PREF_KEY, on);
@@ -962,6 +973,9 @@ export function App() {
         {snowSeason ? (
           <Snow on={snow} theme={theme} fireworks={newYear} show={show} scene={snowScene} />
         ) : null}
+        {valentinesDay ? (
+          <Fireworks occasion="valentines" on={hearts} theme={theme} scene={show} />
+        ) : null}
         {fourthOfJuly ? (
           <Fireworks occasion="fourth-of-july" on={fireworks} theme={theme} scene={show} />
         ) : null}
@@ -991,14 +1005,16 @@ export function App() {
                   on: snow,
                   onChange: changeSnow,
                 }
-              : fourthOfJuly
-                ? {
-                    icon: 'fireworks',
-                    label: 'Fireworks',
-                    on: fireworks,
-                    onChange: changeFireworks,
-                  }
-                : null
+              : valentinesDay
+                ? { icon: 'hearts', label: 'Hearts', on: hearts, onChange: changeHearts }
+                : fourthOfJuly
+                  ? {
+                      icon: 'fireworks',
+                      label: 'Fireworks',
+                      on: fireworks,
+                      onChange: changeFireworks,
+                    }
+                  : null
           }
           dan={{ on: dan, description: DAN_IS[visit] }}
           onDanChange={changeDan}
