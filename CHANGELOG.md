@@ -53,6 +53,8 @@ What changed in each version of AppWatch, newest first. The format follows
   screen, and gone as soon as you scrolled down.
 - He no longer stops halfway to what he wants to point out, and doesn't stand in front of it any more.
   His speech bubble stays clear of the buttons at the top.
+- Dan only says what is still true. When you picked a filter or another platform while he was on his way
+  to tell you something, he went on with what he had seen before.
 - "Show older updates" is still in effect when you go back from one of those updates, so you end up
   where you were.
 - On a slow connection, the page no longer jumps down by half a screen when the forecast of an app

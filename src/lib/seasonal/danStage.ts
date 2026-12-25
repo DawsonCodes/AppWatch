@@ -378,11 +378,8 @@ export function createDanScene(
     for (const { floor, element } of words) findCorner(floor, element);
     const snow = findSnow()?.yard;
     if (snow) snowOn(snow);
-    if (telling && !aimAt(telling)) {
-      // Scrolled away. Whatever could be read isn't news any more.
-      if (telling.said > SAID_S) finish(true);
-      else telling = null;
-    }
+    // Scrolled away.
+    if (telling && !aimAt(telling)) drop();
 
     // What isn't there any more gets back to how it was.
     const kept = new Set(rows.flatMap(({ row }) => row.pieces.map(({ key }) => key)));
@@ -612,6 +609,16 @@ export function createDanScene(
     told++;
   }
 
+  /** Never mind. Whatever could be read isn't news any more. */
+  function drop(): void {
+    if (telling && telling.said > SAID_S) finish(true);
+    else telling = null;
+  }
+
+  /** The same tip as it is by now, if there still is one: it may not be true with a filter. */
+  const asOfNow = ({ tip, errand }: Telling) =>
+    errand.prompt ? tip : findTips().find(({ id }) => id === tip.id);
+
   /** How long he waits at least. */
   const pause = (tip?: Tip) =>
     !tip || tip.worth >= URGENT ? Math.min(SOON_S * Math.max(1, told), quietFor) : quietFor;
@@ -636,6 +643,9 @@ export function createDanScene(
       soughtAt = time;
       return seek();
     }
+    const tip = asOfNow(telling);
+    if (!tip) return drop();
+    if (telling.said === 0) telling.tip = tip;
     const saying = dan.telling === telling.errand;
     telling.age += seconds;
     if (saying) {
