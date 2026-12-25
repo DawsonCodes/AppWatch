@@ -13,8 +13,9 @@ plus every change since. It has a link of its own, `#/updates`.
 
 ## A year in updates
 
-What the Updates view adds up to, year by year (`#/updates/2027`). The link to it is next to the
-title of the Updates view, and in December and January on the home page as well.
+What the Updates view adds up to, year by year (`#/updates/2027`). It is a look back at the end of the
+year, so the link to it is next to the title of the page from December 1 until the end of January. In
+January it leads to the year that has just ended. The address itself works all year round.
 
 - **Every day of the year** in a calendar: the darker a day, the more apps got an update. The busiest
   one is picked at first, with the icons of its apps below the calendar. Press any other day to see
@@ -112,8 +113,8 @@ on New Year's Day there are fireworks. They all come and go at midnight, even on
 - The wind slowly turns, and a moving pointer leaves a breeze that carries the flakes around it
   along.
 - Gusts blow specks of snow off the pile.
-- Flakes that touch the search box, or the Next update card on an app's page, pile up on it and fall
-  on behind it. The layer slowly grows into mounds.
+- Flakes that touch the search box, the Next update card on an app's page or the calendar of a year
+  pile up on it and fall on behind it. The layer slowly grows into mounds.
 - Sweeping the pointer along the snow digs through it and rolls up a small snowball, which stays
   ahead of the pointer and grows. Snowballs can also be picked up, thrown and stacked. One that gets
   too big bursts, and its snow lands back on the pile.
@@ -164,11 +165,13 @@ remembered in the browser. His bubble stays while the mouse is on it, and never 
 On the page:
 
 - He stands on whatever is there: the title, the search box, the category buttons, the cards of apps
-  and updates, the icons and the ranking of a year, and the footer. Everything gives way under his feet
-  and bounces back.
+  and updates, the icons of a year and the bars of its ranking, and the footer. Everything gives way
+  under his feet and bounces back.
+- He climbs the chart of the weekdays: up the side of a tall column, along the others in jumps, and
+  back again. On the tallest one he dances. The columns get a little shorter under his weight.
 - He walks, runs (and sometimes trips), jumps and climbs from one thing to the next, and keeps up when
   the page scrolls. When what he stands on goes away, he falls and grabs hold of something else, and
-  when the cards change places under his feet he jumps up in surprise.
+  when the cards or the columns change under his feet he jumps up in surprise.
 - On New Year's Day and the Fourth of July he fires from his shoulder, over the page. The other
   fireworks go on behind it. On any other day he saves his rockets.
 - On Valentine's Day he has a bow instead. He reaches over his shoulder for an arrow, puts it on the
