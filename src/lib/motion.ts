@@ -1,10 +1,13 @@
 /**
- * AppWatch motion (JavaScript side) — deliberately small.
+ * AppWatch motion (JavaScript side).
  *
- * Almost all motion is plain CSS: short fades and color changes that can't
- * get stuck, overlap or hide content. The only scripted effects are the
- * circular theme reveal, the watch star's pop and the sliding highlight of a
- * switch. All are skipped under prefers-reduced-motion.
+ * What only fades, or moves by itself, is plain CSS (see motion.css). What is
+ * here has to know where something was before: the highlight of a switch, text
+ * that folds out, a page that comes in from the side. Cards that move to another
+ * place are in glide.ts, and an app's icon that goes along to its page in flight.ts.
+ *
+ * All of it is skipped under prefers-reduced-motion, and leaves nothing behind:
+ * an animation that is over, or that someone interrupts, is as if it never was.
  */
 
 export function prefersReducedMotion(): boolean {
@@ -15,9 +18,22 @@ export function prefersReducedMotion(): boolean {
   }
 }
 
+/** Whether to animate this at all. */
+export function mayAnimate<T extends Element>(el: T | null): el is T {
+  return el !== null && typeof el.animate === 'function' && !prefersReducedMotion();
+}
+
+/** The same movement in a few steps in MS Paint. */
+export function eased(smooth: string, steps: number): string {
+  return isPaintTheme() ? `steps(${steps}, end)` : smooth;
+}
+
+export const GLIDE = 'cubic-bezier(0.3, 0.8, 0.3, 1)';
+const SETTLE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
 /** Slide a switch's highlight from one option to the next, also when it was still moving. */
 export function slideHighlight(from: HTMLElement, to: HTMLElement): void {
-  if (prefersReducedMotion() || typeof to.animate !== 'function') return;
+  if (!mayAnimate(to)) return;
   const [start, end] = [from.getBoundingClientRect(), to.getBoundingClientRect()];
   for (const running of from.getAnimations()) running.cancel();
   if (start.width === 0 || end.width === 0) return;
@@ -29,8 +45,68 @@ export function slideHighlight(from: HTMLElement, to: HTMLElement): void {
       },
       { transform: 'none', width: `${end.width}px` },
     ],
-    { duration: 280, easing: isPaintTheme() ? 'steps(6, end)' : 'cubic-bezier(0.3, 0.8, 0.3, 1)' },
+    { duration: 280, easing: eased(GLIDE, 6) },
   );
+}
+
+/** Another view or platform comes in from the side on which its tab is (it fades in by itself). */
+export function comeIn(el: HTMLElement | null, side: number): void {
+  if (!mayAnimate(el) || side === 0) return;
+  // No further than the edge of the page, or that would get wider for a moment.
+  const room = document.documentElement.clientWidth - el.getBoundingClientRect().right;
+  const from = side < 0 ? -24 : Math.min(24, Math.max(0, room));
+  el.animate([{ transform: `translateX(${from}px)` }, { transform: 'none' }], {
+    duration: 320,
+    easing: eased(SETTLE, 5),
+  });
+}
+
+/** Text that was this high folds out, or in again. */
+export function unfold(el: HTMLElement, from: number): void {
+  if (!mayAnimate(el)) return;
+  for (const animation of el.getAnimations()) animation.cancel();
+  const to = el.offsetHeight;
+  // No further than anyone can see, or a long text would only flash by.
+  const most = Math.min(from, to) + window.innerHeight;
+  const [start, end] = [from, to].map((height) => Math.min(height, most));
+  if (start === end) return;
+  const duration = Math.min(380, 200 + Math.abs(start! - end!) * 0.3);
+  el.animate(
+    [start, end].map((height) => ({ height: `${height}px`, overflow: 'hidden' })),
+    { duration, easing: eased(SETTLE, 6) },
+  );
+}
+
+/** What is in it now is something else. */
+export function fadeOver(el: HTMLElement): void {
+  if (mayAnimate(el)) el.animate({ opacity: [0, 1] }, { duration: 240, easing: 'ease-out' });
+}
+
+/** Numbers and versions roll over when they change on the page. */
+export function rollOver(el: HTMLElement): void {
+  if (!mayAnimate(el)) return;
+  const { top, bottom } = el.getBoundingClientRect();
+  if (bottom < 0 || top > window.innerHeight) return;
+  const running = el.getAnimations();
+  // Again already, like while someone types: that would only flicker.
+  if (running.length > 0) return running.forEach((animation) => animation.cancel());
+  el.animate(
+    [
+      { opacity: 0, transform: 'translateY(55%)' },
+      { opacity: 1, transform: 'none' },
+    ],
+    { duration: 260, easing: eased(SETTLE, 4) },
+  );
+}
+
+/** It goes away, and `then` it is gone. Unless something else has taken it off the page by then. */
+export function leave(el: HTMLElement | null, then: () => void): void {
+  if (!mayAnimate(el)) return then();
+  const last = el.animate(
+    { opacity: 0, translate: '0 10px' },
+    { duration: 150, easing: eased('ease-in', 3), fill: 'forwards' },
+  );
+  last.onfinish = () => el.isConnected && then();
 }
 
 function isPaintTheme(): boolean {
@@ -88,23 +164,71 @@ export function themeReveal(update: () => void, origin: Element | null, toPaint:
     });
 }
 
-/** A quick pop when an app is watched; a small dip when it's unwatched. */
+/** How many sparks fly off a star. */
+const SPARKS = 7;
+
+/** A star that is switched on turns with a pop, and sparks fly off it. Switched off it only dips. */
 export function starPop(el: Element, watching: boolean): void {
-  if (prefersReducedMotion() || typeof (el as HTMLElement).animate !== 'function') return;
-  for (const animation of el.getAnimations()) animation.cancel();
-  const paint = isPaintTheme();
-  el.animate(
-    watching
-      ? [
-          { transform: 'scale(1)' },
-          { transform: 'scale(1.35)', offset: 0.4 },
-          { transform: 'scale(1)' },
-        ]
-      : [
-          { transform: 'scale(1)' },
-          { transform: 'scale(0.8)', offset: 0.4 },
-          { transform: 'scale(1)' },
-        ],
-    { duration: paint ? 360 : 320, easing: paint ? 'steps(4, end)' : 'ease-out' },
+  const star = el.firstElementChild;
+  if (!mayAnimate(star)) return;
+  for (const animation of el.getAnimations({ subtree: true })) animation.cancel();
+  if (!watching) {
+    star.animate([{ scale: '1' }, { scale: '0.78', offset: 0.4 }, { scale: '1' }], {
+      duration: 260,
+      easing: eased('ease-out', 4),
+    });
+    return;
+  }
+  // One fifth of a turn looks the same again.
+  star.animate(
+    [
+      { scale: '0.6', rotate: '-72deg' },
+      { scale: '1.32', rotate: '6deg', offset: 0.45 },
+      { scale: '0.95', rotate: '0deg', offset: 0.72 },
+      { scale: '1', rotate: '0deg' },
+    ],
+    { duration: 460, easing: eased('ease-out', 6) },
   );
+  for (let i = 0; i < SPARKS; i++) {
+    const spark = document.createElement('i');
+    spark.className = 'spark';
+    el.append(spark);
+    const turn = `rotate(${((i + 0.5) / SPARKS) * 360}deg)`;
+    const flight = spark.animate(
+      [
+        { opacity: 0, transform: `${turn} translateY(-5px) scale(0.6)` },
+        { opacity: 1, transform: `${turn} translateY(-11px) scale(1)`, offset: 0.25 },
+        { opacity: 1, transform: `${turn} translateY(-16px) scale(0.9)`, offset: 0.6 },
+        { opacity: 0, transform: `${turn} translateY(-19px) scale(0.3)` },
+      ],
+      { duration: 520, delay: 90, easing: eased('ease-out', 6), fill: 'both' },
+    );
+    flight.onfinish = flight.oncancel = () => spark.remove();
+  }
+}
+
+/** The button for the snow, hearts or fireworks does what is on it when it is switched on. */
+export function seasonPop(el: Element | null, icon: 'snow' | 'hearts' | 'fireworks'): void {
+  if (!mayAnimate(el)) return;
+  const steps = {
+    // A sixth of a turn, and it looks the same again.
+    snow: [
+      { rotate: '-60deg', scale: '0.8' },
+      { rotate: '8deg', scale: '1.1', offset: 0.6 },
+    ],
+    hearts: [
+      { scale: '0.8' },
+      { scale: '1.28', offset: 0.25 },
+      { scale: '0.95', offset: 0.45 },
+      { scale: '1.15', offset: 0.65 },
+    ],
+    fireworks: [
+      { scale: '0.2', opacity: 0.4 },
+      { scale: '1.2', opacity: 1, offset: 0.55 },
+    ],
+  };
+  el.animate([...steps[icon], { rotate: '0deg', scale: '1' }], {
+    duration: 520,
+    easing: eased('ease-out', 6),
+  });
 }

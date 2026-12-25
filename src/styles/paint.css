@@ -320,6 +320,23 @@
 [data-theme='ms-paint'] .skeleton {
   border-radius: 0;
   background: #dfdfdf;
+  animation: pulse 1.6s steps(3) infinite;
+}
+
+/* Big pixels. */
+[data-theme='ms-paint'] .spark {
+  width: 4px;
+  height: 4px;
+  border-radius: 0;
+}
+
+/* And only a few pictures of every movement. */
+[data-theme='ms-paint'] .dropdown__menu {
+  transition-timing-function: steps(3), steps(3), linear;
+}
+
+[data-theme='ms-paint'] .check path {
+  animation-timing-function: steps(4);
 }
 
 [data-theme='ms-paint'] kbd {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { AppCard } from './components/AppCard.tsx';
+import { AppGrid } from './components/AppGrid.tsx';
 import { AppPage } from './components/AppPage.tsx';
 import type { HistoryState } from './components/AppPage.tsx';
 import { DiscoverySection } from './components/DiscoverySection.tsx';
@@ -24,6 +25,7 @@ import { SearchBar } from './components/SearchBar.tsx';
 import { SinceVisit } from './components/SinceVisit.tsx';
 import { Dan } from './components/Dan.tsx';
 import { Letters } from './components/Letters.tsx';
+import { Rolling } from './components/Rolling.tsx';
 import { Safe } from './components/Safe.tsx';
 import { Snow } from './components/Snow.tsx';
 import { listingLabel, storeLabel } from './components/StoreBadge.tsx';
@@ -38,6 +40,7 @@ import { DataLoadError, isDataStale, loadDashboardData, STALE_AFTER_HOURS } from
 import type { DiscoveredApp } from './lib/discovery.ts';
 import { lookupAppleById, searchAppleByName } from './lib/discovery.ts';
 import { isUnresolved } from './lib/filtering.ts';
+import { useFlight } from './lib/flight.ts';
 import { FRESHNESS_POLL_MS, hasNewerRun, pollStatus } from './lib/freshness.ts';
 import type { AppGroup, GroupFilters, Listing, SortKey } from './lib/groups.ts';
 import {
@@ -54,7 +57,7 @@ import type { HistoryLoad } from './lib/histories.ts';
 import { useHistories } from './lib/histories.ts';
 import { createLocalAppsStore, LOCAL_APPS_KEY, makeLocalApp } from './lib/localApps.ts';
 import type { LocalApp } from './lib/localApps.ts';
-import { themeReveal } from './lib/motion.ts';
+import { comeIn, themeReveal } from './lib/motion.ts';
 import { readPref, writePref } from './lib/prefs.ts';
 import { SHORT_VERSIONS_PREF_KEY, ShortVersionsContext } from './lib/versionDisplay.ts';
 import type { Route } from './lib/route.ts';
@@ -223,7 +226,7 @@ function discoveredToLocal(app: DiscoveredApp): LocalApp {
 function Chip({ on, onToggle, children }: { on: boolean; onToggle: () => void; children: string }) {
   return (
     <button type="button" class={`chip${on ? ' is-on' : ''}`} aria-pressed={on} onClick={onToggle}>
-      {on ? <CheckIcon size={13} /> : null}
+      <CheckIcon size={13} />
       {children}
     </button>
   );
@@ -744,6 +747,20 @@ export function App() {
     }
   });
 
+  useFlight(found?.group.key ?? null);
+  // The first time that there are cards to see, they come up one after another.
+  const arrives = useRef(route.page === 'list');
+  const showsCards = route.page === 'list' && load.phase === 'ready' && view === 'apps';
+  useEffect(() => {
+    if (showsCards || route.page === 'app') arrives.current = false;
+  }, [showsCards, route.page]);
+  // Updates are to the right of the apps.
+  const lastView = useRef(view);
+  useLayoutEffect(() => {
+    if (lastView.current !== view) comeIn(panelRef.current, view === 'updates' ? 1 : -1);
+    lastView.current = view;
+  }, [view]);
+
   useEffect(() => {
     if (found) leftGroupKey.current = found.group.key;
     document.title = found ? `${found.group.name} updates · AppWatch` : BASE_TITLE;
@@ -1120,17 +1137,21 @@ export function App() {
                       </button>
                     ) : null}
                     <span aria-live="polite">
-                      {loading
-                        ? 'Loading…'
-                        : view === 'apps'
-                          ? filteredGroups.length === groups.length
-                            ? `${groups.length} apps`
-                            : `${filteredGroups.length} of ${groups.length} apps`
-                          : updates?.phase === 'ready'
-                            ? `${timeline.length.toLocaleString()} update${timeline.length === 1 ? '' : 's'}`
-                            : updates?.phase === 'error'
-                              ? null
-                              : 'Loading updates…'}
+                      <Rolling
+                        text={
+                          loading
+                            ? 'Loading…'
+                            : view === 'apps'
+                              ? filteredGroups.length === groups.length
+                                ? `${groups.length} apps`
+                                : `${filteredGroups.length} of ${groups.length} apps`
+                              : updates?.phase === 'ready'
+                                ? `${timeline.length.toLocaleString()} update${timeline.length === 1 ? '' : 's'}`
+                                : updates?.phase === 'error'
+                                  ? ''
+                                  : 'Loading updates…'
+                        }
+                      />
                     </span>
                   </p>
                   {view === 'apps' ? (
@@ -1191,7 +1212,10 @@ export function App() {
                     {groups.length === 0 ? (
                       <NoAppsYet />
                     ) : filteredGroups.length > 0 ? (
-                      <div class="grid">
+                      <AppGrid
+                        order={filteredGroups.map(({ key }) => key)}
+                        arrives={arrives.current}
+                      >
                         {filteredGroups.map((group) => (
                           <AppCard
                             key={group.key}
@@ -1210,7 +1234,7 @@ export function App() {
                             onToggleWatch={toggleWatch}
                           />
                         ))}
-                      </div>
+                      </AppGrid>
                     ) : elsewhere > 0 ? (
                       <MatchesElsewhere count={elsewhere} onSearchAll={searchAll} />
                     ) : filters.query.trim().length < 2 ? (

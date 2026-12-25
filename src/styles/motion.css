@@ -1,12 +1,16 @@
 /* ==========================================================================
    AppWatch motion
    --------------------------------------------------------------------------
-   Kept small and quick. Pages rise in, cards lift a little on hover, the
-   forecast chart grows from its baseline and the gap bars grow when opened,
-   buttons give under a click, and icons fade in once loaded. Nothing moves
-   other content around, waits for scrolling, or blocks clicks; only opacity
-   and transform animate. The one big effect is the circular theme reveal
-   (src/lib/motion.ts). Entrance animations use fill-mode `backwards`, so they
+   Quick, and with a reason: things come from where they were, or from what
+   was pressed. Here is what needs no more than CSS: pages rise in, cards lift
+   a little on hover, the forecast chart grows from its baseline, menus and
+   details open and close, check marks are drawn, and buttons give under a
+   click. The rest is in src/lib: cards that glide to their new places
+   (glide.ts), an app's icon that flies to its page and back (flight.ts), and
+   the circular theme reveal, the stars and the switches (motion.ts).
+
+   The page itself always changes at once, so nothing waits for an animation
+   or blocks a click. Entrance animations use fill-mode `backwards`, so they
    never leave anything behind once finished, and everything here switches
    off for people who ask their system for reduced motion.
    ========================================================================== */
@@ -17,23 +21,39 @@
   }
 }
 
-@keyframes menu-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-}
-
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translate(-50%, 8px);
+    translate: 0 10px;
   }
 }
 
 @keyframes pulse {
   50% {
     opacity: 0.5;
+  }
+}
+
+/* All of them at once, as if one light passes over the page. */
+@keyframes shimmer {
+  from {
+    background-position: -70vw 0;
+  }
+
+  to {
+    background-position: 70vw 0;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
   }
 }
 
@@ -74,10 +94,26 @@
   animation: fade-in 200ms ease-out backwards;
 }
 
-/* The grid appears with the page or a view switch, not on every filter change. */
-.grid,
+/* The grid appears with the page or a view switch, not on every filter change.
+   The first time, its cards come up one after another instead (glide.ts). */
+.grid:not(.grid--arrives),
+.expected,
 .timeline {
   animation: fade-in 220ms ease-out backwards;
+}
+
+/* What flies or fades out on top of the page, under Dan and the menus. */
+.picture {
+  position: fixed;
+  z-index: 29;
+  margin: 0;
+  pointer-events: none;
+}
+
+.picture--aloft {
+  position: absolute;
+  transform-origin: 0 0;
+  white-space: nowrap;
 }
 
 /* Cards lift a little under the pointer (never on touch screens). */
@@ -127,11 +163,106 @@
 }
 
 .forecast__more[open] .forecast__more-body {
-  animation: rise-in 220ms var(--ease-out) backwards;
+  animation: fade-in 260ms ease-out backwards;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .forecast__more {
+    interpolate-size: allow-keywords;
+  }
+
+  .forecast__more::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height var(--dur-3) var(--ease-out),
+      content-visibility var(--dur-3) allow-discrete;
+  }
+
+  .forecast__more[open]::details-content {
+    height: auto;
+  }
+}
+
+/* Menus come out of their button, and go back into it. */
 .dropdown__menu {
-  animation: menu-in 140ms ease-out backwards;
+  transform-origin: 24px 0;
+  transition:
+    opacity 130ms ease-out,
+    transform 180ms var(--ease-out),
+    display 130ms allow-discrete;
+}
+
+.dropdown__menu--end {
+  transform-origin: calc(100% - 24px) 0;
+}
+
+.dropdown__menu[hidden] {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.96);
+  pointer-events: none;
+}
+
+@starting-style {
+  .dropdown__menu:not([hidden]) {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+
+/* The page as it was is a picture during the reveal: without a menu on it. */
+html[data-vt='theme'] .dropdown__menu {
+  transition: none;
+}
+
+/* Check marks are drawn. On a chip, that makes room for its own. */
+.check path {
+  stroke-dasharray: 1;
+  animation: draw 260ms var(--ease-out) 60ms backwards;
+}
+
+.chip .check {
+  width: 0;
+  margin-right: -6px;
+  opacity: 0;
+  transition:
+    width var(--dur-2) var(--ease-out),
+    margin var(--dur-2) var(--ease-out),
+    opacity var(--dur-1) ease;
+}
+
+.chip.is-on .check {
+  width: 13px;
+  margin-right: 0;
+  opacity: 1;
+}
+
+.chip:not(.is-on) .check path {
+  animation: none;
+}
+
+/* Sparks that fly off a star (starPop in motion.ts). */
+.watch__star {
+  position: relative;
+}
+
+.spark {
+  position: absolute;
+  top: calc(50% - 1.5px);
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--star);
+  pointer-events: none;
+}
+
+.rolling {
+  display: inline-block;
+}
+
+.is-turning {
+  animation: turn 900ms linear infinite;
 }
 
 .toast {
@@ -146,7 +277,11 @@
 }
 
 .skeleton {
-  animation: pulse 1.6s ease-in-out infinite;
+  background-image: linear-gradient(100deg, transparent 30%, var(--shine) 50%, transparent 70%);
+  background-size: 100vw 100%;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  animation: shimmer 1.5s ease-in-out infinite;
 }
 
 .chevron {

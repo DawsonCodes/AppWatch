@@ -84,7 +84,7 @@ export function UpdatesTimeline({
                   : { title: null, body: event.releaseNotes };
               return (
                 <li key={event.id}>
-                  <a class="release" href={appHref(event.listing.id)}>
+                  <a class="release" href={appHref(event.listing.id)} data-key={event.group.key}>
                     <AppIcon
                       name={event.group.name}
                       iconUrl={groupIconUrl(event.group)}

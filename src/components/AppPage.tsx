@@ -1,9 +1,11 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { AppGroup, Listing } from '../lib/groups.ts';
 import { groupDeveloper, groupIconUrl } from '../lib/groups.ts';
 import { formatBytes, formatCount, formatDate, relativeTime } from '../lib/format.ts';
 import { configSnippetFor } from '../lib/localApps.ts';
+import { cascade } from '../lib/glide.ts';
+import { comeIn, fadeOver } from '../lib/motion.ts';
 import { appHref } from '../lib/route.ts';
 import type { DesktopSource } from '../shared/desktop.ts';
 import { desktopSourceFor } from '../shared/desktop.ts';
@@ -19,7 +21,7 @@ import {
   ExternalIcon,
   RefreshIcon,
 } from './Icons.tsx';
-import { ForecastCard } from './ForecastCard.tsx';
+import { ForecastCard, ForecastWaiting } from './ForecastCard.tsx';
 import type { ListingRecord } from './ForecastCard.tsx';
 import { Letters } from './Letters.tsx';
 import { Notes } from './Notes.tsx';
@@ -300,6 +302,15 @@ export function AppPage({
     ? desktopSourceFor(listing.platform, listing.storeId)
     : null;
   const sourceId = desktop ? desktopId(desktop) : null;
+  // The store its main button opens; other downloads go to the app's own site.
+  const store =
+    desktop?.kind === 'steam'
+      ? 'Steam'
+      : desktop?.kind === 'msstore'
+        ? 'Microsoft Store'
+        : desktop
+          ? null
+          : storeLabel(listing.platform);
   const developer = groupDeveloper(group);
   const releasedAgo = relativeTime(listing.releaseDate, now);
   const size = formatBytes(listing.sizeBytes);
@@ -317,6 +328,25 @@ export function AppPage({
       Release notes page <ExternalIcon size={11} />
     </a>
   ) : null;
+
+  const panel = useRef<HTMLDivElement>(null);
+  // The first time, its sections come up one after another.
+  useLayoutEffect(() => cascade(panel.current!.querySelectorAll('.section, .forecast'), 45), []);
+  // Another platform comes in from the side on which its tab is.
+  const place = group.listings.findIndex((one) => one.id === listing.id);
+  const lastPlace = useRef(place);
+  useLayoutEffect(() => {
+    comeIn(panel.current, place - lastPlace.current);
+    lastPlace.current = place;
+  }, [place]);
+  // What the forecast says fades in where its placeholder was.
+  const lastPhase = useRef(history.phase);
+  useLayoutEffect(() => {
+    if (lastPhase.current === 'loading' && history.phase === 'ready') {
+      panel.current!.querySelectorAll<HTMLElement>('.forecast > :not(h2)').forEach(fadeOver);
+    }
+    lastPhase.current = history.phase;
+  }, [history.phase]);
 
   return (
     <article class="app-page" aria-labelledby="app-title">
@@ -343,13 +373,14 @@ export function AppPage({
             target="_blank"
             rel="noopener noreferrer"
           >
-            {desktop?.kind === 'steam'
-              ? 'Open in Steam'
-              : desktop?.kind === 'msstore'
-                ? 'Open in Microsoft Store'
-                : desktop
-                  ? 'Official site'
-                  : `Open in ${storeLabel(listing.platform)}`}
+            {store ? (
+              <span>
+                <span class="button__open">Open in </span>
+                {store}
+              </span>
+            ) : (
+              'Official site'
+            )}
             <ExternalIcon size={13} />
           </a>
           <WatchButton appName={group.name} watched={watched} onToggle={onToggleWatch} labelled />
@@ -361,7 +392,8 @@ export function AppPage({
               disabled={localRefreshing}
               onClick={() => onRefreshLocal(listing.id)}
             >
-              <RefreshIcon size={14} /> {localRefreshing ? 'Refreshing…' : 'Refresh'}
+              <RefreshIcon size={14} class={localRefreshing ? 'is-turning' : undefined} />{' '}
+              {localRefreshing ? 'Refreshing…' : 'Refresh'}
             </button>
           ) : null}
         </div>
@@ -397,6 +429,7 @@ export function AppPage({
 
       <div
         key={listing.id}
+        ref={panel}
         class="app-page__body"
         id="listing-panel"
         role={group.listings.length > 1 ? 'tabpanel' : undefined}
@@ -427,15 +460,13 @@ export function AppPage({
               now={now}
             />
           ) : history.phase === 'loading' ? (
-            <section class="forecast" aria-label="Next update">
-              <Loading />
-            </section>
+            <ForecastWaiting platform={listing.platform} />
           ) : null}
 
           <section class="section" aria-labelledby="whats-new">
             <div class="section__head">
               <h2 class="section__title" id="whats-new">
-                What’s new
+                What’s&nbsp;new{' '}
                 {listing.currentVersion ? (
                   <span class="section__version mono">{listing.currentVersion}</span>
                 ) : latest.title ? (

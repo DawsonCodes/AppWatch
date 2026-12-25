@@ -23,7 +23,7 @@ export function ExpectedSoon({ items, now }: { items: readonly ExpectedItem[]; n
       <ul class="expected__list">
         {items.map(({ group, listing, cadence }) => (
           <li key={listing.id}>
-            <a class="expected__item" href={appHref(listing.id)}>
+            <a class="expected__item" href={appHref(listing.id)} data-key={group.key}>
               <AppIcon name={group.name} iconUrl={groupIconUrl(group)} size={32} />
               <span class="expected__text">
                 <span class="expected__name">{group.name}</span>
