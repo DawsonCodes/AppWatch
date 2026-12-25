@@ -14,8 +14,12 @@ const FLIGHT_MS = 400;
 const EASING = 'cubic-bezier(0.25, 0.85, 0.25, 1)';
 
 /** What shows an app on the list: its card, an update of it, or that one is expected. */
-const APPS = '.card, .release, .expected__item';
-const NAMES = '.card__link, .release__name, .expected__name, .app-hero__name';
+const ON_LIST = '.card, .release, .expected__item';
+/** And in a year of updates: its place, a day with an update of it, or a record. */
+const APPS = `${ON_LIST}, .rank, .wall__app, .record`;
+const NAMES =
+  '.card__link, .release__name, .expected__name, .rank__name, .record__name, .app-hero__name';
+const PAGES = '.app-page, .list-page, .year-page';
 
 /** The icon or the name of an app, as it is on the screen right now. */
 interface Part {
@@ -161,7 +165,7 @@ export function useFlight(open: string | null): void {
         : last !== null
           ? findOnList(last, place.current)
           : null;
-    const page = find()?.icon.element.closest<HTMLElement>('.app-page, .list-page');
+    const page = find()?.icon.element.closest<HTMLElement>(PAGES);
     if (!page) return;
     // The page itself doesn't move, or it would land next to its place.
     for (const animation of page.getAnimations()) animation.cancel();

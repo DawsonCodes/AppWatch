@@ -1,0 +1,494 @@
+/* ==========================================================================
+   A year in updates: its calendar, the day that is picked in it, the ranking
+   of the apps, and the records.
+   ========================================================================== */
+
+/* The color of a platform, or of all of them together. */
+.series--all {
+  --series: var(--accent);
+}
+
+.series--apple {
+  --series: var(--chart-apple);
+}
+
+.series--google {
+  --series: var(--chart-google);
+}
+
+.series--windows {
+  --series: var(--chart-windows);
+}
+
+.series--mac {
+  --series: var(--chart-mac);
+}
+
+.series {
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: min(3px, var(--radius-xs));
+  background: var(--series);
+}
+
+/* The way to it, next to the title, which stays where it is when this shows up. */
+.year-link {
+  margin-block: -4px;
+}
+
+/* On a small phone the year says enough. */
+@media (max-width: 359px) {
+  .year-link__what {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.year-page {
+  padding: 20px 0 8px;
+}
+
+.year-page__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 18px;
+}
+
+.year-page__head .filters {
+  margin: 0;
+}
+
+.year-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.year-page__waiting {
+  height: 300px;
+  border-radius: var(--radius);
+}
+
+.year-page .app-page__body {
+  margin-top: 16px;
+}
+
+/* Next to the ranking, or next to each other below it. */
+.year-page__side {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.year-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin-bottom: 18px;
+  font-weight: 450;
+}
+
+.year-total__number {
+  font-size: clamp(44px, 6vw, 56px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.year-total__what {
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+/* ---------------------------- Every day of it --------------------------- */
+
+.calendar {
+  position: relative;
+  container-type: inline-size;
+  border-radius: var(--radius-xs);
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.calendar:focus-visible {
+  outline-offset: 8px;
+}
+
+/* A month is six weeks wide at most, and all of them are as wide as that. */
+.calendar__months {
+  --per-row: 4;
+  --between: 10px;
+  --cell: calc((100cqw - (var(--per-row) - 1) * var(--between)) / (var(--per-row) * 6));
+
+  display: grid;
+  grid-template-columns: repeat(var(--per-row), calc(var(--cell) * 6));
+  justify-content: space-between;
+  row-gap: 14px;
+}
+
+/* Whole pixels, for squares that are all the same. */
+@supports (width: round(down, 1.5px, 1px)) {
+  .calendar__months {
+    --cell: round(
+      down,
+      (100cqw - (var(--per-row) - 1) * var(--between)) / (var(--per-row) * 6),
+      1px
+    );
+  }
+}
+
+@container (max-width: 279px) {
+  .calendar__months {
+    --per-row: 3;
+  }
+}
+
+@container (min-width: 520px) {
+  .calendar__months {
+    --per-row: 6;
+    --between: 18px;
+  }
+}
+
+@container (min-width: 1080px) {
+  .calendar__months {
+    --per-row: 12;
+    --between: 8px;
+  }
+}
+
+.calendar__month {
+  display: grid;
+  grid-template-rows: auto repeat(7, var(--cell));
+  grid-template-columns: repeat(6, var(--cell));
+  grid-auto-flow: column;
+}
+
+.calendar__name {
+  grid-area: 1 / 1 / 2 / -1;
+  margin: 0 0 5px 1px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--text-muted);
+}
+
+/* The space between them belongs to them, so the pointer is always on one. */
+.day {
+  --day-off: var(--surface-3);
+
+  padding: 1px;
+  border-radius: min(4px, var(--radius-xs));
+  background: var(--day-off) content-box;
+}
+
+.day[data-shade='1'] {
+  --shade: 26%;
+}
+
+.day[data-shade='2'] {
+  --shade: 45%;
+}
+
+.day[data-shade='3'] {
+  --shade: 64%;
+}
+
+.day[data-shade='4'] {
+  --shade: 82%;
+}
+
+.day[data-shade='5'] {
+  --shade: 100%;
+}
+
+.day:not([data-shade='0'], [data-shade='ahead']) {
+  background-color: color-mix(in srgb, var(--series) var(--shade), var(--surface));
+}
+
+/* Still to come. */
+.day[data-shade='ahead'] {
+  background: radial-gradient(circle, var(--border-strong) 1px, transparent 1.6px) content-box;
+}
+
+.day[data-day] {
+  cursor: pointer;
+}
+
+.day.is-picked,
+.day.is-active {
+  outline: 2px solid var(--text);
+}
+
+.day.is-active:not(.is-picked) {
+  outline-color: var(--text-muted);
+}
+
+.calendar__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 14px;
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+
+.calendar__scale {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.calendar__shades {
+  display: flex;
+}
+
+.calendar__shades .day {
+  width: 14px;
+  height: 14px;
+}
+
+/* ------------------------------- One day -------------------------------- */
+
+.day-apps {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.day-apps__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-bottom: 14px;
+}
+
+.day-apps__head .section__meta {
+  flex: 1;
+  text-align: right;
+}
+
+/* On a line of its own, where it doesn't fit next to the day. */
+@media (max-width: 559px) {
+  .day-apps__head .section__meta {
+    flex-basis: calc(100% - 80px);
+    text-align: left;
+  }
+}
+
+.day-apps__steps {
+  display: flex;
+  gap: 6px;
+}
+
+.wall {
+  position: relative;
+}
+
+.wall__apps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 40px);
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wall__app a {
+  display: block;
+  border-radius: 22.5%;
+}
+
+/* --------------------------- Who shipped the most ------------------------ */
+
+.ranking {
+  position: relative;
+  container-type: inline-size;
+}
+
+.ranking__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.ranking__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rank__link {
+  display: grid;
+  grid-template-areas: 'place icon name track';
+  grid-template-columns: 20px 32px minmax(0, 150px) minmax(0, 1fr);
+  align-items: center;
+  gap: 0 12px;
+  margin: 0 -8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color var(--dur-1) ease;
+}
+
+.rank__link:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.rank__link:focus-visible {
+  outline-offset: -2px;
+}
+
+.rank__place {
+  grid-area: place;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text-faint);
+  text-align: right;
+}
+
+.rank .app-icon {
+  grid-area: icon;
+}
+
+.rank__name {
+  grid-area: name;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rank__track {
+  grid-area: track;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rank__bar {
+  display: flex;
+  gap: 2px;
+  width: calc((100% - 46px) * var(--share));
+  height: 12px;
+  overflow: hidden;
+  border-radius: 0 var(--round) var(--round) 0;
+
+  --round: min(4px, var(--radius-xs));
+}
+
+.rank__part {
+  flex: 0 1 0;
+  min-width: 2px;
+  background: var(--series);
+}
+
+.rank__count {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* The bar goes below the name where there is no room next to it. */
+@container (max-width: 479px) {
+  .rank__link {
+    grid-template-areas:
+      'place icon name'
+      'place icon track';
+    grid-template-columns: 20px 32px minmax(0, 1fr);
+    padding-block: 7px;
+  }
+
+  .rank__bar {
+    height: 8px;
+  }
+}
+
+.ranking__more {
+  margin-top: 12px;
+}
+
+/* What a bar is made of, in its readout. */
+.split {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 130px;
+}
+
+.split__count {
+  margin-left: auto;
+  padding-left: 14px;
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -------------------------------- Records ------------------------------- */
+
+.records {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.record {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 -8px;
+  padding: 7px 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color var(--dur-1) ease;
+}
+
+.record[href]:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.record__icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: min(22.5%, var(--radius));
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+.record__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.record__what,
+.record__more {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.record__value {
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}

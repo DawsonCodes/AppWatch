@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { slideHighlight } from '../lib/motion.ts';
+import { isPlainClick } from '../lib/pages.ts';
 
 export interface TabItem<T extends string> {
   value: T;
@@ -9,6 +10,8 @@ export interface TabItem<T extends string> {
   icon?: ComponentChildren;
   /** Accessible name when the visible label is not enough. */
   ariaLabel?: string;
+  /** Its own link, which can be copied or opened in another tab. */
+  href?: string;
 }
 
 interface TabsProps<T extends string> {
@@ -99,9 +102,10 @@ export function Tabs<T extends string>({
     >
       {items.map((item) => {
         const active = item.value === value;
+        const Item = item.href === undefined ? 'button' : 'a';
         return (
-          <button
-            type="button"
+          <Item
+            {...(item.href === undefined ? { type: 'button' } : { href: item.href })}
             key={item.value}
             role={itemRole}
             class="tabs__item"
@@ -112,13 +116,19 @@ export function Tabs<T extends string>({
             aria-controls={role === 'tablist' ? controls : undefined}
             aria-label={item.ariaLabel}
             tabIndex={active ? 0 : -1}
-            onClick={() => !active && onChange(item.value)}
+            onClick={(event: MouseEvent) => {
+              if (item.href !== undefined) {
+                if (!isPlainClick(event)) return;
+                event.preventDefault();
+              }
+              if (!active) onChange(item.value);
+            }}
           >
             {variant === 'pill' ? <span class="tabs__thumb" aria-hidden="true" /> : null}
             {item.icon}
             <span class="tabs__label">{item.label}</span>
             {item.count !== undefined ? <span class="tabs__count">{item.count}</span> : null}
-          </button>
+          </Item>
         );
       })}
     </div>

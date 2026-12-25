@@ -32,7 +32,11 @@ const PLACES: readonly Place[] = [
   { selector: '.card, .forecast, .section, .expected__item, .since', feel: FEELS.tiles, charm: 1 },
   { selector: '.release', feel: FEELS.tiles, charm: 1, inside: '.timeline__list' },
   { selector: '.version', feel: FEELS.tiles, charm: 1, inside: '.section' },
+  { selector: '.rank', feel: FEELS.tiles, charm: 0.4, inside: '.section' },
+  { selector: '.wall__app', feel: FEELS.tiles, charm: 0.4 },
 ];
+/** Those that glide to other places (see glide.ts). */
+const LOOSE = '.grid > *, .rank, .wall__app';
 /** Words of which every letter gives way (see Letters.tsx). */
 const WORDS = '.intro__title, .app-hero__name, .site-footer__brand';
 /** What the fireworks go off behind. */
@@ -110,6 +114,8 @@ const BUBBLE_GAP = 12;
 const EDGE = 16;
 /** It is hardly ever wider or higher than this (see .dan-says). */
 const BUBBLE = { width: 258, height: 60 };
+/** From his middle to something next to him that he doesn't cover. */
+const BESIDE = 32;
 /** How high the letters in the name of an app are, at most. */
 const NAME = 30;
 /** Next to the text in it, and for the arrow that says it can be pressed. */
@@ -131,7 +137,8 @@ export interface Box {
 /** Group boxes into rows: next to each other, with their tops at the same height. */
 export function inRows(boxes: readonly Box[]): Box[][] {
   const rows: Box[][] = [];
-  for (const box of [...boxes].sort((a, b) => a.top - b.top || a.left - b.left)) {
+  // From the left to the right, as the one that he stands on can be a little lower.
+  for (const box of [...boxes].sort((a, b) => a.left - b.left || a.top - b.top)) {
     const row = rows.find((one) => {
       const last = one.at(-1)!;
       const gap = box.left - last.right;
@@ -140,7 +147,7 @@ export function inRows(boxes: readonly Box[]): Box[][] {
     if (row) row.push(box);
     else rows.push([box]);
   }
-  return rows;
+  return rows.sort(([a], [b]) => a!.top - b!.top || a!.left - b!.left);
 }
 
 /** The sides of the boxes in a row that he can climb. */
@@ -351,7 +358,7 @@ export function createDanScene(
       }
       for (const row of inRows(boxes)) {
         const floor = floorOf(row, feel, size, charm);
-        if (floor && (row[0]!.key as Element).matches('.grid > *')) floor.loose = true;
+        if (floor && (row[0]!.key as Element).matches(LOOSE)) floor.loose = true;
         found.push(floor);
       }
     }
@@ -371,11 +378,8 @@ export function createDanScene(
     for (const { floor, element } of words) findCorner(floor, element);
     const snow = findSnow()?.yard;
     if (snow) snowOn(snow);
-    if (telling && !aimAt(telling)) {
-      // Scrolled away. Whatever could be read isn't news any more.
-      if (telling.said > SAID_S) finish(true);
-      else telling = null;
-    }
+    // Scrolled away.
+    if (telling && !aimAt(telling)) drop();
 
     // What isn't there any more gets back to how it was.
     const kept = new Set(rows.flatMap(({ row }) => row.pieces.map(({ key }) => key)));
@@ -514,6 +518,7 @@ export function createDanScene(
       const away = Math.max(0, top - at.y, at.y - bottom);
       if (best && away > 0 && away >= best.away) continue;
       const spot = away === 0 ? spotFor(element, at) : null;
+      if (spot && !spot.own) standClear(box, at, spot);
       const beside = spot && besideName(spot.floor);
       if (spot && beside !== null && beside > spot.left && beside < spot.right) {
         spot.left = beside;
@@ -526,6 +531,19 @@ export function createDanScene(
     if (!best) return false;
     Object.assign(errand, { at: best.at, spot: best.spot });
     return best.spot !== null || tip.far === true;
+  }
+
+  /** Next to what he points at, so that neither he nor his bubble is in front of it. */
+  function standClear(box: Box, at: Point, spot: NonNullable<Errand['spot']>): void {
+    const { y, size } = spot.floor;
+    const hat = y - TALL * size;
+    const covers = (top: number, bottom: number) => box.top < bottom && box.bottom > top;
+    const inBubble = covers(hat - BUBBLE_GAP - BUBBLE.height, hat - BUBBLE_GAP);
+    if (!inBubble && !covers(hat, y)) return;
+    const clear = inBubble ? BUBBLE.width / 2 + BUBBLE_GAP : BESIDE * size;
+    if (at.x - spot.left > spot.right - at.x) {
+      spot.right = Math.max(spot.left, Math.min(spot.right, box.left - clear));
+    } else spot.left = Math.min(spot.right, Math.max(spot.left, box.right + clear));
   }
 
   /**
@@ -541,7 +559,7 @@ export function createDanScene(
     const end = name.right + TOES * size;
     const hat = y - TALL * size;
     const bubble = hat - BUBBLE_GAP;
-    if (!covers(bubble - BUBBLE.height, bubble)) return covers(hat, y) ? end + 32 * size : null;
+    if (!covers(bubble - BUBBLE.height, bubble)) return covers(hat, y) ? end + BESIDE * size : null;
     const right = end + BUBBLE_GAP + BUBBLE.width;
     return right < stage.clientWidth - EDGE ? right - BUBBLE.width / 2 : null;
   }
@@ -591,6 +609,16 @@ export function createDanScene(
     told++;
   }
 
+  /** Never mind. Whatever could be read isn't news any more. */
+  function drop(): void {
+    if (telling && telling.said > SAID_S) finish(true);
+    else telling = null;
+  }
+
+  /** The same tip as it is by now, if there still is one: it may not be true with a filter. */
+  const asOfNow = ({ tip, errand }: Telling) =>
+    errand.prompt ? tip : findTips().find(({ id }) => id === tip.id);
+
   /** How long he waits at least. */
   const pause = (tip?: Tip) =>
     !tip || tip.worth >= URGENT ? Math.min(SOON_S * Math.max(1, told), quietFor) : quietFor;
@@ -615,6 +643,9 @@ export function createDanScene(
       soughtAt = time;
       return seek();
     }
+    const tip = asOfNow(telling);
+    if (!tip) return drop();
+    if (telling.said === 0) telling.tip = tip;
     const saying = dan.telling === telling.errand;
     telling.age += seconds;
     if (saying) {
@@ -639,7 +670,18 @@ export function createDanScene(
     };
   }
 
-  /** Above him, unless that is out of view, or where someone is about to press something else. */
+  /** Whether what is at the top of the page would hide some of his bubble, which is behind it. */
+  function isUnderHeader({ x, y }: Point, { width, height }: Size): boolean {
+    return [...page!.querySelectorAll('.site-header a, .site-header button')].some((element) => {
+      const { left, right, top, bottom } = boxOf(element);
+      return left < x + width && right > x && top < y + height && bottom > y;
+    });
+  }
+
+  /**
+   * Above him, unless that is out of view, or where someone is about to press
+   * something else. Next to him also when the header would hide it, if it fits there.
+   */
   function sideFor(size: Size): Side {
     const { x, y } = bubbleAt('top', size);
     const mouse = pointer && { x: pointer.x - origin.x, y: pointer.y - origin.y };
@@ -647,8 +689,11 @@ export function createDanScene(
       mouse !== null &&
       Math.abs(mouse.x - x - size.width / 2) < size.width / 2 + 12 &&
       Math.abs(mouse.y - y - size.height / 2) < size.height / 2 + 12;
-    if (y >= -origin.y + 6 && !inTheWay) return 'top';
-    return dan.x < stage.clientWidth / 2 ? 'right' : 'left';
+    const beside = dan.x < stage.clientWidth / 2 ? 'right' : 'left';
+    if (y < -origin.y + 6 || inTheWay) return beside;
+    const aside = BUBBLE_GAP + 20 * dan.size + size.width + EDGE;
+    const fits = (beside === 'left' ? dan.x : stage.clientWidth - dan.x) >= aside;
+    return fits && isUnderHeader({ x, y }, size) ? beside : 'top';
   }
 
   function placeBubble({ side, ...size }: Size & { side: Side }): void {

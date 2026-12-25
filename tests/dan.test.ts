@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Point } from '../src/lib/seasonal/fireworks.ts';
 import type { Doing, Errand, Floor } from '../src/lib/seasonal/dan.ts';
@@ -512,5 +513,18 @@ describe('Dan', () => {
       { x: 330, side: -1, bottom: 301 },
       { x: 620, side: 1, bottom: 301 },
     ]);
+    // The one that he stands on gives way a little. It is still in the middle of its row.
+    const tabs = [0, 60, 120, 180].map((left) => box(left, left + 52, left === 60 ? 100.2 : 100));
+    expect(inRows(tabs).map((row) => row.map(({ left }) => left))).toEqual([[0, 60, 120, 180]]);
+  });
+
+  it('has all of the page as his stage, also without a season', () => {
+    const styles = ['base', 'components']
+      .map((name) => readFileSync(new URL(`../src/styles/${name}.css`, import.meta.url), 'utf8'))
+      .join('');
+    const rule = (selector: string) => styles.split(`\n${selector} {`)[1]?.split('}')[0];
+    // It fills the closest element around it with a position. Without any, that is the first screen.
+    expect(rule('.dan-stage')).toMatch(/position: absolute;\s+inset: 0;/);
+    expect(rule('.layout')).toContain('position: relative;');
   });
 });

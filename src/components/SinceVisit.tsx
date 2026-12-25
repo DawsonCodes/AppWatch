@@ -1,5 +1,4 @@
 import type { AppGroup } from '../lib/groups.ts';
-import { groupIconUrl } from '../lib/groups.ts';
 import { formatDateTime, relativeTime } from '../lib/format.ts';
 import { AppIcon } from './AppIcon.tsx';
 import { ArrowRightIcon, CloseIcon } from './Icons.tsx';
@@ -35,7 +34,7 @@ export function SinceVisit({ groups, watched, before, onShow, onDismiss }: Since
       <button type="button" class="since__show" onClick={onShow}>
         <span class="since__icons" aria-hidden="true">
           {groups.slice(0, ICONS).map((group) => (
-            <AppIcon key={group.key} name={group.name} iconUrl={groupIconUrl(group)} size={30} />
+            <AppIcon key={group.key} name={group.name} iconUrl={group.icon} size={30} />
           ))}
         </span>
         <span class="since__text">

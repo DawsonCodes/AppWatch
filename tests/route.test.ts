@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appHref, groupHref, parseRoute } from '../src/lib/route.ts';
+import { appHref, groupHref, parseRoute, VIEW_HREFS, yearHref } from '../src/lib/route.ts';
 import { parseCatalog } from '../src/shared/catalog.ts';
 
 const catalog = parseCatalog({
@@ -20,10 +20,33 @@ const catalog = parseCatalog({
   ],
 });
 
+const apps = { page: 'list', view: 'apps' };
+const updates = { page: 'list', view: 'updates' };
+
 describe('parseRoute', () => {
   it('treats an empty or unrelated hash as the list', () => {
     for (const hash of ['', '#', '#main', '#app=', '#/', '#/nothing/here', '#/a/b/c']) {
-      expect(parseRoute(hash, catalog)).toEqual({ page: 'list' });
+      expect(parseRoute(hash, catalog)).toEqual(apps);
+    }
+    expect(parseRoute(VIEW_HREFS.apps, catalog)).toEqual(apps);
+  });
+
+  it('reads the link to the updates, and to a year or a day of them', () => {
+    expect(VIEW_HREFS.updates).toBe('#/updates');
+    expect(parseRoute('#/updates', catalog)).toEqual(updates);
+    expect(parseRoute('#/updates/', catalog)).toEqual(updates);
+    expect(parseRoute(yearHref(2027), catalog)).toEqual({ page: 'year', year: 2027, day: null });
+    const [year, day] = [2028, '2028-02-29'];
+    expect(yearHref(year, day)).toBe('#/updates/2028-02-29');
+    expect(parseRoute(yearHref(year, day), catalog)).toEqual({ page: 'year', year, day });
+  });
+
+  it('shows all updates when what comes after them is no year or day', () => {
+    for (const rest of ['x', '27', '20277', '0027', '2027-3-1', '2027-02-29', '2027-13-01', '%']) {
+      expect(parseRoute(`#/updates/${rest}`, catalog)).toEqual(updates);
+    }
+    for (const day of ['2027-00-10', '2027-04-00', '2027-04-31']) {
+      expect(parseRoute(`#/updates/${day}`, catalog)).toEqual(updates);
     }
   });
 
@@ -74,7 +97,7 @@ describe('parseRoute', () => {
       page: 'app',
       listingId: 'google:com.spotify.music',
     });
-    expect(parseRoute('#app=%E0%A4%A', catalog)).toEqual({ page: 'list' });
+    expect(parseRoute('#app=%E0%A4%A', catalog)).toEqual(apps);
   });
 });
 
@@ -97,5 +120,14 @@ describe('links', () => {
     expect(groupHref(group, 'apple:6448311069', catalog)).toBe('#/chatgpt');
     const local = { key: 'local-apple-1', listings: [{ id: 'apple:1' }] };
     expect(groupHref(local, 'apple:1', catalog)).toBe('#/app-store/1');
+  });
+});
+
+describe('an app called "Updates"', () => {
+  it('leaves the link of the updates alone', () => {
+    const [app] = parseCatalog({
+      collections: [{ id: 'a', label: 'A', apps: [{ name: 'Updates', appStore: '1' }] }],
+    }).apps;
+    expect(app!.key).toBe('updates-2');
   });
 });

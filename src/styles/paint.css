@@ -335,7 +335,7 @@
   transition-timing-function: steps(3), steps(3), linear;
 }
 
-[data-theme='ms-paint'] .check path {
+[data-theme='ms-paint'] :is(.check path, .calendar .day, .rank__bar, .chart__bar) {
   animation-timing-function: steps(4);
 }
 

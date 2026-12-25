@@ -22,8 +22,8 @@ export interface AppGroup {
   /** App Store first, then Google Play. */
   listings: Listing[];
   source: ListingSource;
-  /** Catalog icon for apps whose listings carry none (see CatalogApp.icon). */
-  icon?: string;
+  /** The icon of the app, whichever of its listings are shown. */
+  icon: string | null;
 }
 
 /** Pseudo-collection for apps a visitor watches only in this browser. */
@@ -57,6 +57,20 @@ function byPlatform(a: Listing, b: Listing): number {
 }
 
 /**
+ * App Store artwork is the largest, so it is preferred. Most listings for Windows and
+ * Mac have no icon of their own. The catalog has one for apps without any (see
+ * CatalogApp.icon).
+ */
+function iconOf(listings: readonly Listing[], fromCatalog?: string): string | null {
+  return (
+    listings.find((l) => l.platform === 'apple' && l.iconUrl)?.iconUrl ??
+    listings.find((l) => l.iconUrl)?.iconUrl ??
+    fromCatalog ??
+    null
+  );
+}
+
+/**
  * Build display groups. Catalog apps without any fetched listing yet (newly
  * added, or never resolved) get no card, and neither do tracked listings the
  * catalog doesn't mention: they were removed from the config or moved to
@@ -86,7 +100,7 @@ export function buildGroups(
       collection: app.collection,
       listings,
       source: 'tracked',
-      ...(app.icon ? { icon: app.icon } : {}),
+      icon: iconOf(listings, app.icon),
     });
   }
 
@@ -97,6 +111,7 @@ export function buildGroups(
       collection: LEGACY_COLLECTION.id,
       listings: [listing],
       source: 'tracked',
+      icon: listing.iconUrl,
     });
   }
 
@@ -108,6 +123,7 @@ export function buildGroups(
       collection: LOCAL_COLLECTION.id,
       listings: [listing],
       source: 'local',
+      icon: listing.iconUrl,
     });
   }
   return groups;
@@ -151,16 +167,6 @@ export function groupLatestTime(group: AppGroup): number {
 /** The listing with the most recent release — used for previews and as the default tab. */
 export function primaryListing(group: AppGroup): Listing {
   return [...group.listings].sort((a, b) => listingTime(b) - listingTime(a))[0]!;
-}
-
-export function groupIconUrl(group: AppGroup): string | null {
-  // App Store artwork is 512px; prefer it, fall back to Play's icon.
-  return (
-    group.listings.find((l) => l.platform === 'apple' && l.iconUrl)?.iconUrl ??
-    group.listings.find((l) => l.iconUrl)?.iconUrl ??
-    group.icon ??
-    null
-  );
 }
 
 /**

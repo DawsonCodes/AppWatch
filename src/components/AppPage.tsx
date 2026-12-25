@@ -1,11 +1,12 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { AppGroup, Listing } from '../lib/groups.ts';
-import { groupDeveloper, groupIconUrl } from '../lib/groups.ts';
+import { groupDeveloper } from '../lib/groups.ts';
 import { formatBytes, formatCount, formatDate, relativeTime } from '../lib/format.ts';
 import { configSnippetFor } from '../lib/localApps.ts';
 import { cascade } from '../lib/glide.ts';
 import { comeIn, fadeOver } from '../lib/motion.ts';
+import type { Route } from '../lib/route.ts';
 import { appHref } from '../lib/route.ts';
 import type { DesktopSource } from '../shared/desktop.ts';
 import { desktopSourceFor } from '../shared/desktop.ts';
@@ -13,14 +14,8 @@ import type { Cadence } from '../lib/cadence.ts';
 import type { VersionHistoryEntry } from '../shared/types.ts';
 import { historyEntryKey, isDesktopPlatform } from '../shared/types.ts';
 import { AppIcon } from './AppIcon.tsx';
-import {
-  AlertIcon,
-  ArrowLeftIcon,
-  CheckIcon,
-  CopyIcon,
-  ExternalIcon,
-  RefreshIcon,
-} from './Icons.tsx';
+import { BackLink } from './BackLink.tsx';
+import { AlertIcon, CheckIcon, CopyIcon, ExternalIcon, RefreshIcon } from './Icons.tsx';
 import { ForecastCard, ForecastWaiting } from './ForecastCard.tsx';
 import type { ListingRecord } from './ForecastCard.tsx';
 import { Letters } from './Letters.tsx';
@@ -54,7 +49,8 @@ interface AppPageProps {
   onRetryHistory: () => void;
   onSelectListing: (listingId: string) => void;
   onToggleWatch: () => void;
-  /** The back link was used; return to the list where it was left. */
+  /** Where it was opened from, and when the link back there is used. */
+  from: Route | null;
   onBack: (event: MouseEvent) => void;
   onRefreshLocal?: (id: string) => void;
   localRefreshing?: boolean;
@@ -292,6 +288,7 @@ export function AppPage({
   onRetryHistory,
   onSelectListing,
   onToggleWatch,
+  from,
   onBack,
   onRefreshLocal,
   localRefreshing = false,
@@ -350,12 +347,10 @@ export function AppPage({
 
   return (
     <article class="app-page" aria-labelledby="app-title">
-      <a class="back-link" href="#" onClick={onBack}>
-        <ArrowLeftIcon size={16} /> All apps
-      </a>
+      <BackLink from={from} onBack={onBack} />
 
       <header class="app-hero">
-        <AppIcon name={group.name} iconUrl={groupIconUrl(group)} size={72} eager />
+        <AppIcon name={group.name} iconUrl={group.icon} size={72} eager />
         <div class="app-hero__text">
           <h1 class="app-hero__name" id="app-title" tabIndex={-1}>
             {visited ? <Letters text={group.name} /> : group.name}

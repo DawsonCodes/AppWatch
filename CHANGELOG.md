@@ -8,6 +8,15 @@ What changed in each version of AppWatch, newest first. The format follows
 
 ### Added
 
+- **A year in updates.** A calendar of the whole year shows on which days the most apps got an update.
+  Press a day to see which ones. Below it are the apps that shipped the most, the day of the week on
+  which most updates come out, the longest streak and the longest wait. Filter it by platform or by the
+  apps you watch. You find it next to the title of the Updates view, and around the end of the year on
+  the home page, too. The page for 2027 starts by itself on January 1. Dan has walked over all of it
+  already and tells you who is ahead.
+- **Links for the Updates view.** It is at `#/updates` now, a year at `#/updates/2026` and a single day
+  at `#/updates/2026-11-18`. The Back button works between Apps and Updates, and leads from an app back
+  to wherever you opened it.
 - **Hearts on Valentine's Day.** On February 14 a big heart goes up when you open the page. An arrow
   flies right through it, it beats a few times, and falls apart into little ones. After that, hearts go
   off behind the page all day. A heart button in the header turns them off and on.
@@ -38,6 +47,16 @@ What changed in each version of AppWatch, newest first. The format follows
 
 ### Fixed
 
+- With the filter for Windows or Mac, most apps lost their icon and only showed a letter. They keep it
+  now.
+- Dan is there on all of the page every day. Outside of the seasons he was only visible on the first
+  screen, and gone as soon as you scrolled down.
+- He no longer stops halfway to what he wants to point out, and doesn't stand in front of it any more.
+  His speech bubble stays clear of the buttons at the top.
+- Dan only says what is still true. When you picked a filter or another platform while he was on his way
+  to tell you something, he went on with what he had seen before.
+- "Show older updates" is still in effect when you go back from one of those updates, so you end up
+  where you were.
 - On a slow connection, the page no longer jumps down by half a screen when the forecast of an app
   arrives.
 - Messages at the bottom of the page can use all of a phone's width. They only got half of it, and ended

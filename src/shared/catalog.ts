@@ -105,6 +105,9 @@ interface Defaults {
   language: string;
 }
 
+/** The page with all updates is at "#/updates", so an app with that name gets another key. */
+export const UPDATES_KEY = 'updates';
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -232,7 +235,7 @@ class CatalogBuilder {
   readonly collections: CatalogCollection[] = [];
   readonly apps: CatalogApp[] = [];
   private readonly seenListings = new Set<string>();
-  private readonly usedKeys = new Set<string>();
+  private readonly usedKeys = new Set<string>([UPDATES_KEY]);
 
   addApp(name: string | null, collection: string, listings: CatalogListing[], icon?: string): void {
     // A listing may belong to only one app; later duplicates are ignored.

@@ -84,13 +84,27 @@
   }
 }
 
+@keyframes grow-right {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes light-up {
+  from {
+    background-color: var(--day-off);
+  }
+}
+
 /* Switching between the list and an app page, and between an app's platforms. */
 .list-page,
-.app-page {
+.app-page,
+.year-page {
   animation: rise-in 240ms var(--ease-out) backwards;
 }
 
-.app-page__body {
+.app-page__body,
+.year-link {
   animation: fade-in 200ms ease-out backwards;
 }
 
@@ -107,6 +121,7 @@
   position: fixed;
   z-index: 29;
   margin: 0;
+  list-style: none;
   pointer-events: none;
 }
 
@@ -164,6 +179,43 @@
 
 .forecast__more[open] .forecast__more-body {
   animation: fade-in 260ms ease-out backwards;
+}
+
+/* A year in updates: its days light up week by week, and the bars grow from the top down.
+   They change along with the filters. */
+.calendar .day {
+  animation: light-up 420ms ease-out backwards;
+  animation-delay: calc(80ms + var(--i, 0) * 12ms);
+  transition: background-color var(--dur-3) ease;
+}
+
+.rank__bar {
+  transform-origin: 0 50%;
+  transition: width var(--dur-3) var(--ease-out);
+}
+
+.is-new .rank__bar {
+  animation: grow-right 640ms var(--ease-out) backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * 32ms);
+}
+
+/* Not again for someone who comes back to it. */
+.year-page__body.is-seen :is(.day, .rank__bar, .chart__bar) {
+  animation: none;
+}
+
+.rank__part {
+  transition: flex-grow var(--dur-3) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .wall__app a {
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+
+  .wall__app a:hover {
+    transform: translateY(-3px) scale(1.08);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

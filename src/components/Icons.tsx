@@ -37,6 +37,22 @@ export function ChevronDownIcon({ size, class: c }: IconProps) {
   );
 }
 
+export function ChevronLeftIcon({ size, class: c }: IconProps) {
+  return (
+    <svg {...base(size, c)}>
+      <path d="m15 6-6 6 6 6" />
+    </svg>
+  );
+}
+
+export function ChevronRightIcon({ size, class: c }: IconProps) {
+  return (
+    <svg {...base(size, c)}>
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+}
+
 export function ArrowRightIcon({ size, class: c }: IconProps) {
   return (
     <svg {...base(size, c)}>
@@ -186,6 +202,24 @@ export function GridIcon({ size }: IconProps) {
       <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
       <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
       <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+    </svg>
+  );
+}
+
+export function CalendarIcon({ size, class: c }: IconProps) {
+  return (
+    <svg {...base(size, c)}>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+      <path d="M3.5 10h17M8 2.5V6M16 2.5V6" />
+    </svg>
+  );
+}
+
+export function QuoteIcon({ size, class: c }: IconProps) {
+  return (
+    <svg {...base(size, c)}>
+      <path d="M20.5 11.5c0 4-3.8 7-8.5 7-1.2 0-2.3-.2-3.4-.5L4 20l1.2-3.7c-1.1-1.3-1.7-3-1.7-4.8 0-4 3.8-7 8.5-7s8.5 3 8.5 7Z" />
+      <path d="M8.5 10h7M8.5 13.3h4.5" />
     </svg>
   );
 }

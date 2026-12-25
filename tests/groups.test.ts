@@ -6,7 +6,6 @@ import {
   DEFAULT_GROUP_FILTERS,
   filterGroups,
   findByListingId,
-  groupIconUrl,
   isGroupWatched,
   primaryListing,
   visibleCollections,
@@ -132,15 +131,27 @@ describe('group helpers', () => {
   });
 
   it('prefers the App Store icon', () => {
-    expect(groupIconUrl(chatgpt)).toBe('https://icons.example/6448311069.png');
+    expect(chatgpt.icon).toBe('https://icons.example/6448311069.png');
   });
 
   it('falls back to the catalog icon when no listing has one', () => {
-    const plain = { ...chatgpt, listings: chatgpt.listings.map((l) => ({ ...l, iconUrl: null })) };
-    expect(groupIconUrl(plain)).toBeNull();
-    expect(groupIconUrl({ ...plain, icon: 'https://avatars.githubusercontent.com/x?s=192' })).toBe(
-      'https://avatars.githubusercontent.com/x?s=192',
+    const plain = tracked.map((l) => ({ ...l, iconUrl: null }));
+    const icon = 'https://avatars.githubusercontent.com/x?s=192';
+    const withIcon = { ...catalog, apps: catalog.apps.map((app) => ({ ...app, icon })) };
+    expect(buildGroups(catalog, plain)[0]!.icon).toBeNull();
+    expect(buildGroups(withIcon, plain)[0]!.icon).toBe(icon);
+    expect(buildGroups(withIcon, tracked)[0]!.icon).toBe('https://icons.example/6448311069.png');
+  });
+
+  it('keeps the icon of an app when only a listing without one is left', () => {
+    const plain = tracked.map((l) => (l.platform === 'google' ? { ...l, iconUrl: null } : l));
+    const [narrowed] = filterGroups(
+      buildGroups(catalog, plain),
+      { ...DEFAULT_GROUP_FILTERS, platform: 'google', query: 'chatgpt' },
+      new Set(),
     );
+    expect(narrowed!.listings.map((l) => l.platform)).toEqual(['google']);
+    expect(narrowed!.icon).toBe('https://icons.example/6448311069.png');
   });
 
   it('treats a group as watched when any of its listings is watched', () => {

@@ -1,8 +1,7 @@
-import { useContext, useMemo, useState } from 'preact/hooks';
+import { useContext, useMemo } from 'preact/hooks';
 import type { TimelineEvent } from '../lib/timeline.ts';
 import { groupByDay } from '../lib/timeline.ts';
 import { isDateOnly } from '../lib/format.ts';
-import { groupIconUrl } from '../lib/groups.ts';
 import { appHref } from '../lib/route.ts';
 import { displayPair, shortVersion, ShortVersionsContext } from '../lib/versionDisplay.ts';
 import { PREVIEW_NOTES } from '../shared/historyFiles.ts';
@@ -11,7 +10,8 @@ import { AppIcon } from './AppIcon.tsx';
 import { ArrowRightIcon } from './Icons.tsx';
 import { namesUpdates, shortUpdateTitle, splitUpdateTitle, StoreBadge } from './StoreBadge.tsx';
 
-const PAGE = 60;
+/** How many there are at first, and more each time. */
+export const UPDATES_AT_ONCE = 60;
 
 const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' });
 
@@ -24,6 +24,9 @@ function timeOfDay(iso: string | null): string | null {
 
 interface UpdatesTimelineProps {
   events: readonly TimelineEvent[];
+  /** How many of them to show. */
+  limit: number;
+  onShowMore: () => void;
   /** The ones to mark as new. */
   isNew: (event: TimelineEvent) => boolean;
   now: Date;
@@ -37,13 +40,14 @@ interface UpdatesTimelineProps {
  */
 export function UpdatesTimeline({
   events,
+  limit,
+  onShowMore,
   isNew,
   now,
   onClearFilters,
   filtered,
 }: UpdatesTimelineProps) {
   const short = useContext(ShortVersionsContext);
-  const [limit, setLimit] = useState(PAGE);
   const days = useMemo(() => groupByDay(events.slice(0, limit), now), [events, limit, now]);
 
   if (events.length === 0) {
@@ -85,11 +89,7 @@ export function UpdatesTimeline({
               return (
                 <li key={event.id}>
                   <a class="release" href={appHref(event.listing.id)} data-key={event.group.key}>
-                    <AppIcon
-                      name={event.group.name}
-                      iconUrl={groupIconUrl(event.group)}
-                      size={40}
-                    />
+                    <AppIcon name={event.group.name} iconUrl={event.group.icon} size={40} />
                     <span class="release__body">
                       <span class="release__top">
                         <span class="release__name">{event.group.name}</span>
@@ -143,7 +143,7 @@ export function UpdatesTimeline({
       ))}
       {events.length > limit ? (
         <div class="timeline__more">
-          <button type="button" class="button" onClick={() => setLimit((n) => n + PAGE)}>
+          <button type="button" class="button" onClick={onShowMore}>
             Show older updates ({events.length - limit})
           </button>
         </div>
