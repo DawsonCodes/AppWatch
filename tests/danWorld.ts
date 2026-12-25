@@ -1,0 +1,131 @@
+// A page for Dan to be on, with nothing left to chance, and what he is drawn with.
+import type { Point } from '../src/lib/seasonal/fireworks.ts';
+import { createDan } from '../src/lib/seasonal/dan.ts';
+import type { Dan, Doing, Floor, World } from '../src/lib/seasonal/dan.ts';
+import { wallsOf } from '../src/lib/seasonal/danStage.ts';
+import type { Box } from '../src/lib/seasonal/danStage.ts';
+import { OUTFITS } from '../src/lib/seasonal/danLooks.ts';
+import { atRest, createRow, FEELS } from '../src/lib/seasonal/ground.ts';
+import type { Feel } from '../src/lib/seasonal/ground.ts';
+
+export const TICK = 1 / 60;
+export const SIZE = 0.94;
+const VIEW = { top: 0, bottom: 900 };
+
+/** Always the same "random" numbers, so he does the same things. */
+export function steadyRandom(seed: number): () => number {
+  return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+}
+
+/** A line that was drawn: where it goes for each step, without how he leans, and how solid it is. */
+export interface Line {
+  color: string;
+  solid: number;
+  points: number[][];
+}
+
+/** The lines that something is drawn with, in their order. */
+export function linesOf(draw: (ctx: CanvasRenderingContext2D) => void): Line[] {
+  const lines: Line[] = [];
+  let points: number[][] = [];
+  const kept: number[] = [];
+  const ctx: Record<string, unknown> = {
+    globalAlpha: 1,
+    save: () => kept.push(ctx.globalAlpha as number),
+    restore: () => (ctx.globalAlpha = kept.pop()),
+    beginPath: () => (points = []),
+    moveTo: (...at: number[]) => points.push(at),
+    lineTo: (...at: number[]) => points.push(at),
+    quadraticCurveTo: (...at: number[]) => points.push(at),
+    bezierCurveTo: (...at: number[]) => points.push(at),
+    stroke: () =>
+      lines.push({ color: ctx.strokeStyle as string, solid: ctx.globalAlpha as number, points }),
+  };
+  const canvas = new Proxy(ctx, { get: (all, name: string) => all[name] ?? (() => undefined) });
+  draw(canvas as unknown as CanvasRenderingContext2D);
+  return lines;
+}
+export const drawn = (dan: Dan) => linesOf((ctx) => dan.draw(ctx, OUTFITS.december));
+
+/** His arms are the only lines in the colour of his shirt with one bend: shoulder, elbow and hand. */
+export const isArm = ({ color, points }: Line) =>
+  color === OUTFITS.december.shirt && points.length === 3;
+export const armsOf = (lines: Line[]) => lines.filter(isArm).map(({ points }) => points);
+
+export type Shape = [left: number, right: number, top: number, bottom: number];
+
+export function floorOf(
+  shapes: Shape[],
+  feel: Feel,
+  charm: number,
+  more: Partial<Floor> = {},
+): Floor {
+  const boxes: Box[] = shapes.map(([left, right, top, bottom]) => ({
+    ...{ left, right, top, bottom },
+    key: `${left} ${top}`,
+  }));
+  const pieces = boxes.map(({ key, left, right, top }) => ({
+    ...{ key, left, right, top },
+    give: atRest(),
+  }));
+  return {
+    left: boxes[0]!.left + 11,
+    right: boxes.at(-1)!.right - 11,
+    y: boxes[0]!.top,
+    size: SIZE,
+    row: createRow(pieces, feel, SIZE),
+    walls: feel === FEELS.letters ? [] : wallsOf(boxes),
+    charm,
+    ...more,
+  };
+}
+
+export const title = () =>
+  floorOf(
+    Array.from({ length: 11 }, (_, i): Shape => [40 + i * 18, 57 + i * 18, 130, 160]),
+    FEELS.letters,
+    3,
+  );
+export const search = (more: Partial<Floor> = {}) =>
+  floorOf(
+    [
+      [30, 222, 190, 230],
+      [238, 760, 190, 230],
+    ],
+    FEELS.tiles,
+    2.5,
+    { lean: { x: 254, side: -1 }, ...more },
+  );
+export const cards = (row: number) =>
+  floorOf(
+    [0, 1, 2, 3].map((i): Shape => [30 + i * 334, 350 + i * 334, 340 + row * 234, 560 + row * 234]),
+    FEELS.tiles,
+    1,
+  );
+/** The top of the home page. */
+export const home = () => [title(), search(), cards(0), cards(1), cards(2)];
+
+export function onDuty(seed = 11, floors: readonly Floor[] = home()) {
+  const random = steadyRandom(seed);
+  const shots: { from: Point; to: Point; seconds: number; x: number; facing: number }[] = [];
+  const dan = createDan(
+    (from, to, seconds) => shots.push({ from, to, seconds, x: dan.x, facing: dan.facing }),
+    random,
+  );
+  const world: World = {
+    floors,
+    view: { ...VIEW },
+    findTarget: () => ({ x: random() * 1400, y: 20 + random() * 200 }),
+  };
+  /** `each` is called after every step. */
+  const run = (seconds: number, each: () => void = () => undefined) => {
+    for (let i = 0; i < Math.round(seconds / TICK); i++) {
+      dan.step(TICK, world);
+      for (const { row } of world.floors) row.step(TICK);
+      each();
+    }
+  };
+  return { dan, shots, world, run };
+}
+
+export const IN_THE_AIR: Doing[] = ['jump', 'climb', 'hang', 'hoist', 'fall', 'fly'];

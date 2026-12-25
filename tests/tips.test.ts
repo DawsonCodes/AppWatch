@@ -42,13 +42,15 @@ describe('what Dan points out', () => {
   });
 
   it('is never "just" out when the store only tells the day', () => {
-    const noon = `${NOW.toISOString().slice(0, 10)}T12:00:00.000Z`;
+    const today = new Date(NOW.getTime() - NOW.getTimezoneOffset() * 60_000).toISOString();
+    const noon = `${today.slice(0, 10)}T12:00:00.000Z`;
     const app = group('dated', listing('apple:1', 0, { releaseDate: noon }));
     expect(updates([app])[0]!.text).toBe('DATED updated today.');
   });
 
   it('is an older one that came out since the last visit', () => {
-    const groups = [group('old', listing('apple:3', 80))];
+    // Three days on every calendar, and not at noon sharp, which stands for "some time that day".
+    const groups = [group('old', listing('apple:3', 72 - 1 / 60))];
     expect(updates(groups)).toEqual([]);
     expect(updates(groups, { newIds: new Set(['apple:3']) })[0]!.text).toBe(
       'OLD updated 3 days ago.',
@@ -100,16 +102,23 @@ describe('what Dan points out', () => {
 
   it('is what the forecast expects today, in the Updates view', () => {
     const app = group('soon', listing('apple:1', 5));
-    const days = [{ start: 0, chance: 0.5 }];
-    const next = { days, later: 0.5, likely: 0, likelyChance: 0.5, wide: false };
-    const on = (likely: number) => [
-      { group: app, listing: app.listings[0]!, cadence: { next: { ...next, likely } } as Cadence },
+    const days = [
+      { start: 0, chance: 0.6 },
+      { start: 86_400_000, chance: 0.2 },
     ];
-    const first = (likely: number) =>
-      from([app], { view: 'updates', expected: on(likely) }).sort((a, b) => b.worth - a.worth)[0]!;
-    expect(first(0).text).toBe('I bet SOON updates today.');
-    expect(first(0).at).toContain('.expected__item[href=');
-    expect(first(86_400_000).text).toBe('SOON updated 5 hours ago.');
+    const next = { days, out: 0.1, later: 0.2, likely: 0, likelyChance: 0.6, wide: false };
+    const first = (change: Partial<typeof next>) => {
+      const cadence = { next: { ...next, ...change } } as Cadence;
+      const expected = [{ group: app, listing: app.listings[0]!, cadence }];
+      return from([app], { view: 'updates', expected }).sort((a, b) => b.worth - a.worth)[0]!;
+    };
+    expect(first({}).text).toBe('I bet SOON updates today.');
+    expect(first({}).at).toContain('.expected__item[href=');
+    // Not when it comes later, may be out already, or isn't sure enough for a bet.
+    const news = 'SOON updated 5 hours ago.';
+    expect(first({ likely: 86_400_000 }).text).toBe(news);
+    expect(first({ out: 0.5 }).text).toBe(news);
+    expect(first({ likelyChance: 0.4 }).text).toBe(news);
   });
 
   it('is found on the page by the app and by its release', () => {

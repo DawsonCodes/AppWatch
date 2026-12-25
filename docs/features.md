@@ -74,9 +74,10 @@ light/dark preference picks Gray Dark or Light; MS Paint is only ever active bec
 
 The theme menu also has **Short version numbers** (on by default): lists show an easier-to-read form
 of each version, trimmed from the real number — tags, long build numbers and trailing zeros are
-dropped (`26.19.0+rc3-2026…` → `26.19`, `156.0.8078.74` → `156`, `0.745.0.7451137` → `0.745`).
-Nothing is invented, an update never reads "156 → 156", the full number shows on hover, and app
-pages always show the full version. Switch it off to see raw versions everywhere.
+dropped (`26.19.0+rc3-2026…` → `26.19`, `156.0.8078.74` → `156`, `0.745.0.7451137` → `0.745`). A build
+number stays when nothing else ever changes (`6.0.261207`). Nothing is invented, an update never
+reads "156 → 156", the full number shows on hover, and app pages always show the full version. Switch
+it off to see raw versions everywhere.
 
 ## Winter
 
@@ -94,8 +95,9 @@ on New Year's Day there are fireworks. They all come and go at midnight, even on
   ahead of the pointer and grows. Snowballs can also be picked up, thrown and stacked. One that gets
   too big bursts, and its snow lands back on the pile.
 - Two snowballs make a snowman, as big as the lower one allows. They wave, blink, watch the pointer
-  and wobble while someone types; a third ball adds a scarf that flutters in the gusts. They fall over when the
-  lowest ball is pulled out or another snowball hits them, and a fourth ball on top blows them up.
+  and wobble while someone types; a third ball adds a scarf that flutters in the gusts. They fall over
+  when the lowest ball is pulled out or another snowball hits them, and a fourth ball on top blows
+  them up.
 - On January 1, rockets first spell the new year, whichever year it is, in front of the dimmed page.
   That happens once per visit. After it, single fireworks go off now and then behind the page for the
   rest of the day. Every burst lights up the snow, and the snowflake button turns them off too.
@@ -119,8 +121,8 @@ Now and then he has something to tell. He goes there, points at it, and says it 
 
 - An app got an update in the last day, or since your last visit. Apps you watch come first, and he
   mentions those from further away too. Press the bubble to open the app.
-- On an app's page, when the forecast expects the next update. In the Updates view, an app that is
-  likely to update today.
+- On an app's page, when the forecast expects the next update. In the Updates view, an app that most
+  likely updates today.
 - When you press a star, that he will keep an eye on that app. A few hints for new visitors, too.
 
 He only repeats what is on the page already, says nothing twice, and leaves more and more time in

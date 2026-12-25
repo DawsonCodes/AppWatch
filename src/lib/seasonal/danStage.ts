@@ -6,7 +6,7 @@
 
 import type { Tip } from '../tips.ts';
 import { createMemory, URGENT } from '../tips.ts';
-import { createDan, REACH, TALL } from './dan.ts';
+import { createDan, POINTS_FROM, REACH, TALL } from './dan.ts';
 import type { Errand, Floor, Wall, World, Yard } from './dan.ts';
 import { OUTFITS } from './danLooks.ts';
 import type { Visit } from './danLooks.ts';
@@ -102,6 +102,10 @@ const POINTS_TO = 240;
 /** Between his bubble, him, and the edges of the page. */
 const BUBBLE_GAP = 12;
 const EDGE = 16;
+/** It is hardly ever wider or higher than this (see .dan-says). */
+const BUBBLE = { width: 258, height: 60 };
+/** How high the letters in the name of an app are, at most. */
+const NAME = 30;
 /** Next to the text in it, and for the arrow that says it can be pressed. */
 const PADDING = 15;
 const ARROW = 17;
@@ -489,12 +493,36 @@ export function createDanScene(
       const away = Math.max(0, top - at.y, at.y - bottom);
       if (best && away > 0 && away >= best.away) continue;
       const spot = away === 0 ? spotFor(element, at) : null;
+      const beside = spot && besideName(spot.floor);
+      if (spot && beside !== null && beside > spot.left && beside < spot.right) {
+        spot.left = beside;
+        // What he points at is wide enough to be over there, too.
+        if (spot.own) at.x = Math.max(at.x, beside - POINTS_FROM * spot.floor.size);
+      }
       if (!best || away < best.away || spot?.own || (spot && !best.spot)) best = { at, spot, away };
       if (spot?.own) break;
     }
     if (!best) return false;
     Object.assign(errand, { at: best.at, spot: best.spot });
     return best.spot !== null || tip.far === true;
+  }
+
+  /**
+   * From where on he is next to the name of the app, and not in front of it with
+   * what he says. Null when neither of them covers it, or there is no room for that.
+   */
+  function besideName({ y, size }: Floor): number | null {
+    const name = floors.find(({ row }) =>
+      (row.pieces[0]!.key as Element).closest('.app-hero__name'),
+    );
+    if (!name) return null;
+    const covers = (top: number, bottom: number) => name.y < bottom && name.y + NAME > top;
+    const end = name.right + TOES * size;
+    const hat = y - TALL * size;
+    const bubble = hat - BUBBLE_GAP;
+    if (!covers(bubble - BUBBLE.height, bubble)) return covers(hat, y) ? end + 32 * size : null;
+    const right = end + BUBBLE_GAP + BUBBLE.width;
+    return right < stage.clientWidth - EDGE ? right - BUBBLE.width / 2 : null;
   }
 
   /** On top of it if he can, or somewhere next to it. */

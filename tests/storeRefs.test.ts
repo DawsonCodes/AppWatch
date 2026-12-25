@@ -56,7 +56,7 @@ describe('parseStoreInput', () => {
   it('treats plain text queries as non-refs', () => {
     expect(parseStoreInput('firefox browser')).toBeNull();
     expect(parseStoreInput('wiki')).toBeNull();
-    expect(parseStoreInput('123')).toBeNull(); // too short to be an Apple ID
+    expect(parseStoreInput('2048')).toBeNull(); // a game, and too short to be an Apple ID
     expect(parseStoreInput('')).toBeNull();
     expect(parseStoreInput('   ')).toBeNull();
   });

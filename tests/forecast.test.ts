@@ -13,6 +13,7 @@ import {
   shareOfDay,
   sourceOfId,
   startOfDay,
+  unseenAfter,
   usualHours,
   weekdayOf,
   weightedQuantile,
@@ -175,6 +176,17 @@ describe('outlookFor', () => {
     const homebrew = outlookFor(rhythm(days, 'homebrew'), now, DEFAULT_MODEL);
     expect(google.out).toBeGreaterThan(0.4);
     expect(google.out).toBeGreaterThan(homebrew.out * 2);
+  });
+
+  it('knows that most updates show up in the first hours', () => {
+    const unseen = [1, 0.16, 0.04];
+    expect([0, 1, 2].map((age) => unseenAfter(unseen, age))).toEqual(unseen);
+    expect(unseenAfter(unseen, 0.5)).toBeCloseTo(0.4);
+    expect(unseenAfter(unseen, 1.5)).toBeCloseTo(0.08);
+    // Past the last known share, none are left after a day.
+    expect(unseenAfter(unseen, 2.5)).toBeCloseTo(0.02);
+    expect(unseenAfter(unseen, 3)).toBe(0);
+    expect(unseenAfter([1], 0.25)).toBe(0.75);
   });
 
   it('expects a follower right after the platform it follows', () => {

@@ -19,6 +19,19 @@ describe('shortVersion', () => {
       ['6000.6.7f1', '6000.6.7'],
       ['2.1.6.02', '2.1.6'],
       ['v2.4', '2.4'],
+      ['7.0.0.77593', '7.0'],
+      ['6000.0.63f1', '6000.0.63'],
+    ];
+    for (const [raw, short] of cases) expect(shortVersion(raw)).toBe(short);
+  });
+
+  it('keeps a build number when nothing else ever changes', () => {
+    const cases: [string, string][] = [
+      ['6.0.261207', '6.0.261207'],
+      ['1.2026.5070000', '1.2026.5070000'],
+      ['16.0.20813.20018', '16.0.20813'],
+      ['1.0.1029085851', '1029085851'],
+      ['1416/1.0.0.2026224502', '2026224502'],
     ];
     for (const [raw, short] of cases) expect(shortVersion(raw)).toBe(short);
   });

@@ -13,7 +13,8 @@ export interface StoreRef {
   country?: string;
 }
 
-export const APPLE_ID_RE = /^\d{4,}$/;
+/** All of them are this long. A shorter number is a name, like "2048". */
+const APPLE_ID_RE = /^\d{9,}$/;
 export const PLAY_PACKAGE_RE = /^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$/;
 
 const APPLE_URL_RE = /^https?:\/\/(?:apps|itunes)\.apple\.com\/(?:([a-z]{2})\/)?(?:.*?\/)?id(\d+)/i;

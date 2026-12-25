@@ -450,7 +450,7 @@ export function AppPage({
               ) : null}
             </div>
             {latest.body ? (
-              <Notes text={latest.body} lines={10}>
+              <Notes key={latest.body} text={latest.body} lines={10}>
                 {releasePage}
               </Notes>
             ) : (

@@ -14,6 +14,7 @@ interface AppCardProps {
   watched: boolean;
   /** Listings with an update since the last visit. */
   newIds: ReadonlySet<string>;
+  now: Date;
   /** A short extra line (e.g. the next expected update when sorting by it). */
   hint?: string;
   onToggleWatch: (group: AppGroup) => void;
@@ -23,7 +24,7 @@ interface AppCardProps {
  * One app across all its platforms. The whole card is a link to the app's
  * page; the star toggles the watchlist without opening it.
  */
-function AppCardImpl({ group, watched, newIds, hint, onToggleWatch }: AppCardProps) {
+function AppCardImpl({ group, watched, newIds, now, hint, onToggleWatch }: AppCardProps) {
   const primary = primaryListing(group);
   const developer = groupDeveloper(group);
   const local = group.source === 'local';
@@ -90,7 +91,7 @@ function AppCardImpl({ group, watched, newIds, hint, onToggleWatch }: AppCardPro
                 }
               >
                 {isNew ? <span class="visually-hidden">New since your last visit, </span> : null}
-                {compactAgo(listing.releaseDate) ?? ''}
+                {compactAgo(listing.releaseDate, now) ?? ''}
               </span>
             </li>
           );

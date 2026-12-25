@@ -1,7 +1,7 @@
 import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Cadence, NextRelease } from '../lib/cadence.ts';
-import { describeDays } from '../lib/cadence.ts';
+import { describeDays, mostlyOut } from '../lib/cadence.ts';
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
 
@@ -213,7 +213,9 @@ export function ChanceColumns({ next, quiet = false }: { next: NextRelease; quie
           y: Math.max(-34, CHANCE_AXIS - heightOf(chance) - 56),
           value: percent(chance),
           label: column
-            ? columnName(column, active)
+            ? active === 0 && column.first === column.last && mostlyOut(next)
+              ? 'By today'
+              : columnName(column, active)
             : `After ${dateFormat.format(columns[columns.length - 1]?.last ?? 0)}`,
         };
 

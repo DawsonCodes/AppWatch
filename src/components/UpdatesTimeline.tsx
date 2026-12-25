@@ -26,6 +26,7 @@ interface UpdatesTimelineProps {
   events: readonly TimelineEvent[];
   /** The ones to mark as new. */
   isNew: (event: TimelineEvent) => boolean;
+  now: Date;
   onClearFilters: () => void;
   filtered: boolean;
 }
@@ -34,10 +35,16 @@ interface UpdatesTimelineProps {
  * Every recorded update, newest first, grouped by day. Built from the saved
  * version history, so it only lists releases AppWatch actually saw.
  */
-export function UpdatesTimeline({ events, isNew, onClearFilters, filtered }: UpdatesTimelineProps) {
+export function UpdatesTimeline({
+  events,
+  isNew,
+  now,
+  onClearFilters,
+  filtered,
+}: UpdatesTimelineProps) {
   const short = useContext(ShortVersionsContext);
   const [limit, setLimit] = useState(PAGE);
-  const days = useMemo(() => groupByDay(events.slice(0, limit)), [events, limit]);
+  const days = useMemo(() => groupByDay(events.slice(0, limit), now), [events, limit, now]);
 
   if (events.length === 0) {
     return (

@@ -9,6 +9,8 @@
  *    notes prefilled; AppWatch itself never calls a translation service.
  */
 
+import { startOf } from '../shared/text.ts';
+
 // Scripts that are never English: Greek, Cyrillic, Armenian, Hebrew, Arabic,
 // Devanagari, Thai, Hangul, kana and CJK ideographs.
 const NON_LATIN =
@@ -65,10 +67,10 @@ export function looksNonEnglish(text: string): boolean {
 
 /** Google Translate, prefilled. Long notes are trimmed to keep the URL valid. */
 export function googleTranslateUrl(text: string, target = 'en'): string {
-  let slice = text;
-  while (encodeURIComponent(slice).length > 6000)
-    slice = slice.slice(0, Math.floor(slice.length * 0.8));
-  const params = new URLSearchParams({ sl: 'auto', tl: target, text: slice, op: 'translate' });
+  const params = new URLSearchParams({ sl: 'auto', tl: target, text, op: 'translate' });
+  for (let part = text; params.toString().length > 6000; params.set('text', part)) {
+    part = startOf(part, Math.floor(part.length * 0.8));
+  }
   return `https://translate.google.com/?${params.toString()}`;
 }
 

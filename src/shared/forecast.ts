@@ -433,11 +433,15 @@ export function usualHours(releases: readonly Release[], usual: readonly number[
   return hours.map((share) => share / total);
 }
 
-/** The chance that a release from `age` days ago isn't visible yet. */
-function unseenAfter(unseen: readonly number[], age: number): number {
+/**
+ * The chance that a release from `age` days ago isn't visible yet. Within a
+ * day it falls by the same share every hour: most show up in the first few.
+ */
+export function unseenAfter(unseen: readonly number[], age: number): number {
   const i = Math.floor(age);
   const a = unseen[i] ?? 0;
-  return a + ((unseen[i + 1] ?? 0) - a) * (age - i);
+  const b = unseen[i + 1] ?? 0;
+  return b > 0 ? a * (b / a) ** (age - i) : a * (1 - (age - i));
 }
 
 /** When the next release comes, given that none is visible by `now`. */

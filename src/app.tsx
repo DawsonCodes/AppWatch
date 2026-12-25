@@ -24,6 +24,7 @@ import { SearchBar } from './components/SearchBar.tsx';
 import { SinceVisit } from './components/SinceVisit.tsx';
 import { Dan } from './components/Dan.tsx';
 import { Letters } from './components/Letters.tsx';
+import { Safe } from './components/Safe.tsx';
 import { Snow } from './components/Snow.tsx';
 import { listingLabel, storeLabel } from './components/StoreBadge.tsx';
 import { Tabs } from './components/Tabs.tsx';
@@ -31,7 +32,7 @@ import { Toast } from './components/Toast.tsx';
 import type { ToastMessage } from './components/Toast.tsx';
 import { UpdatesTimeline } from './components/UpdatesTimeline.tsx';
 import type { Cadence } from './lib/cadence.ts';
-import { cadenceOf, nextSortTime, whenLabel } from './lib/cadence.ts';
+import { cadenceOf, isComing, nextSortTime, whenLabel } from './lib/cadence.ts';
 import { CATALOG } from './lib/catalogData.ts';
 import { DataLoadError, isDataStale, loadDashboardData, STALE_AFTER_HOURS } from './lib/data.ts';
 import type { DiscoveredApp } from './lib/discovery.ts';
@@ -524,15 +525,15 @@ export function App() {
   const cadenceFor = useMemo(() => cadencesOf(updates, now), [updates, now]);
   /**
    * The listing of an app expected to update soonest, among those given;
-   * with `dueOnly`, leaving out the ones that are late or have gone quiet.
+   * with `comingOnly`, leaving out what is late, has gone quiet or may be out already.
    */
   const soonest = useCallback(
-    (group: AppGroup, dueOnly = false): { listing: Listing; cadence: Cadence } | null => {
+    (group: AppGroup, comingOnly = false): { listing: Listing; cadence: Cadence } | null => {
       let best: { listing: Listing; cadence: Cadence } | null = null;
       if (!cadenceFor || group.source !== 'tracked') return null;
       for (const listing of group.listings) {
         const cadence = cadenceFor(listing.id);
-        if (dueOnly && cadence.state !== 'expected') continue;
+        if (comingOnly && !isComing(cadence)) continue;
         if (!best || nextSortTime(cadence) < nextSortTime(best.cadence)) {
           best = { listing, cadence };
         }
@@ -812,7 +813,11 @@ export function App() {
   const submitSearch = useCallback(() => {
     const input = filters.query.trim();
     if (input.length < 2) return;
-    if (view !== 'apps') changeView('apps');
+    if (view === 'updates') {
+      // Its updates are right here already.
+      if (updatesScope.length > 0) return;
+      changeView('apps');
+    }
     if (parsedRef && knownIds.has(appId(parsedRef.platform, parsedRef.storeId))) return;
     if (parsedRef?.platform === 'google') return; // offered as a local save; nothing to fetch
     setDiscovery({ phase: 'loading', input });
@@ -827,7 +832,7 @@ export function App() {
           : current,
       );
     });
-  }, [filters.query, parsedRef, knownIds, view, changeView]);
+  }, [filters.query, parsedRef, knownIds, view, updatesScope, changeView]);
 
   const addDiscovered = useCallback(
     (app: DiscoveredApp) => {
@@ -953,12 +958,14 @@ export function App() {
 
   return (
     <ShortVersionsContext.Provider value={shortVersions}>
-      {snowSeason ? (
-        <Snow on={snow} theme={theme} fireworks={newYear} show={show} scene={snowScene} />
-      ) : null}
-      {fourthOfJuly ? (
-        <Fireworks occasion="fourth-of-july" on={fireworks} theme={theme} scene={show} />
-      ) : null}
+      <Safe>
+        {snowSeason ? (
+          <Snow on={snow} theme={theme} fireworks={newYear} show={show} scene={snowScene} />
+        ) : null}
+        {fourthOfJuly ? (
+          <Fireworks occasion="fourth-of-july" on={fireworks} theme={theme} scene={show} />
+        ) : null}
+      </Safe>
       <div class={`layout${dan ? ' is-visited' : ''}`}>
         <a
           class="skip-link"
@@ -1175,6 +1182,7 @@ export function App() {
                             group={group}
                             watched={isGroupWatched(group, watchedIds)}
                             newIds={newIds}
+                            now={now}
                             hint={
                               filters.sort === 'next' && group.source === 'tracked'
                                 ? (nextHint(group) ??
@@ -1204,6 +1212,7 @@ export function App() {
                       <UpdatesTimeline
                         events={timeline}
                         isNew={isNew}
+                        now={now}
                         onClearFilters={clearFilters}
                         filtered={active || filters.collection !== 'all'}
                       />
@@ -1229,15 +1238,17 @@ export function App() {
 
         <Footer visited={dan} />
         {dan ? (
-          <Dan
-            visit={visit}
-            theme={theme}
-            show={show}
-            snow={snowScene}
-            tips={tips}
-            news={danNews}
-            onCrown={crown}
-          />
+          <Safe>
+            <Dan
+              visit={visit}
+              theme={theme}
+              show={show}
+              snow={snowScene}
+              tips={tips}
+              news={danNews}
+              onCrown={crown}
+            />
+          </Safe>
         ) : null}
       </div>
 

@@ -50,5 +50,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
     environment: 'node',
+    // Dan's tests play hours of him, which takes a while on a busy computer.
+    testTimeout: 30_000,
   },
 });

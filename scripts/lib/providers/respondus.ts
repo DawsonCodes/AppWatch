@@ -13,7 +13,7 @@
  * downloaded or stored.
  */
 
-import { htmlToPlainText } from '../../../src/shared/text.ts';
+import { htmlToPlainText, truncate } from '../../../src/shared/text.ts';
 import { feedFor } from '../../../src/shared/feeds.ts';
 import type { TrackTarget } from '../config.ts';
 import { errorMessage, fetchJson, withRetry } from '../net.ts';
@@ -127,8 +127,7 @@ export function announcementNotes(html: string): string | null {
   const text = htmlToPlainText(html)
     .replace(/^\s*Posted by [^\n]*(?:\n+|$)/i, '')
     .trim();
-  if (!text) return null;
-  return text.length > MAX_NOTES ? `${text.slice(0, MAX_NOTES).trimEnd()}…` : text;
+  return text ? truncate(text, MAX_NOTES) : null;
 }
 
 /**

@@ -1861,6 +1861,13 @@
   border-top: 1px solid var(--border);
 }
 
+/* Two rows of two on a phone, not three and one. */
+@media (max-width: 559px) {
+  .forecast__facts:has(> :nth-child(4)) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 .forecast__fact {
   display: flex;
   flex-direction: column;
@@ -2644,8 +2651,12 @@
   font-size: 15px;
 }
 
+/* Not a margin of the text after it, which starts a line of its own on small phones. */
+.site-footer__brand .brand__watch {
+  margin-right: 10px;
+}
+
 .site-footer__copy {
-  margin-left: 10px;
   font-size: 13px;
   font-weight: 500;
   color: var(--text-muted);

@@ -57,6 +57,14 @@ describe('googleTranslateUrl', () => {
   it('trims very long notes so the URL stays usable', () => {
     const url = googleTranslateUrl('修复'.repeat(5000));
     expect(url.length).toBeLessThan(7000);
+    expect(url.length).toBeGreaterThan(4000);
+  });
+
+  it('never cuts an emoji in half', () => {
+    for (let words = 0; words < 6; words++) {
+      const text = new URL(googleTranslateUrl('я'.repeat(words) + '🎉'.repeat(900))).searchParams;
+      expect(text.get('text')).toMatch(/^я*(🎉)+$/u);
+    }
   });
 });
 
