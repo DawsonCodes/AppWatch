@@ -43,6 +43,7 @@ export function linesOf(draw: (ctx: CanvasRenderingContext2D) => void): Line[] {
     lineTo: (...at: number[]) => points.push(at),
     quadraticCurveTo: (...at: number[]) => points.push(at),
     bezierCurveTo: (...at: number[]) => points.push(at),
+    createRadialGradient: () => ({ addColorStop: () => undefined }),
     stroke: () =>
       lines.push({ color: ctx.strokeStyle as string, solid: ctx.globalAlpha as number, points }),
   };
@@ -177,7 +178,7 @@ export interface Fired {
   hands: [Point, Point];
 }
 
-export function onDuty(seed = 11, floors: readonly Floor[] = home(), hasBow = false) {
+export function onDuty(seed = 11, floors: readonly Floor[] = home(), hasBow = false, candles = 0) {
   const random = steadyRandom(seed);
   const shots: Fired[] = [];
   const dan = createDan(
@@ -191,6 +192,7 @@ export function onDuty(seed = 11, floors: readonly Floor[] = home(), hasBow = fa
     },
     random,
     hasBow,
+    candles,
   );
   const world: World = {
     floors,

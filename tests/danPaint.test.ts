@@ -262,7 +262,7 @@ describe('Dan in MS Paint', () => {
       expect(world.studio!.pick, color).toBeNull();
       expect(painted!.squares, color).toContain(color);
       expect(waited, color).toBeLessThan(26);
-      expect(dan.painting && dan.doing === 'away').toBe(false);
+      expect(dan.busy && dan.doing === 'away').toBe(false);
     }
   });
 
@@ -290,9 +290,9 @@ describe('Dan in MS Paint', () => {
       let gone = false;
       run(120, () => {
         if (gone) {
-          expect(dan.painting).toBe(false);
+          expect(dan.busy).toBe(false);
           expect(['dip', 'paint']).not.toContain(dan.doing);
-        } else if (dan.painting && dan.doing === 'paint') {
+        } else if (dan.busy && dan.doing === 'paint') {
           gone = true;
           // Another theme.
           world.studio = null;
@@ -306,6 +306,6 @@ describe('Dan in MS Paint', () => {
 
   it('only paints where there are colors', () => {
     const { dan, run } = onDuty(5);
-    run(240, () => expect(dan.painting).toBe(false));
+    run(240, () => expect(dan.busy).toBe(false));
   });
 });

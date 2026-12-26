@@ -26,6 +26,7 @@ import {
   fillPixelHeart,
   heartAt,
 } from './hearts.ts';
+import { isOpen } from './onScreen.ts';
 import { createParty, partyBox, seatsIn } from './party.ts';
 import { ageOf } from './season.ts';
 
@@ -939,20 +940,6 @@ function showFor(occasion: Occasion): {
       else show.pierce(cupidFor(width, height, () => Math.random() - 0.5));
     },
   };
-}
-
-/** Pressing one of these is never about a balloon. */
-const CONTROLS =
-  'a, button, input, select, textarea, label, summary, [role=radio], [role=tab], [role=menuitemradio], [tabindex="0"]';
-
-/** Whether what is behind the page can be seen there, and pressing it doesn't do anything else. */
-function isOpen(x: number, y: number, inFront: boolean): boolean {
-  let one = document.elementFromPoint(x, y);
-  if (one?.closest(CONTROLS)) return false;
-  for (; one && !inFront && !one.matches('.layout, body'); one = one.parentElement) {
-    if (!/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(one).backgroundColor)) return false;
-  }
-  return true;
 }
 
 export interface FireworksScene {

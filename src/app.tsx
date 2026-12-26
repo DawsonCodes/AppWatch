@@ -22,6 +22,7 @@ import { Fireworks } from './components/Fireworks.tsx';
 import { Footer } from './components/Footer.tsx';
 import { Header } from './components/Header.tsx';
 import { CalendarIcon, GridIcon, PulseIcon, SortIcon } from './components/Icons.tsx';
+import type { LogoHat } from './components/Icons.tsx';
 import { SearchBar } from './components/SearchBar.tsx';
 import { SinceVisit } from './components/SinceVisit.tsx';
 import { Dan } from './components/Dan.tsx';
@@ -276,6 +277,9 @@ export function App() {
   /** In December he puts the hat on the logo, if he is here. */
   const [crowned, setCrowned] = useState(false);
   const crown = useCallback(() => setCrowned(true), []);
+  const waitsForHat = dan && visit === 'december' && !crowned;
+  let logoHat: LogoHat = birthday ? 'party' : null;
+  if (hatSeason && !waitsForHat) logoHat = crowned ? 'new santa' : 'santa';
   const changeSnow = useCallback((on: boolean) => {
     persistEffect(SNOW_PREF_KEY, on);
     setSnow(on);
@@ -1003,7 +1007,7 @@ export function App() {
           onThemeChange={changeTheme}
           shortVersions={shortVersions}
           onShortVersionsChange={changeShortVersions}
-          hat={hatSeason && (crowned ? 'new' : !(dan && visit === 'december'))}
+          hat={logoHat}
           season={
             snowSeason
               ? {

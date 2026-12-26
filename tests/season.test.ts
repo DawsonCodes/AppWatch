@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  ageOf,
+  BALLOONS_PREF_KEY,
   FIREWORKS_PREF_KEY,
   HEARTS_PREF_KEY,
   initialEffect,
+  isBirthday,
   isFourthOfJuly,
   isInUnitedStates,
   isHatSeason,
@@ -88,6 +91,27 @@ describe('snow season', () => {
     }
   });
 
+  it("has balloons on AppWatch's birthday, every year from its first one on and everywhere", () => {
+    // The day that it was made on is no birthday yet.
+    expect(isBirthday(new Date(2026, 6, 14, 12))).toBe(false);
+    for (const zone of ['America/Chicago', 'Asia/Tokyo', 'UTC']) {
+      process.env.TZ = zone;
+      for (const [year, age] of [
+        [2027, 1],
+        [2028, 2],
+        [2036, 10],
+        [2126, 100],
+      ] as const) {
+        expect(isBirthday(new Date(year, 6, 13, 23, 59, 59))).toBe(false);
+        expect(isBirthday(new Date(year, 6, 14))).toBe(true);
+        expect(isBirthday(new Date(year, 6, 14, 23, 59, 59))).toBe(true);
+        expect(isBirthday(new Date(year, 6, 15))).toBe(false);
+        expect(isBirthday(new Date(year, 1, 14))).toBe(false);
+        expect(ageOf(new Date(year, 6, 14))).toBe(age);
+      }
+    }
+  });
+
   it('has fireworks on the Fourth of July, in the United States only', () => {
     process.env.TZ = 'America/Chicago';
     expect(isFourthOfJuly(new Date(2027, 6, 3, 23, 59, 59))).toBe(false);
@@ -135,8 +159,9 @@ describe('the snow preference', () => {
     persistEffect(SNOW_PREF_KEY, false);
     expect(localStorage.getItem(SNOW_PREF_KEY)).toBe('0');
     expect(initialEffect(SNOW_PREF_KEY)).toBe(false);
-    // Turning off the snow doesn't turn off the hearts, or the fireworks in July.
+    // Turning off the snow doesn't turn off the hearts, or the fireworks and balloons in July.
     expect(initialEffect(HEARTS_PREF_KEY)).toBe(true);
+    expect(initialEffect(BALLOONS_PREF_KEY)).toBe(true);
     expect(initialEffect(FIREWORKS_PREF_KEY)).toBe(true);
     motion(true);
     persistEffect(SNOW_PREF_KEY, true);

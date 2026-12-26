@@ -37,10 +37,10 @@ on Windows and 46 on Mac. It checks them several times a day and keeps a record 
 - **Three themes:** Gray Dark, Light and MS Paint.
 - **Snow in winter**, which you can roll into snowballs and stack into a snowman.
 - **Fireworks** on New Year's Day and, in the United States, on the Fourth of July. **Hearts** on
-  Valentine's Day.
+  Valentine's Day, and **balloons** on July 14, AppWatch's birthday.
 - **Dan**, a little sidekick who climbs all over the page and points out what just got an update, the
-  apps you watch first. He builds snowmen, too, and has a bow on Valentine's Day. A switch in the
-  theme menu turns him off.
+  apps you watch first. He builds snowmen, too, has a bow on Valentine's Day, and brings a cake on
+  AppWatch's birthday. A switch in the theme menu turns him off.
 
 No accounts, ads, cookies or tracking.
 

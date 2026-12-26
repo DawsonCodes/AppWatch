@@ -145,6 +145,14 @@ export function listTips(source: TipSource): Tip[] {
   return tips;
 }
 
+/** On AppWatch's birthday, as soon as there is a cake on the page. */
+export const birthdayTip = (age: number): Tip => ({
+  id: `birthday|${age}`,
+  text: `AppWatch turns ${age} today!`,
+  at: '.dan--cake',
+  worth: URGENT,
+});
+
 /** At the bottom of every page in the MS Paint theme. */
 export const PAINT_TIP: Tip = {
   id: 'hint|paint',

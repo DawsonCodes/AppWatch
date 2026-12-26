@@ -8,9 +8,9 @@ import { isGliding } from '../glide.ts';
 import { PAINT_COLORS } from '../paintColors.ts';
 import type { PaintColor } from '../paintColors.ts';
 import type { Tip } from '../tips.ts';
-import { createMemory, URGENT } from '../tips.ts';
+import { birthdayTip, createMemory, URGENT } from '../tips.ts';
 import { createDan, POINTS_FROM, REACH, TALL, wallAt } from './dan.ts';
-import type { Errand, Floor, Stretch, Studio, Wall, World, Yard } from './dan.ts';
+import type { Errand, Floor, Stretch, Studio, Table, Wall, World, Yard } from './dan.ts';
 import { OUTFITS } from './danLooks.ts';
 import type { Visit } from './danLooks.ts';
 import { createPaper } from './danPaint.ts';
@@ -18,6 +18,8 @@ import { picturesFor } from './danPictures.ts';
 import type { FireworksScene, Point } from './fireworks.ts';
 import type { Feel, Give, Piece, Row } from './ground.ts';
 import { atRest, createRow, FEELS, nearestPiece } from './ground.ts';
+import { isOpen, thingsOn } from './onScreen.ts';
+import type { Area } from './onScreen.ts';
 import { ageOf } from './season.ts';
 import type { SnowScene } from './snow.ts';
 
@@ -53,7 +55,7 @@ const WORDS = '.intro__title, .app-hero__name, .site-footer__brand';
 const PANELS = '.card, .section, .forecast, .timeline__list, .since, .site-header';
 
 /** The days on which there is something to shoot. */
-const SHOOTS: readonly Visit[] = ['new-year', 'valentines', 'fourth-of-july'];
+const SHOOTS: readonly Visit[] = ['new-year', 'valentines', 'fourth-of-july', 'birthday'];
 
 /** How big he is: smaller on a phone, and bigger in the footer, where he has room. */
 const SIZE = 0.94;
@@ -88,17 +90,26 @@ interface Sheet extends Point {
 }
 
 /** He is drawn on one that is no bigger than it has to be: all of it is painted for every frame. */
-const sheetFor = (size: number): Sheet => ({
-  width: 2 * Math.ceil(REACH.side * size),
+const sheetFor = (size: number, { side, up, down } = REACH): Sheet => ({
+  width: 2 * Math.ceil(side * size),
   // Even, for the big pixels of MS Paint.
-  height: 2 * Math.ceil(((REACH.up + REACH.down) * size) / 2),
-  x: Math.ceil(REACH.side * size),
-  y: Math.ceil(REACH.up * size),
+  height: 2 * Math.ceil(((up + down) * size) / 2),
+  x: Math.ceil(side * size),
+  y: Math.ceil(up * size),
 });
 /** That is when his hat or anything else flies around, and for the launcher with its smoke. */
 const WIDE_SHEET: Sheet = { width: 640, height: 400, x: 320, y: 285 };
 /** And the launcher on one of its own, when he has left it somewhere. */
 const LEFT: Sheet = { width: 240, height: 230, x: 120, y: 112 };
+/** The same for his cake, with the light and the smoke of its candles. */
+const AROUND_CAKE = { side: 56, up: 104, down: 8 };
+/** What is less far above the floor isn't in its way. */
+const FLUSH = 5;
+/** What he says about it is about this big. */
+const CAKE_BUBBLE = { width: 150, height: 36 };
+/** He comes in with it after the number. That begins this soon once the sky is there, or never. */
+const NUMBER_MS = 400;
+const SKY_MS = 8000;
 /** Where it stands on a title when he has his bow: on the letter that is the closest to here. */
 const SHELF_AT = 0.42;
 /** Fast screens don't need all of their frames for him, and nobody watches him sleep that closely. */
@@ -132,6 +143,8 @@ const HOLDS_ON_S = 30;
 const POINTS_TO = 240;
 /** Between his bubble, him, and the edges of the page. */
 const BUBBLE_GAP = 12;
+/** It can come this much closer to his hat, when the header would hide a bit of it otherwise. */
+const CLOSER = 7;
 const EDGE = 16;
 /** It is hardly ever wider or higher than this (see .dan-says). */
 const BUBBLE = { width: 258, height: 60 };
@@ -222,6 +235,8 @@ interface Props {
   canvas: HTMLCanvasElement;
   /** For the launcher when he has left it somewhere. */
   left: HTMLCanvasElement;
+  /** And for his cake. */
+  cake: HTMLCanvasElement;
   /** Covers the visible part of the page, for the rockets that he has just fired. */
   sky: HTMLCanvasElement;
   /** What he says. */
@@ -254,13 +269,15 @@ interface Size {
 
 /** Bring him to life. */
 export function createDanScene(
-  { stage, canvas, left, sky, bubble }: Props,
+  { stage, canvas, left, cake, sky, bubble }: Props,
   { visit, findShow, findSnow, findTips, onCrown }: Surroundings,
 ): DanScene | null {
   const page = stage.parentElement;
-  const [ctx, leftCtx, skyCtx] = [canvas, left, sky].map((one) => one.getContext('2d'));
+  const [ctx, leftCtx, cakeCtx, skyCtx] = [canvas, left, cake, sky].map((one) =>
+    one.getContext('2d'),
+  );
   const ruler = document.createElement('canvas').getContext('2d');
-  if (!ctx || !leftCtx || !skyCtx || !ruler || !page) return null;
+  if (!ctx || !leftCtx || !cakeCtx || !skyCtx || !ruler || !page) return null;
   let frame = 0;
   let last = 0;
   let pixels = false;
@@ -282,7 +299,7 @@ export function createDanScene(
   /** When someone last did something. */
   let touchedAt = performance.now();
   /** What is in his bubble, and how big that is. */
-  let shown: (Size & { errand: Errand; side: Side }) | null = null;
+  let shown: (Size & { errand: Errand; side: Side; closer: number }) | null = null;
   /** How far everything that he has touched has given way. */
   const gives = new Map<Element, Give>();
   /** How far below the top of a letter's box its shape starts. */
@@ -292,11 +309,18 @@ export function createDanScene(
   let wall: HTMLCanvasElement | null = null;
   let pick: { color: PaintColor; time: number } | null = null;
   const paper = createPaper();
+  /** On AppWatch's birthday: where a cake has room, as long as nothing has changed. */
+  const age = visit === 'birthday' ? ageOf(new Date()) : 0;
+  let tables: { floors: readonly Floor[]; all: Table[] } | null = null;
+  /** Since when he waits for the sky, and since when that is there. */
+  const began = performance.now();
+  let skyAt: number | null = null;
 
   const dan = createDan(
     (from, to, seconds, size) => findShow()?.shoot(onScreen(from), onScreen(to), seconds, size),
     Math.random,
     visit === 'valentines',
+    age,
   );
   const onScreen = ({ x, y }: Point): Point => ({ x: x + origin.x, y: y + origin.y });
 
@@ -638,6 +662,42 @@ export function createDanScene(
     };
   }
 
+  /** What a cake can stand on without covering anything, if it is that big. */
+  function findTables(wide: number, high: number): Table[] {
+    if (tables?.floors === floors) return tables.all;
+    const things = thingsOn(page!, stage);
+    const all = floors.flatMap((floor): Table[] => {
+      // Cards may go somewhere else, and in the footer or a chart it would be in his way.
+      if (floor.loose || floor.big || floor.chart) return [];
+      const base = floor.y + origin.y;
+      const tall = high * floor.size;
+      if (base - tall < 0 || base > window.innerHeight) return [];
+      const across = ({ left, right }: Area) => ({
+        left: left - origin.x,
+        right: right - origin.x,
+      });
+      /** What there is this far above it. */
+      const between = (from: number, to: number) =>
+        things.filter(({ top, bottom }) => top < base - from && bottom > base - to).map(across);
+      const [hat, hint] = [TALL * floor.size, CAKE_BUBBLE];
+      const [beside, over] = [
+        between(FLUSH, hat),
+        between(hat + BUBBLE_GAP, hat + BUBBLE_GAP + hint.height),
+      ];
+      const freeAt = (x: number, width: number, taken: readonly Stretch[]) => {
+        const free = without({ left: x - width / 2, right: x + width / 2 }, taken);
+        return free.reduce((sum, { left, right }) => sum + right - left, 0) / width;
+      };
+      const roomAt = (x: number) =>
+        freeAt(x, 28 * floor.size, beside) * (0.4 + 0.6 * freeAt(x, hint.width, over));
+      return without(floor, between(FLUSH, tall))
+        .filter(({ left, right }) => right - left >= 2 * wide * floor.size)
+        .map((free) => ({ ...free, floor, roomAt }));
+    });
+    tables = { floors, all };
+    return all;
+  }
+
   /** Push something on the page down, and tip it over. Something `tall` gets shorter instead. */
   function place(element: HTMLElement, { offset, lean }: Give, width: number, tall = 0): void {
     const still = Math.abs(offset) + Math.abs(lean) < 0.02;
@@ -687,6 +747,7 @@ export function createDanScene(
 
   /** Find out where it is about, and what he can stand on for it. Gives false if there is no such place. */
   function aimAt({ tip, errand }: Pick<Telling, 'tip' | 'errand'>): boolean {
+    if (tip.at === '.dan--cake') return aimAtCake(errand);
     let best: { at: Point; spot: Errand['spot']; away: number } | null = null;
     const [top, bottom] = [-origin.y, -origin.y + window.innerHeight];
     for (const element of page!.querySelectorAll(tip.at)) {
@@ -711,6 +772,20 @@ export function createDanScene(
     if (!best) return false;
     Object.assign(errand, { at: best.at, spot: best.spot });
     return best.spot !== null || tip.far === true;
+  }
+
+  /** He stays on that side of it where he is. */
+  function aimAtCake(errand: Errand): boolean {
+    const { cake } = dan;
+    if (!cake?.floor) return false;
+    const { x, y, floor, size, wide, high } = cake;
+    const side = dan.x < x ? -1 : 1;
+    const near = x + side * (wide + BESIDE * size);
+    const all = side < 0 ? { left: floor.left, right: near } : { left: near, right: floor.right };
+    // Without enough room for that, he stays where he is.
+    const spot = all.left < all.right ? all : { left: dan.x, right: dan.x };
+    Object.assign(errand, { at: { x, y: y - high * 0.7 }, spot: { floor, ...spot } });
+    return true;
   }
 
   /** Next to what he points at, so that neither he nor his bubble is in front of it. */
@@ -853,7 +928,7 @@ export function createDanScene(
   }
 
   /** Where his bubble goes, above his head or next to it. */
-  function bubbleAt(side: Side, { width, height }: Size): Point {
+  function bubbleAt(side: Side, { width, height }: Size, closer = 0): Point {
     const { size } = dan;
     const wide = stage.clientWidth;
     const aside = BUBBLE_GAP + 20 * size;
@@ -862,7 +937,9 @@ export function createDanScene(
     return {
       x: Math.max(EDGE, Math.min(wide - EDGE - width, x)),
       y:
-        side === 'top' ? dan.y - TALL * size - BUBBLE_GAP - height : dan.y - 62 * size - height / 2,
+        side === 'top'
+          ? dan.y - TALL * size - BUBBLE_GAP - height + closer
+          : dan.y - 62 * size - height / 2,
     };
   }
 
@@ -878,7 +955,7 @@ export function createDanScene(
    * Above him, unless that is out of view, or where someone is about to press
    * something else. Next to him also when the header would hide it, if it fits there.
    */
-  function sideFor(size: Size): Side {
+  function sideFor(size: Size): { side: Side; closer: number } {
     const { x, y } = bubbleAt('top', size);
     const mouse = pointer && { x: pointer.x - origin.x, y: pointer.y - origin.y };
     const inTheWay =
@@ -886,14 +963,16 @@ export function createDanScene(
       Math.abs(mouse.x - x - size.width / 2) < size.width / 2 + 12 &&
       Math.abs(mouse.y - y - size.height / 2) < size.height / 2 + 12;
     const beside = dan.x < stage.clientWidth / 2 ? 'right' : 'left';
-    if (y < -origin.y + 6 || inTheWay) return beside;
+    if (y < -origin.y + 6 || inTheWay) return { side: beside, closer: 0 };
+    if (!isUnderHeader({ x, y }, size)) return { side: 'top', closer: 0 };
+    const closer = isUnderHeader({ x, y: y + CLOSER }, size) ? 0 : CLOSER;
     const aside = BUBBLE_GAP + 20 * dan.size + size.width + EDGE;
     const fits = (beside === 'left' ? dan.x : stage.clientWidth - dan.x) >= aside;
-    return fits && isUnderHeader({ x, y }, size) ? beside : 'top';
+    return { side: fits && !closer ? beside : 'top', closer };
   }
 
-  function placeBubble({ side, ...size }: Size & { side: Side }): void {
-    const { x, y } = bubbleAt(side, size);
+  function placeBubble({ side, closer, ...size }: NonNullable<typeof shown>): void {
+    const { x, y } = bubbleAt(side, size, closer);
     const tail = Math.max(18, Math.min(size.width - 18, dan.x - x));
     bubble.dataset.side = side;
     bubble.style.setProperty('--tail', `${tail.toFixed(0)}px`);
@@ -934,7 +1013,7 @@ export function createDanScene(
       if (href) bubble.setAttribute('href', href);
       else bubble.removeAttribute('href');
       const size = fitBubble();
-      shown = { errand: says.errand, side: sideFor(size), ...size };
+      shown = { errand: says.errand, ...sideFor(size), ...size };
       placeBubble(shown);
       bubble.classList.add('is-on');
     } else placeBubble(shown);
@@ -1002,8 +1081,17 @@ export function createDanScene(
     const around = dan.left?.smokes ? WIDE_SHEET : LEFT;
     paint(leftCtx!, around, dan.left, () => dan.drawLeft(leftCtx!, OUTFITS[visit]));
     // Of a few sizes only, so that it isn't made anew all the time while he grows.
+    const treat = dan.cake;
+    paint(cakeCtx!, sheetFor(treat?.size ?? 1, AROUND_CAKE), treat, () => dan.drawCake(cakeCtx!));
     const sheet = dan.scattered ? WIDE_SHEET : sheetFor(Math.ceil(dan.size * 5) / 5);
     paint(ctx!, sheet, dan.doing === 'away' ? null : dan, () => dan.draw(ctx!, OUTFITS[visit]));
+  }
+
+  /** Whether everyone still waits for the number, or looks at it. */
+  function isNumberNext(show: FireworksScene | null, time: number): boolean {
+    if (!show) return time - began < SKY_MS;
+    skyAt ??= time;
+    return show.spelling || time - skyAt < NUMBER_MS;
   }
 
   function tick(time: number): void {
@@ -1035,17 +1123,38 @@ export function createDanScene(
       errand: telling?.errand ?? null,
       crown: findCrown(),
       ...{ scrolling, shuffling, studio },
+      ...(age > 0 && {
+        findTables,
+        waits: isNumberNext(show, time),
+      }),
       pointer:
         pointer && time - pointer.time < POINTER_MS
           ? { x: pointer.x - left, y: pointer.y - top }
           : null,
     });
+    if (dan.cake?.floor) announce();
     // Nobody listens while the number is in the sky, and he doesn't talk while he paints.
-    stepTips(time, seconds, show?.spelling || pick !== null || dan.painting);
+    stepTips(time, seconds, show?.spelling || pick !== null || dan.busy);
     stepPaper(time, seconds);
     movePieces(seconds);
     draw();
     drawBubble();
+  }
+
+  /** Whose cake is this? He says that once. */
+  let announced = false;
+  function announce(): void {
+    if (announced) return;
+    announced = true;
+    say(birthdayTip(age));
+  }
+
+  /** As soon as he can. */
+  function say(tip: Tip): void {
+    if (memory.has(tip.id)) return;
+    if (telling && telling.said > SAID_S) memory.add(telling.tip.id);
+    const next = plan(tip, true);
+    if (aimAt(next)) telling = next;
   }
 
   const listening = new AbortController();
@@ -1074,6 +1183,21 @@ export function createDanScene(
     paper.splash({ x: at - corner.x, y: colors.y - corner.y }, pick.color, 9);
   };
   page.addEventListener('click', onPick, quietly);
+  if (age > 0) {
+    const isOnCake = ({ clientX: x, clientY: y }: MouseEvent) => {
+      if (!dan.cake) return false;
+      const { wide, high } = dan.cake;
+      const [aside, up] = [x - origin.x - dan.cake.x, dan.cake.y - y + origin.y];
+      return Math.abs(aside) < wide && up > 0 && up < high && isOpen(x, y);
+    };
+    // Someone presses it: its candles go on again.
+    page.addEventListener('click', (event) => isOnCake(event) && dan.lightCake(), quietly);
+    const root = document.documentElement;
+    const onHover = (event: PointerEvent) =>
+      root.toggleAttribute('data-cake', event.pointerType === 'mouse' && isOnCake(event));
+    window.addEventListener('pointermove', onHover, quietly);
+    listening.signal.addEventListener('abort', () => root.removeAttribute('data-cake'));
+  }
   const hold = (event: PointerEvent) => {
     if (telling && event.pointerType === 'mouse') {
       telling.errand.held = event.type === 'pointerenter';
@@ -1099,11 +1223,8 @@ export function createDanScene(
   return {
     refreshTheme,
     tell(tip) {
-      if (!tip && telling?.errand.prompt) telling = null;
-      if (!tip || memory.has(tip.id)) return;
-      if (telling && telling.said > SAID_S) memory.add(telling.tip.id);
-      const next = plan(tip, true);
-      if (aimAt(next)) telling = next;
+      if (tip) say(tip);
+      else if (telling?.errand.prompt) telling = null;
     },
     destroy() {
       const show = findShow();

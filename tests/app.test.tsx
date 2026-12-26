@@ -835,5 +835,32 @@ describe('the button for the season', () => {
     await startOn(2, 15);
     expect(button()).toBeNull();
     expect(danIs()).toContain('Walks around, points out updates');
+    await startOn(7, 14);
+    expect(danIs()).toContain('Walks around, points out updates');
+    act(() => button()!.click());
+    await settle();
+    expect(danIs()).toContain('The man with the cake');
+  });
+
+  it('is a balloon on AppWatch’s birthday, when the logo has a party hat', async () => {
+    /** How it is drawn, without the logo itself. */
+    const hat = () => $('.logo > g')?.outerHTML ?? null;
+    await startOn(7, 13);
+    expect([button(), hat()]).toEqual([null, null]);
+    await startOn(7, 14);
+    expect(button()!.getAttribute('aria-label')).toBe('Balloons');
+    expect(button()!.title).toBe('Turn balloons on');
+    // It is there with or without them.
+    const partyHat = hat();
+    expect(partyHat).not.toBeNull();
+    act(() => button()!.click());
+    await settle();
+    expect(button()!.title).toBe('Turn balloons off');
+    expect(hat()).toBe(partyHat);
+    await startOn(12, 14);
+    expect(hat()).not.toBeNull();
+    expect(hat()).not.toBe(partyHat);
+    await startOn(1, 14);
+    expect(hat()).toBeNull();
   });
 });

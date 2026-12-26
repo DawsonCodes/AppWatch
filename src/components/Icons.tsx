@@ -292,8 +292,34 @@ function SantaHat({ fresh }: { fresh: boolean }) {
   );
 }
 
+/** Dan's hat for AppWatch's birthday: a cone of paper with dots all over it, and a tassel. */
+function PartyHat() {
+  return (
+    <g transform="translate(8.4 3.4) rotate(-20) scale(.84)">
+      <g fill="none" stroke-width="1.4" stroke-linecap="round">
+        <path d="M0-17Q-2.6-20.4-5.2-19.2M0-17Q2.6-20.4 5.2-19.2" stroke="#fff3c4" />
+        <path d="M0-17Q-1.2-21.4-3-22M0-17Q1.2-21.4 3-22" stroke="#f2609c" />
+        <path d="M0-17V-22.6" stroke="#9c2a63" />
+      </g>
+      <path d="M-7.8 0-.7-18H.7L7.8 0Q0 3.4-7.8 0Z" fill="#9c2a63" />
+      <path d="M-6.6-.4-.6-16.8H-.1L5.8-.1Q0 2-6.6-.4Z" fill="#f2609c" />
+      <g fill="#fff3c4">
+        <circle cx="-1.6" cy="-3.6" r="1.5" />
+        <circle cx="3.4" cy="-3.2" r="1.35" />
+        <circle cx="-.1" cy="-8.4" r="1.4" />
+        <circle cx="-3.6" cy="-7" r=".9" />
+        <circle cx="1" cy="-12.8" r="1" />
+      </g>
+      <path {...TUFTS} d="M-7.8.1Q0 3.5 7.8.1" pathLength="8" stroke="#fff3c4" stroke-width="2.4" />
+    </g>
+  );
+}
+
+/** What the logo wears: nothing, a Santa hat, that one when Dan has just put it on, or a party hat. */
+export type LogoHat = 'santa' | 'new santa' | 'party' | null;
+
 /** The AppWatch mark: a watch/radar ring with a sweep, in the brand blue. */
-export function LogoIcon({ size = 26, hat = false }: IconProps & { hat?: boolean | 'new' }) {
+export function LogoIcon({ size = 26, hat = null }: IconProps & { hat?: LogoHat }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden class="logo">
       <rect
@@ -324,7 +350,7 @@ export function LogoIcon({ size = 26, hat = false }: IconProps & { hat?: boolean
         stroke-linecap="round"
       />
       <circle cx="16" cy="16" r="2.6" fill="var(--logo-ring)" />
-      {hat ? <SantaHat fresh={hat === 'new'} /> : null}
+      {hat === 'party' ? <PartyHat /> : hat ? <SantaHat fresh={hat === 'new santa'} /> : null}
     </svg>
   );
 }

@@ -11,6 +11,7 @@ import {
   PaletteIcon,
   SnowflakeIcon,
 } from './Icons.tsx';
+import type { LogoHat } from './Icons.tsx';
 
 const SEASON_ICONS = {
   snow: SnowflakeIcon,
@@ -31,8 +32,7 @@ interface HeaderProps {
   onThemeChange: (theme: ThemeId, origin: HTMLElement | null) => void;
   shortVersions: boolean;
   onShortVersionsChange: (on: boolean) => void;
-  /** Whether the logo wears its Santa hat. */
-  hat: boolean | 'new';
+  hat: LogoHat;
   /** The button for what the season brings, or null when there is nothing to turn off. */
   season: SeasonToggle | null;
   /** Whether Dan is around, and what he is up to today. */

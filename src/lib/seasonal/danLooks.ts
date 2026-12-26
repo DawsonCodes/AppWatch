@@ -109,6 +109,8 @@ export interface Pose {
   open: number;
   wide: number;
   smile: number;
+  /** His cheeks, full of air or of cake. */
+  puff: number;
   clock: number;
   /** His bow, on the day that he has one. His launcher isn't on him then. */
   bow: BowPose | null;
@@ -413,8 +415,15 @@ export function drawMan(
   outfit: Outfit,
   pose: Pose,
   hat: Point & { angle: number; flop: number; bob: number; worn: boolean },
-  /** The paint under the foot in front, and under the other one. */
-  soles: readonly [string | null, string | null] = [null, null],
+  {
+    soles = [null, null],
+    carries,
+  }: {
+    /** The paint under the foot in front, and under the other one. */
+    soles?: readonly [string | null, string | null];
+    /** Draws what he has in both of his hands, in front of him. */
+    carries?: () => void;
+  } = {},
 ): void {
   const { turn, walking, shoulder, sling, wave, reach, flail, fold, clock, bow } = pose;
   const drop = dropOf(pose);
@@ -705,6 +714,12 @@ export function drawMan(
     limb(ctx, outfit.scarf.wool, 5, [-6, -53.5], [6, -53.5]);
   }
 
+  if (carries) {
+    // That doesn't lean over with him.
+    ctx.restore();
+    carries();
+    lean();
+  }
   const nearArm = shoulderOf([2 * turn + facing * 0.8, -47], trigger);
   const bent = spot(elbowOn(nearArm, trigger, 1), [11.5, -38], fold * (1 - pose.gripB));
   drawArm(ctx, outfit, nearArm, bent, trigger);
@@ -840,8 +855,26 @@ function drawFace(ctx: CanvasRenderingContext2D, pose: Pose): void {
   ctx.ellipse(0, HEAD.y, HEAD.wide, HEAD.high, 0, 0, Math.PI * 2);
   ctx.fill();
   drawHair(ctx, turned);
+  if (pose.puff > 0.03) drawCheeks(ctx, pose.puff, turned);
   for (const side of [-1, 1]) drawEye(ctx, pose, side, turned);
   drawMouth(ctx, pose, 2.6 * turned);
+}
+
+/** They stick out at the sides of his head, the most where we can see all of one. */
+function drawCheeks(ctx: CanvasRenderingContext2D, puff: number, turned: number): void {
+  for (const side of [-1, 1]) {
+    // The one that he turns away from us is on the edge of his face.
+    const near = (1 + side * turned) / 2;
+    const x = side * mix(6.6, 8, near) + 1.5 * turned;
+    const far = mix(3.4, 5, puff);
+    const y = HEAD.y + 7;
+    ctx.fillStyle = SKIN;
+    circle(ctx, x, y, far);
+    ctx.globalAlpha = Math.min(1, puff) * 0.55;
+    ctx.fillStyle = '#ff9d8a';
+    circle(ctx, x - side * 0.4, y + 0.2, far * 0.62);
+    ctx.globalAlpha = 1;
+  }
 }
 
 /** It comes out from under his hat at the sides, and covers the back of his head. */

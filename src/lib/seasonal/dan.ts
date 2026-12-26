@@ -10,7 +10,8 @@
  * On New Year's Day and the Fourth of July he fires real rockets (see
  * fireworks.ts). Now and then a shot knocks his hat off, and he has to go and get
  * it. On Valentine's Day he has a bow instead, and shoots hearts (see danBow.ts).
- * In the snow he builds snowmen, and looks after them.
+ * In the snow he builds snowmen, and looks after them. On AppWatch's birthday he
+ * brings a cake with a candle for every year, and blows them out (see danCake.ts).
  *
  * He stays with the visible part of the page. When what he stands on goes away,
  * he falls, and when he is left behind, he comes back in from the outside.
@@ -49,7 +50,9 @@ import { danced, flexed, GAMES, hatLift, isPlay, jackAt, JIG_S } from './danPlay
 import type { Play } from './danPlays.ts';
 import { footing, liftOf, plant, strideLength } from './danSteps.ts';
 import { drawHat } from './danHats.ts';
-import { circle, during, smooth } from './drawing.ts';
+import { bake, createFlames, drawCake, STAND } from './danCake.ts';
+import type { Flames } from './danCake.ts';
+import { circle, during, mix, smooth } from './drawing.ts';
 import { BRUSH, brushAt, drawBrush, drawPalette, STARTS_S, strokesFor } from './danPaint.ts';
 import type { Painted, Paper, Strokes } from './danPaint.ts';
 import { colorsFor, suits, TALLEST } from './danPictures.ts';
@@ -116,6 +119,10 @@ export type Doing =
   /** Getting some paint, and painting with it. */
   | 'dip'
   | 'paint'
+  /** Putting the cake down, making a wish, and blowing out the candles. */
+  | 'serve'
+  | 'wish'
+  | 'blow'
   | Play;
 
 /** The side of something he can climb: -1 is its left side. */
@@ -225,6 +232,20 @@ export interface World {
   /** The mouse, if it has just been moved. */
   pointer?: Point | null;
   studio?: Studio | null;
+  /**
+   * The parts of the floors that a cake can stand on, if it is that wide to each side of its
+   * middle, and that high: there is nothing behind it. Without this, that is all of them.
+   */
+  findTables?: ((wide: number, high: number) => readonly Table[]) | undefined;
+  /** He doesn't come in with his cake yet: everyone looks at something else. */
+  waits?: boolean;
+}
+
+/** Where a cake can stand. */
+export interface Table extends Stretch {
+  floor: Floor;
+  /** How much of him and of what he says is in front of nothing there: 0 to 1. */
+  roomAt?(x: number): number;
 }
 
 interface Puff extends Point {
@@ -279,7 +300,44 @@ type Job =
   | { kind: 'crown'; from: number }
   | { kind: 'tell'; from: number; errand: Errand }
   | { kind: 'dip'; from: number; way: number }
-  | { kind: 'paint'; from: number; way: number };
+  | { kind: 'paint'; from: number; way: number }
+  /** The cake goes there, or its candles are burning. */
+  | { kind: 'serve'; from: number; way: number; at: number }
+  | { kind: 'blow'; from: number; way: number };
+
+interface Tray {
+  size: number;
+  /** From its middle to its side, and from its foot to its top, in px. */
+  wide: number;
+  high: number;
+  floor: Floor | null;
+  /** How many of its candles burn. */
+  burning: number;
+}
+
+/** The cake, with its foot at this spot. */
+interface Cake extends Point {
+  size: number;
+  flames: Flames;
+  /** He has it in his hands, and for how long it has been around. */
+  held: boolean;
+  age: number;
+  /** What it stands on, which piece of it, and how high that was. */
+  floor: Floor | null;
+  key: unknown;
+  base: number;
+  /** Out of view it waits there for someone to come back. */
+  waits: boolean;
+  /** How far it is tipped over, in radians, and how fast that changes. */
+  tilt: number;
+  tips: number;
+  /** How fast it moves to the side, in his units per second, and how fast it falls, in px. */
+  speed: number;
+  drop: number;
+  /** How often he has blown out its candles, and how long until they go on again. */
+  blown: number;
+  relights: number;
+}
 
 /** What he paints, from the idea on. */
 interface Art {
@@ -312,8 +370,13 @@ export interface Dan {
   readonly hat: Readonly<Hat>;
   /** What he is telling right now. */
   readonly telling: Errand | null;
-  /** He is about to paint something, or painting it. */
-  readonly painting: boolean;
+  /** He has something to do that can't wait: a picture to paint, or a cake to take care of. */
+  readonly busy: boolean;
+  /** The cake, when he doesn't have it in his hands: its foot, what that stands on, and how big it is. */
+  readonly cake: Readonly<Point & Tray> | null;
+  drawCake(ctx: CanvasRenderingContext2D): void;
+  /** Someone has lit its candles again. */
+  lightCake(): void;
   /** Something of his is flying around, further away from him than `REACH`. */
   readonly scattered: boolean;
   /** Where his launcher is when he doesn't have it on him, and whether its smoke is far from it. */
@@ -465,6 +528,25 @@ const FRAME = 10;
 const PRINTS = 9;
 /** He paints again after this long. */
 const INSPIRED_S = 34;
+/** How far the foot of the cake is off the ground while he carries it. */
+const CAKE_UP = 21;
+/** Putting it down, and when it stands there. */
+const SERVE_S = 1.15;
+const SERVED_AT = 0.72;
+const WISH_S = 2.1;
+/** One breath: he takes it, and then he blows for a while. How many candles that is good for. */
+const BREATH_S = 1.65;
+const BLOWS_AT = 0.62;
+const BLOWS_S = 0.78;
+const PER_BREATH = 9;
+const MOST_BREATHS = 4;
+/** Those are trick candles: they go on again after so many seconds. The last time, he gives up. */
+const RELIGHTS_S = [12, 30, 70] as const;
+/** He has nothing else to say for this long when the candles still burn. */
+const PATIENT_S = 40;
+/** He takes out another cake this long after the last one was gone. */
+const NEXT_CAKE_S = 14;
+
 /** The page has to have stopped this long before he comes after it. */
 const SETTLES_S = 0.3;
 
@@ -510,7 +592,17 @@ function createSpring(rest: number, stiffness: number) {
 
 type Face = Pick<
   Pose,
-  'look' | 'gaze' | 'eyes' | 'wink' | 'brows' | 'frown' | 'quirk' | 'open' | 'wide' | 'smile'
+  | 'look'
+  | 'gaze'
+  | 'eyes'
+  | 'wink'
+  | 'brows'
+  | 'frown'
+  | 'quirk'
+  | 'open'
+  | 'wide'
+  | 'smile'
+  | 'puff'
 >;
 
 const BLINK_S = 0.16;
@@ -545,12 +637,13 @@ const WHIMS: Partial<Face>[] = [
 /**
  * `fire` sends something from one spot to another in that many seconds. With
  * `hasBow` he has his bow today. An arrow starts where the middle of it is, and
- * is drawn as big as he is.
+ * is drawn as big as he is. With `candles` he brings a cake that has so many.
  */
 export function createDan(
   fire: (from: Point, to: Point, seconds: number, size: number) => void,
   random: () => number = Math.random,
   hasBow = false,
+  candles = 0,
 ): Dan {
   let x = 0;
   let y = 0;
@@ -593,7 +686,8 @@ export function createDan(
     ...{ from: { x: 0, y: 0 }, to: { x: 0, y: 0 } },
     ...{ above: 0, peak: 0, up: 0, time: 0, gravity: 0 },
   };
-  let flight = { from: { x: 0, y: 0 }, top: 0, time: 1, vx: 0, vy: 0 };
+  /** He `floats` down when he comes from above with the cake. */
+  let flight = { from: { x: 0, y: 0 }, top: 0, time: 1, vx: 0, vy: 0, floats: false };
   /** His launcher when it isn't on him all day, and how he rides on it. */
   const board = hasBow ? createBoard() : null;
   const RESTLESS = hasBow ? BOW_RESTLESS_S : RESTLESS_S;
@@ -648,6 +742,19 @@ export function createDan(
   };
   let inspired = INSPIRED_S;
   let paintedBefore: string[] = [];
+  /** What the cake looks like, where it is, and for how long there hasn't been one. */
+  const baked = candles > 0 ? bake(candles) : null;
+  // How far ahead of him the middle of it is when he carries it, puts it down, and blows. The
+  // bigger it is, the closer he holds it.
+  const bulk = baked ? baked.wide - 20 : 0;
+  const carried = 28 + 0.6 * bulk;
+  const served = carried + 6;
+  const blownFrom = baked ? Math.max(baked.wide + 13, baked.spread + 28) : 0;
+  let cake: Cake | null = null;
+  let withoutCake = Infinity;
+  /** How often he has looked for a place for it, and how many breaths he has taken. */
+  let seeks = 0;
+  let breaths = 0;
   /** The paint under his feet, the one in front first. */
   const soles = [0, 1].map(() => ({ color: null as PaintColor | null, left: 0, down: true }));
   /** Whether he sits, slides at the end of this run, or turns over in this jump. */
@@ -748,6 +855,7 @@ export function createDan(
     open: 0,
     wide: 1,
     smile: 1,
+    puff: 0,
     clock: 0,
     bow: hasBow ? restingBow() : null,
   };
@@ -793,6 +901,7 @@ export function createDan(
     open: createSpring(0, 26),
     wide: createSpring(1, 18),
     smile: createSpring(1, 14),
+    puff: createSpring(0, 17),
   };
   const bowSprings = {
     stow: createSpring(1, 11),
@@ -860,6 +969,8 @@ export function createDan(
     skip: 18,
     flex: 1.4,
     paint: 11,
+    cake: 9,
+    eat: 4.5,
   };
   type Idea = keyof typeof likes;
   let lastIdea: Idea = 'wave';
@@ -901,11 +1012,14 @@ export function createDan(
     fetching = false;
     if (hat.state === 'falling') return begin('look', 0.2);
     if (hat.state === 'lying') return begin('fetch');
+    if (cake?.held) return serve(floor);
     if (job) return resume(floor);
     if (world.crown && !tossed && toLogo(world.crown, floor)) return;
     const { errand } = world;
+    if (errand?.prompt) return tell(errand, floor);
+    if (blowOut(floor)) return;
     // Someone waits for his picture, so any other news can wait.
-    if (errand && (errand.prompt || !world.studio?.pick)) return tell(errand, floor);
+    if (errand && !world.studio?.pick) return tell(errand, floor);
     if (goOnPainting(floor)) return;
     if (tour && skip(floor)) return;
     const { findTarget, floors, studio } = world;
@@ -929,6 +1043,10 @@ export function createDan(
       if (idea === 'kiss' && !hasBow) return false;
       if (idea === 'flex' && !floor.big) return false;
       if (idea === 'paint') return !!studio && !!floor.big && inView(studio.colors);
+      if (idea === 'cake') {
+        return baked && lacksCake() && tableFor(floor) !== null;
+      }
+      if (idea === 'eat' && !cake?.floor) return false;
       if (idea === 'skip') return floor.chart !== undefined && lastIdea !== 'skip';
       if (isNarrow(floor) && ['walk', 'run', 'jacks'].includes(idea)) return false;
       if (isPlay(idea)) return !played.includes(idea);
@@ -1010,7 +1128,8 @@ export function createDan(
     else if (idea === 'paint') {
       art = newArt(studio!, null);
       if (!goOnPainting(floor)) begin('look', 0.5);
-    } else startJob(idea, floor);
+    } else if (idea === 'cake') serve(floor);
+    else startJob(idea, floor);
   }
 
   /** How far he can slide from here, or 0 if there isn't enough room for it. */
@@ -1064,11 +1183,17 @@ export function createDan(
   /** It turns its strap to him before he takes it. */
   const turnedToMe = () => since > 0.28 && Math.abs((stand?.turn ?? facing) - facing) < 0.04;
 
-  /** He doesn't stay right in front of his launcher when it waits there, if there is room next to it. */
-  function stepsAside({ shelf, left, right }: Floor): boolean {
-    const room = 1.4 * BESIDE * size;
-    if (shelf === undefined || Math.abs(shelf - x) > room) return false;
-    const spots = [shelf - room - 4, shelf + room + 4].filter((at) => at >= left && at <= right);
+  /**
+   * He doesn't stay right in front of the cake, or of his launcher when it waits there, if there
+   * is room next to it.
+   */
+  function stepsAside(floor: Floor): boolean {
+    const { shelf, left, right } = floor;
+    const treat = cakeOn(floor);
+    const room = (treat ? blownFrom : 1.4 * BESIDE) * size;
+    const it = treat?.x ?? shelf;
+    if (it === undefined || Math.abs(it - x) > room) return false;
+    const spots = [it - room - 4, it + room + 4].filter((at) => at >= left && at <= right);
     if (spots.length === 0) return false;
     goal = oneOf(spots, (at) => 1 / Math.abs(at - x))!;
     begin('walk', 5);
@@ -1080,6 +1205,8 @@ export function createDan(
     if (hasBow || (world.studio && isSame(world.studio.colors, floor))) return false;
     const at = x + facing * BESIDE * floor.size;
     const { yard } = floor;
+    const treat = cakeOn(floor);
+    if (treat && Math.abs(treat.x - at) < blownFrom * floor.size) return false;
     const inTheWay = yard?.balls.all.some((ball) => Math.abs(yard.x + ball.x - at) < ball.r + 14);
     return !inTheWay && within(at, floor) === at && floor.right - floor.left > 170 * floor.size;
   }
@@ -1123,15 +1250,19 @@ export function createDan(
     one.flight = { from, to: { x, y }, side: 0, since: 0, time, left: 1 };
   }
 
-  /** The page has changed. Is there still something under it? */
-  function lookAfter(one: Stand): void {
-    if (one.flight) return;
+  /** The page has changed. Is there still something under what stands there? */
+  function stillUnder(one: Pick<Stand, 'x' | 'size' | 'key' | 'base'>): Floor | null {
     const has = ({ row }: Floor) => row.pieces.some(({ key }) => key === one.key);
     const reaches = (floor: Floor) => Math.abs(within(one.x, floor) - one.x) < 14 * one.size;
     const on =
       world.floors.find((floor) => has(floor) && Math.abs(floor.y - one.base) <= SHIFT) ??
       world.floors.find((floor) => Math.abs(floor.y - one.base) < 4);
-    one.floor = on && reaches(on) ? on : null;
+    return on && reaches(on) ? on : null;
+  }
+
+  function lookAfter(one: Stand): void {
+    if (one.flight) return;
+    one.floor = stillUnder(one);
     if (one.floor) one.base = one.floor.y;
     // Out of view it can wait.
     else if (isSeen(one)) sendBack(one);
@@ -1273,11 +1404,11 @@ export function createDan(
       const time = Math.min(3.8, Math.max(1.5, 0.8 + far / (FLYING * size)));
       // Faster when someone waits for him.
       const hurries = art?.asked ? 0.65 : 1;
-      flight = { from: { x, y }, top, time: time * hurries, vx: 0, vy: 0 };
+      flight = { from: { x, y }, top, time: time * hurries, vx: 0, vy: 0, floats: false };
       return;
     }
     here = null;
-    const { from, top, time } = flight;
+    const { from, top, time, floats } = flight;
     const part = Math.min(1, (since - IGNITE_S) / time);
     const done = smooth(part);
     const [landX, landY] = [within(route.x, to), to.y];
@@ -1288,10 +1419,16 @@ export function createDan(
       3 * b * done * (1 - done) ** 2 +
       3 * c * done ** 2 * (1 - done) +
       d * done ** 3;
-    const next = {
-      x: along(from.x, from.x, landX, landX),
-      y: Math.max(Math.min(top, y), along(from.y, over, over, landY)),
-    };
+    // Coming down from above, he is slower and slower.
+    const next = floats
+      ? {
+          x: landX + (from.x - landX) * (1 - part) ** 2,
+          y: landY + (from.y - landY) * (1 - part) ** 1.7,
+        }
+      : {
+          x: along(from.x, from.x, landX, landX),
+          y: Math.max(Math.min(top, y), along(from.y, over, over, landY)),
+        };
     if (seconds > 0) {
       flight.vx = (next.x - x) / seconds;
       flight.vy = (next.y - y) / seconds;
@@ -1407,7 +1544,10 @@ export function createDan(
     const options = world.floors
       .filter((floor) => floor !== from && inView(floor) && good(floor))
       .map((floor) => {
-        const onFoot = routeTo(from, floor);
+        const found = routeTo(from, floor);
+        // With the cake he can't hold on to anything.
+        const climbs = found?.way.kind === 'climb' || found?.way.kind === 'leap';
+        const onFoot = cake?.held && climbs ? null : found;
         // Too far for that, or just for fun.
         const likesTo = random() < (board ? RIDES * Number(!hurry) : FLIES);
         const justForFun = likesTo && !rather && Math.abs(floor.y - from.y) > 60;
@@ -1598,7 +1738,7 @@ export function createDan(
       proud = false;
       rejoice();
     } else if (hard > 2) begin('look', 0.7);
-    else if (random() < WOBBLES) trip();
+    else if (random() < WOBBLES && !cake?.held) trip();
     else begin('walk', between(2, 5));
   }
 
@@ -1747,7 +1887,7 @@ export function createDan(
     shots = 0;
     hops = 0;
     // Quick enough, he gets hold of something on his way down.
-    grabs = random() < 0.45;
+    grabs = random() < 0.45 && !cake?.held;
     if (hat.state === 'lying' || hat.state === 'falling') recallHat();
     begin('fall');
   }
@@ -1780,6 +1920,8 @@ export function createDan(
     flips = false;
     pose.flip = 0;
     wanted = null;
+    // He comes back with it.
+    if (cake?.held) [cake, withoutCake] = [null, Infinity];
     leftBelow = y - TALL * size > world.view.bottom;
     here = null;
     route = null;
@@ -1828,6 +1970,8 @@ export function createDan(
     for (const name of ['shoulder', 'sling'] as const) {
       pose[name] = springs[name].set(Number(!alone));
     }
+    const table = !stand && lacksCake() ? tableFor(null) : null;
+    if (table) return floatDown(table);
     const corner = spots.find((floor) => floor.lean);
     if (!arrived && corner) {
       arrived = true;
@@ -1880,6 +2024,7 @@ export function createDan(
   function look(): void {
     const { floors } = world;
     if (stand) lookAfter(stand);
+    lookAfterCake();
     const again = (floor: Floor, key: unknown): Floor | null => {
       const same = floors.find(({ row }) => row.pieces.some((piece) => piece.key === key));
       if (same && Math.abs(same.y - floor.y) <= SHIFT) return same;
@@ -2580,6 +2725,383 @@ export function createDan(
     });
   }
 
+  // ---------------------------------------------------------------- The cake, on AppWatch's birthday
+
+  const cakeOn = (floor: Floor) => (cake?.floor && isSame(cake.floor, floor) ? cake : null);
+  /** Whether it is time for another one. */
+  const lacksCake = () => (!cake || cake.waits) && withoutCake > NEXT_CAKE_S;
+
+  /** A place for it on this floor, or on any of them, with room for him next to it: he faces that `way`. */
+  function tableFor(on: Floor | null): { floor: Floor; at: number; way: number } | null {
+    if (!baked) return null;
+    const { wide, high } = baked;
+    const everywhere = () =>
+      world.floors.filter(inView).map((floor): Table => ({ ...floor, floor }));
+    const tables = world.findTables?.(wide, high) ?? everywhere();
+    const spots = tables
+      .filter(({ floor }) => !on || isSame(floor, on))
+      .flatMap((table) =>
+        [-1, 1].flatMap((way) => {
+          const { floor, left, right } = table;
+          const [away, half] = [served * floor.size, wide * floor.size];
+          const least = Math.max(left + half, floor.left + (way > 0 ? away : 0));
+          const most = Math.min(right - half, floor.right - (way > 0 ? 0 : away));
+          if (least > most) return [];
+          // Not far from where he is by now.
+          const near = x + way * (served + between(25, 60)) * floor.size;
+          const places = [0.12, 0.35, 0.6, 0.88].map((part) => mix(least, most, part));
+          if (on) places.push(Math.min(most, Math.max(least, near)));
+          return places.map((at) => {
+            const room = table.roomAt?.(at - way * away) ?? 1;
+            const close = on ? 1 / (1 + Math.abs(at - near) / (90 * size)) : 1;
+            return { floor, at, way, worth: room ** 4 * close * (60 + most - least) };
+          });
+        }),
+      );
+    // The best place is next to a word. Cards may go somewhere else.
+    const good = ({ lean, loose }: Floor) => (lean ? 8 : loose ? 0.2 : 1);
+    return oneOf(spots, ({ floor, worth }) => worth * good(floor)) ?? null;
+  }
+
+  /** `age` is above 0 when he comes with it, and doesn't have to take it out first. */
+  const newCake = (age: number): Cake => ({
+    ...{ x, y, size, flames: createFlames(baked!), held: true, age, waits: false },
+    ...{ floor: null, key: null, base: 0, tilt: 0, tips: 0, speed: 0, drop: 0 },
+    ...{ blown: 0, relights: 0 },
+  });
+
+  /** He comes down from above, with his launcher for a jetpack and the cake in his hands. */
+  function floatDown({ floor, at, way }: NonNullable<ReturnType<typeof tableFor>>): void {
+    arrived = true;
+    size = floor.size;
+    big = floor.big === true;
+    facing = way;
+    yaw = way > 0 ? 0 : Math.PI;
+    pose.turn = way;
+    const to = within(at - way * (served + between(30, 80)) * size, floor);
+    x = to - way * 80 * size;
+    y = world.view.top - 14 * size;
+    const time = Math.min(3, Math.max(1.6, (floor.y - y) / (88 * size)));
+    route = { kind: 'fly', to: floor, key: keyAt(floor, to), x: to };
+    cake = newCake(9);
+    begin('fly');
+    flight = { from: { x, y }, top: y, time, vx: 0, vy: 0, floats: true };
+    since = IGNITE_S;
+  }
+
+  /** Where does it go? He takes it there, and somewhere else if there is no room for it here. */
+  function serve(floor: Floor): void {
+    slung = true;
+    const table = tableFor(floor);
+    if (table) {
+      const { at, way } = table;
+      seeks = 0;
+      job = { kind: 'serve', from: at - way * served * size, way, at };
+      return resume(floor);
+    }
+    seeks++;
+    if (cross(floor, (one) => tableFor(one) !== null)) return;
+    if (seeks > 6 && cake) burst(cake);
+    begin('look', 1);
+  }
+
+  /** As long as a candle burns, he wants to blow it out. Gives false if there is none, or he can't get there. */
+  function blowOut(floor: Floor): boolean {
+    const on = cake?.floor;
+    if (!cake || !on || cake.flames.burning === 0 || !inView(on)) return false;
+    if (cake.blown >= RELIGHTS_S.length) return false;
+    slung = true;
+    if (!isSame(on, floor)) return cross(floor, (one) => isSame(one, on), { rather: 'on foot' });
+    const { x: at } = cake;
+    const spots = [-1, 1]
+      .map((way) => ({ way, from: at - way * blownFrom * size }))
+      .filter(({ from }) => within(from, floor) === from)
+      .sort((a, b) => Math.abs(a.from - x) - Math.abs(b.from - x));
+    if (!spots[0]) return false;
+    job = { kind: 'blow', ...spots[0] };
+    resume(floor);
+    return true;
+  }
+
+  /** He is where he needs to be for it. */
+  function startWithCake({ kind, way }: { kind: 'serve' | 'blow'; way: number }): void {
+    facing = way;
+    if (pose.turn !== facing || !handsFree()) return;
+    if (kind === 'blow') {
+      if (cake?.blown === 0 && breaths === 0) begin('wish', WISH_S);
+      else takeBreath();
+    } else if (!cake || cake.waits) cake = newCake(0);
+    // He had that one behind his back.
+    else if (cake.age > 0.7) begin('serve', SERVE_S);
+  }
+
+  function takeBreath(): void {
+    const many = Math.ceil((cake?.flames.burning ?? 0) / PER_BREATH);
+    breaths = 0;
+    begin('blow', BREATH_S * Math.min(MOST_BREATHS, Math.max(1, many)));
+  }
+
+  /** Where its foot is while he has it: from behind him to right in front of him, and down. */
+  function cakeInHands(): Point {
+    const out = smooth(Math.min(1, (cake?.age ?? 0) / 0.6));
+    const ahead = mix(-6, carried, out) * pose.turn;
+    const held = {
+      x: x + (pose.hips + ahead) * size,
+      y: y + (dropOf(pose) - mix(36, CAKE_UP, out)) * size,
+    };
+    if (doing !== 'serve' || job?.kind !== 'serve' || !here) return held;
+    const down = during(since, 0.1, SERVED_AT);
+    return { x: mix(held.x, job.at, down), y: mix(held.y, here.row.heightAt(job.at), down) };
+  }
+
+  /** Both of his hands are under the plate. */
+  function cakeHands(one: Cake): [Point, Point] {
+    const under = one.y - (STAND - 2.4) * one.size;
+    // On both sides of it when he is turned to us.
+    const aside = 9 * (1 - Math.abs(pose.turn)) * one.size;
+    // A big one slips out of them a bit on its way down, so that his face stays clear of the flames.
+    const slips = doing === 'serve' ? 0.8 * bulk * during(since, 0.1, SERVED_AT) : 0;
+    const at = (ahead: number) => one.x + pose.turn * (ahead - slips - carried) * one.size;
+    return [
+      { x: at(24.5) - aside, y: under },
+      { x: at(13) + aside, y: under },
+    ];
+  }
+
+  /** How far down he is while he puts it there: 0 when he stands. */
+  const bows = () => during(since, 0, SERVED_AT) - during(since, SERVED_AT, SERVE_S);
+
+  function paintCake(ctx: CanvasRenderingContext2D, one: Cake): void {
+    ctx.save();
+    ctx.translate(one.x, one.y);
+    ctx.scale(one.size, one.size);
+    ctx.rotate(one.tilt);
+    drawCake(ctx, baked!, one.flames, pose.clock);
+    ctx.restore();
+  }
+
+  /** There it stands. */
+  function putCake(floor: Floor): void {
+    if (job?.kind !== 'serve' || !cake) {
+      endJob();
+      return decide(floor);
+    }
+    if (cake.held && since > SERVED_AT) standCake(cake, floor, 3);
+    if (since < lasts) return;
+    job = null;
+    whim = { look: 0, eyes: 1.1, brows: 0.8, open: 0.5, wide: 1.2, smile: 1.2 };
+    whimLeft = 1;
+    begin('look', 0.9);
+  }
+
+  function standCake(one: Cake, floor: Floor, weight: number): void {
+    const { x: at } = one;
+    Object.assign(one, { held: false, floor, key: keyAt(floor, at), base: floor.y, drop: 0 });
+    one.y = floor.row.heightAt(at);
+    floor.row.press(at, weight);
+  }
+
+  /** With a deep breath, and more of them if there are a lot of candles. */
+  function blowCandles(floor: Floor): void {
+    if (job?.kind !== 'blow' || !cake?.floor) {
+      endJob();
+      return decide(floor);
+    }
+    const { flames } = cake;
+    if (since - breaths * BREATH_S > BLOWS_AT) {
+      const left = Math.max(1, Math.round(lasts / BREATH_S) - breaths);
+      flames.blow(-job.way, Math.ceil(flames.burning / left), BLOWS_S);
+      breaths++;
+    }
+    if (since < lasts) return;
+    job = null;
+    cake.relights = RELIGHTS_S[cake.blown] ?? 0;
+    cake.blown++;
+    if (cake.blown > 1) {
+      // Was that all of them now?
+      whim = { quirk: 1, look: facing, gaze: -0.6, eyes: 0.8, brows: 0.4, smile: 0.3 };
+      whimLeft = 1.6;
+      return begin('look', 1.8);
+    }
+    const from = { x: cake.x, y: cake.y - baked!.high * cake.size };
+    if (world.findTarget) fire(from, { x: from.x, y: from.y - 230 * size }, 1, size);
+    rejoice();
+  }
+
+  /** The page has changed, or was scrolled. With nothing under it any more, it falls. */
+  function lookAfterCake(): void {
+    if (!cake || cake.held || cake.drop > 0) return;
+    const { waits } = cake;
+    cake.floor = stillUnder(cake);
+    cake.waits = !cake.floor && !isSeen(cake);
+    if (cake.floor) cake.base = cake.floor.y;
+    // It isn't the same page any more.
+    else if (waits && !cake.waits) loseCake();
+  }
+
+  function loseCake(): void {
+    cake = null;
+    withoutCake = 0;
+  }
+
+  /** There is no room for it: all that is left of it is confetti. */
+  function burst(one: Cake): void {
+    const from = { x: one.x, y: one.y - 26 * one.size };
+    for (const side of [-1, 1]) {
+      fire(from, { x: from.x + side * 110 * size, y: from.y - 150 * size }, 1, size);
+    }
+    loseCake();
+  }
+
+  function dropCake(one: Cake, seconds: number): void {
+    const before = one.y;
+    one.drop = Math.min(FASTEST_FALL * one.size, one.drop + FALL_GRAVITY * one.size * seconds);
+    one.y += one.drop * seconds;
+    const met = world.floors.find(
+      (floor) => floor.y > before && floor.y <= one.y && Math.abs(within(one.x, floor) - one.x) < 8,
+    );
+    if (!met) {
+      if (one.y - 90 * one.size > world.view.bottom) loseCake();
+      return;
+    }
+    const { wide, high } = baked!;
+    const tables = world.findTables?.(wide, high);
+    const isTable = ({ floor, left, right }: Table) =>
+      isSame(floor, met) && left <= one.x - wide * met.size && right >= one.x + wide * met.size;
+    if (tables && !tables.some(isTable)) return burst(one);
+    one.size = met.size;
+    standCake(one, met, 8);
+  }
+
+  /** What the cake and its flames do. */
+  function stepCake(seconds: number): void {
+    withoutCake += seconds;
+    if (!cake || seconds === 0) return;
+    const before = cake.age === 0 || cake.age === 9 ? null : cake.x;
+    cake.age += seconds;
+    if (cake.held) {
+      cake.size = size * Math.min(1, 0.1 + cake.age * 3);
+      Object.assign(cake, cakeInHands());
+    } else if (cake.floor) {
+      cake.y = cake.floor.row.heightAt(cake.x);
+      cake.floor.row.press(cake.x, 0.4);
+    } else if (!cake.waits) dropCake(cake, seconds);
+    // It may be gone by now.
+    const one = cake as Cake | null;
+    if (!one) return;
+    if (!one.waits) withoutCake = 0;
+    const moved = before === null ? 0 : (one.x - before) / one.size / seconds;
+    const speeds = Math.max(-320, Math.min(320, moved));
+    // It tips back a little when it is moved, and wobbles when that stops.
+    one.tips += (one.speed - speeds) * 0.011 - (one.tilt * 210 + one.tips * 13) * seconds;
+    one.tilt = Math.max(-0.14, Math.min(0.14, one.tilt + one.tips * seconds));
+    one.speed = speeds;
+    const breeze = gust.left > 0 ? 0.16 * gust.wind * Math.sin(pose.clock * 5) : 0;
+    one.flames.step(seconds, Math.max(-0.8, Math.min(0.8, breeze - speeds * 0.0065)));
+    if (one.held || one.relights <= 0 || one.flames.burning > 0) return;
+    one.relights -= seconds;
+    if (one.relights <= 0) relight(one);
+  }
+
+  /** Not again! */
+  function relight(one: Cake): void {
+    one.flames.light(0.5);
+    one.relights = 0;
+    if (!here || !cakeOn(here) || !mayInterrupt()) return;
+    facing = one.x < x ? -1 : 1;
+    whim = STARTLED;
+    whimLeft = 0.9;
+    begin('look', 1.1);
+  }
+
+  /** What he wishes for, in a cloud above his head: an update, of course. */
+  function drawWish(ctx: CanvasRenderingContext2D): void {
+    if (doing !== 'wish') return;
+    const gone = during(since, lasts - 0.25, lasts);
+    const grown = (from: number) => {
+      const part = during(since, from, from + 0.3);
+      // It gets a bit too big first.
+      return (part + 0.35 * Math.sin(part * Math.PI)) * (1 - gone);
+    };
+    ctx.save();
+    ctx.translate(x - facing * 5 * size, y - 84 * size);
+    ctx.scale(size, size);
+    const cloud = (far: number, part: number) => {
+      for (const [at, up, wide] of [
+        [-11, -1, 8.5],
+        [-3.5, -7, 9.5],
+        [7, -5, 8.8],
+        [12, 1.5, 7],
+        [3, 5, 8.6],
+        [-6.5, 5, 8],
+      ] as const) {
+        circle(ctx, at, up, (wide + far) * part);
+      }
+    };
+    for (const [color, far] of [
+      ['#aebccd', 1.1],
+      ['#ffffff', 0],
+    ] as const) {
+      ctx.fillStyle = color;
+      circle(ctx, -facing * 8, -9, Math.max(0, 1.7 + far) * grown(0.25));
+      circle(ctx, -facing * 13, -16, Math.max(0, 3 + far) * grown(0.4));
+      ctx.save();
+      ctx.translate(-facing * 21, -34);
+      ctx.scale(grown(0.55), grown(0.55));
+      cloud(far, 1);
+      ctx.restore();
+    }
+    ctx.translate(-facing * 20.5, -35 - 1.2 * Math.sin(since * 5));
+    ctx.scale(grown(0.7), grown(0.7));
+    ctx.fillStyle = '#3b7df0';
+    ctx.beginPath();
+    ctx.roundRect(-7.5, -7.5, 15, 15, 4);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.3;
+    ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, 4);
+    ctx.lineTo(0, -4);
+    ctx.moveTo(-3.6, -0.6);
+    ctx.lineTo(0, -4.2);
+    ctx.lineTo(3.6, -0.6);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /** What he blows at the candles. */
+  function drawBreath(ctx: CanvasRenderingContext2D): void {
+    if (doing !== 'blow' || !cake) return;
+    const time = (since % BREATH_S) - BLOWS_AT;
+    if (time < 0 || time > BLOWS_S + 0.15) return;
+    const from = onHim([7, -58]);
+    const to = { x: cake.x, y: cake.y - (baked!.high - 5) * cake.size };
+    const long = Math.hypot(to.x - from.x, to.y - from.y);
+    const [ahead, down] = [(to.x - from.x) / long, (to.y - from.y) / long];
+    ctx.strokeStyle = SMOKE;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 1.2 * size;
+    [0, 1, -1, 0.4, -0.6].forEach((side, index) => {
+      const part = (time - index * 0.13) / 0.4;
+      if (part <= 0 || part >= 1) return;
+      const [start, end] = [part * long * 0.75, Math.min(long, part * long * 0.75 + 9 * size)];
+      const spread = (far: number) => side * (1.2 * size + far * 0.16);
+      ctx.globalAlpha = 0.9 * Math.sin(part * Math.PI);
+      ctx.beginPath();
+      ctx.moveTo(
+        from.x + ahead * start - down * spread(start),
+        from.y + down * start + ahead * spread(start),
+      );
+      ctx.lineTo(
+        from.x + ahead * end - down * spread(end),
+        from.y + down * end + ahead * spread(end),
+      );
+      ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+  }
+
   // ---------------------------------------------------------------- Something to tell
 
   /** Go to what it is about. Or say it from here, when that is out of view. */
@@ -2751,7 +3273,9 @@ export function createDan(
     const { yard } = floor;
     pace = PACE * (art?.asked ? 1.7 : 1.25);
     route = null;
-    if (job?.kind === 'crown' || job?.kind === 'dip' || job?.kind === 'paint') {
+    if (job && 'from' in job && job.kind !== 'tell' && job.kind !== 'throw') {
+      // He is careful with the cake.
+      if (job.kind === 'serve') pace = PACE * 0.8;
       goal = within(job.from, floor);
       return begin('walk', 20);
     }
@@ -2797,6 +3321,7 @@ export function createDan(
     const { yard } = floor;
     if (job?.kind === 'crown') return takeOutHat();
     if (job?.kind === 'dip' || job?.kind === 'paint') return startPainting(job.way);
+    if (job?.kind === 'serve' || job?.kind === 'blow') return startWithCake(job);
     if (job?.kind === 'tell') {
       const { errand } = job;
       if (errand !== world.errand) return resume(floor);
@@ -3001,7 +3526,7 @@ export function createDan(
     const talk = Math.max(0, Math.sin(clock * 13) * 0.6 + Math.sin(clock * 7.3) * 0.4);
     const calm: Face = {
       ...{ look: 0.6 * facing, gaze: 0, eyes: 1, wink: 0, brows: 0, frown: 0, quirk: 0 },
-      ...{ open: 0, wide: 1, smile: 1 },
+      ...{ open: 0, wide: 1, smile: 1, puff: 0 },
     };
     const shocked = { eyes: 1.35, brows: 1, frown: -1, open: 0.8, wide: 0.65, smile: -0.5 };
     if (doing === 'fall' || (doing === 'hang' && !hold.side && hard > 1 && since < 0.5)) {
@@ -3019,6 +3544,35 @@ export function createDan(
         ...GAMES[doing].face(since, world.cold === true),
         ...(doing === 'sit' && whim),
       };
+    if (doing === 'wish') return { ...calm, eyes: 0, brows: 0.6, wide: 0.9, smile: 1.1 };
+    if (doing === 'blow') {
+      const now = since % BREATH_S;
+      const at = { look: facing, gaze: -0.4 };
+      if (now < BLOWS_AT) {
+        // A deep breath, until his cheeks are full.
+        const full = during(now, 0.1, BLOWS_AT - 0.08);
+        return {
+          ...calm,
+          ...at,
+          eyes: 1.1,
+          brows: 0.9,
+          open: 0.4 - 0.4 * full,
+          wide: 0.5,
+          puff: full,
+        };
+      }
+      const left = 1 - during(now, BLOWS_AT, BLOWS_AT + BLOWS_S);
+      if (left > 0) {
+        const lips = { open: 0.3, wide: 0.3, smile: 0, puff: 0.35 + 0.5 * left };
+        return { ...calm, ...at, eyes: 0, brows: -0.1, frown: 0.7, ...lips };
+      }
+      return { ...calm, ...at, brows: 0.5, open: 0.3, smile: 0.9 };
+    }
+    if (cake?.held || doing === 'serve') {
+      // He is proud of it, and doesn't let it out of his sight.
+      const coming = doing === 'fly' ? { open: 0.55, wide: 1.15, smile: 1.25 } : { open: 0.15 };
+      return { ...calm, look: facing, gaze: -0.7, eyes: 1.05, brows: 0.7, smile: 1.15, ...coming };
+    }
     if (doing === 'ride') {
       const up = here || flight.vy < 30 ? 0.3 : -0.7;
       return { ...calm, eyes: 1.15, brows: 0.8, gaze: up, open: 0.6, wide: 1.15, smile: 1.25 };
@@ -3185,6 +3739,8 @@ export function createDan(
 
   /** Where his hands are, if they hold on to something. */
   function hands(): [Point | null, Point | null] {
+    if (cake?.held) return cakeHands(cake);
+    if (doing === 'wish') return [onHim([8.6, -45.6]), onHim([6.4, -45])];
     if (doing === 'climb' && route?.wall) {
       const wall = route.wall.x + route.wall.side * size;
       const reach = Math.sin(pose.climbed) * 12;
@@ -3381,6 +3937,8 @@ export function createDan(
       if (bent === 0) tuck = 0.8 * Math.sin(Math.min(1, hop / HOP_S) * Math.PI);
     } else if (doing === 'point') bent = 0.25;
     else if (doing === 'dip') bent = 1.7 * Math.sin(Math.min(1, since / DIP_S) * Math.PI);
+    else if (doing === 'serve') bent = (2.2 + 0.03 * bulk) * bows();
+    else if (doing === 'blow') bent = 0.35;
     // Down to the lower end of his picture, too.
     else if (doing === 'paint') bent = 0.3 + 0.5 * Math.min(1, Math.max(0, (brush.y + 46) / 22));
     // Shivering.
@@ -3413,6 +3971,15 @@ export function createDan(
     else if (doing === 'slide') lean = -0.2;
     else if (doing === 'point') lean = 0.12;
     else if (doing === 'dip') lean = 0.6 * Math.sin(Math.min(1, since / DIP_S) * Math.PI);
+    else if (doing === 'serve') lean = (0.44 - 0.035 * bulk) * bows();
+    else if (doing === 'blow') {
+      // Back, and then over the cake with all of the air he has.
+      const now = since % BREATH_S;
+      lean = now < BLOWS_AT ? -0.2 * during(now, 0, 0.4) : now < BLOWS_AT + BLOWS_S ? 0.42 : 0.1;
+      fling = now > BLOWS_AT && now < BLOWS_AT + BLOWS_S ? -0.75 : 0;
+    }
+    // Back a little, against the weight of the cake.
+    else if (cake?.held && doing !== 'fly') lean -= 0.07;
     else if (doing === 'paint') {
       lean = 0.04 + 0.32 * Math.min(1, Math.max(0, (brush.x * facing - 24) / 26));
     } else if (doing === 'nap') lean = 0.7 + 0.12 * Math.sin(since * 1.9);
@@ -3436,6 +4003,7 @@ export function createDan(
       (HANDS_FULL.includes(doing) ||
         isPlay(doing) ||
         job !== null ||
+        cake?.held ||
         world.quiet ||
         (route !== null && route.kind !== 'jump') ||
         (slung && ['walk', 'look', 'jump', 'stumble', 'throw'].includes(doing)));
@@ -3765,7 +4333,11 @@ export function createDan(
     else if (doing === 'dress') dress(floor);
     else if (doing === 'dip') dip(floor);
     else if (doing === 'paint') paint(floor);
-    else if (doing === 'crown') holdUp(floor);
+    else if (doing === 'serve') putCake(floor);
+    else if (doing === 'blow') blowCandles(floor);
+    else if (doing === 'wish') {
+      if (since > lasts) takeBreath();
+    } else if (doing === 'crown') holdUp(floor);
     else if (doing === 'point') point(floor);
     else if (doing === 'scoop') scoop(floor);
     else if (doing === 'throw') hurl(floor);
@@ -3918,6 +4490,7 @@ export function createDan(
   /** Whether he can leave what he is doing for something that can't wait. */
   const mayInterrupt = () =>
     !job &&
+    !cake?.held &&
     !route &&
     !fetching &&
     hat.state === 'on' &&
@@ -4020,12 +4593,29 @@ export function createDan(
     get telling() {
       return doing === 'point' && job?.kind === 'tell' ? job.errand : null;
     },
-    get painting() {
-      return art !== null;
+    get busy() {
+      if (art) return true;
+      // Until he has blown out the candles, as long as he can get there.
+      const burns = !!cake?.floor && !cake.blown && cake.age < PATIENT_S;
+      return !!cake?.held || job?.kind === 'blow' || burns;
+    },
+    get cake() {
+      if (!cake || cake.held || cake.waits) return null;
+      const { x, y, size, floor, flames } = cake;
+      const [wide, high] = [baked!.wide * size, baked!.high * size];
+      return { ...{ x, y, size, floor, wide, high }, burning: flames.burning };
+    },
+    lightCake() {
+      if (!cake || cake.held) return;
+      // He has another go at them, even if he had given up.
+      cake.blown = Math.min(cake.blown, RELIGHTS_S.length - 1);
+      if (cake.flames.burning === 0) relight(cake);
     },
     get scattered() {
       const between = pose.apart > 0 && pose.apart < 1;
-      return hat.state !== 'on' || !!item || !!tossed || puffs.length > 0 || between;
+      const flies = hat.state !== 'on' || !!item || !!tossed || puffs.length > 0;
+      // The cloud with his wish is high above him.
+      return flies || between || doing === 'wish';
     },
     get left() {
       const one = board ? board.out && board.at : pose.apart === 1 && stand;
@@ -4043,6 +4633,10 @@ export function createDan(
       ctx.restore();
     },
 
+    drawCake(ctx) {
+      if (cake && !cake.held) paintCake(ctx, cake);
+    },
+
     step(seconds, next) {
       const changed = next.floors !== known;
       known = next.floors;
@@ -4057,9 +4651,12 @@ export function createDan(
       stepPuffs(seconds);
       stepBoard(seconds);
       if (doing === 'away') {
-        if (settled < SETTLES_S || (arrived && since < 0.3)) return;
-        enter();
-        if (doing === 'away') return;
+        const waits = settled < SETTLES_S || (arrived ? since < 0.3 : world.waits);
+        if (!waits) enter();
+        if (doing === 'away') {
+          if (changed) lookAfterCake();
+          return stepCake(seconds);
+        }
       }
       if (changed) look();
       if (stand) stepStand(stand, seconds);
@@ -4087,6 +4684,7 @@ export function createDan(
       const now = doing as Doing;
       const off = ['jump', 'climb', 'hang', 'hoist', 'fall', 'fly', 'ride', 'away'].includes(now);
       if (here && !off) move(going, seconds, here);
+      stepCake(seconds);
       adjust(seconds);
       carryItem(seconds);
       blowScarf(seconds);
@@ -4106,11 +4704,28 @@ export function createDan(
       ctx.scale(size, size);
       const { angle, flop, bob, state } = hat;
       const where = { x: (hat.x - at.x) / size, y: (hat.y - at.y) / size };
-      const paint = soles.map(({ color, left }) => (left > 0 ? color : null));
-      drawMan(ctx, outfit, pose, { ...where, angle, flop, bob, worn: state === 'on' }, [
-        paint[0]!,
-        paint[1]!,
-      ]);
+      const [front, back] = soles.map(({ color, left }) => (left > 0 ? color : null));
+      const one = cake?.held ? cake : null;
+      const drawIt = () => {
+        ctx.save();
+        ctx.scale(1 / size, 1 / size);
+        ctx.translate(-at.x, -at.y);
+        paintCake(ctx, one!);
+        ctx.restore();
+      };
+      // He takes it out from behind his back.
+      const hidden = one && one.age < 0.22;
+      if (hidden) drawIt();
+      drawMan(
+        ctx,
+        outfit,
+        pose,
+        { ...where, angle, flop, bob, worn: state === 'on' },
+        {
+          soles: [front ?? null, back ?? null],
+          ...(one && !hidden && { carries: drawIt }),
+        },
+      );
       const { draw } = GAMES[toy.play];
       if (draw && toy.grown > 0.03) {
         const drop = dropOf(pose);
@@ -4123,6 +4738,8 @@ export function createDan(
       }
       drawTools(ctx);
       ctx.restore();
+      drawWish(ctx);
+      drawBreath(ctx);
       drawWhistle(ctx);
       drawTossed(ctx);
       if (!item) return;

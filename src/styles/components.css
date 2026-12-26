@@ -43,6 +43,12 @@
   z-index: 1;
 }
 
+/* On AppWatch's birthday the mouse is on a balloon to pop, or on the cake. */
+[data-balloon],
+[data-cake] {
+  cursor: pointer;
+}
+
 /* Room above the title, and around the words of the footer, for Dan (see Dan.tsx). */
 .layout.is-visited .intro {
   padding-top: 58px;

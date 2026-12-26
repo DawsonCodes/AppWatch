@@ -4,6 +4,7 @@
  * his knees or sits down, and the first of two hands is the one on our left.
  */
 
+import { drawPiece } from './danCake.ts';
 import { HAT_Y, INK, SKIN, SKIN_SHADE } from './danLooks.ts';
 import type { Pose } from './danLooks.ts';
 import { circle, smooth } from './drawing.ts';
@@ -30,12 +31,24 @@ export type Play =
   /** Showing off his arms, where he is bigger than usual. */
   | 'flex'
   /** Blowing us two, on Valentine's Day. */
-  | 'kiss';
+  | 'kiss'
+  /** A piece of the birthday cake. */
+  | 'eat';
 
 type Hands = [Point | null, Point | null];
 type Face = Pick<
   Pose,
-  'look' | 'gaze' | 'eyes' | 'wink' | 'brows' | 'frown' | 'quirk' | 'open' | 'wide' | 'smile'
+  | 'look'
+  | 'gaze'
+  | 'eyes'
+  | 'wink'
+  | 'brows'
+  | 'frown'
+  | 'quirk'
+  | 'open'
+  | 'wide'
+  | 'smile'
+  | 'puff'
 >;
 
 interface Game {
@@ -281,6 +294,22 @@ export function flexed(time: number): { hands: [Point, Point]; bent: number; pum
     );
   return { hands: [hand(-1), hand(1)], bent: 0.3 * pumps + 0.75 * wide, pump: pumps };
 }
+
+/** A bite of cake: his fork takes it from the plate and to his mouth, and then he chews. */
+const BITE_S = 2.3;
+const BITES = 3;
+const eating = (time: number) => {
+  const now = wrap(time, BITE_S);
+  return {
+    bite: Math.min(BITES - 1, Math.floor(time / BITE_S)),
+    now,
+    down: rise(now, 0.1, 0.42) - rise(now, 0.55, 0.95),
+    up: rise(now, 0.55, 0.95) - rise(now, 1.2, 1.5),
+    chews: rise(now, 1.05, 1.2) - rise(now, 2.05, 2.25),
+  };
+};
+/** Its tip is this far from his hand. */
+const FORK = { x: -8.5, y: -3.4 };
 
 type Line = readonly (readonly [x: number, y: number])[];
 /** What the newspaper is called, a letter in every square. */
@@ -979,6 +1008,64 @@ export const GAMES: Record<Play, Game> = {
         }
       }
       ctx.globalAlpha = 1;
+    },
+  },
+  eat: {
+    seconds: [BITE_S * BITES + 0.3, BITE_S * BITES + 0.3],
+    seated: true,
+    hands: (time) => {
+      const { down, up } = eating(time);
+      const rests = { x: 15, y: -44 };
+      // To what is left of the piece, and to his lips.
+      const plate = { x: -3.5 - FORK.x, y: -44.5 - FORK.y };
+      const mouth = { x: LIPS.x + 0.8 - FORK.x, y: LIPS.y - FORK.y };
+      return [{ x: -8, y: -40 }, mix(mix(rests, plate, down), mouth, up)];
+    },
+    face: (time) => {
+      const { down, up, chews, now } = eating(time);
+      const chew = chews * (0.5 + 0.5 * Math.sin(now * 15));
+      return {
+        ...{ look: -0.7 * down, gaze: -0.9 * down - 0.4 * up, brows: 0.3 + 0.5 * up },
+        // Mmh!
+        ...{ eyes: 1 - 0.95 * chews, puff: chews * (0.55 + 0.25 * chew) },
+        ...{ open: 0.5 * up * (1 - chews) + 0.12 * chew, wide: 1 - 0.3 * Math.max(up, chews) },
+        smile: 1.2 - 0.5 * up,
+      };
+    },
+    draw(ctx, time, [plate, hand], grown) {
+      const { bite, now, up } = eating(time);
+      ctx.save();
+      ctx.translate(plate.x - 3, plate.y - 2.4);
+      ctx.scale(grown, grown);
+      drawPiece(ctx, 1 - (bite + rise(now, 0.4, 0.55)) / BITES);
+      ctx.fillStyle = SKIN;
+      circle(ctx, 3, 2.6, 3.3);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(hand.x, hand.y);
+      ctx.scale(grown, grown);
+      ctx.strokeStyle = '#8f9bab';
+      ctx.lineWidth = 1.3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(2.5, 1);
+      ctx.lineTo(FORK.x * 0.62, FORK.y * 0.62);
+      for (const side of [-1.1, 0, 1.1]) {
+        ctx.moveTo(FORK.x * 0.62, FORK.y * 0.62);
+        ctx.lineTo(FORK.x * 0.78 + side * 0.4, FORK.y * 0.78 - side);
+        ctx.lineTo(FORK.x + side * 0.4, FORK.y - side);
+      }
+      ctx.stroke();
+      // What is on it, until it is in his mouth.
+      if (now > 0.45 && up > 0 && now < 1.08) {
+        ctx.fillStyle = '#8d5533';
+        circle(ctx, FORK.x * 0.95, FORK.y - 0.8, 1.9);
+        ctx.fillStyle = '#ff8fc0';
+        circle(ctx, FORK.x * 0.95, FORK.y - 2, 1.4);
+      }
+      ctx.fillStyle = SKIN;
+      circle(ctx, 0, 0, 3.4);
+      ctx.restore();
     },
   },
 };
