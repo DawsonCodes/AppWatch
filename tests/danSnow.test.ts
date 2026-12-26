@@ -3,7 +3,7 @@ import type { Stretch } from '../src/lib/seasonal/dan.ts';
 import { createSnowballs } from '../src/lib/seasonal/snowballs.ts';
 import { BITS } from '../src/lib/seasonal/snowman.ts';
 import type { Bit } from '../src/lib/seasonal/snowman.ts';
-import { COLUMN_PX, createSnowPile } from '../src/lib/seasonal/snowPile.ts';
+import { createSnowPile } from '../src/lib/seasonal/snowPile.ts';
 import { onDuty, search, SIZE, TICK } from './danWorld.ts';
 
 describe('Dan in the snow', () => {
@@ -14,8 +14,8 @@ describe('Dan in the snow', () => {
     const balls = createSnowballs(pile);
     const floor = search();
     const { row } = floor;
-    const depthAt = (x: number) => pile.heights[Math.round((x - 238) / COLUMN_PX)] ?? 0;
-    floor.yard = { x: 238, y: 190, width: 522, depth: 14, balls, open };
+    const depthAt = (x: number) => pile.depthAt(x - 238);
+    floor.yard = { x: 238, y: 190, width: 522, depth: 14, depthAt, balls, open };
     floor.row = {
       ...{ pieces: row.pieces, step: row.step, press: row.press },
       heightAt: (x) => row.heightAt(x) - depthAt(x) * 0.5,
@@ -108,6 +108,33 @@ describe('Dan in the snow', () => {
     expect(hits).toBeGreaterThan(0);
     // There is always room for more.
     expect(fullest).toBeLessThan(10);
+  });
+
+  it('only takes snow from where some lies', () => {
+    let [taken, beside] = [0, 0];
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const { balls, pile, world, dan, run } = inTheSnow(seed);
+      world.findTarget = null;
+      world.quiet = true;
+      // He can also stand on what is next to the box with the snow on it.
+      world.floors[0]!.left = 20;
+      const known = new Set<object>();
+      run(240, () => {
+        // Someone keeps sweeping most of it off.
+        for (let x = 120; x < 470; x += 6) pile.take(x, 6, 0.2);
+        if (dan.x < 230) beside++;
+        for (const ball of balls.all) {
+          if (known.has(ball)) continue;
+          known.add(ball);
+          if (!ball.kept) continue;
+          taken++;
+          expect(ball.x).toBeGreaterThan(0);
+          expect(pile.depthAt(ball.x), `seed ${seed}, at ${ball.x}`).toBeGreaterThan(0.7);
+        }
+      });
+    }
+    expect(beside).toBeGreaterThan(100);
+    expect(taken).toBeGreaterThan(15);
   });
 
   it('never builds a snowman where his launcher stands', () => {

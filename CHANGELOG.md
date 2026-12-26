@@ -49,6 +49,8 @@ What changed in each version of AppWatch, newest first. The format follows
   Island, and computers whose time zone is set to a US one by an older name.
 - On Valentine's Day the end of Dan's launcher dipped into the page for a moment when it turned around
   next to him.
+- Dan made snowballs out of nothing. He takes the snow only from where some lies now, and walks over to it
+  first. He did that next to the snow, and where it had been swept off.
 
 ## 2.8.0 - 2026-12-26
 

@@ -45,7 +45,8 @@ function onDay(visit: Visit, seed: number) {
     for (let x = 0; x < 522; x++) for (let i = 0; i < 12; i++) pile.add(x, 40);
     const balls = createSnowballs(pile);
     const open = [{ left: 238, right: 760 }];
-    floors[1]!.yard = { x: 238, y: 190, width: 522, depth: 14, balls, open };
+    const depthAt = (x: number) => pile.depthAt(x - 238);
+    floors[1]!.yard = { x: 238, y: 190, width: 522, depth: 14, depthAt, balls, open };
     steps.push(() => pile.step(TICK));
     steps.push(() => balls.step(TICK, { left: -238, right: 1200, floor: 700 }));
   }
