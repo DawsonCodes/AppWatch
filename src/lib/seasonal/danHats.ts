@@ -10,6 +10,8 @@ import type { Outfit } from './danLooks.ts';
 import { circle, during, mix } from './drawing.ts';
 import type { Spot } from './drawing.ts';
 import { fillHeart } from './hearts.ts';
+import { EAR_COLORS, LOGO_EARS } from './logoHats.ts';
+import { trace } from './shapes.ts';
 
 type Ctx = CanvasRenderingContext2D;
 const WHOLE = Math.PI * 2;
@@ -629,6 +631,64 @@ export function drawHat(ctx: Ctx, outfit: Outfit, flop: number, worn?: number, b
   else if (outfit.hat === 'party') drawPartyHat(ctx, outfit, flop, turn, worn ?? 0, bob);
   else drawTopHat(ctx, outfit, turn);
   ctx.restore();
+}
+
+/** Without the hat that Dan has below them: on a band, which bends to its shape until it is on the logo. */
+function drawLogoEars(ctx: Ctx, flop: number, part: number): void {
+  const [first, last] = [LOGO_EARS[0]!, LOGO_EARS.at(-1)!];
+  const bend = 1 - part;
+  const band = () => {
+    ctx.beginPath();
+    ctx.moveTo(first.x - 3 * bend, 4.5 * bend);
+    ctx.bezierCurveTo(
+      first.x - 2 * bend,
+      -3 * bend,
+      last.x + 2 * bend,
+      -3 * bend,
+      last.x + 3 * bend,
+      4.5 * bend,
+    );
+    ctx.stroke();
+  };
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.save();
+  ctx.globalAlpha *= Math.min(1, 4 * bend);
+  for (const [color, width] of [
+    [EAR_COLORS.edge, 2.6],
+    [EAR_COLORS.inside, 1.4],
+  ] as const) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    band();
+  }
+  ctx.restore();
+  for (const { x, tilt, wide, high, fur, inside } of LOGO_EARS) {
+    ctx.save();
+    ctx.translate(x, 0);
+    ctx.rotate((tilt / 180) * Math.PI + 0.24 * flop * bend);
+    ctx.scale(wide, high);
+    trace(ctx, fur);
+    ctx.fillStyle = EAR_COLORS.fur;
+    ctx.fill();
+    ctx.strokeStyle = EAR_COLORS.edge;
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    trace(ctx, inside);
+    ctx.fillStyle = EAR_COLORS.inside;
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+/** The one that he puts on the logo. `part` goes from 0 in his hands to 1, where it looks like it does on the page. */
+export function drawLogoHat(ctx: Ctx, outfit: Outfit, flop: number, part: number): void {
+  if (outfit.hat === 'ears') return drawLogoEars(ctx, flop, part);
+  // The tip of a Santa hat hangs over to the right there.
+  const hangs = outfit.hat === 'santa' ? 1 : 0;
+  drawHat(ctx, outfit, mix(flop, hangs, part));
 }
 
 /** How soft each of them is. */

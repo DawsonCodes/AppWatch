@@ -22,6 +22,7 @@ import type {
   World,
   Yard,
 } from './dan.ts';
+import { DAYS } from './danDays.ts';
 import { OUTFITS } from './danLooks.ts';
 import type { Visit } from './danLooks.ts';
 import { createPaper } from './danPaint.ts';
@@ -30,6 +31,7 @@ import type { Landing, Perch } from './eggFlight.ts';
 import type { FireworksScene, Point } from './fireworks.ts';
 import type { Feel, Give, Piece, Row } from './ground.ts';
 import { atRest, createRow, FEELS, nearestPiece } from './ground.ts';
+import { ON_LOGO } from './logoHats.ts';
 import { isOpen, thingsOn } from './onScreen.ts';
 import type { Area } from './onScreen.ts';
 import { ageOf } from './season.ts';
@@ -65,9 +67,6 @@ const LOOSE = '.grid > *, .rank__bar, .wall__app';
 const WORDS = '.intro__title, .app-hero__name, .site-footer__brand';
 /** What the fireworks go off behind. */
 const PANELS = '.card, .section, .forecast, .timeline__list, .since, .site-header';
-
-/** The days on which there is something to shoot. */
-const SHOOTS: readonly Visit[] = ['new-year', 'valentines', 'fourth-of-july', 'birthday'];
 
 /** How big he is: smaller on a phone, and bigger in the footer, where he has room. */
 const SIZE = 0.94;
@@ -293,6 +292,7 @@ export function createDanScene(
   { stage, canvas, left, cake, sky, bubble }: Props,
   { visit, findShow, findSnow, findTips, findGarden, onCrown }: Surroundings,
 ): DanScene | null {
+  const day = DAYS[visit];
   const page = stage.parentElement;
   const [ctx, leftCtx, cakeCtx, skyCtx] = [canvas, left, cake, sky].map((one) =>
     one.getContext('2d'),
@@ -331,7 +331,7 @@ export function createDanScene(
   let pick: { color: PaintColor; time: number } | null = null;
   const paper = createPaper();
   /** On AppWatch's birthday: where a cake has room, as long as nothing has changed. */
-  const age = visit === 'birthday' ? ageOf(new Date()) : 0;
+  const age = day.cake ? ageOf(new Date()) : 0;
   let tables: { floors: readonly Floor[]; all: Table[] } | null = null;
   /** The grass of the egg hunt that he can walk through. */
   let nests: (Nest & { element: HTMLElement })[] = [];
@@ -339,13 +339,12 @@ export function createDanScene(
   const began = performance.now();
   let skyAt: number | null = null;
 
-  const rides = visit === 'valentines' ? 'launcher' : visit === 'easter' ? 'carrot' : undefined;
-  /** What he says is above his hat, and that one has the ears of a bunny. */
-  const hatted = visit === 'easter' ? TALL + 14 : TALL;
+  /** What he says is above his hat, and that one may have the ears of a bunny. */
+  const hatted = OUTFITS[visit].hat === 'ears' ? TALL + 14 : TALL;
   const dan = createDan(
     (from, to, seconds, size) => findShow()?.shoot(onScreen(from), onScreen(to), seconds, size),
     Math.random,
-    { bow: visit === 'valentines', rides, candles: age },
+    { ...day, candles: age },
   );
   const onScreen = ({ x, y }: Point): Point => ({ x: x + origin.x, y: y + origin.y });
 
@@ -502,7 +501,7 @@ export function createDanScene(
       const inFooter = element.matches('.site-footer__brand');
       const floor = wordsOf(element, inFooter ? (size * FOOTER_SIZE) / SIZE : size);
       if (floor && inFooter) floor.big = true;
-      else if (floor && rides) floor.shelf = shelfOn(floor);
+      else if (floor && day.rides) floor.shelf = shelfOn(floor);
       if (floor) words.push({ floor, element });
       found.push(floor);
       if (!inFooter) continue;
@@ -515,9 +514,9 @@ export function createDanScene(
 
     floors = found.filter((floor) => floor !== null);
     for (const { floor, element } of words) findCorner(floor, element);
-    const snow = findSnow()?.yard;
+    const snow = day.snow && findSnow()?.yard;
     if (snow) snowOn(snow);
-    nests = findGarden() ? findNests() : [];
+    nests = day.eggs && findGarden() ? findNests() : [];
     // Scrolled away.
     if (telling && !aimAt(telling)) drop();
 
@@ -1075,17 +1074,19 @@ export function createDanScene(
     } else placeBubble(shown);
   }
 
-  /** Where the logo's hat goes, if it doesn't have one yet (see SantaHat in Icons.tsx). */
+  /** Where the logo's hat goes, if it doesn't have one yet. */
   function findCrown(): World['crown'] {
-    const logo = visit === 'december' ? page!.querySelector('.site-header .logo') : null;
+    const logo = day.logo ? page!.querySelector('.site-header .logo') : null;
     if (!logo || logo.querySelector('.logo__hat')) return null;
     const { left, top, width } = logo.getBoundingClientRect();
     const unit = width / 32;
+    const spot = ON_LOGO[day.logo!];
     return {
-      x: left - origin.x + 8.5 * unit,
-      y: top - origin.y + 3.5 * unit,
-      size: unit * 0.91,
-      angle: -Math.PI / 9,
+      x: left - origin.x + spot.x * unit,
+      y: top - origin.y + spot.y * unit,
+      size: unit * spot.size,
+      angle: (spot.tilt / 180) * Math.PI,
+      hat: OUTFITS[visit],
       put: onCrown,
     };
   }
@@ -1170,16 +1171,17 @@ export function createDanScene(
     const show = findShow();
     // His rockets start in front of the page, where he is.
     if (show) show.near = skyCtx!;
-    const garden = findGarden();
+    const garden = day.eggs ? findGarden() : null;
     const before = dan.x;
     dan.step(seconds, {
       floors,
       view: { top: -top, bottom: -top + window.innerHeight },
-      findTarget: show && !show.spelling ? findTarget : null,
-      quiet: !SHOOTS.includes(visit),
-      cold: OUTFITS[visit].scarf !== null && visit !== 'fourth-of-july',
+      findTarget: day.shoots && show && !show.spelling ? findTarget : null,
+      quiet: !day.shoots,
+      cold: day.snow === true,
       errand: telling?.errand ?? null,
-      crown: findCrown(),
+      // Nobody would see it while the page is dark for the number.
+      crown: day.shoots && isNumberNext(show, time) ? null : findCrown(),
       ...{ scrolling, shuffling, studio },
       garden: garden && { ...garden, nests },
       ...(age > 0 && {

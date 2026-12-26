@@ -23,6 +23,8 @@ What changed in each version of AppWatch, newest first. The format follows
   and rides on it, and slings it back on when he gets there. Now and then he sends it into the title of
   the page, where it waits with its tip in a letter until he whistles. He also hops around like a bunny,
   and nibbles on a chocolate one.
+- **Dan brings the logo its hat on more days.** He puts bunny ears on it at Easter, a striped top hat on
+  the Fourth of July and a party hat on AppWatch's birthday, like the Santa hat in December.
 - **Dan paints in MS Paint.** He walks on the colors at the bottom of the page, dips his brush into one
   and paints a small picture on the wall: a cat, a boat, a cactus and many more. Press a color, and he
   paints something with that one.
@@ -43,6 +45,8 @@ What changed in each version of AppWatch, newest first. The format follows
 
 ### Fixed
 
+- The fireworks on the Fourth of July also go off for a few places that were missing: Midway and Wake
+  Island, and computers whose time zone is set to a US one by an older name.
 - On Valentine's Day the end of Dan's launcher dipped into the page for a moment when it turned around
   next to him.
 

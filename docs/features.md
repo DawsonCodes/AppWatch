@@ -153,14 +153,15 @@ one, and it hops out and flies into Dan's basket, or to the egg button in the he
   the egg button off and on again hides new eggs.
 - The eggs are buttons with a name, so the Tab key gets to them, and screen readers tell how many have
   been found. They are there under `prefers-reduced-motion`, too, but nothing flies then.
-- The logo has bunny ears.
+- The logo has bunny ears, which Dan puts on it.
 
 ## Fourth of July
 
 On July 4, visitors in the United States get the same fireworks in red, white and blue. The number is
 the country's age: 251 in 2027, one more each year. The browser's time zone tells who is in the United
 States (its states and territories), so there is no location prompt and nothing is sent anywhere. A
-firework button takes the snowflake's place in the header for the day.
+firework button takes the snowflake's place in the header for the day, and Dan puts a striped top hat
+on the logo.
 
 ## AppWatch's birthday
 
@@ -242,13 +243,29 @@ On the page:
   Santa hat until New Year's Day and a knitted hat after that. On Valentine's Day he has a headband
   with two hearts on springs, at Easter a hat with bunny ears, on the Fourth of July a striped top hat,
   and on AppWatch's birthday a party hat.
-- In December he starts by putting the Santa hat on the logo. Without him, it is there right away.
+- When the logo gets a hat, he is the one who puts it on, right after he has arrived or once the number
+  of the day is gone. Without him, it is there right away.
 - In the snow he leaves footprints. He builds snowmen, gives them a hat, and puts their nose, eyes and
   arms back when they fall off. He throws snowballs, too, and not always past the snowmen.
 - He never gets in the way of a click, and moves aside for the pointer.
 - The "Dan" switch in the theme menu turns him off and on, and the choice is remembered in the browser.
   He starts switched off under `prefers-reduced-motion`.
 - His code is loaded once the page is ready, and he takes it easy in a hidden tab and while he sleeps.
+
+Some of it he only does on certain days, and never on any other. Turning off the snow, the hearts, the
+egg hunt, the fireworks or the balloons makes it an ordinary day for him, too.
+
+| When                                 | What he only does then                                                                                                                                                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| While it snows, December and January | Builds snowmen, gives them a hat and mends them, throws snowballs, leaves footprints, blows on his cold hands, catches flakes with his mouth, drinks something hot, paints a snowman                                           |
+| December                             | Puts a Santa hat on the logo, paints a Christmas tree                                                                                                                                                                          |
+| New Year's Day                       | Fires fireworks                                                                                                                                                                                                                |
+| Valentine's Day                      | Shoots hearts with his bow, blows kisses, rides on his launcher                                                                                                                                                                |
+| Easter, Saturday to Monday           | Puts bunny ears on the logo, carries a carrot and rides on it, paints and hides eggs, catches the ones you find, watches the last one hatch, hops like a bunny, nibbles on a chocolate one, paints an egg, a bunny and a chick |
+| Fourth of July, in the US            | Puts a top hat on the logo, fires fireworks                                                                                                                                                                                    |
+| AppWatch's birthday, July 14         | Puts a party hat on the logo, brings a cake, makes a wish, blows out the candles, eats a piece, fires confetti, paints a cake                                                                                                  |
+
+The paintings are for the MS Paint theme, and so is everything he paints on the wall on other days.
 
 ## Motion
 

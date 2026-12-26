@@ -4,6 +4,7 @@ import type { Point } from '../src/lib/seasonal/fireworks.ts';
 import type { Doing, Errand, Floor } from '../src/lib/seasonal/dan.ts';
 import { inRows, wallsOf } from '../src/lib/seasonal/danStage.ts';
 import type { Box } from '../src/lib/seasonal/danStage.ts';
+import { OUTFITS } from '../src/lib/seasonal/danLooks.ts';
 import { GAMES } from '../src/lib/seasonal/danPlays.ts';
 import { atRest, FEELS } from '../src/lib/seasonal/ground.ts';
 import { cards, floorOf, home, IN_THE_AIR, onDuty, SIZE, steadyRandom, TICK } from './danWorld.ts';
@@ -175,7 +176,7 @@ describe('Dan', () => {
         puts++;
         world.crown = null;
       };
-      world.crown = { x: 40, y: 20, size: 0.8, angle: -0.35, put };
+      world.crown = { x: 40, y: 20, size: 0.8, angle: -0.35, hat: OUTFITS.december, put };
       return { ...guy, puts: () => puts };
     }
 

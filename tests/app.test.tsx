@@ -857,11 +857,51 @@ describe('the button for the season', () => {
     await settle();
     expect(button()!.title).toBe('Turn balloons off');
     expect(hat()).toBe(partyHat);
-    await startOn(12, 14);
-    expect(hat()).not.toBeNull();
-    expect(hat()).not.toBe(partyHat);
-    await startOn(1, 14);
-    expect(hat()).toBeNull();
+  });
+
+  it('goes with a hat on the logo, which Dan brings when he is around', async () => {
+    const hat = () => $('.logo__hat')?.innerHTML ?? null;
+    const days = [
+      [3, 28],
+      [7, 4],
+      [7, 14],
+      [12, 14],
+    ] as const;
+    // Someone in the US: elsewhere, there is nothing special about the Fourth of July.
+    vi.stubEnv('TZ', 'America/New_York');
+    const hats = new Set<string | null>();
+    for (const [month, day] of days) {
+      await startOn(month, day);
+      hats.add(hat());
+    }
+    expect(hats.size).toBe(4);
+    expect(hats).not.toContain(null);
+    const others = [
+      [1, 14],
+      [2, 14],
+      [3, 30],
+      [7, 5],
+      [11, 30],
+    ] as const;
+    for (const [month, day] of others) {
+      await startOn(month, day);
+      expect(hat()).toBeNull();
+    }
+    for (const [month, day] of days) {
+      localStorage.setItem('appwatch:dan:v1', '1');
+      await startOn(month, day);
+      // Easter eggs are there for reduced motion, too. Anything else that day has to be turned on.
+      if (month !== 3) {
+        expect(hat()).not.toBeNull();
+        act(() => button()!.click());
+        await settle();
+      }
+      expect(hat()).toBeNull();
+      act(() => button()!.click());
+      await settle();
+      expect(hat()).not.toBeNull();
+    }
+    vi.unstubAllEnvs();
   });
 });
 

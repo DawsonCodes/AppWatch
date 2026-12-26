@@ -64,17 +64,40 @@
   }
 }
 
+/* From where Dan has let go of it. */
 @keyframes hat-lands {
   0% {
+    transform: none;
+  }
+
+  16% {
     transform: scale(1.12, 0.72);
   }
 
-  35% {
+  45% {
     transform: translateY(-2px) rotate(-7deg) scale(0.95, 1.1);
   }
 
-  65% {
+  72% {
     transform: rotate(5deg) scale(1.04, 0.95);
+  }
+}
+
+@keyframes ear-lands {
+  0% {
+    transform: none;
+  }
+
+  20% {
+    transform: rotate(-4deg) scale(1.1, 0.76);
+  }
+
+  45% {
+    transform: rotate(9deg) scale(0.95, 1.1);
+  }
+
+  72% {
+    transform: rotate(-5deg) scale(1.03, 0.96);
   }
 }
 
@@ -325,7 +348,14 @@ html[data-vt='theme'] .dropdown__menu {
 .logo__hat-fresh {
   transform-box: view-box;
   transform-origin: 0 0;
-  animation: hat-lands 520ms ease-out backwards;
+  animation: hat-lands 600ms ease-out backwards;
+}
+
+/* Around its root, which stays behind the ring. */
+.logo__ear-fresh {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: ear-lands 640ms ease-out backwards;
 }
 
 .skeleton {

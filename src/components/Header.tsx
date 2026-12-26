@@ -38,7 +38,7 @@ interface HeaderProps {
   onThemeChange: (theme: ThemeId, origin: HTMLElement | null) => void;
   shortVersions: boolean;
   onShortVersionsChange: (on: boolean) => void;
-  hat: LogoHat;
+  hat: LogoHat | null;
   /** Who sits on the logo. */
   rider: ComponentChild;
   /** The button for what the season brings, or null when there is nothing to turn off. */
