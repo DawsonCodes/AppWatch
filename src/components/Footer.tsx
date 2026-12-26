@@ -1,5 +1,6 @@
 import { PAINT_COLORS } from '../lib/paintColors.ts';
 import { Letters } from './Letters.tsx';
+import { Nest } from './Nest.tsx';
 
 /**
  * `visited` is when Dan walks around on it, who can push each letter down (see Dan.tsx). In
@@ -35,6 +36,7 @@ export function Footer({ visited }: { visited: boolean }) {
           </a>
         </p>
       </div>
+      <Nest at="footer" />
       <div class="paint-palette" aria-hidden="true">
         {PAINT_COLORS.map((color) => (
           <span class="paint-palette__chip" key={color} style={{ background: color }} />

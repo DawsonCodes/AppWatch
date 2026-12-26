@@ -1,10 +1,10 @@
 /**
  * Seasonal touches, by the visitor's own clock and time zone: snow through
  * December and January, a Santa hat on the logo in December, hearts on
- * Valentine's Day, balloons on AppWatch's birthday, and fireworks on New Year's
- * Day and, in the United States, on the Fourth of July. They start and end at
- * midnight; outside its season each doesn't exist at all. Dan is here every day,
- * and joins in.
+ * Valentine's Day, hidden eggs at Easter, balloons on AppWatch's birthday, and
+ * fireworks on New Year's Day and, in the United States, on the Fourth of July.
+ * They start and end at midnight; outside its season each doesn't exist at all.
+ * Dan is here every day, and joins in.
  */
 
 import { useEffect, useState } from 'preact/hooks';
@@ -14,12 +14,14 @@ import { readPref, writePref } from '../prefs.ts';
 /** Where the header button's choice is remembered, for each thing that it turns on and off. */
 export const SNOW_PREF_KEY = 'appwatch:snow:v1';
 export const HEARTS_PREF_KEY = 'appwatch:hearts:v1';
+export const EGGS_PREF_KEY = 'appwatch:eggs:v1';
 export const FIREWORKS_PREF_KEY = 'appwatch:fireworks:v1';
 export const BALLOONS_PREF_KEY = 'appwatch:balloons:v1';
 export const DAN_PREF_KEY = 'appwatch:dan:v1';
 
 const JANUARY = 0;
 const FEBRUARY = 1;
+const MARCH = 2;
 const JULY = 6;
 const DECEMBER = 11;
 /** AppWatch was made on July 14 of this year. */
@@ -41,6 +43,32 @@ export function isNewYearsDay(now: Date): boolean {
 
 export function isValentinesDay(now: Date): boolean {
   return now.getMonth() === FEBRUARY && now.getDate() === 14;
+}
+
+/**
+ * Easter Sunday, in any year of our calendar: the first Sunday after the first full moon of
+ * spring. That moon goes by the tables of the churches, not by the sky, so it can be worked
+ * out (this is Lichtenberg's version of Gauss's formula).
+ */
+export function easterOf(year: number): Date {
+  const century = Math.floor(year / 100);
+  /** The moon is back on the same dates after 19 years. */
+  const cycle = year % 19;
+  // Except for the leap days that three out of four centuries leave out, and as it is a bit fast.
+  const shift = 15 + Math.floor((3 * century + 3) / 4) - Math.floor((8 * century + 13) / 25);
+  const late = (19 * cycle + shift) % 30;
+  const fullMoon = 21 + late - Math.floor((late + Math.floor(cycle / 11)) / 29);
+  const weekday = new Date(year, MARCH, fullMoon).getDay();
+  return new Date(year, MARCH, fullMoon + 7 - weekday);
+}
+
+/** From the Saturday before it to Easter Monday. */
+export function isEaster(now: Date): boolean {
+  const sunday = easterOf(now.getFullYear());
+  return [-1, 0, 1].some((days) => {
+    const day = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + days);
+    return day.toDateString() === now.toDateString();
+  });
 }
 
 /** Time zones used in the United States, its states and territories. */

@@ -3,10 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ageOf,
   BALLOONS_PREF_KEY,
+  easterOf,
   FIREWORKS_PREF_KEY,
   HEARTS_PREF_KEY,
   initialEffect,
   isBirthday,
+  isEaster,
   isFourthOfJuly,
   isInUnitedStates,
   isHatSeason,
@@ -87,6 +89,63 @@ describe('snow season', () => {
         expect(isValentinesDay(new Date(year, 6, 14))).toBe(false);
         // The snow is long gone by then.
         expect(isSnowSeason(new Date(year, 1, 14))).toBe(false);
+      }
+    }
+  });
+
+  it('works out when Easter is, for every year', () => {
+    const dates = [
+      '2027-03-28',
+      '2028-04-16',
+      '2029-04-01',
+      '2030-04-21',
+      '2031-04-13',
+      '2032-03-28',
+      '2033-04-17',
+      '2034-04-09',
+      '2035-03-25',
+      '2036-04-13',
+      // As early and as late as it gets, and the two exceptions to its rule.
+      ...['2285-03-22', '2038-04-25', '1981-04-19', '2049-04-18'],
+    ];
+    for (const date of dates) {
+      const easter = easterOf(Number(date.slice(0, 4)));
+      const [month, day] = [easter.getMonth() + 1, easter.getDate()];
+      expect([month, day], date).toEqual(date.split('-').slice(1).map(Number));
+    }
+  });
+
+  it('gets the same dates for Easter as another way to work it out', () => {
+    for (let year = 1900; year <= 2500; year++) {
+      // The one by Meeus, Jones and Butcher.
+      const [a, b, c] = [year % 19, Math.floor(year / 100), year % 100];
+      const g = Math.floor((8 * b + 13) / 25);
+      const h = (19 * a + b - Math.floor(b / 4) - g + 15) % 30;
+      const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7;
+      const m = Math.floor((a + 11 * h + 19 * l) / 433);
+      const month = Math.floor((h + l - 7 * m + 90) / 25);
+      const day = (h + l - 7 * m + 33 * month + 19) % 32;
+      const easter = easterOf(year);
+      expect(easter.getDay()).toBe(0);
+      expect([easter.getMonth() + 1, easter.getDate()], String(year)).toEqual([month, day]);
+    }
+  });
+
+  it('has eggs from the Saturday before Easter to the Monday after it, everywhere', () => {
+    // In Europe, the clocks change in the night to Easter Sunday 2027.
+    for (const zone of ['America/Chicago', 'Asia/Tokyo', 'Europe/Berlin', 'UTC']) {
+      process.env.TZ = zone;
+      for (const [year, month, sunday] of [
+        [2027, 2, 28],
+        [2029, 3, 1],
+        [2030, 3, 21],
+      ] as const) {
+        expect(isEaster(new Date(year, month, sunday - 2, 23, 59, 59))).toBe(false);
+        expect(isEaster(new Date(year, month, sunday - 1))).toBe(true);
+        expect(isEaster(new Date(year, month, sunday, 3))).toBe(true);
+        expect(isEaster(new Date(year, month, sunday + 1, 23, 59, 59))).toBe(true);
+        expect(isEaster(new Date(year, month, sunday + 2))).toBe(false);
+        expect(isEaster(new Date(year + 1, month, sunday))).toBe(false);
       }
     }
   });

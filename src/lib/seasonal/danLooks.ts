@@ -6,6 +6,7 @@
 import type { Occasion, Point } from './fireworks.ts';
 import type { BowPose } from './danBow.ts';
 import { drawBow, drawHeldArrow, drawQuiver, pullOf, quiverEnds, stowing } from './danBow.ts';
+import { CARROT, drawCarrot } from './danEggs.ts';
 import { drawHat } from './danHats.ts';
 import type { Step } from './danSteps.ts';
 import { armOf, bobOf, stepOf } from './danSteps.ts';
@@ -76,8 +77,9 @@ export interface Pose {
   holdAY: number;
   holdBX: number;
   holdBY: number;
-  /** One finger out, to point with. */
+  /** One finger out, to point with, and how much of that is straight up, in front of his lips. */
   finger: number;
+  hushed: number;
   /** His feet against what he climbs, and how far up he has got. */
   perch: number;
   climbed: number;
@@ -111,6 +113,8 @@ export interface Pose {
   smile: number;
   /** His cheeks, full of air or of cake. */
   puff: number;
+  /** How far two of his teeth stick out, like those of a bunny. */
+  teeth: number;
   clock: number;
   /** His bow, on the day that he has one. His launcher isn't on him then. */
   bow: BowPose | null;
@@ -125,17 +129,19 @@ export interface Outfit {
   tube: string;
   stripes: string;
   rim: string;
-  hat: 'top' | 'santa' | 'knit' | 'cap' | 'hearts' | 'party';
+  hat: 'top' | 'santa' | 'knit' | 'cap' | 'hearts' | 'party' | 'ears';
   /** For winter: its colour, and that of its ends. */
   scarf: { wool: string; shade: string } | null;
   strap: string;
+  /** He rides on a carrot, and has no launcher. */
+  carrot?: true;
 }
 
 /**
  * What Dan is here for: to fire, to put a hat on the logo and play in the snow,
- * just to play in it, or on any other day of the year.
+ * just to play in it, to hide eggs, or on any other day of the year.
  */
-export type Visit = Occasion | 'birthday' | 'december' | 'winter' | 'everyday';
+export type Visit = Occasion | 'birthday' | 'december' | 'winter' | 'easter' | 'everyday';
 
 const WINTER: Outfit = {
   shirt: '#7a4bd0',
@@ -165,6 +171,19 @@ export const OUTFITS: Record<Visit, Outfit> = {
     hat: 'cap',
     scarf: null,
     strap: '#c98d4e',
+  },
+  easter: {
+    shirt: '#b48cf2',
+    pants: '#4a5478',
+    shoes: '#fff3dc',
+    shade: { shirt: '#8560c9', pants: '#343c5a', shoes: '#bfa983' },
+    tube: '#ff8f35',
+    stripes: '#ffbe7d',
+    rim: '#c9591a',
+    hat: 'ears',
+    scarf: null,
+    strap: '#c98d4e',
+    carrot: true,
   },
   'fourth-of-july': {
     shirt: '#3f74e6',
@@ -418,11 +437,13 @@ export function drawMan(
   {
     soles = [null, null],
     carries,
+    rider,
   }: {
     /** The paint under the foot in front, and under the other one. */
     soles?: readonly [string | null, string | null];
-    /** Draws what he has in both of his hands, in front of him. */
+    /** Draws what he has in both of his hands, in front of him, and who sits on his hat. */
     carries?: () => void;
+    rider?: () => void;
   } = {},
 ): void {
   const { turn, walking, shoulder, sling, wave, reach, flail, fold, clock, bow } = pose;
@@ -749,6 +770,7 @@ export function drawMan(
   ctx.rotate(hat.angle);
   // It turns to us along with his face.
   drawHat(ctx, outfit, hat.flop, hat.worn ? turn * (1 - wave) : undefined, hat.bob);
+  rider?.();
   ctx.restore();
   if (!hat.worn) {
     ctx.save();
@@ -758,17 +780,26 @@ export function drawMan(
   }
   lean();
 
+  const points = Math.atan2(hand[0] - elbow[0], elbow[1] - hand[1]) * (1 - pose.hushed);
+  const long = 7.5 * pose.finger;
+  const tip: Spot = [hand[0] + Math.sin(points) * long, hand[1] - Math.cos(points) * long];
+  if (pose.finger > 0.05) {
+    // In front of his face, it needs an edge to be seen.
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(0, HEAD.y, HEAD.wide, HEAD.high, 0, 0, Math.PI * 2);
+    ctx.clip();
+    limb(ctx, SKIN_SHADE, 3.8, hand, tip);
+    circle(ctx, ...hand, 4);
+    ctx.restore();
+  }
   ctx.fillStyle = SKIN;
   circle(ctx, ...trigger, 3.4);
   if (!bow?.behind) circle(ctx, ...hand, 3.3);
   if (raising > 0.3) {
     drawOpenHand(ctx, hand, Math.PI - forearm + (pose.swings - pose.wrist) * 0.5, raising);
   }
-  if (pose.finger > 0.05) {
-    const [ahead, down] = [hand[0] - elbow[0], hand[1] - elbow[1]];
-    const long = (7.5 * pose.finger) / (Math.hypot(ahead, down) || 1);
-    limb(ctx, SKIN, 2.3, hand, [hand[0] + ahead * long, hand[1] + down * long]);
-  }
+  if (pose.finger > 0.05) limb(ctx, SKIN, 2.3, hand, tip);
   ctx.restore();
   ctx.restore();
 }
@@ -976,10 +1007,11 @@ function drawMouth(ctx: CanvasRenderingContext2D, pose: Pose, x: number): void {
   const corners = HEAD.y + 8.2 - smile * 0.5 + Math.max(0, -smile) * open;
   // Laughing, his upper lip is straight.
   const laughs = Math.max(0, smile) * open;
+  const upper = smile * 3 - laughs * 2.2 - open * 2;
   ctx.beginPath();
   ctx.moveTo(x - half, corners);
   // The upper lip, and back along the lower one.
-  ctx.quadraticCurveTo(x, corners + smile * 3 - laughs * 2.2 - open * 2, x + half, corners);
+  ctx.quadraticCurveTo(x, corners + upper, x + half, corners);
   ctx.quadraticCurveTo(x, corners + smile * 3.5 - laughs * 1.7 + open * 5.5, x - half, corners);
   ctx.closePath();
   ctx.fillStyle = '#7d2a33';
@@ -988,12 +1020,23 @@ function drawMouth(ctx: CanvasRenderingContext2D, pose: Pose, x: number): void {
   ctx.lineWidth = 1.1;
   ctx.lineJoin = 'round';
   ctx.stroke();
+  if (pose.teeth < 0.05) return;
+  // They come out from under his upper lip, in the middle of it.
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#8d97a6';
+  ctx.lineWidth = 0.55;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    ctx.roundRect(x + side * 1.15 - 1.1, corners + upper / 2 + 0.3, 2.2, 3.5 * pose.teeth, 0.7);
+    ctx.fill();
+    ctx.stroke();
+  }
 }
 
 /**
  * The launcher when he has left it somewhere: around the middle of its lower
  * end, just as he puts it down. `turn` is the side its strap hangs on, and
- * `power` is above 0 when it flies.
+ * `power` is above 0 when it flies. A carrot has its leaves there, and its tip ahead.
  */
 export function drawLeft(
   ctx: CanvasRenderingContext2D,
@@ -1002,6 +1045,13 @@ export function drawLeft(
 ): void {
   ctx.save();
   ctx.rotate(lean);
+  if (outfit.carrot) {
+    ctx.translate(0, -CARROT);
+    ctx.rotate(Math.PI / 2);
+    drawCarrot(ctx, outfit, { lean, power, clock });
+    ctx.restore();
+    return;
+  }
   // They blow down when it leans a little, and straight out of it when it lies flat.
   const aside = -Math.sin(lean) * Math.max(0, Math.cos(lean));
   if (power > 0.02) drawJet(ctx, [0, 0], aside, power, clock);

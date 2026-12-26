@@ -6,6 +6,7 @@ import { groupHref } from '../lib/route.ts';
 import { useDisplayVersion } from '../lib/versionDisplay.ts';
 import { AppIcon } from './AppIcon.tsx';
 import { AlertIcon } from './Icons.tsx';
+import { Nest } from './Nest.tsx';
 import { Rolling } from './Rolling.tsx';
 import { listingLabel, namesUpdates, shortUpdateTitle, splitUpdateTitle } from './StoreBadge.tsx';
 import { WatchButton } from './WatchButton.tsx';
@@ -102,6 +103,7 @@ function AppCardImpl({ group, watched, newIds, now, hint, onToggleWatch }: AppCa
       </ul>
 
       {hint ? <p class="card__hint">{hint}</p> : null}
+      {local ? null : <Nest at={`card:${group.key}`} />}
     </article>
   );
 }

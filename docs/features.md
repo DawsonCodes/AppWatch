@@ -136,6 +136,25 @@ little ones. That happens once per visit. After it, single hearts go off now and
 for the rest of the day. A heart button takes the snowflake's place in the header, and Dan has a bow
 (see below).
 
+## Easter
+
+From the Saturday before Easter to the Monday after it there is an egg hunt, for everyone. The date is
+worked out for every year: Easter is on March 28 in 2027, and on April 16 in 2028. Grass and flowers grow
+on top of cards and boxes, and twelve eggs lie in it, in other places for everyone and every year. Press
+one, and it hops out and flies into Dan's basket, or to the egg button in the header, which counts them.
+
+- Most of them are on the home page. One is in the Updates view, one on the page of an app, whichever you
+  open, one at the bottom of every page, and the golden one takes a search.
+- Dan still has three of them with him when the page opens. He paints them, carries them over to some
+  grass, puts them in there, and lays a finger on his lips. Now and then he has a hint about the others.
+- A chick hatches from the last one, while petals rain down behind the page. It flies to Dan and stays on
+  his head until Easter is over. Without him, it sits on the logo.
+- The browser remembers what has been found, so a hunt goes on after a reload. Once it is over, turning
+  the egg button off and on again hides new eggs.
+- The eggs are buttons with a name, so the Tab key gets to them, and screen readers tell how many have
+  been found. They are there under `prefers-reduced-motion`, too, but nothing flies then.
+- The logo has bunny ears.
+
 ## Fourth of July
 
 On July 4, visitors in the United States get the same fireworks in red, white and blue. The number is
@@ -207,6 +226,10 @@ On the page:
   the page. When he wants to go somewhere he whistles, it comes flying, and he rides on it like on a
   surfboard. After that it goes back up by itself. When he needs both hands, to climb for example, he
   hangs the bow on his back.
+- At Easter it is a giant carrot that he rides on, with petals flying out behind it. It waits with its tip
+  in the title of the page, and pulls itself out when he whistles. He also hops along like a bunny, over
+  the eggs, and bites the ears off a chocolate one. In the MS Paint theme he paints eggs, a bunny and a
+  chick on the wall.
 - He carries the launcher in his hands or on his back by its strap, or leaves it standing somewhere
   while he climbs around. To get it back he walks over to it, or whistles and it flies to him.
 - The launcher is his jetpack, too: he flies to places that he can't climb to.
@@ -216,8 +239,8 @@ On the page:
 - His hat hops at every shot. Now and then it falls off, and he goes to pick it up.
 - He wears a cap most of the year. In winter he has boots and a scarf that blows in the wind, with a
   Santa hat until New Year's Day and a knitted hat after that. On Valentine's Day he has a headband
-  with two hearts on springs, on the Fourth of July a striped top hat, and on AppWatch's birthday a
-  party hat.
+  with two hearts on springs, at Easter a hat with bunny ears, on the Fourth of July a striped top hat,
+  and on AppWatch's birthday a party hat.
 - In December he starts by putting the Santa hat on the logo. Without him, it is there right away.
 - In the snow he leaves footprints. He builds snowmen, gives them a hat, and puts their nose, eyes and
   arms back when they fall off. He throws snowballs, too, and not always past the snowmen.

@@ -9,7 +9,8 @@ import { useEffect, useState } from 'preact/hooks';
 /** The page gets this long to settle down first. */
 const PATIENCE_MS = 1200;
 
-const settled = () =>
+/** When it has. */
+export const settled = () =>
   new Promise<void>((resolve) => {
     // Safari doesn't tell.
     if ('requestIdleCallback' in window) {

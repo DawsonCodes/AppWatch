@@ -12,6 +12,7 @@ import {
 } from '../lib/cadence.ts';
 import type { ForecastModelFile, Platform } from '../shared/types.ts';
 import { percent } from './Chart.tsx';
+import { Nest } from './Nest.tsx';
 import { ChanceColumns, GapColumns } from './RhythmCharts.tsx';
 import { ON_STORE, storeLabel } from './StoreBadge.tsx';
 
@@ -255,6 +256,7 @@ export function ForecastCard({
           </details>
         </>
       ) : null}
+      <Nest at="app:next" />
     </section>
   );
 }

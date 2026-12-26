@@ -7,7 +7,7 @@
  */
 
 import type { Outfit } from './danLooks.ts';
-import { circle, mix } from './drawing.ts';
+import { circle, during, mix } from './drawing.ts';
 import type { Spot } from './drawing.ts';
 import { fillHeart } from './hearts.ts';
 
@@ -103,14 +103,14 @@ function drawPompom(ctx: Ctx, x: number, y: number, r: number, angle = 0): void 
 }
 
 /** A band of it around his head, this wide to each side. */
-function drawFur(ctx: Ctx, half: number, r: number, turn: number): void {
+function drawFur(ctx: Ctx, half: number, r: number, turn: number, shade = FUR_SHADE): void {
   const outline = (less: number) => {
     for (const side of [-1, 1]) disc(ctx, side * half, 0, r - less);
     for (const { side, near } of spaced(18, turn)) {
       disc(ctx, side * half, near * SAGS * 1.2, r * (1.03 + 0.07 * near) - less);
     }
   };
-  solid(ctx, outline, FUR, FUR_SHADE, BRIGHT);
+  solid(ctx, outline, FUR, shade, BRIGHT);
 }
 
 // ---------------------------------------------------------------- What fits closely
@@ -467,6 +467,94 @@ function drawHearts(ctx: Ctx, { shirt, rim, tube }: Outfit, flop: number, bob: n
   }
 }
 
+/** What a bunny hat is made of, and how wide to each side and how high it is without its ears. */
+const BUNNY = { fur: '#ffe2ec', shade: '#dd8fb0', inside: '#ff93ba', half: 10.3, high: 11.6 };
+const BRIM_SHADE = '#d3b3cf';
+/** How far from its middle the ears are, how long one is, and how wide to each side. */
+const EARS = { apart: 5.5, long: 27.5, wide: 3.75 };
+
+/** An ear from its root up: which way it goes there, and how wide it is to each side. */
+function earShape(
+  ctx: Ctx,
+  long: number,
+  angle: (part: number) => number,
+  half: (part: number) => number,
+  { from, to } = { from: 0, to: 1 },
+): void {
+  const [left, right]: [Spot[], Spot[]] = [[], []];
+  let [x, y, before] = [0, 0, 0];
+  for (let i = 0; i <= 40; i++) {
+    // Its tip is round, so there are more of them up there.
+    const part = 1 - (1 - i / 40) ** 1.6;
+    const way = angle((part + before) / 2);
+    x += Math.sin(way) * long * (part - before);
+    y -= Math.cos(way) * long * (part - before);
+    before = part;
+    if (part < from || part > to) continue;
+    const out = Math.max(0, half(part));
+    left.push([x - Math.cos(way) * out, y - Math.sin(way) * out]);
+    right.unshift([x + Math.cos(way) * out, y + Math.sin(way) * out]);
+  }
+  const [first, ...others] = [...left, ...right];
+  ctx.moveTo(...first!);
+  for (const spot of others) ctx.lineTo(...spot);
+  ctx.closePath();
+}
+
+/**
+ * For Easter: a soft one with the ears of a bunny. They lean back when he runs or turns
+ * around, and one of them hangs over, but flies up when he comes down.
+ */
+function drawEars(ctx: Ctx, flop: number, turn: number, bob: number): void {
+  const { fur, shade, inside, half, high } = BUNNY;
+  const [much, aside] = [Math.abs(flop), Math.abs(turn)];
+  const back = flop * (0.15 + 0.9 * (1 - much));
+  const top = 0.5 * flop;
+  /** With an edge all around, for pages that are as bright as it is. */
+  const soft = (outline: (less: number) => void, depth: number) => {
+    solid(ctx, outline, fur, shade, depth);
+    ctx.beginPath();
+    outline(0);
+    ctx.stroke();
+  };
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = shade;
+  ctx.lineWidth = 0.7;
+  const long = EARS.long * (1 + 0.3 * bob);
+  const wide = EARS.wide * mix(1, 0.88, aside);
+  const full = (part: number) =>
+    part < 0.55
+      ? wide * mix(0.6, 1, during(part, 0, 0.55))
+      : wide * Math.sqrt(1 - ((part - 0.55) / 0.45) ** 2.2);
+  // The one on the far side of his head first.
+  const far = turn > 0 ? 1 : -1;
+  for (const side of [far, -far]) {
+    const hangs = side > 0;
+    const root = 0.19 * side + back * (hangs ? 0.75 : 1);
+    const more = hangs ? mix(0.5, 2.1, Math.min(1.1, much)) - 1.2 * bob : 0.05 * side + 0.7 * back;
+    const angle = (part: number) => root + more * (hangs ? during(part, 0.34, 0.74) : part);
+    ctx.save();
+    ctx.translate(top + side * EARS.apart * Math.cos(TURNS * turn * 0.8), -high * 0.55);
+    soft((less) => earShape(ctx, long, angle, (part) => full(part) - less), 0.8);
+    // Its inside is turned the same way as he is.
+    ctx.translate(0.8 * turn, 0);
+    const less = mix(0.54, 0.42, aside);
+    const pink = (part: number) => less * full(part) * Math.sqrt(1 - during(part, 0.78, 0.92));
+    ctx.beginPath();
+    earShape(ctx, long, angle, pink, { from: 0.1, to: 0.92 });
+    ctx.fillStyle = inside;
+    ctx.fill();
+    ctx.restore();
+  }
+  soft(() => {
+    ctx.moveTo(-half, 0);
+    ctx.bezierCurveTo(-half, -high * 0.72, top - half * 0.6, -high, top, -high);
+    ctx.bezierCurveTo(top + half * 0.6, -high, half, -high * 0.72, half, 0);
+    ctx.quadraticCurveTo(0, 2 * SAGS, -half, 0);
+  }, 1.7);
+  drawFur(ctx, 8.8, 2.6, turn, BRIM_SHADE);
+}
+
 // ---------------------------------------------------------------- What hangs over
 
 const SANTA_RED = '#dc3340';
@@ -536,6 +624,7 @@ export function drawHat(ctx: Ctx, outfit: Outfit, flop: number, worn?: number, b
   if (outfit.hat === 'santa') drawSantaHat(ctx, flop, turn);
   else if (outfit.hat === 'cap') drawCap(ctx, outfit, turn);
   else if (outfit.hat === 'hearts') drawHearts(ctx, outfit, flop, bob);
+  else if (outfit.hat === 'ears') drawEars(ctx, flop, turn, bob);
   else if (outfit.hat === 'knit') drawKnitHat(ctx, outfit, flop, turn, bob);
   else if (outfit.hat === 'party') drawPartyHat(ctx, outfit, flop, turn, worn ?? 0, bob);
   else drawTopHat(ctx, outfit, turn);
@@ -543,4 +632,4 @@ export function drawHat(ctx: Ctx, outfit: Outfit, flop: number, worn?: number, b
 }
 
 /** How soft each of them is. */
-const GIVES = { santa: 0.42, knit: 0.42, cap: 0.24, party: 0.2, top: 0.14, hearts: 0 };
+const GIVES = { santa: 0.42, knit: 0.42, cap: 0.24, party: 0.2, top: 0.14, hearts: 0, ears: 0.36 };

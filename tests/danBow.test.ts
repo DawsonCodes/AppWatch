@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createFireworks } from '../src/lib/seasonal/fireworks.ts';
-import type { Doing } from '../src/lib/seasonal/dan.ts';
+import type { Doing, Gear } from '../src/lib/seasonal/dan.ts';
 import { quiverEnds, restingBow, STEEPEST } from '../src/lib/seasonal/danBow.ts';
 import { ARM, BARREL, OUTFITS, SHRUG } from '../src/lib/seasonal/danLooks.ts';
 import { isPlay } from '../src/lib/seasonal/danPlays.ts';
@@ -21,7 +21,8 @@ import {
 /** The letter on which his launcher waits. */
 const SHELF = 102;
 const page = () => [title({ shelf: SHELF }), search(), cards(0), cards(1), cards(2)];
-const onValentinesDay = (seed: number) => onDuty(seed, page(), true);
+const WITH_BOW: Gear = { bow: true, rides: 'launcher' };
+const onValentinesDay = (seed: number) => onDuty(seed, page(), WITH_BOW);
 /** The title is at this height. */
 const TITLE_Y = 130;
 
@@ -238,7 +239,7 @@ describe('Dan with his bow', () => {
 
   it('shoots on a name that is too short to stand next to his launcher, too', () => {
     const letter = floorOf([[40, 84, 130, 160]], FEELS.letters, 3, { shelf: 62 });
-    const { dan, shots, run } = onDuty(81, [letter], true);
+    const { dan, shots, run } = onDuty(81, [letter], WITH_BOW);
     let still = 0;
     run(60, () => (still += Number(dan.doing !== 'walk')));
     expect(shots.length).toBeGreaterThan(3);

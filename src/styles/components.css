@@ -240,6 +240,32 @@
   color: var(--balloon);
 }
 
+.season-toggle--eggs.is-on,
+.season-toggle--eggs.is-on:hover {
+  color: var(--egg);
+}
+
+/* With how many have been found it is wider. */
+.season-toggle:has(.season-toggle__count) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  min-width: 36px;
+  padding: 0 11px 0 9px;
+}
+
+.season-toggle__count {
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.season-toggle--eggs.is-on svg path:first-child {
+  fill: color-mix(in srgb, currentColor 22%, transparent);
+}
+
 /* The balloon itself, and not its string. */
 .season-toggle--balloons.is-on svg path:first-child {
   fill: color-mix(in srgb, currentColor 30%, transparent);

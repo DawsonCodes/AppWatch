@@ -19,6 +19,7 @@ import { AlertIcon, CheckIcon, CopyIcon, ExternalIcon, RefreshIcon } from './Ico
 import { ForecastCard, ForecastWaiting } from './ForecastCard.tsx';
 import type { ListingRecord } from './ForecastCard.tsx';
 import { Letters } from './Letters.tsx';
+import { Nest } from './Nest.tsx';
 import { Notes } from './Notes.tsx';
 import { listingLabel, namesUpdates, splitUpdateTitle, storeLabel } from './StoreBadge.tsx';
 import { Tabs } from './Tabs.tsx';
@@ -485,6 +486,7 @@ export function AppPage({
                 {releasePage}
               </>
             )}
+            <Nest at="app:notes" />
           </section>
 
           {local ? (
@@ -534,6 +536,7 @@ export function AppPage({
                 listing={listing}
                 onRetry={onRetryHistory}
               />
+              <Nest at="app:history" />
             </section>
           )}
         </div>
@@ -621,6 +624,7 @@ export function AppPage({
                 </a>
               </p>
             ) : null}
+            <Nest at="app:details" />
           </section>
         </aside>
       </div>

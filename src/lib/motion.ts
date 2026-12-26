@@ -109,7 +109,7 @@ export function leave(el: HTMLElement | null, then: () => void): void {
   last.onfinish = () => el.isConnected && then();
 }
 
-function isPaintTheme(): boolean {
+export function isPaintTheme(): boolean {
   return document.documentElement.getAttribute('data-theme') === 'ms-paint';
 }
 
@@ -210,7 +210,7 @@ export function starPop(el: Element, watching: boolean): void {
 /** The button for the snow, hearts or fireworks does what is on it when it is switched on. */
 export function seasonPop(
   el: Element | null,
-  icon: 'snow' | 'hearts' | 'balloons' | 'fireworks',
+  icon: 'snow' | 'hearts' | 'eggs' | 'balloons' | 'fireworks',
 ): void {
   if (!mayAnimate(el)) return;
   const steps = {
@@ -224,6 +224,13 @@ export function seasonPop(
       { scale: '1.28', offset: 0.25 },
       { scale: '0.95', offset: 0.45 },
       { scale: '1.15', offset: 0.65 },
+    ],
+    // From one side to the other, like an egg does.
+    eggs: [
+      { scale: '0.8', rotate: '-24deg' },
+      { scale: '1.22', rotate: '20deg', offset: 0.3 },
+      { scale: '1.1', rotate: '-14deg', offset: 0.55 },
+      { scale: '1.02', rotate: '7deg', offset: 0.78 },
     ],
     // Up, and down again on its string.
     balloons: [

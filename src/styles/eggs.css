@@ -1,0 +1,402 @@
+/* ==========================================================================
+   The egg hunt at Easter: grass and flowers on top of cards and boxes, with
+   eggs in it (see EggHunt.tsx). Only loaded while there is one.
+   ========================================================================== */
+
+:root {
+  --grass: #33763a;
+  --grass-light: #55a54b;
+}
+
+[data-theme='light'] {
+  --grass: #4b9a49;
+  --grass-light: #76c05e;
+}
+
+[data-theme='ms-paint'] {
+  --grass: #008000;
+  --grass-light: #00c000;
+}
+
+/* What it grows on. */
+.app-page .section,
+.site-footer {
+  position: relative;
+}
+
+/* On top of something that would cut it off. */
+.nest-ledge {
+  position: relative;
+  height: 0;
+}
+
+.nest {
+  position: absolute;
+  z-index: 1;
+  bottom: 100%;
+  display: block;
+  outline: none;
+  pointer-events: none;
+}
+
+.nest--footer {
+  right: max(var(--gutter), (100% - var(--page-max)) / 2);
+  bottom: 0;
+}
+
+.grass {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: block;
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+
+.grass__blades {
+  fill: var(--grass);
+}
+
+.grass__leaves,
+.grass--front .grass__blades {
+  fill: var(--grass-light);
+}
+
+.grass__stem {
+  fill: none;
+  stroke: var(--grass-light);
+  stroke-width: 1.4;
+}
+
+[data-theme='ms-paint'] :is(.grass, .egg-picture, .chick, .logo__rider) {
+  shape-rendering: crispedges;
+}
+
+[data-theme='ms-paint'] .nest:focus-visible {
+  outline: none;
+}
+
+/* It can be pressed a bit around it, also below the ground. */
+.egg {
+  position: absolute;
+  bottom: -12px;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  border-radius: 12px;
+  pointer-events: auto;
+}
+
+/* The rest of it is out of sight. */
+.egg__hole {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.egg__body {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 8.5px);
+  transform: translateY(var(--deep)) rotate(var(--angle));
+}
+
+.egg-picture {
+  display: block;
+  width: 17px;
+  height: 21.7px;
+  overflow: visible;
+}
+
+.egg-shape {
+  position: absolute;
+}
+
+.egg:focus-visible {
+  outline-offset: -4px;
+}
+
+.egg:active .egg-picture {
+  scale: 0.92;
+}
+
+@media (hover: hover) {
+  .egg:hover .egg__body {
+    transform: translateY(calc(var(--deep) - 4px)) rotate(var(--angle));
+  }
+}
+
+/* It twinkles. */
+.egg--golden .egg__hole::before,
+.egg--golden .egg__hole::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  bottom: 13px;
+  left: calc(50% + 5px);
+  width: 9px;
+  height: 9px;
+  background: #fffbe0;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+}
+
+.egg--golden .egg__hole::after {
+  bottom: 6px;
+  left: calc(50% - 13px);
+  scale: 0.75;
+}
+
+/* ------------------------------ In the air ------------------------------- */
+
+/* In the middle of a spot on the page (see eggFlight.ts). */
+.egg-aloft {
+  position: absolute;
+  z-index: 70;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.egg-aloft > *,
+.egg-aloft--hatching svg {
+  position: absolute;
+}
+
+.egg-aloft .egg-picture {
+  top: -10.85px;
+  left: -8.5px;
+  transform-origin: 50% 50%;
+}
+
+.egg__crack {
+  fill: none;
+  stroke: #4a2f45;
+  stroke-width: 1.3;
+  stroke-dasharray: 1;
+}
+
+/* Twice as big as its own units, around its middle (see hatching.ts). */
+.chick {
+  top: -26px;
+  left: -24px;
+  width: 48px;
+  height: 48px;
+  overflow: visible;
+  transform-origin: 24px 26px;
+}
+
+.chick__wing {
+  transform-origin: 6.6px -1.6px;
+}
+
+.egg-aloft--petal > * {
+  top: -3.5px;
+  left: -2.5px;
+  width: 5px;
+  height: 7px;
+  border-radius: 100% 0;
+}
+
+.egg-aloft--count > * {
+  top: -14px;
+  left: -32px;
+  width: 64px;
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 28px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--egg);
+  text-shadow:
+    0 0 6px var(--bg),
+    0 0 2px var(--bg),
+    0 1px 2px var(--bg);
+}
+
+/* Petals fall behind the page once the last egg has hatched. */
+.petals {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.petals i {
+  position: absolute;
+  top: -14px;
+  left: calc(var(--at) * 100%);
+  width: 7px;
+  height: 10px;
+  border-radius: 100% 0;
+  opacity: 0;
+}
+
+[data-theme='ms-paint'] :is(.egg-aloft--petal > *, .petals i) {
+  border-radius: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nest {
+    transform-origin: 50% 100%;
+    animation: nest-grows 520ms ease-out calc(var(--late) * 500ms) backwards;
+  }
+
+  /* The wind goes through it, a bit later in front. */
+  .grass {
+    animation: grass-sways 5.6s ease-in-out calc(var(--late) * -5.6s) infinite alternate;
+  }
+
+  .grass--front {
+    animation-duration: 4.3s;
+  }
+
+  .egg__body {
+    transition: transform 260ms var(--spring);
+  }
+
+  /* Dan goes through it (see danStage.ts). */
+  .nest.is-rustling .grass {
+    animation: grass-rustles 460ms ease-out;
+  }
+
+  /* Now and then an egg can't hold still. */
+  .egg-picture {
+    transform-origin: 50% 80%;
+    animation: egg-wiggles 9s ease-in-out calc(var(--late) * -9s) infinite;
+  }
+
+  .egg-aloft .egg-picture {
+    animation: none;
+  }
+
+  .petals i {
+    animation:
+      petal-falls calc(3.2s + var(--slow) * 2.2s) linear calc(var(--late) * 2.4s) both,
+      petal-sways calc(0.9s + var(--slow) * 0.6s) ease-in-out infinite alternate;
+  }
+
+  .egg--golden .egg__hole::before,
+  .egg--golden .egg__hole::after {
+    animation: egg-twinkles 1.9s ease-in-out infinite;
+  }
+
+  .egg--golden .egg__hole::after {
+    animation-delay: -0.8s;
+  }
+
+  [data-theme='ms-paint'] :is(.nest, .grass, .egg-picture) {
+    animation-timing-function: steps(5, end);
+  }
+
+  [data-theme='ms-paint'] .petals i {
+    animation-timing-function: steps(40, end), steps(5, end);
+  }
+}
+
+@keyframes nest-grows {
+  from {
+    transform: scale(0.7, 0);
+  }
+
+  60% {
+    transform: scale(1.04, 1.14);
+  }
+}
+
+@keyframes grass-sways {
+  from {
+    transform: skewX(3.2deg);
+  }
+
+  to {
+    transform: skewX(-3.2deg);
+  }
+}
+
+@keyframes grass-rustles {
+  18% {
+    transform: skewX(13deg) scaleY(0.92);
+  }
+
+  42% {
+    transform: skewX(-10deg);
+  }
+
+  68% {
+    transform: skewX(6deg);
+  }
+
+  86% {
+    transform: skewX(-3deg);
+  }
+}
+
+@keyframes egg-wiggles {
+  0%,
+  88%,
+  100% {
+    transform: none;
+  }
+
+  90% {
+    transform: translateY(-1.5px) rotate(-9deg);
+  }
+
+  92.5% {
+    transform: translateY(-1px) rotate(8deg);
+  }
+
+  95% {
+    transform: rotate(-6deg);
+  }
+
+  97.5% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes petal-falls {
+  from {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 calc(100vh + 30px);
+    rotate: calc(360deg + var(--slow) * 720deg);
+  }
+}
+
+@keyframes petal-sways {
+  from {
+    transform: translateX(-18px);
+  }
+
+  to {
+    transform: translateX(18px);
+  }
+}
+
+@keyframes egg-twinkles {
+  0%,
+  100% {
+    transform: scale(0.1) rotate(0deg);
+  }
+
+  50% {
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+@media print {
+  .nest,
+  .petals,
+  .egg-aloft {
+    display: none;
+  }
+}

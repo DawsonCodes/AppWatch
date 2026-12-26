@@ -1,5 +1,7 @@
 /** Inline SVG icons. All are decorative; accessible names live on the controls that use them. */
 
+import type { ComponentChild } from 'preact';
+
 interface IconProps {
   size?: number;
   class?: string;
@@ -82,6 +84,15 @@ export function HeartIcon({ size, class: c }: IconProps) {
   return (
     <svg {...base(size, c)}>
       <path d="M12 20.5C7 16.8 3 13.3 3 8.9 3 6 5.2 4 7.8 4c1.7 0 3.3.9 4.2 2.6C12.9 4.9 14.5 4 16.2 4 18.8 4 21 6 21 8.9c0 4.4-4 7.9-9 11.6Z" />
+    </svg>
+  );
+}
+
+export function EggIcon({ size, class: c }: IconProps) {
+  return (
+    <svg {...base(size, c)}>
+      <path d="M12 2.4c3.9 0 7.3 5.6 7.3 10.9 0 4.9-3.2 8.3-7.3 8.3s-7.3-3.4-7.3-8.3C4.7 8 8.1 2.4 12 2.4Z" />
+      <path d="m5.2 14.2 2.3-2.5 2.3 2.5 2.2-2.5 2.2 2.5 2.3-2.5 2.3 2.5" />
     </svg>
   );
 }
@@ -315,13 +326,46 @@ function PartyHat() {
   );
 }
 
-/** What the logo wears: nothing, a Santa hat, that one when Dan has just put it on, or a party hat. */
-export type LogoHat = 'santa' | 'new santa' | 'party' | null;
+/** The ears of Dan's hat for Easter: one stands up, the other one hangs over. The logo's ring hides their roots. */
+function BunnyEars() {
+  return (
+    <g fill="#ffe2ec" stroke="#dd8fb0" stroke-width=".8">
+      <g transform="translate(10 1.7) rotate(-13) scale(1.12 1)">
+        <path d="M-1.9 0C-2-3.6-3.3-6.4-3.2-10.1-3-14.2-1.7-17 0-17 1.7-17 3-14.2 3.2-10.1 3.3-6.4 2-3.6 1.9 0" />
+        <path
+          d="M-1 0C-1.1-3.8-1.8-6.7-1.7-9.9-1.6-12.6-.9-14.5 0-15 .9-14.5 1.6-12.6 1.7-9.9 1.8-6.7 1.1-3.8 1 0"
+          fill="#ff93ba"
+          stroke="none"
+        />
+      </g>
+      <g transform="translate(20.8 1.7) rotate(9) scale(1.08)">
+        <path d="M-1.9 0C-2-3-2.9-5.6-2.3-8.2-1.4-11.8 1.8-13 5.2-11.9 8.6-10.7 11.2-7.7 10.9-5.6 10.7-3.9 8.2-4.3 6.5-5 4.5-5.8 3.2-6.3 2.6-4.9 2.1-3.4 2-1.6 1.9 0" />
+        <path
+          d="M-1 0C-1-2.8-1.6-5.4-1-7.7-.3-10.3 2-11.1 4.7-10.2 7.2-9.3 9-7.4 9.4-5.7 7.6-5.8 6.1-6.9 4.4-7.3 2.9-7.6 1.8-7 1.4-5.6 1.1-4 1.1-1.8 1 0"
+          fill="#ff93ba"
+          stroke="none"
+        />
+      </g>
+    </g>
+  );
+}
+
+/** What the logo wears: nothing, a Santa hat, that one when Dan has just put it on, a party hat or bunny ears. */
+export type LogoHat = 'santa' | 'new santa' | 'party' | 'ears' | null;
 
 /** The AppWatch mark: a watch/radar ring with a sweep, in the brand blue. */
-export function LogoIcon({ size = 26, hat = null }: IconProps & { hat?: LogoHat }) {
+export function LogoIcon({
+  size = 26,
+  hat = null,
+  rider = null,
+}: IconProps & {
+  hat?: LogoHat;
+  /** Who sits on top of it. */
+  rider?: ComponentChild;
+}) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden class="logo">
+      {hat === 'ears' && <BunnyEars />}
       <rect
         x="1.5"
         y="1.5"
@@ -350,7 +394,12 @@ export function LogoIcon({ size = 26, hat = null }: IconProps & { hat?: LogoHat 
         stroke-linecap="round"
       />
       <circle cx="16" cy="16" r="2.6" fill="var(--logo-ring)" />
-      {hat === 'party' ? <PartyHat /> : hat ? <SantaHat fresh={hat === 'new santa'} /> : null}
+      {hat === 'party' ? (
+        <PartyHat />
+      ) : hat && hat !== 'ears' ? (
+        <SantaHat fresh={hat === 'new santa'} />
+      ) : null}
+      {rider}
     </svg>
   );
 }
