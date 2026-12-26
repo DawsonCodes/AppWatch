@@ -125,6 +125,7 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
 const DAN_IS: Record<DanVisit, string> = {
   'new-year': 'The man with the fireworks',
   valentines: 'The man with the bow and arrows',
+  birthday: 'The man with the cake',
   'fourth-of-july': 'The man with the fireworks',
   december: 'Points out updates, plays in the snow',
   winter: 'Points out updates, plays in the snow',

@@ -232,24 +232,51 @@ export function PulseIcon({ size }: IconProps) {
   );
 }
 
-/** A Santa hat, tipped over the logo's top left corner. It wobbles when Dan has just put it on. */
+/** The red part of a Santa hat, and its fur: lots of round tufts next to each other. */
+const HAT =
+  'M-8.7 0C-8.1-2.4-7.1-9.1-5.3-12.3-3.6-15.5-.6-18.8 1.8-19.6 4.2-20.5 7-19.5 9.1-17.5 11.3-15.4 13.8-9 14.8-7.3L12.2-5.8C10.7-7.7 9.2-9 7.9-9.9L8.7 0Z';
+const TUFTS = { fill: 'none', 'stroke-linecap': 'round', 'stroke-dasharray': '0 1' } as const;
+
+/** The same as Dan has (see danHats.ts), tipped over the logo's top left corner. It wobbles when he has just put it on. */
 function SantaHat({ fresh }: { fresh: boolean }) {
   return (
-    <g class="logo__hat" transform="translate(8.5 3.5) rotate(-20)">
+    <g class="logo__hat" transform="translate(8.5 3.5) rotate(-20) scale(.91)">
       <g class={fresh ? 'logo__hat-fresh' : undefined}>
+        <path d={HAT} fill="#a81f2e" />
+        <path d={HAT} fill="#dc3340" transform="translate(-1.4 -.6)" />
         <path
-          d="M-8 -1C-7 -9 -2 -14.5 4 -13.5C9 -12.6 12.5 -9 13 -4.5C10.5 -7 8.6 -7.4 7 -6.6L8 -1Z"
-          fill="#d8293a"
-        />
-        <path
-          d="M7 -6.6C5.6 -6 4.6 -5 4 -3.6"
+          d="M10.2-8.4C8.4-10.3 6.6-11.6 4.6-11.4"
           fill="none"
-          stroke="#a81526"
-          stroke-width="1"
+          stroke="#a81f2e"
+          stroke-width="1.4"
           stroke-linecap="round"
         />
-        <circle cx="13" cy="-3.6" r="2.9" />
-        <rect x="-10" y="-2.6" width="20" height="5.4" rx="2.7" />
+        <path
+          d="M-4.4-8.1C-4-9.2-3.1-13.1-1.7-14.7-.3-16.4 2.9-17.6 3.8-18.2"
+          fill="none"
+          stroke="#ee6a70"
+          stroke-width="1.4"
+          stroke-linecap="round"
+        />
+        {(['#c3cfdd', '#ffffff'] as const).map((color, light) => (
+          <g key={color} stroke={color} transform={light ? 'translate(-.3 -.15)' : undefined}>
+            <circle cx="13.5" cy="-6.6" r="2.8" fill={color} />
+            <circle
+              {...TUFTS}
+              cx="13.5"
+              cy="-6.6"
+              r="2.8"
+              pathLength="9"
+              stroke-width={2.7 - 1.2 * light}
+            />
+            <path
+              {...TUFTS}
+              d="M-8.7 0Q0 2.9 8.7 0"
+              pathLength="8"
+              stroke-width={5.6 - 1.2 * light}
+            />
+          </g>
+        ))}
       </g>
     </g>
   );

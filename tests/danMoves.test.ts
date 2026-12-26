@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { createFireworks } from '../src/lib/seasonal/fireworks.ts';
-import type { Doing } from '../src/lib/seasonal/dan.ts';
+import type { Dan, Doing } from '../src/lib/seasonal/dan.ts';
+import { drawHat } from '../src/lib/seasonal/danHats.ts';
 import {
   ARM,
   BARREL_WIDTH,
-  drawHat,
   HAIR,
   HANG,
   HAT_Y,
@@ -12,6 +12,7 @@ import {
   launcherAt,
   OUTFITS,
   SHRUG,
+  SKIN,
   SKIN_SHADE,
 } from '../src/lib/seasonal/danLooks.ts';
 import { armsOf, drawn, isArm, linesOf, onDuty, SIZE, steadyRandom, TICK } from './danWorld.ts';
@@ -67,14 +68,15 @@ describe('How Dan looks and moves', () => {
   });
 
   it('turns the peak of a cap around bit by bit', () => {
-    // It is drawn last. Where it ends on the left, and on the right:
+    // It is drawn last: its edge, its lower side and a seam. Where it ends on the left, and
+    // on the right:
     const peakAt = (flop: number) => {
-      const { points } = linesOf((ctx) => drawHat(ctx, OUTFITS.everyday, flop)).at(-1)!;
-      const ends = points.map((point) => point.at(-2)!);
+      const lines = linesOf((ctx) => drawHat(ctx, OUTFITS.everyday, flop)).slice(-3);
+      const ends = lines.flatMap(({ points }) => points.map((point) => point.at(-2)!));
       return [Math.min(...ends), Math.max(...ends)] as const;
     };
-    expect(peakAt(-1)[1]).toBeCloseTo(17.6);
-    expect(peakAt(1)[0]).toBeCloseTo(-17.6);
+    expect(peakAt(-1)[1]).toBeCloseTo(18.6);
+    expect(peakAt(1)[0]).toBeCloseTo(-18.6);
     for (let flop = -1; flop < 1; flop += 0.02) {
       const [now, next] = [peakAt(flop), peakAt(flop + 0.02)];
       expect(Math.abs(next[0] - now[0])).toBeLessThan(1);
@@ -82,23 +84,107 @@ describe('How Dan looks and moves', () => {
     }
   });
 
+  it('has his hat pressed down when he lands, and springing back', () => {
+    const { dan, run } = onDuty(14);
+    let [least, most, still] = [0, 0, 0];
+    let last = 0;
+    run(200, () => {
+      const { bob } = dan.hat;
+      expect(Math.abs(bob - last)).toBeLessThan(0.25);
+      last = bob;
+      [least, most] = [Math.min(least, bob), Math.max(most, bob)];
+      still = dan.pose.sit > 0.99 && dan.doing !== 'dance' ? still + TICK : 0;
+      if (still > 1) expect(Math.abs(bob)).toBeLessThan(0.05);
+    });
+    expect(least).toBeLessThan(-0.35);
+    expect(most).toBeGreaterThan(0.15);
+  });
+
+  /** Whatever he does in his first minute, and a bit more, for as many of him as there are seeds. */
+  const inHisFirstMinute = (each: (dan: Dan) => void) => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const { dan, run } = onDuty(seed);
+      run(70, () => each(dan));
+    }
+  };
+
+  it('waves with an open hand, from an elbow that stays where it is', () => {
+    const heights: number[] = [];
+    let waves = 0;
+    let seen: { elbow: number[]; hand: number[] }[] = [];
+    const swept = (spots: number[]) => Math.max(...spots) - Math.min(...spots);
+    inHisFirstMinute((dan) => {
+      if (dan.doing === 'wave' && dan.pose.wave > 0.97) {
+        const lines = drawn(dan);
+        const [, elbow, hand] = armsOf(lines)[0]!;
+        seen.push({ elbow: elbow!, hand: hand! });
+        heights.push(hand![1]!);
+        expect(hand![1]).toBeLessThan(elbow![1]! - 8);
+        // Beside his face, also on his way in.
+        expect(hand![0]).toBeLessThan(-11.4 - 3.3);
+        // From the middle of his hand.
+        const fingers = lines.filter(({ color, points: [from, to] }) => {
+          return (
+            color === SKIN && Math.hypot(...(from as [number, number])) < 3 && to!.length === 2
+          );
+        });
+        expect(fingers).toHaveLength(5);
+        return;
+      }
+      if (seen.length > 50) {
+        waves++;
+        const [across, up] = [0, 1].map((at) => swept(seen.map(({ elbow }) => elbow[at]!)));
+        expect(across! + up!).toBeLessThan(5);
+        const hands = seen.map(({ hand }) => hand[0]!);
+        expect(swept(hands)).toBeGreaterThan(10);
+        // In and out again, more than once.
+        const turns = hands.filter((x, i) => {
+          const [before, after] = [hands[i - 1] ?? x, hands[i + 1] ?? x];
+          return (x > before && x > after) || (x < before && x < after);
+        });
+        expect(turns.length).toBeGreaterThan(2);
+      }
+      seen = [];
+    });
+    expect(waves).toBeGreaterThan(9);
+    // Next to his face, or high up.
+    expect(Math.max(...heights)).toBeGreaterThan(-66);
+    expect(Math.min(...heights)).toBeLessThan(-72);
+  });
+
+  it('turns to us before he waves, with the launcher on his back', () => {
+    let [waves, last] = [0, 0];
+    inHisFirstMinute((dan) => {
+      const { wave, turn, sling, apart } = dan.pose;
+      if (dan.doing === 'wave' && wave > last) {
+        if (last < 0.01) waves++;
+        expect(Math.abs(turn)).toBeLessThan(0.65);
+        expect(Math.max(sling, apart)).toBeGreaterThan(0.9);
+      }
+      last = wave;
+    });
+    expect(waves).toBeGreaterThan(9);
+  });
+
   it('has a face that never stays the same for long', () => {
-    const { dan, run } = onDuty();
     const seen = { eyes: new Set(), brows: new Set(), quirk: new Set(), open: new Set() };
     let [winks, blinks] = [0, 0];
-    run(120, () => {
-      for (const name of ['eyes', 'brows', 'quirk', 'open'] as const) {
-        seen[name].add(Math.round(dan.pose[name] * 4));
-      }
-      if (dan.pose.wink > 0.9) winks++;
-      if (dan.pose.blink > 0.8) blinks++;
-    });
+    for (const seed of [11, 12, 13, 14]) {
+      const { dan, run } = onDuty(seed);
+      run(60, () => {
+        for (const name of ['eyes', 'brows', 'quirk', 'open'] as const) {
+          seen[name].add(Math.round(dan.pose[name] * 4));
+        }
+        if (dan.pose.wink > 0.9) winks++;
+        if (dan.pose.blink > 0.8) blinks++;
+      });
+    }
     expect([...seen.eyes]).toEqual(expect.arrayContaining([2, 3, 4, 5]));
     expect([...seen.brows]).toEqual(expect.arrayContaining([-1, 0, 2, 4]));
     expect([...seen.quirk]).toEqual(expect.arrayContaining([-3, 0, 3]));
     expect([...seen.open]).toEqual(expect.arrayContaining([0, 1, 2, 3]));
     expect(winks).toBeGreaterThan(0);
-    expect(blinks).toBeGreaterThan(10);
+    expect(blinks).toBeGreaterThan(20);
   });
 
   it('has eyes of the same size, clear of his mouth, and eyebrows below his hat', () => {
@@ -192,7 +278,7 @@ describe('How Dan looks and moves', () => {
 
   it('has his hands on the edge when he hangs from it', () => {
     let checked = 0;
-    for (const seed of [7, 8, 9]) {
+    for (const seed of [7, 8, 9, 10]) {
       const { dan, world, run } = onDuty(seed);
       let hung = 0;
       run(300, () => {

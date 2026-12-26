@@ -4,8 +4,9 @@
  * his knees or sits down, and the first of two hands is the one on our left.
  */
 
-import { circle, HAT_Y, INK, SKIN, SKIN_SHADE } from './danLooks.ts';
+import { HAT_Y, INK, SKIN, SKIN_SHADE } from './danLooks.ts';
 import type { Pose } from './danLooks.ts';
+import { circle } from './drawing.ts';
 import type { Point } from './fireworks.ts';
 import { fillHeart } from './hearts.ts';
 

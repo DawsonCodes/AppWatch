@@ -48,10 +48,10 @@ import type { Bit, Shape } from './snowman.ts';
 import { danced, GAMES, hatLift, isPlay, jackAt, JIG_S } from './danPlays.ts';
 import type { Play } from './danPlays.ts';
 import { footing, liftOf, plant, strideLength } from './danSteps.ts';
+import { drawHat } from './danHats.ts';
+import { circle } from './drawing.ts';
 import {
   ARM,
-  circle,
-  drawHat,
   HIPS,
   drawLeft,
   drawMan,
@@ -208,6 +208,8 @@ interface Hat extends Point {
   angle: number;
   /** Which way the tip of a Santa hat hangs: -1 to 1, with 0 straight up. */
   flop: number;
+  /** How much higher than usual it is, or lower (below 0) when he lands with it. */
+  bob: number;
   /** On his head, on its way down, on the floor, or in his hand on its way back. */
   state: 'on' | 'falling' | 'lying' | 'carried';
 }
@@ -271,6 +273,7 @@ const TURNS = 8.8;
 const TURNS_UP = 95;
 const LOUNGE_S = 3.2;
 const WAVE_S = 2.4;
+const WAVES_HIGH_S = 2;
 /** He never goes longer than this without firing, unless he is busy. */
 const RESTLESS_S = 6;
 const RELOAD_S = 0.5;
@@ -428,6 +431,10 @@ const STARTLED: Partial<Face> = {
   ...{ open: 0.8, wide: 0.65, smile: -0.5 },
 };
 const CATCHES_FLAKES: Partial<Face> = { look: 0, gaze: 1, open: 0.75, wide: 0.6, brows: 0.5 };
+/** For all of these, the launcher has to be on his back. */
+const HANDS_FULL: Doing[] = [
+  ...(['lounge', 'wave', 'climb', 'hang', 'hoist', 'fall', 'fly', 'slide', 'away'] as const),
+];
 /** What may cross his face when nothing much is going on. */
 const WHIMS: Partial<Face>[] = [
   // One eyebrow up.
@@ -567,7 +574,7 @@ export function createDan(
   const swing = { near: 0, far: 0 };
   const strap = { x: 0, y: 0, vx: 0, vy: 0, swing: 0, bounce: 0 };
   /** The tip of his hat, and the side it hangs on. */
-  const tip = { x: 0, y: 0, speed: 0 };
+  const tip = { x: 0, y: 0, speed: 0, vy: 0, bobs: 0 };
   let side = -1;
   let gust = { wind: 0, left: 0, next: 2 };
   let puffs: Puff[] = [];
@@ -591,6 +598,9 @@ export function createDan(
     flash: 0,
     wave: 0,
     reach: 0,
+    swings: 0,
+    wrist: 0,
+    high: 0,
     look: 0,
     gaze: 0,
     eyes: 1,
@@ -657,6 +667,9 @@ export function createDan(
     recoil: createSpring(0, 45),
     wave: createSpring(0, 11),
     reach: createSpring(0, 14),
+    swings: createSpring(0, 38),
+    wrist: createSpring(0, 17),
+    high: createSpring(0, 14),
     look: createSpring(0, 16),
     gaze: createSpring(0, 14),
     eyes: createSpring(1, 24),
@@ -690,7 +703,7 @@ export function createDan(
     x: createSpring(0, HAND_OVER),
     y: createSpring(0, HAND_OVER),
   }));
-  const hat: Hat = { x: 0, y: 0, angle: 0, flop: -1, state: 'on' };
+  const hat: Hat = { x: 0, y: 0, angle: 0, flop: -1, bob: 0, state: 'on' };
   /** How far it is above his head, how fast it moves, and how long it has been falling. */
   let hatMoves = { up: 0, vx: 0, vy: 0, lean: 0, time: 0 };
   let hatFrom: Point = { x: 0, y: 0 };
@@ -1585,7 +1598,8 @@ export function createDan(
     }
     // Coming from somewhere else isn't a movement.
     Object.assign(strap, { x: NaN, y: NaN, vx: 0, vy: 0, swing: 0, bounce: 0 });
-    Object.assign(tip, { x: NaN, y: NaN, speed: 0 });
+    Object.assign(tip, { x: NaN, y: NaN, speed: 0, vy: 0, bobs: 0 });
+    hat.bob = 0;
     toy.grown = 0;
     landed = 1;
     spin = 0;
@@ -1964,6 +1978,11 @@ export function createDan(
     const rest = side * Math.max(0.05, 1 - raised - kick + breeze + idle + steps);
     tip.speed += ((rest - hat.flop) * 85 - tip.speed * 6.5) * seconds;
     hat.flop = Math.max(-1.25, Math.min(1.25, hat.flop + tip.speed * seconds));
+    // A start upwards or a landing presses all of it down, and it springs back.
+    const push = Math.max(-300, Math.min(300, vy - tip.vy));
+    tip.vy = vy;
+    tip.bobs += push * 0.022 - (hat.bob * 260 + tip.bobs * 11) * seconds;
+    hat.bob = Math.max(-0.5, Math.min(0.5, hat.bob + tip.bobs * seconds));
   }
 
   /** It comes back to him. */
@@ -2622,7 +2641,10 @@ export function createDan(
       return { ...calm, ...eyes, gaze: 0.8, wide: 0.6, smile: 0.1 };
     }
     if (doing === 'wave') {
-      return { ...calm, look: 0, eyes: 1.1, brows: 0.8, open: 0.15 + 0.7 * talk, ...whim };
+      // Hello! And then a smile.
+      const hello = Math.sin(Math.min(1, Math.max(0, (since - 0.25) / 0.65)) * Math.PI);
+      const happy = { open: 0.3 + 0.5 * hello, wide: 1.1, smile: 1.15 };
+      return { ...calm, look: 0, eyes: 1 + 0.15 * hello, brows: 0.5 + 0.5 * hello, ...happy };
     }
     if (startled) return { ...calm, ...STARTLED };
     if (doing === 'jump') return { ...calm, eyes: 1.2, brows: 0.8, open: 0.6, wide: 0.8 };
@@ -2754,14 +2776,29 @@ export function createDan(
     return [null, null];
   }
 
+  /** From his elbow, out first. When he has more time for it, he does it above his head. */
+  function waving(): { swings: number; high: number } | null {
+    if (doing !== 'wave') return null;
+    const high = Number(lasts > WAVES_HIGH_S);
+    const [starts, stops] = [Math.min(1, since / 0.45), Math.min(1, (lasts - since) / 0.35)];
+    const much = smooth(starts) * smooth(Math.max(0, stops));
+    return { swings: much * Math.sin(((since - 0.16) / (high ? 0.56 : 0.48)) * Math.PI * 2), high };
+  }
+
   /** His hips swing when he dances. Just standing there, he shifts his weight now and then. */
   function sway(): { hips: number; bend: number } {
+    if (doing === 'wave') {
+      // Away from his arm, and along with it.
+      const { swings, wave, high } = pose;
+      const along = 1 + high;
+      return { hips: (1.6 - 0.5 * swings) * along * wave, bend: (0.05 - 0.025 * swings) * wave };
+    }
     if (doing === 'dance' && since > 0) {
       // They are a bit behind his hands otherwise.
       const { hips, bend } = danced(since + 0.06, lasts - since);
       return { hips, bend };
     }
-    const stands = ['look', 'wave'].includes(doing) || (isPlay(doing) && doing !== 'jacks');
+    const stands = doing === 'look' || (isPlay(doing) && doing !== 'jacks');
     if (!stands || seated || pose.walking > 0.06) return { hips: 0, bend: 0 };
     const over = Math.sin(pose.clock * 1.1) * 1.4;
     return { hips: over, bend: -0.022 * over };
@@ -2773,6 +2810,7 @@ export function createDan(
     const inFront =
       isPlay(doing) ||
       doing === 'lounge' ||
+      doing === 'wave' ||
       ((doing === 'hang' || doing === 'hoist') && !hold.side);
     const aside = inFront ? 0.25 : doing === 'ride' && since > CROUCH_S ? RIDES_TURNED : 0;
     const side = aside > 0 ? Math.PI / 2 - aside * facing : facing > 0 ? 0 : Math.PI;
@@ -2804,7 +2842,6 @@ export function createDan(
     const firing = shots > 0 ? aimed() : shotLift;
     let [lifted, bent, tuck] = [CARRY, 0, 0];
     if (doing === 'aim') lifted = firing;
-    else if (doing === 'wave') lifted = 1.1;
     else if (['pick', 'stoop', 'scoop'].includes(doing) && since < BEND_S) bent = 1.9;
     else if (doing === 'putdown') bent = 1.1 * Math.sin(Math.min(1, since / lasts) * Math.PI);
     else if (doing === 'takeup')
@@ -2888,7 +2925,7 @@ export function createDan(
     const busy =
       !stand &&
       !hasBow &&
-      (['lounge', 'climb', 'hang', 'hoist', 'fall', 'fly', 'slide', 'away'].includes(doing) ||
+      (HANDS_FULL.includes(doing) ||
         isPlay(doing) ||
         job !== null ||
         world.quiet ||
@@ -2898,6 +2935,7 @@ export function createDan(
     const onBack = (busy || (pose.sling > 0.5 && pose.turn !== facing)) && pose.shoulder > 0.9;
     wonder(seconds);
     const holds = hands();
+    const waves = waving();
     const goals = {
       walking: Math.min(1.45, going),
       lift: lifted,
@@ -2924,7 +2962,11 @@ export function createDan(
       perch: Number(doing === 'climb'),
       tuck,
       recoil: pose.flash,
-      wave: Number(doing === 'wave'),
+      wave: Number(waves !== null && since > 0 && since < lasts - 0.2),
+      swings: waves?.swings ?? 0,
+      wrist: waves?.swings ?? 0,
+      // It comes down from there as it went up.
+      high: waves?.high ?? pose.high,
       reach: Number(doing === 'pick' && hat.state !== 'on'),
       crouch: bent,
       lean,
@@ -3255,6 +3297,8 @@ export function createDan(
         else begin('wave', WAVE_S);
       }
     } else {
+      // He turns to us first, with his launcher on his back.
+      if (doing === 'wave' && Math.abs(pose.turn) > 0.6) since = 0;
       if (since > lasts) decide(floor);
     }
     return 0;
@@ -3528,9 +3572,9 @@ export function createDan(
       ctx.save();
       ctx.translate(at.x, at.y);
       ctx.scale(size, size);
-      const { angle, flop, state } = hat;
+      const { angle, flop, bob, state } = hat;
       const where = { x: (hat.x - at.x) / size, y: (hat.y - at.y) / size };
-      drawMan(ctx, outfit, pose, { ...where, angle, flop, worn: state === 'on' });
+      drawMan(ctx, outfit, pose, { ...where, angle, flop, bob, worn: state === 'on' });
       const { draw } = GAMES[toy.play];
       if (draw && toy.grown > 0.03) {
         const drop = dropOf(pose);

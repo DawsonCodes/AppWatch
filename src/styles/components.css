@@ -268,13 +268,6 @@
   overflow: visible;
 }
 
-/* White trim, outlined so it shows on the light themes too. */
-.logo__hat {
-  fill: #ffffff;
-  stroke: rgb(40 55 80 / 0.35);
-  stroke-width: 0.7;
-}
-
 .brand__name {
   font-size: 18px;
   font-weight: 700;

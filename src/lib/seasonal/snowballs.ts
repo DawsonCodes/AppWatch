@@ -8,7 +8,8 @@
  */
 
 import type { PileStyle, SnowPile } from './snowPile.ts';
-import { drawHat, OUTFITS } from './danLooks.ts';
+import { drawHat } from './danHats.ts';
+import { OUTFITS } from './danLooks.ts';
 import { COAL, drawShape, hatFlop, shapeOf } from './snowman.ts';
 import type { Bit, Shape } from './snowman.ts';
 
