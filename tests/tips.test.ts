@@ -4,6 +4,7 @@ import type { Cadence } from '../src/lib/cadence.ts';
 import type { AppGroup, Listing } from '../src/lib/groups.ts';
 import {
   appTips,
+  birthdayTip,
   createMemory,
   listTips,
   SAID_KEY,
@@ -36,6 +37,19 @@ const from = (groups: AppGroup[], more: Partial<TipSource> = {}) =>
   });
 const updates = (groups: AppGroup[], more: Partial<TipSource> = {}) =>
   from(groups, more).filter(({ id }) => id.startsWith('update|'));
+
+describe('what Dan says about his cake', () => {
+  it('is how old AppWatch is, once a year', () => {
+    const [first, tenth] = [birthdayTip(1), birthdayTip(10)];
+    expect(first.text).toBe('AppWatch turns 1 today!');
+    expect(tenth.text).toBe('AppWatch turns 10 today!');
+    expect(first.id).not.toBe(tenth.id);
+    // It is about that, and nothing that can be opened.
+    expect(first.at).toBe('.dan--cake');
+    expect(first.href).toBeUndefined();
+    expect(first.worth).toBe(URGENT);
+  });
+});
 
 describe('what Dan points out', () => {
   it('is an update from the last day, with when it came out', () => {

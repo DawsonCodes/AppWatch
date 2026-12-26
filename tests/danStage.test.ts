@@ -2,17 +2,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DanScene } from '../src/lib/seasonal/danStage.ts';
 import { createDanScene, without } from '../src/lib/seasonal/danStage.ts';
+import type { FireworksScene } from '../src/lib/seasonal/fireworks.ts';
+import { PAINT_COLORS } from '../src/lib/paintColors.ts';
 import type { Tip } from '../src/lib/tips.ts';
 import { steadyRandom, TICK } from './danWorld.ts';
+
+/** What he is drawn on (see Dan.tsx). */
+const STAGE = `
+  <div class="dan-stage" data-box="0 0 1000 700">
+    <canvas class="dan-sky"></canvas>
+    <canvas class="dan dan--launcher" hidden></canvas>
+    <canvas class="dan dan--cake" hidden></canvas>
+    <canvas class="dan" hidden></canvas>
+    <a class="dan-says"><span data-box="0 0 200 20"></span></a>
+  </div>`;
 
 /** A page with him on it. Each box says where something is. */
 const pageOf = (content: string) => `
   <div class="layout" data-box="0 0 1000 700">
     <main>${content}</main>
-    <div class="dan-stage" data-box="0 0 1000 700">
-      <canvas></canvas><canvas></canvas><canvas></canvas>
-      <a class="dan-says"><span data-box="0 0 200 20"></span></a>
-    </div>
+    ${STAGE}
   </div>`;
 
 /** A section with something to tell about. */
@@ -40,9 +49,27 @@ const YEAR = pageOf(`
     </section>
   </div>`);
 
+/** The bottom of the page, with the colors of the MS Paint theme. */
+const COLORS = PAINT_COLORS.map(
+  (_, index) => `<i class="paint-palette__chip" data-box="${340 + index * 27} 650 25 20"></i>`,
+);
+const FOOTER = `
+  <div class="layout" data-box="0 0 1000 700">
+    <main data-box="0 0 1000 480"></main>
+    <footer class="site-footer" data-box="0 530 1000 170">
+      <canvas class="paint-wall" data-box="0 430 1000 270"></canvas>
+      <div class="site-footer__inner" data-box="0 530 1000 110">
+        <p class="site-footer__brand" data-box="30 560 300 20"></p>
+        <p class="site-footer__links"><a data-box="30 590 60 20"></a></p>
+      </div>
+      <div class="paint-palette" data-box="336 646 330 32">${COLORS.join('')}</div>
+    </footer>
+    ${STAGE}
+  </div>`;
+
 /** Takes whatever is drawn on it. */
 function paper(this: HTMLCanvasElement): object {
-  const nothing = () => ({ addColorStop: () => undefined });
+  const nothing = () => ({ addColorStop: () => undefined, data: [] });
   return new Proxy<Record<string | symbol, unknown>>(
     { canvas: this },
     { get: (all, name) => all[name] ?? nothing },
@@ -72,34 +99,39 @@ beforeEach(() => {
   vi.spyOn(performance, 'now').mockImplementation(() => now);
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(paper as never);
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(boxOf as never);
-  Object.assign(document, { fonts: { ready: Promise.resolve() } });
+  Object.assign(document, { fonts: { ready: Promise.resolve() }, elementFromPoint: () => null });
   Object.assign(Range.prototype, { getClientRects: () => [] });
 });
 
 afterEach(() => {
   scene?.destroy();
   scene = null;
+  document.documentElement.removeAttribute('data-theme');
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
+type Surroundings = Parameters<typeof createDanScene>[1];
+
 /** Him on that page, always with the same luck, and nothing said before. */
-function onStage(tips: readonly Tip[], page = PAGE) {
+function onStage(tips: readonly Tip[], page = PAGE, around: Partial<Surroundings> = {}) {
   scene?.destroy();
   localStorage.clear();
   vi.spyOn(Math, 'random').mockImplementation(steadyRandom(5));
   now = 0;
   document.body.innerHTML = page;
   const stage = document.querySelector<HTMLElement>('.dan-stage')!;
-  const [sky, left, canvas] = stage.querySelectorAll('canvas');
+  const [sky, left, cake, canvas] = stage.querySelectorAll('canvas');
   const bubble = stage.querySelector('a')!;
   Object.defineProperty(stage, 'clientWidth', { value: 1000 });
   const nobody = () => null;
   scene = createDanScene(
-    { stage, canvas: canvas!, left: left!, sky: sky!, bubble },
+    { stage, canvas: canvas!, left: left!, sky: sky!, cake: cake!, bubble },
     {
       ...{ visit: 'everyday', findShow: nobody, findSnow: nobody, onCrown: nobody },
       findTips: () => tips,
+      ...around,
     },
   );
   /** What he says in the meantime, and for how long. */
@@ -235,5 +267,191 @@ describe('What Dan stands on', () => {
     // Above his head.
     expect(140 - y!).toBeGreaterThan(80);
     expect(140 - y!).toBeLessThan(110);
+  });
+});
+
+describe('The colors of MS Paint', () => {
+  const chips = () => [...document.querySelectorAll<HTMLElement>('.paint-palette__chip')];
+  const isDown = ({ style }: HTMLElement) => parseFloat(style.translate.split(' ')[1] ?? '0') > 1;
+  /** The big squares on the wall, by their color. */
+  function watchWall(): Map<string, number> {
+    const painted = new Map<string, number>();
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
+      if (!this.matches('.paint-wall')) return paper.call(this) as never;
+      const target = {
+        fillStyle: '',
+        clearRect: () => painted.clear(),
+        fillRect: (_x: number, _y: number, wide: number) => {
+          if (wide > 3) painted.set(target.fillStyle, (painted.get(target.fillStyle) ?? 0) + 1);
+        },
+      };
+      return target as never;
+    });
+    return painted;
+  }
+
+  it('are something to walk on, and to paint with', () => {
+    document.documentElement.dataset.theme = 'ms-paint';
+    const painted = watchWall();
+    const { run } = onStage([], FOOTER);
+    const pressed = new Set<number>();
+    let most = 0;
+    run(120, () => {
+      chips().forEach((chip, index) => isDown(chip) && pressed.add(index));
+      most = Math.max(most, ...painted.values());
+      return pressed.size > 5 && most > 20;
+    });
+    expect(pressed.size).toBeGreaterThan(5);
+    expect(most).toBeGreaterThan(20);
+    const { width, height } = document.querySelector<HTMLCanvasElement>('.paint-wall')!;
+    expect([width, height]).toEqual([1000, 270]);
+    // Another theme has none of it.
+    document.documentElement.dataset.theme = 'light';
+    scene!.refreshTheme();
+    run(1);
+    expect(painted.size).toBe(0);
+    for (const { style } of chips()) expect(style.translate).toBe('');
+  });
+
+  it('are for him to use when someone presses one', () => {
+    document.documentElement.dataset.theme = 'ms-paint';
+    const painted = watchWall();
+    const { run } = onStage([], FOOTER);
+    run(3);
+    const purple = PAINT_COLORS.indexOf('#800080');
+    chips()[purple]!.click();
+    let wentDown = false;
+    run(0.1, () => (wentDown ||= isDown(chips()[purple]!)));
+    expect(wentDown).toBe(true);
+    run(60, () => (painted.get('#800080') ?? 0) > 10);
+    expect(painted.get('#800080')).toBeGreaterThan(10);
+  });
+
+  it('are nothing special in the other themes', () => {
+    const painted = watchWall();
+    for (const theme of ['gray-dark', 'light']) {
+      document.documentElement.dataset.theme = theme;
+      const { run } = onStage([], FOOTER);
+      chips()[3]!.click();
+      run(90, () => {
+        expect(chips().some(isDown)).toBe(false);
+        return false;
+      });
+      expect(painted.size).toBe(0);
+    }
+  });
+});
+
+describe('The cake on AppWatch’s birthday', () => {
+  const cake = () => document.querySelector<HTMLCanvasElement>('.dan--cake')!;
+  /** The sky while the number is in it, and after that. */
+  const sky = { spelling: false, near: null, shoot: () => undefined };
+  /** How often the light of its candles has been drawn. */
+  let light = 0;
+
+  function onBirthday(page = PAGE) {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2031, 6, 14, 12) });
+    light = 0;
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
+      const all = paper.call(this) as Record<string, unknown>;
+      const isCake = this.matches('.dan--cake');
+      return new Proxy(all, {
+        get(target, name: string) {
+          if (isCake && name === 'createRadialGradient') light++;
+          return target[name];
+        },
+      }) as never;
+    });
+    const findShow = () => sky as unknown as FireworksScene;
+    return onStage([], page, { visit: 'birthday', findShow });
+  }
+  /** Something happens on the page there. */
+  const point = (type: string, x: number, y: number) =>
+    document
+      .querySelector('main')!
+      .dispatchEvent(
+        Object.assign(
+          new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }),
+          type === 'pointermove' && { pointerType: 'mouse' },
+        ),
+      );
+  /** Where its foot is, from how its canvas is placed. */
+  function whereIsIt() {
+    const { transform, width } = cake().style;
+    const [left] = transform.match(/-?\d+/g)!.map(Number);
+    return left! + parseFloat(width) / 2;
+  }
+
+  it('comes after the number, and he says whose it is', () => {
+    sky.spelling = true;
+    const { run } = onBirthday();
+    run(5);
+    expect(document.querySelectorAll('.dan:not([hidden])')).toHaveLength(0);
+    sky.spelling = false;
+    const said = run(40);
+    expect([...said.keys()]).toEqual(['AppWatch turns 5 today!']);
+    expect(cake().hidden).toBe(false);
+    expect(whereIsIt()).toBeGreaterThan(100);
+    expect(whereIsIt()).toBeLessThan(900);
+  });
+
+  it('comes without a sky, too', () => {
+    const { run } = onBirthday();
+    scene!.destroy();
+    const { run: later } = onStage([], PAGE, { visit: 'birthday' });
+    run(1);
+    later(30);
+    expect(cake().hidden).toBe(false);
+  });
+
+  it('is never in front of any text', () => {
+    // The left half of the box has some above it.
+    const lines = [{ left: 90, right: 520, top: 180, bottom: 299 }];
+    Object.assign(Range.prototype, { getClientRects: () => lines });
+    const text = '<p data-box="90 180 860 119">Something to read</p>';
+    const { run } = onBirthday(PAGE.replace('<section', `${text}<section`));
+    run(20, () => !cake().hidden);
+    expect(cake().hidden).toBe(false);
+    expect(whereIsIt()).toBeGreaterThan(540);
+  });
+
+  it('has candles that go on again when someone presses it', () => {
+    const { run } = onBirthday();
+    run(20, () => !cake().hidden);
+    const at = whereIsIt();
+    point('pointermove', at, 285);
+    expect(document.documentElement.hasAttribute('data-cake')).toBe(true);
+    point('pointermove', at + 60, 285);
+    expect(document.documentElement.hasAttribute('data-cake')).toBe(false);
+    /** Whether any of them burns now. */
+    const burns = () => {
+      const before = light;
+      run(TICK);
+      return light > before;
+    };
+    expect(burns()).toBe(true);
+    for (let i = 0; i < 400 && burns(); i++) run(0.1);
+    expect(burns()).toBe(false);
+    point('click', at + 60, 285);
+    run(0.3);
+    expect(burns()).toBe(false);
+    point('click', at, 285);
+    run(0.3);
+    expect(burns()).toBe(true);
+    point('pointermove', at, 285);
+    scene!.destroy();
+    expect(document.documentElement.hasAttribute('data-cake')).toBe(false);
+  });
+
+  it('is only there on that day', () => {
+    const { run } = onStage([]);
+    run(30, () => {
+      expect(cake().hidden).toBe(true);
+      return false;
+    });
   });
 });

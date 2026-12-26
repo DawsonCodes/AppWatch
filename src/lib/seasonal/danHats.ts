@@ -1,0 +1,546 @@
+/**
+ * Dan's hats (see danLooks.ts). Snowmen and the logo get one of them, too.
+ *
+ * Each is drawn around the middle of its brim, seen from a little above: what goes
+ * around his head hangs lower in front. The light comes from the upper left, and
+ * what is on a hat comes around with him when he turns.
+ */
+
+import type { Outfit } from './danLooks.ts';
+import { circle, mix } from './drawing.ts';
+import type { Spot } from './drawing.ts';
+import { fillHeart } from './hearts.ts';
+
+type Ctx = CanvasRenderingContext2D;
+const WHOLE = Math.PI * 2;
+
+/** How far around him the front of a hat is when he is turned all the way. We still see all of his face. */
+const TURNS = 1.05;
+/** How much lower than at his ears a hat is in front. */
+const SAGS = 1.2;
+
+/** Something on a hat, that far around from its front: how far to our right it is, and how close to us. */
+function around(angle: number, turn: number): { side: number; near: number } {
+  const at = angle + TURNS * turn;
+  return { side: Math.sin(at), near: Math.cos(at) };
+}
+
+/** What is on it in so many places, with the same distance between them. Only what we see. */
+function* spaced(count: number, turn: number, from = 0): Generator<{ side: number; near: number }> {
+  for (let i = 0; i < count; i++) {
+    const spot = around(((i + from) / count) * WHOLE, turn);
+    if (spot.near > 0) yield spot;
+  }
+}
+
+/**
+ * Something round: in its shade first, and on that in its color, a bit closer to the light.
+ * That can be drawn a little smaller (`less`), for an edge all around. Whatever is `on` it
+ * doesn't go over its edge.
+ */
+function solid(
+  ctx: Ctx,
+  outline: (less: number) => void,
+  color: string,
+  shade: string,
+  depth: number,
+  on: () => void = () => undefined,
+): void {
+  ctx.save();
+  ctx.beginPath();
+  outline(0);
+  ctx.fillStyle = shade;
+  ctx.fill();
+  ctx.clip();
+  ctx.save();
+  ctx.translate(-depth, -depth * 0.45);
+  ctx.beginPath();
+  outline(EDGE);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+  on();
+  ctx.restore();
+}
+
+const EDGE = 0.65;
+
+/** One of several circles that become one shape. */
+function disc(ctx: Ctx, x: number, y: number, r: number): void {
+  ctx.moveTo(x + r, y);
+  ctx.arc(x, y, r, 0, WHOLE);
+}
+
+/** Where the light falls on it. */
+function shine(ctx: Ctx, x: number, y: number, long: number, lean: number): void {
+  const { globalAlpha } = ctx;
+  ctx.globalAlpha = globalAlpha * 0.24;
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.ellipse(x, y, long * 0.4, long, lean, 0, WHOLE);
+  ctx.fill();
+  ctx.globalAlpha = globalAlpha;
+}
+
+// ---------------------------------------------------------------- Fur
+
+const FUR = '#ffffff';
+const FUR_SHADE = '#c3cfdd';
+const TUFTS = 9;
+/** It is as white as some pages are, and needs an edge on the bright side, too. */
+const BRIGHT = 0.35;
+
+/** A ball of it, rolled by `angle`. */
+function drawPompom(ctx: Ctx, x: number, y: number, r: number, angle = 0): void {
+  const outline = (less: number) => {
+    disc(ctx, x, y, r * 0.8);
+    for (let i = 0; i < TUFTS; i++) {
+      const at = angle + (i / TUFTS) * WHOLE;
+      disc(ctx, x + Math.cos(at) * r * 0.7, y + Math.sin(at) * r * 0.7, r * 0.34 - less);
+    }
+  };
+  solid(ctx, outline, FUR, FUR_SHADE, BRIGHT);
+}
+
+/** A band of it around his head, this wide to each side. */
+function drawFur(ctx: Ctx, half: number, r: number, turn: number): void {
+  const outline = (less: number) => {
+    for (const side of [-1, 1]) disc(ctx, side * half, 0, r - less);
+    for (const { side, near } of spaced(18, turn)) {
+      disc(ctx, side * half, near * SAGS * 1.2, r * (1.03 + 0.07 * near) - less);
+    }
+  };
+  solid(ctx, outline, FUR, FUR_SHADE, BRIGHT);
+}
+
+// ---------------------------------------------------------------- What fits closely
+
+interface Dome {
+  /** How wide it is to each side, how high, and how far to the right its top is. */
+  half: number;
+  high: number;
+  top: number;
+}
+
+function dome(ctx: Ctx, { half, high, top }: Dome): void {
+  ctx.moveTo(-half, 0);
+  ctx.bezierCurveTo(-half, -high * 0.95, top - half * 0.6, -high, top, -high);
+  ctx.bezierCurveTo(top + half * 0.6, -high, half, -high * 0.95, half, 0);
+  ctx.quadraticCurveTo(0, 2 * SAGS, -half, 0);
+}
+
+/** Lines from its top down to its edge. */
+function seams(ctx: Ctx, { half, high, top }: Dome, count: number, turn: number): void {
+  ctx.beginPath();
+  for (const { side, near } of spaced(count, turn, 0.5)) {
+    const x = side * half;
+    ctx.moveTo(top, -high);
+    ctx.bezierCurveTo(top + (x - top) * 0.6, -high, x, -high * 0.85, x, near * SAGS);
+  }
+  ctx.stroke();
+}
+
+/** A spot on it, `up` from its edge. */
+function onDome({ half, high, top }: Dome, side: number, near: number, up: number): Spot {
+  const part = up / high;
+  return [side * half * Math.sqrt(1 - part ** 4) + top * part ** 2, near * SAGS - up];
+}
+
+function drawCap(ctx: Ctx, { shirt, shade, stripes }: Outfit, turn: number): void {
+  const shape = { half: 10.7, high: 11.4, top: 0.9 * turn };
+  const front = around(0, turn);
+  solid(
+    ctx,
+    () => dome(ctx, shape),
+    shirt,
+    shade.shirt,
+    2.2,
+    () => {
+      ctx.strokeStyle = shade.shirt;
+      ctx.lineWidth = 0.75;
+      seams(ctx, shape, 6, turn);
+      shine(ctx, -6.1, -8.9, 2.3, 0.8);
+      // The mark of AppWatch, in front.
+      ctx.translate(front.side * 9.3, -5.8);
+      ctx.scale(front.near, 1);
+      ctx.strokeStyle = ctx.fillStyle = stripes;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.3, 0, WHOLE);
+      ctx.stroke();
+      circle(ctx, 0, 0, 0.9);
+    },
+  );
+  ctx.fillStyle = shade.shirt;
+  circle(ctx, shape.top, -shape.high, 1.3);
+  drawPeak(ctx, shirt, shade.shirt, turn);
+}
+
+/** It goes across his forehead when he is turned to us, and sticks out from the side. */
+function drawPeak(ctx: Ctx, color: string, shade: string, turn: number): void {
+  const [out, way] = [Math.abs(turn), turn < 0 ? -1 : 1];
+  const [from, to] = [mix(-9.8, -1.2, out) * way, mix(9.8, 18.6, out) * way];
+  const middle = (from + to) / 2;
+  const [start, tip] = [mix(-0.5, 0.4, out), mix(-0.5, 1.5, out)];
+  const [top, low] = [mix(-4.4, -5, out), mix(5.2, 4.8, out)];
+  const outline = () => {
+    ctx.moveTo(from, start);
+    ctx.quadraticCurveTo(middle, top, to, tip);
+    ctx.quadraticCurveTo(middle, low, from, start);
+  };
+  ctx.save();
+  ctx.lineJoin = ctx.lineCap = 'round';
+  ctx.fillStyle = ctx.strokeStyle = shade;
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  outline();
+  ctx.fill();
+  ctx.stroke();
+  ctx.clip();
+  // Below its edge we look at its lower side.
+  ctx.globalAlpha *= 0.28;
+  ctx.strokeStyle = '#000000';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(from, start);
+  ctx.quadraticCurveTo(middle, low, to, tip);
+  ctx.stroke();
+  ctx.restore();
+  // Its seam.
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 0.55;
+  ctx.beginPath();
+  ctx.moveTo(mix(from, to, 0.12), start + 0.1);
+  ctx.quadraticCurveTo(middle, low - 3.2, mix(from, to, 0.9), tip - 0.25);
+  ctx.stroke();
+}
+
+function drawKnitHat(ctx: Ctx, outfit: Outfit, flop: number, turn: number, bob: number): void {
+  const { wool, shade } = outfit.scarf!;
+  const shape = { half: 10.4, high: 13, top: 0.7 * flop };
+  // It bobs along when he moves.
+  const loose = 1 - Math.min(1, Math.abs(flop));
+  const up = 2 + loose * 1.2 + 4 * bob;
+  drawPompom(ctx, shape.top + flop * 1.7, -shape.high - up, 4.1, flop * 0.9);
+  solid(
+    ctx,
+    () => dome(ctx, shape),
+    wool,
+    shade,
+    2.2,
+    () => {
+      ctx.strokeStyle = shade;
+      ctx.lineWidth = 0.7;
+      seams(ctx, shape, 14, turn);
+      // A pattern goes around it.
+      ctx.strokeStyle = outfit.stripes;
+      ctx.lineCap = ctx.lineJoin = 'round';
+      ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      for (let i = -11; i < 11; i++) {
+        const { side, near } = around((i / 22) * WHOLE, turn % ((4 * Math.PI) / 22 / TURNS));
+        if (near > -0.25) ctx.lineTo(...onDome(shape, side, near, i % 2 ? 5.6 : 7.9));
+      }
+      ctx.stroke();
+    },
+  );
+  drawCuff(ctx, wool, shade, turn);
+}
+
+/** Its edge is turned up, and has ribs. */
+function drawCuff(ctx: Ctx, wool: string, shade: string, turn: number): void {
+  const [half, up, down] = [11, 3.4, 2];
+  const outline = () => {
+    ctx.moveTo(-half + 1.2, -up);
+    ctx.quadraticCurveTo(0, -up + 2 * SAGS, half - 1.2, -up);
+    ctx.quadraticCurveTo(half + 0.9, -0.7, half - 1, down);
+    ctx.quadraticCurveTo(0, down + 2 * SAGS, -half + 1, down);
+    ctx.quadraticCurveTo(-half - 0.9, -0.7, -half + 1.2, -up);
+  };
+  solid(ctx, outline, wool, shade, 1.3, () => {
+    ctx.strokeStyle = shade;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    for (const { side, near } of spaced(22, turn, 0.5)) {
+      ctx.moveTo(side * (half - 0.9), near * SAGS - up);
+      ctx.lineTo(side * (half - 0.9), near * SAGS + down);
+    }
+    ctx.stroke();
+  });
+  // The shadow of the edge on the rest of it.
+  ctx.strokeStyle = shade;
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(-half + 1.2, -up);
+  ctx.quadraticCurveTo(0, -up + 2 * SAGS, half - 1.2, -up);
+  ctx.stroke();
+}
+
+// ---------------------------------------------------------------- What is stiff
+
+/** For the Fourth of July: stars around it, stripes on top, and a brim that curls up. */
+function drawTopHat(ctx: Ctx, { tube, stripes, rim, shade }: Outfit, turn: number): void {
+  const [low, high, flat] = [8.9, 16.6, 0.24];
+  const top = 9.9;
+  const wide = (up: number) => mix(low, top, up / high);
+  // Its brim, from ear to ear.
+  solid(ctx, () => ctx.ellipse(0, 0, 13.2, 13.2 * flat * 0.86, 0, 0, WHOLE), rim, '#182a63', 1.2);
+  const body = () => {
+    ctx.moveTo(-low, 0);
+    ctx.lineTo(-top, -high);
+    ctx.ellipse(0, -high, top, top * flat, 0, Math.PI, WHOLE);
+    ctx.lineTo(low, 0);
+    ctx.ellipse(0, 0, low, low * flat, 0, 0, Math.PI);
+  };
+  ctx.save();
+  ctx.beginPath();
+  body();
+  ctx.clip();
+  ctx.fillStyle = stripes;
+  ctx.fillRect(-top, -high - 4, 2 * top, high + 8);
+  // Each of its stripes is as wide as the gap to the next one.
+  ctx.fillStyle = tube;
+  const count = 9;
+  for (let i = 0; i < count; i++) {
+    const [from, to] = [
+      around((i / count) * WHOLE, turn),
+      around(((i + 0.5) / count) * WHOLE, turn),
+    ];
+    if (from.near < 0 && to.near < 0) continue;
+    const ends = [from, to].map(({ side, near }) => (near < 0 ? Math.sign(side) : side));
+    const depth = [from, to].map(({ near }) => Math.max(0, near));
+    ctx.beginPath();
+    ctx.moveTo(ends[0]! * top, -high + depth[0]! * top * flat);
+    ctx.lineTo(ends[1]! * top, -high + depth[1]! * top * flat);
+    ctx.lineTo(ends[1]! * low, depth[1]! * low * flat);
+    ctx.lineTo(ends[0]! * low, depth[0]! * low * flat);
+    ctx.fill();
+  }
+  // The band with its stars.
+  const band = 5.4;
+  ctx.fillStyle = rim;
+  ctx.beginPath();
+  ctx.ellipse(0, -band, wide(band), wide(band) * flat, 0, Math.PI, 0, true);
+  ctx.lineTo(low, 4);
+  ctx.lineTo(-low, 4);
+  ctx.fill();
+  ctx.fillStyle = stripes;
+  for (const { side, near } of spaced(8, turn)) {
+    drawStar(ctx, side * wide(2.7), near * low * flat - 2.7, 1.75, near);
+  }
+  // The side away from the light.
+  ctx.globalAlpha *= 0.2;
+  ctx.fillStyle = '#0d1a40';
+  ctx.beginPath();
+  ctx.moveTo(4.6, 4);
+  ctx.quadraticCurveTo(6.2, -high / 2, 5.4, -high - 4);
+  ctx.lineTo(14, -high - 4);
+  ctx.lineTo(14, 4);
+  ctx.fill();
+  ctx.restore();
+  // Its top, which we see a bit of.
+  ctx.fillStyle = shade.shirt;
+  ctx.beginPath();
+  ctx.ellipse(0, -high, top, top * flat, 0, 0, WHOLE);
+  ctx.fill();
+}
+
+function drawStar(ctx: Ctx, x: number, y: number, r: number, near: number): void {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const at = (i / 10) * WHOLE - Math.PI / 2;
+    const far = i % 2 ? r * 0.45 : r;
+    ctx.lineTo(x + Math.cos(at) * far * near, y + Math.sin(at) * far);
+  }
+  ctx.fill();
+}
+
+/** For a birthday: a cone of paper with dots all over it, and a tassel on top. `back` is how far he wears it there. */
+function drawPartyHat(
+  ctx: Ctx,
+  outfit: Outfit,
+  flop: number,
+  turn: number,
+  back: number,
+  bob: number,
+): void {
+  const { rim, stripes, tube } = outfit;
+  const [half, high] = [7.8, 18];
+  ctx.save();
+  ctx.translate(-0.7 * back, -1.8 * Math.abs(back));
+  ctx.rotate(-0.13 * back);
+  // Strips of paper that swing along.
+  ctx.lineCap = 'round';
+  for (const [i, color] of [stripes, tube, stripes, rim, tube].entries()) {
+    const lean = (i - 2) * (0.42 - 0.5 * bob) - flop * 0.5;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(0, -high + 1);
+    ctx.quadraticCurveTo(
+      Math.sin(lean) * 3.4,
+      -high - 4.4 * Math.cos(lean),
+      Math.sin(lean * 1.7) * 5.4,
+      -high - 4.6 * Math.cos(lean * 1.5) + 0.6,
+    );
+    ctx.stroke();
+  }
+  const cone = () => {
+    ctx.moveTo(-half, 0);
+    ctx.lineTo(-0.7, -high);
+    ctx.lineTo(0.7, -high);
+    ctx.lineTo(half, 0);
+    ctx.quadraticCurveTo(0, 2 * 1.7, -half, 0);
+  };
+  solid(ctx, cone, tube, rim, 1.5, () => {
+    ctx.fillStyle = stripes;
+    for (const [up, count, from] of [
+      [2.6, 8, 0],
+      [7, 6, 0.5],
+      [11.2, 4, 0],
+    ] as const) {
+      const wide = half * (1 - up / high);
+      for (const { side, near } of spaced(count, turn, from)) {
+        ctx.beginPath();
+        ctx.ellipse(side * wide, near * 1.7 * (wide / half) - up, 1.35 * near, 1.35, 0, 0, WHOLE);
+        ctx.fill();
+      }
+    }
+  });
+  // Its edge, cut into waves.
+  ctx.fillStyle = stripes;
+  ctx.beginPath();
+  for (const side of [-1, 1]) disc(ctx, side * half, 0.1, 0.9);
+  for (const { side, near } of spaced(22, turn)) {
+    disc(ctx, side * half, near * 1.7 + 0.1, 1.15);
+  }
+  ctx.fill();
+  ctx.restore();
+}
+
+/** A band with two hearts on springs, which bounce along with him. */
+function drawHearts(ctx: Ctx, { shirt, rim, tube }: Outfit, flop: number, bob: number): void {
+  // It goes over the top of his head, from ear to ear.
+  ctx.lineCap = 'round';
+  for (const [color, wide, up] of [
+    [rim, 2.8, 0],
+    [shirt, 1, 0.55],
+  ] as const) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = wide;
+    ctx.beginPath();
+    ctx.moveTo(-9.6, 0.6 - up);
+    ctx.bezierCurveTo(-8.6, -6.4 - up, 8.6, -6.4 - up, 9.6, 0.6 - up);
+    ctx.stroke();
+  }
+  // At rest they hang back a little, and the slightest move makes them bounce.
+  const back = 0.2 * flop + 0.45 * flop * (flop ** 2 - 1);
+  for (const side of [-1, 1]) {
+    const bend = 0.36 * side + back * (side < 0 ? 1 : 0.8);
+    const [fromX, fromY] = [side * 4.6, -4.6];
+    const long = 1 + 0.8 * bob;
+    const [x, y] = [fromX + Math.sin(bend) * 12 * long, fromY - Math.cos(bend) * 11 * long];
+    // The coils of a spring, seen from the side.
+    const coil = (part: number): Spot => {
+      const at = part * WHOLE * 4;
+      const [along, out] = [part * 0.9 + Math.sin(at) * 0.05, Math.cos(at) * 1.7];
+      return [
+        fromX + (x - fromX) * along + Math.cos(bend) * out,
+        fromY + (y - fromY) * along + Math.sin(bend) * out,
+      ];
+    };
+    ctx.strokeStyle = '#9a93a6';
+    ctx.lineWidth = 0.8;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(...coil(0));
+    for (let i = 1; i <= 45; i++) ctx.lineTo(...coil(i / 45));
+    ctx.stroke();
+    ctx.fillStyle = rim;
+    fillHeart(ctx, x, y - 1.6, 10.8, bend * 0.7);
+    ctx.fillStyle = shirt;
+    fillHeart(ctx, x, y - 1.7, 9, bend * 0.7);
+    ctx.fillStyle = tube;
+    ctx.beginPath();
+    ctx.ellipse(x - 2, y - 3.6, 0.9, 1.5, 0.7 + bend * 0.7, 0, WHOLE);
+    ctx.fill();
+  }
+}
+
+// ---------------------------------------------------------------- What hangs over
+
+const SANTA_RED = '#dc3340';
+const SANTA_SHADE = '#a81f2e';
+const SANTA_LIGHT = '#ee6a70';
+const PARTS = 40;
+
+function drawSantaHat(ctx: Ctx, flop: number, turn: number): void {
+  const angle = flop * 1.95;
+  const tip = { x: Math.sin(angle) * 14.5, y: -11 - Math.cos(angle) * 12 };
+  const bend = { x: flop * 1.2, y: -27 };
+  const along = (axis: 'x' | 'y', part: number) =>
+    2 * bend[axis] * part * (1 - part) + tip[axis] * part ** 2;
+  const wide = (part: number) => 1.5 + 7.2 * (1 - part) ** 1.05;
+  /** On one side of its middle: -1 is the left when it stands up straight. */
+  const edge = (part: number, side: number): Spot => {
+    const [x, y] = [along('x', part), along('y', part)];
+    const [dx, dy] = [along('x', part + 0.01) - x, along('y', part + 0.01) - y];
+    const out = (side * wide(part)) / Math.hypot(dx, dy);
+    return [x - dy * out, y + dx * out];
+  };
+  const outline = () => {
+    for (let i = 0; i <= PARTS; i++) {
+      const part = i / PARTS;
+      disc(ctx, along('x', part), along('y', part), wide(part));
+    }
+  };
+  const line = (from: number, to: number, side: number) => {
+    ctx.beginPath();
+    for (let i = 0; i <= 12; i++) ctx.lineTo(...edge(mix(from, to, i / 12), side));
+    ctx.stroke();
+  };
+  const over = Math.sign(flop) || 1;
+  const { globalAlpha } = ctx;
+  ctx.save();
+  // Nothing of it comes out below the brim.
+  ctx.beginPath();
+  ctx.rect(-30, -50, 60, 50);
+  ctx.clip();
+  solid(ctx, outline, SANTA_RED, SANTA_SHADE, 1.9, () => {
+    ctx.lineCap = 'round';
+    // The fold under the part that hangs over.
+    ctx.globalAlpha = globalAlpha * Math.min(1, Math.abs(flop) * 1.4);
+    ctx.strokeStyle = SANTA_SHADE;
+    ctx.lineWidth = 1.3;
+    line(0.9, 0.44, over);
+    ctx.strokeStyle = SANTA_LIGHT;
+    ctx.lineWidth = 1.5;
+    line(0.16, 0.55, -over * 0.62);
+  });
+  ctx.restore();
+  drawPompom(ctx, tip.x, tip.y, 4, angle);
+  drawFur(ctx, 8.7, 2.7, turn);
+}
+
+/**
+ * Around the middle of its brim. The tip of a Santa hat hangs over to one side:
+ * all the way to the left at -1, straight up at 0, and all the way to the right at 1.
+ * `worn` is where he is turned to with it on. Without him, its front is on the other
+ * side of where a tip would be. `bob` pulls it up, or presses it down (below 0).
+ */
+export function drawHat(ctx: Ctx, outfit: Outfit, flop: number, worn?: number, bob = 0): void {
+  const turn = worn ?? Math.max(-1, Math.min(1, -1.6 * flop));
+  const gives = GIVES[outfit.hat] * bob;
+  ctx.save();
+  ctx.scale(1 - 0.45 * gives, 1 + gives);
+  if (outfit.hat === 'santa') drawSantaHat(ctx, flop, turn);
+  else if (outfit.hat === 'cap') drawCap(ctx, outfit, turn);
+  else if (outfit.hat === 'hearts') drawHearts(ctx, outfit, flop, bob);
+  else if (outfit.hat === 'knit') drawKnitHat(ctx, outfit, flop, turn, bob);
+  else if (outfit.hat === 'party') drawPartyHat(ctx, outfit, flop, turn, worn ?? 0, bob);
+  else drawTopHat(ctx, outfit, turn);
+  ctx.restore();
+}
+
+/** How soft each of them is. */
+const GIVES = { santa: 0.42, knit: 0.42, cap: 0.24, party: 0.2, top: 0.14, hearts: 0 };

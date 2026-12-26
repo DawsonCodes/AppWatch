@@ -89,9 +89,9 @@ Three complete themes, selectable from the header:
 - **Gray Dark** — the default dark theme: neutral charcoal, restrained blue accent, no glow.
 - **Light** — clean off-white surfaces with the same blue accent family.
 - **MS Paint** — a playful tribute to classic desktop paint software: raised and inset bevels,
-  silver window chrome, white canvases with hard shadows and a color-palette strip in the footer. It
-  uses no Microsoft trademarks, logos or proprietary assets, and it stays fully readable and
-  accessible.
+  silver window chrome, white canvases with hard shadows and a row of colors at the bottom of the
+  page, which Dan paints with (see below). It uses no Microsoft trademarks, logos or proprietary
+  assets, and it stays fully readable and accessible.
 
 Your choice is saved in the browser (`localStorage`). On a first visit the operating-system
 light/dark preference picks Gray Dark or Light; MS Paint is only ever active because you chose it.
@@ -143,6 +143,25 @@ the country's age: 251 in 2027, one more each year. The browser's time zone tell
 States (its states and territories), so there is no location prompt and nothing is sent anywhere. A
 firework button takes the snowflake's place in the header for the day.
 
+## AppWatch's birthday
+
+AppWatch was made on July 14, 2026. On that day of every year there is a party, for everyone. When the
+page opens, balloons come up from below it and form how old AppWatch gets: a 1 in 2027, and one more
+each year. A few of them pop, and the others fly off. That happens once per visit. After it, balloons
+float up behind the page for the rest of the day, with some confetti in between. Click on one and it
+pops. A balloon button takes the snowflake's place in the header, and the logo wears a party hat.
+
+After the number, Dan comes down with a cake that has one candle for every year. With 10 of them it gets
+a second tier, and with 30 a third.
+
+- He puts it down where it doesn't cover anything, tells whose birthday it is, shuts his eyes and makes
+  a wish: another update. Then he blows out the candles, as many at a time as he has breath for.
+- They are trick candles, so they go on again. After the third time he lets them burn. Click on the cake
+  to light them, and he has another go.
+- When something moves on the page, the cake wobbles, or falls down to what is below it. Where there is
+  no room for it, it bursts into confetti, and he brings a new one a while later.
+- He helps himself to a piece now and then, and what he fires from his launcher that day is confetti.
+
 ## Dan, the sidekick
 
 Dan is all over the home page and the app pages, every day of the year, with his firework launcher.
@@ -173,7 +192,14 @@ On the page:
   the page scrolls. When what he stands on goes away, he falls and grabs hold of something else, and
   when the cards or the columns change under his feet he jumps up in surprise.
 - On New Year's Day and the Fourth of July he fires from his shoulder, over the page. The other
-  fireworks go on behind it. On any other day he saves his rockets.
+  fireworks go on behind it. On AppWatch's birthday he fires confetti, and on any other day he saves
+  his rockets.
+- In the footer he has more room, so he is bigger there. He grows on his way down, and gets smaller
+  again on his way up.
+- In the MS Paint theme he walks along the colors at the bottom of the page, which go down under his
+  feet. He dips his brush into one of them and paints a small picture on the wall behind the footer: a
+  cat, a boat, a cactus or one of about twenty others. Press a color, and he paints something with that
+  one. After a minute and a half a picture crumbles, to make room for the next.
 - On Valentine's Day he has a bow instead. He reaches over his shoulder for an arrow, puts it on the
   string, pulls it back, shuts one eye and lets go. It flies off behind the page and bursts into a
   heart. Now and then he blows a kiss, too.
@@ -190,7 +216,8 @@ On the page:
 - His hat hops at every shot. Now and then it falls off, and he goes to pick it up.
 - He wears a cap most of the year. In winter he has boots and a scarf that blows in the wind, with a
   Santa hat until New Year's Day and a knitted hat after that. On Valentine's Day he has a headband
-  with two hearts on springs, and on the Fourth of July a striped top hat.
+  with two hearts on springs, on the Fourth of July a striped top hat, and on AppWatch's birthday a
+  party hat.
 - In December he starts by putting the Santa hat on the logo. Without him, it is there right away.
 - In the snow he leaves footprints. He builds snowmen, gives them a hat, and puts their nose, eyes and
   arms back when they fall off. He throws snowballs, too, and not always past the snowmen.
@@ -230,7 +257,7 @@ once, so nothing has to wait for an animation, gets stuck because of one, or is 
   popping in later.
 - The theme switch reveals the new theme in a circle from the theme button. Watching an app makes the
   star turn, with a few sparks, and the season button does what is on it: the snowflake turns, the
-  heart beats and the firework bursts.
+  heart beats, the firework bursts and the balloon bobs up and down.
 - In MS Paint everything moves in a few big steps, like a cartoon with too few pictures.
 - Everything becomes an instant change under `prefers-reduced-motion`.
 

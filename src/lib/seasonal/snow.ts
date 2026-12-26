@@ -10,6 +10,7 @@
  */
 
 import type { Light } from './fireworks.ts';
+import { CONTROLS } from './onScreen.ts';
 import { createSnowPile } from './snowPile.ts';
 import type { SnowPile } from './snowPile.ts';
 import { createSnowballs } from './snowballs.ts';
@@ -92,9 +93,6 @@ const BREEZE_SPACING = 24;
 const MAX_BREEZES = 24;
 /** How far away a firework still lights up the snow. */
 const LIGHT_REACH = 460;
-/** Pressing one of these is never about a snowball behind it. */
-const CONTROLS =
-  'a, button, input, select, textarea, label, summary, [role=radio], [role=tab], [role=menuitemradio], [tabindex="0"]';
 /** A pointer that paused this long starts a new breeze. */
 const BREEZE_PAUSE_MS = 120;
 

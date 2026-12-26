@@ -6,9 +6,11 @@
 import type { Occasion, Point } from './fireworks.ts';
 import type { BowPose } from './danBow.ts';
 import { drawBow, drawHeldArrow, drawQuiver, pullOf, quiverEnds, stowing } from './danBow.ts';
+import { drawHat } from './danHats.ts';
 import type { Step } from './danSteps.ts';
 import { armOf, bobOf, stepOf } from './danSteps.ts';
-import { fillHeart } from './hearts.ts';
+import { circle, limb, mix } from './drawing.ts';
+import type { Spot } from './drawing.ts';
 
 /** How he looks right now. All of it changes gradually, so that he never snaps from one to another. */
 export interface Pose {
@@ -34,9 +36,16 @@ export interface Pose {
   /** How far the last shot has pushed him back, and how bright its flash still is. */
   recoil: number;
   flash: number;
-  /** His arm up to wave, or out to his hat. */
+  /** His arm up to wave, and out to his hat. */
   wave: number;
   reach: number;
+  /**
+   * How he waves: his forearm swings from in (-1) to out (1), his hand is a bit behind
+   * that, and he does it next to his face (0) or above his head (1).
+   */
+  swings: number;
+  wrist: number;
+  high: number;
   /** His knees bent, and his legs pulled up. */
   crouch: number;
   tuck: number;
@@ -100,6 +109,8 @@ export interface Pose {
   open: number;
   wide: number;
   smile: number;
+  /** His cheeks, full of air or of cake. */
+  puff: number;
   clock: number;
   /** His bow, on the day that he has one. His launcher isn't on him then. */
   bow: BowPose | null;
@@ -114,7 +125,7 @@ export interface Outfit {
   tube: string;
   stripes: string;
   rim: string;
-  hat: 'top' | 'santa' | 'knit' | 'cap' | 'hearts';
+  hat: 'top' | 'santa' | 'knit' | 'cap' | 'hearts' | 'party';
   /** For winter: its colour, and that of its ends. */
   scarf: { wool: string; shade: string } | null;
   strap: string;
@@ -124,7 +135,7 @@ export interface Outfit {
  * What Dan is here for: to fire, to put a hat on the logo and play in the snow,
  * just to play in it, or on any other day of the year.
  */
-export type Visit = Occasion | 'december' | 'winter' | 'everyday';
+export type Visit = Occasion | 'birthday' | 'december' | 'winter' | 'everyday';
 
 const WINTER: Outfit = {
   shirt: '#7a4bd0',
@@ -167,6 +178,18 @@ export const OUTFITS: Record<Visit, Outfit> = {
     scarf: null,
     strap: '#c98d4e',
   },
+  birthday: {
+    shirt: '#16a596',
+    pants: '#3a3a6b',
+    shoes: '#ffd24a',
+    shade: { shirt: '#0d766c', pants: '#26264b', shoes: '#b98a14' },
+    tube: '#f2609c',
+    stripes: '#fff3c4',
+    rim: '#9c2a63',
+    hat: 'party',
+    scarf: null,
+    strap: '#c98d4e',
+  },
   valentines: {
     shirt: '#e0416a',
     pants: '#45375c',
@@ -200,8 +223,6 @@ const SLUNG = { x: -12.5, y: -21, lift: 1.86 };
 export const HANG = 78;
 /** Where the brim of his hat is when he stands up straight. */
 export const HAT_Y = -74.5;
-
-const mix = (from: number, to: number, part: number) => from + (to - from) * part;
 
 /**
  * Where the launcher is if he faces right: `shoulder` is 1 when it is on his
@@ -299,14 +320,6 @@ export function footOf(pose: Pose, front: boolean): { x: number; raised: number;
   };
 }
 
-export function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-type Spot = readonly [x: number, y: number];
-
 /**
  * The elbow from the side: `side` is 1 when he faces right. It is always on the
  * same side of his arm, which is straight if it has to reach far.
@@ -393,17 +406,6 @@ const CLOSE = 13;
 /** How much of that he uses when his hands are close to him: the rest is his bent elbow. */
 const STRETCHED = 0.86;
 
-/** A limb or anything else that is a thick line. */
-function limb(ctx: CanvasRenderingContext2D, color: string, size: number, ...points: Spot[]): void {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = size;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  points.forEach(([x, y], index) => (index === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-  ctx.stroke();
-}
-
 /**
  * Everything that sticks out in front of him is at x times `turn`. That makes
  * it come around in front of him when he turns, instead of flipping over.
@@ -412,7 +414,16 @@ export function drawMan(
   ctx: CanvasRenderingContext2D,
   outfit: Outfit,
   pose: Pose,
-  hat: Point & { angle: number; flop: number; worn: boolean },
+  hat: Point & { angle: number; flop: number; bob: number; worn: boolean },
+  {
+    soles = [null, null],
+    carries,
+  }: {
+    /** The paint under the foot in front, and under the other one. */
+    soles?: readonly [string | null, string | null];
+    /** Draws what he has in both of his hands, in front of him. */
+    carries?: () => void;
+  } = {},
 ): void {
   const { turn, walking, shoulder, sling, wave, reach, flail, fold, clock, bow } = pose;
   const drop = dropOf(pose);
@@ -527,9 +538,6 @@ export function drawMan(
   // Pointing up, he can hold it further from its end.
   const held = on(mix(13 + 11 * Math.sin(lift) ** 2, 40, shoulder), mix(-4, 4, shoulder));
   const grip = spot(held, loose(1), free);
-  const up = [(-17 + Math.sin(clock * 11) * 5 * wave) * turn, -77.5] as const;
-  const swing = (from: number, by: number, to: number) =>
-    from * (1 - wave) ** 2 + 2 * by * wave * (1 - wave) + to * wave ** 2;
   // Wherever his body is, his hands stay on what he holds.
   const holds = (x: number, y: number): [number, number] => {
     const [dx, dy] = [x - pose.hips, y - drop - HIPS];
@@ -543,17 +551,25 @@ export function drawMan(
   // Round and round, when he is about to fall over.
   const round = clock * 15;
   const busy: [number, number] = [
-    mix(
-      mix(swing(grip[0], -14 * turn, up[0]), (Math.cos(round) * 12 - 17) * turn, flail),
-      brim[0],
-      reach,
-    ),
-    mix(mix(swing(grip[1], -14, up[1]), Math.sin(round) * 14 - 54, flail), brim[1], reach),
+    mix(mix(grip[0], (Math.cos(round) * 12 - 17) * turn, flail), brim[0], reach),
+    mix(mix(grip[1], Math.sin(round) * 14 - 54, flail), brim[1], reach),
   ];
+  // His arm goes up to wave from the side, and then only his forearm swings.
+  const farSide: Spot = [-3 * turn - facing * 0.8, -48];
+  const raising = wave * wave * (3 - 2 * wave);
+  const jointAt = (from: Spot, angle: number): Spot => [
+    from[0] - (Math.sin(angle) * ARM) / 2,
+    from[1] + (Math.cos(angle) * ARM) / 2,
+  ];
+  const lifted = mix(1.72, 2.25, pose.high) - 0.07 * pose.swings;
+  const waveElbow = jointAt(farSide, mix(0.3, lifted, raising));
+  // It never gets in front of his face.
+  const forearm = mix(0.45, Math.PI - 0.4, raising) - pose.swings * 0.44;
+  const waves = Math.min(1, 3 * raising);
   const hand = spot(
-    spot(busy, [6.5, -43 - drop * 0.2], fold),
-    holds(pose.holdAX, pose.holdAY),
-    pose.gripA,
+    spot(spot(busy, [6.5, -43 - drop * 0.2], fold), holds(pose.holdAX, pose.holdAY), pose.gripA),
+    jointAt(waveElbow, forearm),
+    waves,
   );
   // The nearer arm holds the side of the launcher that is closest to him.
   const steep = Math.min(1, Math.max(0, (lift - 0.6) / 0.4)) * (1 - shoulder);
@@ -643,6 +659,8 @@ export function drawMan(
     limb(ctx, outfit.pants, 6.5, [pose.hips, hips], knee, ankle);
     if (front) limb(ctx, outfit.shade.shoes, 6.8, heel, toes);
     limb(ctx, outfit.shoes, 5.8, heel, toes);
+    const paint = soles[front ? 0 : 1];
+    if (paint) limb(ctx, paint, 1.7, part(HEEL - 1, -2.3), part(TOES + 1, -2.3));
   }
 
   lean();
@@ -659,13 +677,17 @@ export function drawMan(
   // hangs down on its `own` side (-1 is the left).
   const elbowOn = (from: Spot, to: Spot, own: number) =>
     spot(elbowTo(from, to, [0.5 * own, 1, -0.3]), elbowOf(from, to, turn < 0 ? -1 : 1), sideways);
-  const farArm = shoulderOf([-3 * turn - facing * 0.8, -48], hand);
-  // With his hand up, his elbow is behind him.
-  const raised = Math.max(wave, reach) * (1 - pose.gripA);
+  const farArm = shoulderOf(farSide, hand);
+  // With his hand at his hat, his elbow is behind him.
+  const raised = reach * (1 - pose.gripA);
   let elbow = spot(
-    spot(elbowOn(farArm, hand, -1), elbowTo(farArm, hand, [-turn, 0.4, 0]), raised),
-    [-11.5, -39],
-    fold * (1 - pose.gripA),
+    spot(
+      spot(elbowOn(farArm, hand, -1), elbowTo(farArm, hand, [-turn, 0.4, 0]), raised),
+      [-11.5, -39],
+      fold * (1 - pose.gripA),
+    ),
+    waveElbow,
+    waves,
   );
   if (bow) {
     // Up beside his head to get to his arrows, and straight behind the one he is about to shoot.
@@ -692,6 +714,12 @@ export function drawMan(
     limb(ctx, outfit.scarf.wool, 5, [-6, -53.5], [6, -53.5]);
   }
 
+  if (carries) {
+    // That doesn't lean over with him.
+    ctx.restore();
+    carries();
+    lean();
+  }
   const nearArm = shoulderOf([2 * turn + facing * 0.8, -47], trigger);
   const bent = spot(elbowOn(nearArm, trigger, 1), [11.5, -38], fold * (1 - pose.gripB));
   drawArm(ctx, outfit, nearArm, bent, trigger);
@@ -719,7 +747,8 @@ export function drawMan(
   ctx.save();
   ctx.translate(hat.x, hat.y);
   ctx.rotate(hat.angle);
-  drawHat(ctx, outfit, hat.flop, hat.worn ? turn : undefined);
+  // It turns to us along with his face.
+  drawHat(ctx, outfit, hat.flop, hat.worn ? turn * (1 - wave) : undefined, hat.bob);
   ctx.restore();
   if (!hat.worn) {
     ctx.save();
@@ -732,12 +761,32 @@ export function drawMan(
   ctx.fillStyle = SKIN;
   circle(ctx, ...trigger, 3.4);
   if (!bow?.behind) circle(ctx, ...hand, 3.3);
+  if (raising > 0.3) {
+    drawOpenHand(ctx, hand, Math.PI - forearm + (pose.swings - pose.wrist) * 0.5, raising);
+  }
   if (pose.finger > 0.05) {
     const [ahead, down] = [hand[0] - elbow[0], hand[1] - elbow[1]];
     const long = (7.5 * pose.finger) / (Math.hypot(ahead, down) || 1);
     limb(ctx, SKIN, 2.3, hand, [hand[0] + ahead * long, hand[1] + down * long]);
   }
   ctx.restore();
+  ctx.restore();
+}
+
+/** All of his fingers out, with his thumb towards him. At an `angle` of 0 they point up. */
+function drawOpenHand(ctx: CanvasRenderingContext2D, at: Spot, angle: number, open: number): void {
+  ctx.save();
+  ctx.translate(...(at as [number, number]));
+  ctx.rotate(-angle);
+  const long = 1 - (1 - open) / 0.7;
+  const tip = (spread: number, far: number): Spot => [
+    Math.sin(spread) * far * long,
+    -Math.cos(spread) * far * long,
+  ];
+  for (const spread of [-0.56, -0.19, 0.19, 0.56]) {
+    limb(ctx, SKIN, 2.1, tip(spread, 2), tip(spread, 7.2 - 2.2 * spread ** 2));
+  }
+  limb(ctx, SKIN, 2.2, tip(1.3, 1.5), tip(1.3, 5.2));
   ctx.restore();
 }
 
@@ -806,8 +855,26 @@ function drawFace(ctx: CanvasRenderingContext2D, pose: Pose): void {
   ctx.ellipse(0, HEAD.y, HEAD.wide, HEAD.high, 0, 0, Math.PI * 2);
   ctx.fill();
   drawHair(ctx, turned);
+  if (pose.puff > 0.03) drawCheeks(ctx, pose.puff, turned);
   for (const side of [-1, 1]) drawEye(ctx, pose, side, turned);
   drawMouth(ctx, pose, 2.6 * turned);
+}
+
+/** They stick out at the sides of his head, the most where we can see all of one. */
+function drawCheeks(ctx: CanvasRenderingContext2D, puff: number, turned: number): void {
+  for (const side of [-1, 1]) {
+    // The one that he turns away from us is on the edge of his face.
+    const near = (1 + side * turned) / 2;
+    const x = side * mix(6.6, 8, near) + 1.5 * turned;
+    const far = mix(3.4, 5, puff);
+    const y = HEAD.y + 7;
+    ctx.fillStyle = SKIN;
+    circle(ctx, x, y, far);
+    ctx.globalAlpha = Math.min(1, puff) * 0.55;
+    ctx.fillStyle = '#ff9d8a';
+    circle(ctx, x - side * 0.4, y + 0.2, far * 0.62);
+    ctx.globalAlpha = 1;
+  }
 }
 
 /** It comes out from under his hat at the sides, and covers the back of his head. */
@@ -1031,201 +1098,4 @@ function drawLauncher(
   end(outfit.rim, length, BARREL_WIDTH / 2);
   end(INK, length, 4.4);
   ctx.restore();
-}
-
-const SANTA_RED = '#d5303c';
-const SANTA_SHADE = '#a92230';
-const FUR = '#ffffff';
-const FUR_SHADE = '#c9d3df';
-const HAT_PARTS = 30;
-
-/**
- * Around the middle of its brim. The tip of a Santa hat hangs over to one side:
- * all the way to the left at -1, straight up at 0, and all the way to the right at 1.
- * The peak of a cap is where he is turned to, or on the other side of where a tip would be.
- */
-export function drawHat(
-  ctx: CanvasRenderingContext2D,
-  outfit: Pick<Outfit, 'hat' | 'tube' | 'stripes' | 'rim' | 'shirt' | 'shade' | 'scarf'>,
-  flop: number,
-  turn = Math.max(-1, Math.min(1, -1.6 * flop)),
-): void {
-  if (outfit.hat === 'santa') return drawSantaHat(ctx, flop);
-  if (outfit.hat === 'cap') return drawCap(ctx, outfit, turn);
-  if (outfit.hat === 'hearts') return drawHearts(ctx, outfit, flop);
-  if (outfit.hat === 'knit') return drawKnitHat(ctx, outfit.scarf!, flop);
-  ctx.fillStyle = outfit.stripes;
-  ctx.fillRect(-9, -16, 18, 16);
-  ctx.fillStyle = outfit.tube;
-  for (const stripe of [-9, -1.8, 5.4]) ctx.fillRect(stripe, -16, 3.6, 16);
-  ctx.fillStyle = outfit.rim;
-  ctx.fillRect(-9, -5, 18, 4.5);
-  limb(ctx, outfit.rim, 2.8, [-11.8, 0], [11.8, 0]);
-}
-
-/** The top of a hat that fits closely: `high` above its brim, and half as wide as `half`. */
-function dome(ctx: CanvasRenderingContext2D, half: number, high: number): void {
-  ctx.beginPath();
-  ctx.moveTo(-half, 0);
-  ctx.bezierCurveTo(-half, -high * 1.05, -half * 0.55, -high, 0, -high);
-  ctx.bezierCurveTo(half * 0.55, -high, half, -high * 1.05, half, 0);
-  ctx.closePath();
-}
-
-function drawCap(
-  ctx: CanvasRenderingContext2D,
-  { shirt, shade, stripes }: Pick<Outfit, 'shirt' | 'shade' | 'stripes'>,
-  turn: number,
-): void {
-  dome(ctx, 10.6, 11.2);
-  ctx.fillStyle = shirt;
-  ctx.fill();
-  // Rounded where it ends.
-  ctx.strokeStyle = shirt;
-  ctx.lineWidth = 1.2;
-  ctx.lineJoin = 'round';
-  ctx.stroke();
-  // Its panels meet at the button on top, and come around with him.
-  ctx.strokeStyle = shade.shirt;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (const at of [-0.55, 0.55]) {
-    const x = Math.max(-9, Math.min(9, 7 * turn + 11 * at));
-    ctx.moveTo(0, -11.3);
-    ctx.quadraticCurveTo(x, -9.5, x, -1.5);
-  }
-  ctx.stroke();
-  ctx.fillStyle = shade.shirt;
-  circle(ctx, 0, -11.6, 1.5);
-  // The badge in front.
-  ctx.fillStyle = stripes;
-  circle(ctx, 5.6 * turn, -5.9, 2.4 * (1 - 0.35 * Math.abs(turn)));
-  ctx.fillStyle = shade.shirt;
-  // The peak goes across his forehead when he is turned to us, and sticks out from the side.
-  const [out, way] = [Math.abs(turn), turn < 0 ? -1 : 1];
-  const [from, to] = [mix(-8.8, 0.8, out) * way, mix(8.8, 17.6, out) * way];
-  const middle = (from + to) / 2;
-  const tip = mix(0, 1.3, out);
-  ctx.beginPath();
-  ctx.moveTo(from, 0);
-  ctx.quadraticCurveTo(middle, mix(-3.8, -3, out), to, tip);
-  ctx.quadraticCurveTo(middle, mix(4.4, 3.4, out), from, 0);
-  ctx.closePath();
-  ctx.fill();
-  ctx.lineWidth = 1.6;
-  ctx.lineJoin = 'round';
-  ctx.stroke();
-}
-
-/** A band with two hearts on springs, which bounce along with him. */
-function drawHearts(
-  ctx: CanvasRenderingContext2D,
-  { shirt, rim }: Pick<Outfit, 'shirt' | 'rim'>,
-  flop: number,
-): void {
-  // It goes over the top of his head, from ear to ear.
-  ctx.strokeStyle = rim;
-  ctx.lineWidth = 2.6;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-9.6, 0.6);
-  ctx.bezierCurveTo(-8.6, -6.4, 8.6, -6.4, 9.6, 0.6);
-  ctx.stroke();
-  // At rest they hang back a little, and the slightest move makes them bounce.
-  const back = 0.2 * flop + 0.45 * flop * (flop ** 2 - 1);
-  for (const side of [-1, 1]) {
-    const bend = 0.36 * side + back * (side < 0 ? 1 : 0.8);
-    const [fromX, fromY] = [side * 4.6, -4.4];
-    const [x, y] = [fromX + Math.sin(bend) * 12, fromY - Math.cos(bend) * 11];
-    ctx.strokeStyle = '#8f8a99';
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(fromX, fromY);
-    for (let i = 1; i <= 9; i++) {
-      const [part, out] = [i / 10, i % 2 ? 1.5 : -1.5];
-      ctx.lineTo(
-        fromX + (x - fromX) * part + Math.cos(bend) * out,
-        fromY + (y - fromY) * part + Math.sin(bend) * out,
-      );
-    }
-    ctx.lineTo(x, y);
-    ctx.stroke();
-    ctx.fillStyle = rim;
-    fillHeart(ctx, x, y - 1.6, 10.6, bend * 0.7);
-    ctx.fillStyle = shirt;
-    fillHeart(ctx, x, y - 1.6, 8.8, bend * 0.7);
-  }
-}
-
-function drawKnitHat(
-  ctx: CanvasRenderingContext2D,
-  { wool, shade }: NonNullable<Outfit['scarf']>,
-  flop: number,
-): void {
-  // It bobs along when he moves.
-  const tip = { x: flop * 1.8, y: -14.5 - (1 - Math.min(1, Math.abs(flop))) * 1.5 };
-  ctx.fillStyle = FUR_SHADE;
-  circle(ctx, tip.x, tip.y + 0.5, 4);
-  ctx.fillStyle = FUR;
-  circle(ctx, tip.x, tip.y, 3.5);
-  dome(ctx, 10.2, 12.5);
-  ctx.fillStyle = wool;
-  ctx.fill();
-  ctx.strokeStyle = shade;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (const x of [-5.5, 0, 5.5]) {
-    ctx.moveTo(x, -2);
-    ctx.quadraticCurveTo(x * 0.95, -8, x * 0.5, -11.4);
-  }
-  ctx.stroke();
-  limb(ctx, shade, 6, [-8, -0.2], [8, -0.2]);
-  ctx.strokeStyle = wool;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let x = -8; x <= 8; x += 3.2) {
-    ctx.moveTo(x, -2.2);
-    ctx.lineTo(x, 1.8);
-  }
-  ctx.stroke();
-}
-
-function drawSantaHat(ctx: CanvasRenderingContext2D, flop: number): void {
-  const angle = flop * 1.95;
-  const tip = { x: Math.sin(angle) * 14.5, y: -11 - Math.cos(angle) * 12 };
-  const bend = { x: flop * 1.5, y: -26 };
-  const along = (axis: 'x' | 'y', part: number) =>
-    2 * bend[axis] * part * (1 - part) + tip[axis] * part ** 2;
-  ctx.save();
-  // Nothing of it comes out below the brim.
-  ctx.beginPath();
-  ctx.rect(-30, -50, 60, 50);
-  ctx.clip();
-  for (let i = 0; i < HAT_PARTS; i++) {
-    const [from, to] = [i / HAT_PARTS, (i + 1) / HAT_PARTS];
-    const wide = 2 * (1.5 + 6.6 * (1 - from) ** 0.9);
-    limb(
-      ctx,
-      SANTA_RED,
-      wide,
-      [along('x', from), along('y', from)],
-      [along('x', to), along('y', to)],
-    );
-  }
-  // The fold under the part that hangs over.
-  const side = Math.sign(flop);
-  ctx.globalAlpha *= Math.min(1, Math.abs(flop) * 1.4);
-  ctx.strokeStyle = SANTA_SHADE;
-  ctx.lineWidth = 1.3;
-  ctx.beginPath();
-  ctx.moveTo(side * 1.5, -5);
-  ctx.quadraticCurveTo(side * 2.2, -9.5, flop * 6.5, -11.5);
-  ctx.stroke();
-  ctx.restore();
-  ctx.fillStyle = FUR_SHADE;
-  circle(ctx, tip.x, tip.y + 0.5, 3.7);
-  ctx.fillStyle = FUR;
-  circle(ctx, tip.x, tip.y, 3.2);
-  limb(ctx, FUR_SHADE, 6, [-8.3, 0.3], [8.3, 0.3]);
-  limb(ctx, FUR, 4.8, [-8.3, -0.2], [8.3, -0.2]);
 }

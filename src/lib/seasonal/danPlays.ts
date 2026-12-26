@@ -4,8 +4,10 @@
  * his knees or sits down, and the first of two hands is the one on our left.
  */
 
-import { circle, HAT_Y, INK, SKIN, SKIN_SHADE } from './danLooks.ts';
+import { drawPiece } from './danCake.ts';
+import { HAT_Y, INK, SKIN, SKIN_SHADE } from './danLooks.ts';
 import type { Pose } from './danLooks.ts';
+import { circle, smooth } from './drawing.ts';
 import type { Point } from './fireworks.ts';
 import { fillHeart } from './hearts.ts';
 
@@ -26,13 +28,27 @@ export type Play =
   | 'warm'
   /** Lifting his hat for us. */
   | 'greet'
+  /** Showing off his arms, where he is bigger than usual. */
+  | 'flex'
   /** Blowing us two, on Valentine's Day. */
-  | 'kiss';
+  | 'kiss'
+  /** A piece of the birthday cake. */
+  | 'eat';
 
 type Hands = [Point | null, Point | null];
 type Face = Pick<
   Pose,
-  'look' | 'gaze' | 'eyes' | 'wink' | 'brows' | 'frown' | 'open' | 'wide' | 'smile'
+  | 'look'
+  | 'gaze'
+  | 'eyes'
+  | 'wink'
+  | 'brows'
+  | 'frown'
+  | 'quirk'
+  | 'open'
+  | 'wide'
+  | 'smile'
+  | 'puff'
 >;
 
 interface Game {
@@ -53,7 +69,6 @@ interface Game {
   ): void;
 }
 
-const smooth = (part: number) => part * part * (3 - 2 * part);
 /** From 0 before `from` to 1 after `to`. */
 const rise = (time: number, from: number, to: number) =>
   smooth(Math.min(1, Math.max(0, (time - from) / (to - from))));
@@ -260,6 +275,41 @@ const lifting = (time: number) => rise(time, 0.35, 0.65) - rise(time, 1.3, 1.6);
 export const hatLift = (time: number) => ({ up: 8 * lifting(time), lean: 0.24 * lifting(time) });
 /** How far from the middle of its brim he holds it. */
 const BRIM = 9.5;
+
+/** Both arms up, which he pumps up twice, and then he makes himself as wide as he can. */
+const PUMP_S = 0.8;
+const PUMPED_S = 0.5 + 2 * PUMP_S;
+const FLEX_S = PUMPED_S + 1.5;
+export function flexed(time: number): { hands: [Point, Point]; bent: number; pump: number } {
+  const wide = rise(time, PUMPED_S, PUMPED_S + 0.3);
+  const now = time - 0.5;
+  const pumps = now > 0 && now < 2 * PUMP_S ? Math.sin((now / PUMP_S) * Math.PI) ** 2 : 0;
+  // Shaking with all of that strength.
+  const shakes = wide * Math.sin(time * 41) * 0.5;
+  const hand = (side: number) =>
+    mix(
+      { x: side * (17.5 - 3 * pumps), y: -63 - 2.5 * pumps },
+      { x: side * (9.5 + shakes), y: -33 + shakes },
+      wide,
+    );
+  return { hands: [hand(-1), hand(1)], bent: 0.3 * pumps + 0.75 * wide, pump: pumps };
+}
+
+/** A bite of cake: his fork takes it from the plate and to his mouth, and then he chews. */
+const BITE_S = 2.3;
+const BITES = 3;
+const eating = (time: number) => {
+  const now = wrap(time, BITE_S);
+  return {
+    bite: Math.min(BITES - 1, Math.floor(time / BITE_S)),
+    now,
+    down: rise(now, 0.1, 0.42) - rise(now, 0.55, 0.95),
+    up: rise(now, 0.55, 0.95) - rise(now, 1.2, 1.5),
+    chews: rise(now, 1.05, 1.2) - rise(now, 2.05, 2.25),
+  };
+};
+/** Its tip is this far from his hand. */
+const FORK = { x: -8.5, y: -3.4 };
 
 type Line = readonly (readonly [x: number, y: number])[];
 /** What the newspaper is called, a letter in every square. */
@@ -877,6 +927,43 @@ export const GAMES: Record<Play, Game> = {
       open: 0.35 * rise(time, 0.3, 0.6),
     }),
   },
+  flex: {
+    seconds: [FLEX_S, FLEX_S],
+    hands: (time) => flexed(time).hands,
+    face: (time) => {
+      if (time > PUMPED_S) {
+        // Grrr! And a wink at the end.
+        const over = rise(time, FLEX_S - 0.6, FLEX_S - 0.4);
+        return {
+          ...{ look: 0, eyes: 0.75 + 0.25 * over, wink: over, frown: 0.9 - 0.9 * over },
+          ...{ brows: 0.6 * over, open: 0.55 - 0.3 * over, wide: 1.1, smile: 0.5 + 0.7 * over },
+        };
+      }
+      // At one arm, and at the other.
+      const look = time < 0.5 + PUMP_S ? -1 : 1;
+      return { look, gaze: 0.2, eyes: 0.7, brows: 0.6, quirk: 0.6 * look, smile: 1.2 };
+    },
+    draw(ctx, time, _hands, grown) {
+      // Little lines around his muscles.
+      const { pump } = flexed(time);
+      if (pump < 0.1) return;
+      ctx.globalAlpha = grown * pump;
+      ctx.strokeStyle = '#98a3b1';
+      ctx.lineWidth = 1.3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (const side of [-1, 1]) {
+        for (const angle of [0.75, 1.2, 1.65]) {
+          const [dx, dy] = [side * Math.sin(angle), Math.cos(angle)];
+          const from = 5.5 + 2.5 * pump;
+          ctx.moveTo(side * 21 + dx * from, -51 + dy * from);
+          ctx.lineTo(side * 21 + dx * (from + 3.5), -51 + dy * (from + 3.5));
+        }
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    },
+  },
   kiss: {
     seconds: [2 * KISS_S + 0.5, 2 * KISS_S + 0.5],
     hands: (time) => {
@@ -921,6 +1008,64 @@ export const GAMES: Record<Play, Game> = {
         }
       }
       ctx.globalAlpha = 1;
+    },
+  },
+  eat: {
+    seconds: [BITE_S * BITES + 0.3, BITE_S * BITES + 0.3],
+    seated: true,
+    hands: (time) => {
+      const { down, up } = eating(time);
+      const rests = { x: 15, y: -44 };
+      // To what is left of the piece, and to his lips.
+      const plate = { x: -3.5 - FORK.x, y: -44.5 - FORK.y };
+      const mouth = { x: LIPS.x + 0.8 - FORK.x, y: LIPS.y - FORK.y };
+      return [{ x: -8, y: -40 }, mix(mix(rests, plate, down), mouth, up)];
+    },
+    face: (time) => {
+      const { down, up, chews, now } = eating(time);
+      const chew = chews * (0.5 + 0.5 * Math.sin(now * 15));
+      return {
+        ...{ look: -0.7 * down, gaze: -0.9 * down - 0.4 * up, brows: 0.3 + 0.5 * up },
+        // Mmh!
+        ...{ eyes: 1 - 0.95 * chews, puff: chews * (0.55 + 0.25 * chew) },
+        ...{ open: 0.5 * up * (1 - chews) + 0.12 * chew, wide: 1 - 0.3 * Math.max(up, chews) },
+        smile: 1.2 - 0.5 * up,
+      };
+    },
+    draw(ctx, time, [plate, hand], grown) {
+      const { bite, now, up } = eating(time);
+      ctx.save();
+      ctx.translate(plate.x - 3, plate.y - 2.4);
+      ctx.scale(grown, grown);
+      drawPiece(ctx, 1 - (bite + rise(now, 0.4, 0.55)) / BITES);
+      ctx.fillStyle = SKIN;
+      circle(ctx, 3, 2.6, 3.3);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(hand.x, hand.y);
+      ctx.scale(grown, grown);
+      ctx.strokeStyle = '#8f9bab';
+      ctx.lineWidth = 1.3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(2.5, 1);
+      ctx.lineTo(FORK.x * 0.62, FORK.y * 0.62);
+      for (const side of [-1.1, 0, 1.1]) {
+        ctx.moveTo(FORK.x * 0.62, FORK.y * 0.62);
+        ctx.lineTo(FORK.x * 0.78 + side * 0.4, FORK.y * 0.78 - side);
+        ctx.lineTo(FORK.x + side * 0.4, FORK.y - side);
+      }
+      ctx.stroke();
+      // What is on it, until it is in his mouth.
+      if (now > 0.45 && up > 0 && now < 1.08) {
+        ctx.fillStyle = '#8d5533';
+        circle(ctx, FORK.x * 0.95, FORK.y - 0.8, 1.9);
+        ctx.fillStyle = '#ff8fc0';
+        circle(ctx, FORK.x * 0.95, FORK.y - 2, 1.4);
+      }
+      ctx.fillStyle = SKIN;
+      circle(ctx, 0, 0, 3.4);
+      ctx.restore();
     },
   },
 };

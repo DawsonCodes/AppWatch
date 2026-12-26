@@ -4,6 +4,30 @@ What changed in each version of AppWatch, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+
+- **AppWatch has a birthday.** On July 14 of every year, balloons gather into how old it gets, starting
+  with a 1 in 2027. After that they float up behind the page all day, and pop when you click on them. A
+  balloon button in the header turns them off and on, and the logo wears a party hat.
+- **Dan brings a cake**, with one candle for every year. He flies in with it, puts it down, makes a wish
+  and blows the candles out. They are trick candles, so they go on again. Press the cake to light them
+  yourself. What comes out of his launcher that day is confetti.
+- **Dan paints in MS Paint.** He walks on the colors at the bottom of the page, dips his brush into one
+  and paints a small picture on the wall: a cat, a boat, a cactus and many more. Press a color, and he
+  paints something with that one.
+
+### Changed
+
+- **Better hats.** All of Dan's hats are drawn anew, with light and shade, and turn along with his head.
+  His cap has the logo on it, his knitted hat a pattern, and his top hat a lid and stars.
+- **A better wave.** He waves with an open hand, from his elbow, and looks at you.
+- **Dan grows and shrinks smoothly.** At the bottom of the page he is bigger. He gets there bit by bit on
+  his way down, and back again on his way up, instead of all at once.
+- The MS Paint theme fills the whole page: the bar at its lower end is gone, and the colors have moved
+  down.
+
 ## 2.8.0 - 2026-12-26
 
 A look back at every year in updates, hearts and a bow for Valentine's Day, and a page that moves more

@@ -1,11 +1,15 @@
 // A page for Dan to be on, with nothing left to chance, and what he is drawn with.
 import type { Point } from '../src/lib/seasonal/fireworks.ts';
-import { createDan } from '../src/lib/seasonal/dan.ts';
-import type { Dan, Doing, Floor, World } from '../src/lib/seasonal/dan.ts';
+import { PAINT_COLORS } from '../src/lib/paintColors.ts';
+import type { PaintColor } from '../src/lib/paintColors.ts';
+import { createDan, wallAt } from '../src/lib/seasonal/dan.ts';
+import type { Dan, Doing, Floor, Studio, World } from '../src/lib/seasonal/dan.ts';
 import { wallsOf } from '../src/lib/seasonal/danStage.ts';
 import type { Box } from '../src/lib/seasonal/danStage.ts';
 import { OUTFITS } from '../src/lib/seasonal/danLooks.ts';
-import type { Outfit } from '../src/lib/seasonal/danLooks.ts';
+import type { Outfit, Visit } from '../src/lib/seasonal/danLooks.ts';
+import { createPaper } from '../src/lib/seasonal/danPaint.ts';
+import { picturesFor } from '../src/lib/seasonal/danPictures.ts';
 import { atRest, createRow, FEELS } from '../src/lib/seasonal/ground.ts';
 import type { Feel } from '../src/lib/seasonal/ground.ts';
 
@@ -39,6 +43,7 @@ export function linesOf(draw: (ctx: CanvasRenderingContext2D) => void): Line[] {
     lineTo: (...at: number[]) => points.push(at),
     quadraticCurveTo: (...at: number[]) => points.push(at),
     bezierCurveTo: (...at: number[]) => points.push(at),
+    createRadialGradient: () => ({ addColorStop: () => undefined }),
     stroke: () =>
       lines.push({ color: ctx.strokeStyle as string, solid: ctx.globalAlpha as number, points }),
   };
@@ -108,6 +113,60 @@ export const cards = (row: number) =>
 /** The top of the home page. */
 export const home = () => [title(), search(), cards(0), cards(1), cards(2)];
 
+/** How big he is at the bottom of the page. */
+export const BIG = 1.4;
+/** The words of the footer, and the ground next to them. */
+export const words = () =>
+  floorOf(
+    Array.from({ length: 38 }, (_, i): Shape => [32 + i * 8.3, 40 + i * 8.3, 706, 722]),
+    FEELS.letters,
+    3,
+    { size: BIG, big: true },
+  );
+export const ground = () =>
+  floorOf([[389, 1232, 796, 800]], FEELS.solid, 1, { size: BIG, big: true, flat: true, walls: [] });
+/** The bottom of the home page. */
+export const bottom = () => {
+  const row = (top: number, count: number) =>
+    floorOf(
+      Array.from({ length: count }, (_, i): Shape => [30 + i * 304, 320 + i * 304, top, top + 154]),
+      FEELS.tiles,
+      1,
+    );
+  return [row(40, 4), row(230, 4), row(420, 2), words(), ground()];
+};
+
+/** The same in MS Paint, where he can walk on its colors and paint with them. */
+export function studio(random: () => number, visit: Visit = 'everyday') {
+  const across = PAINT_COLORS.map((_, i): Shape => [473 + i * 27, 498 + i * 27, 766, 786]);
+  const more: Partial<Floor> = { size: BIG, big: true, flat: true, walls: [] };
+  const colors = floorOf(across, FEELS.keys, 2, more);
+  const beside = floorOf([[821, 1233, 796, 800]], FEELS.solid, 1, more);
+  const letters = words();
+  const wall = (floor: Floor, left: number) => ({ ...wallAt(floor), left, right: 1233, floor });
+  const paper = createPaper(random);
+  paper.fit(1265, 244);
+  let pick: PaintColor | null = null;
+  const place: Studio = {
+    ...{ colors, paper, corner: { x: 0, y: 556 } },
+    colorAt: (x) => PAINT_COLORS[Math.max(0, Math.min(11, Math.floor((x - 472) / 27)))]!,
+    whereIs: (color) => 485.5 + PAINT_COLORS.indexOf(color) * 27,
+    walls: [wall(colors, 358), wall(letters, 32), wall(beside, 803)],
+    pictures: picturesFor(visit, 1),
+    likes: ({ best }) => best?.includes(visit) ?? false,
+    get pick() {
+      return pick;
+    },
+    take() {
+      const taken = pick;
+      pick = null;
+      return taken;
+    },
+  };
+  const floors = [...bottom().slice(0, 3), letters, colors, beside];
+  return { studio: place, floors, press: (color: PaintColor) => (pick = color) };
+}
+
 /** Something he has shot, and where he and his hands were at that moment. */
 export interface Fired {
   from: Point;
@@ -119,7 +178,7 @@ export interface Fired {
   hands: [Point, Point];
 }
 
-export function onDuty(seed = 11, floors: readonly Floor[] = home(), hasBow = false) {
+export function onDuty(seed = 11, floors: readonly Floor[] = home(), hasBow = false, candles = 0) {
   const random = steadyRandom(seed);
   const shots: Fired[] = [];
   const dan = createDan(
@@ -133,6 +192,7 @@ export function onDuty(seed = 11, floors: readonly Floor[] = home(), hasBow = fa
     },
     random,
     hasBow,
+    candles,
   );
   const world: World = {
     floors,

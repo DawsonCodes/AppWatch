@@ -6,6 +6,7 @@
  * stands, and as if he was turned to the right.
  */
 
+import { smooth } from './drawing.ts';
 import { ARROW, drawArrow, drawFeathers, fillHeart } from './hearts.ts';
 
 /** What he does with it. All of it changes gradually, but for what is either so or not. */
@@ -51,7 +52,6 @@ const between = (from: Spot, to: Spot, part: number): Spot => [
   mix(from[0], to[0], part),
   mix(from[1], to[1], part),
 ];
-const smooth = (part: number) => part * part * (3 - 2 * part);
 /** From 0 before `from` to 1 after `to`. */
 const rise = (time: number, from: number, to: number) =>
   smooth(Math.min(1, Math.max(0, (time - from) / (to - from))));

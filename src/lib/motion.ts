@@ -208,7 +208,10 @@ export function starPop(el: Element, watching: boolean): void {
 }
 
 /** The button for the snow, hearts or fireworks does what is on it when it is switched on. */
-export function seasonPop(el: Element | null, icon: 'snow' | 'hearts' | 'fireworks'): void {
+export function seasonPop(
+  el: Element | null,
+  icon: 'snow' | 'hearts' | 'balloons' | 'fireworks',
+): void {
   if (!mayAnimate(el)) return;
   const steps = {
     // A sixth of a turn, and it looks the same again.
@@ -222,12 +225,18 @@ export function seasonPop(el: Element | null, icon: 'snow' | 'hearts' | 'firewor
       { scale: '0.95', offset: 0.45 },
       { scale: '1.15', offset: 0.65 },
     ],
+    // Up, and down again on its string.
+    balloons: [
+      { scale: '0.7', translate: '0 5px' },
+      { scale: '1.12', translate: '0 -4px', rotate: '-8deg', offset: 0.4 },
+      { scale: '1', translate: '0 1px', rotate: '5deg', offset: 0.7 },
+    ],
     fireworks: [
       { scale: '0.2', opacity: 0.4 },
       { scale: '1.2', opacity: 1, offset: 0.55 },
     ],
   };
-  el.animate([...steps[icon], { rotate: '0deg', scale: '1' }], {
+  el.animate([...steps[icon], { rotate: '0deg', scale: '1', translate: '0 0' }], {
     duration: 520,
     easing: eased('ease-out', 6),
   });

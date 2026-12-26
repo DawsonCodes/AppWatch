@@ -1,9 +1,10 @@
 /**
  * Seasonal touches, by the visitor's own clock and time zone: snow through
  * December and January, a Santa hat on the logo in December, hearts on
- * Valentine's Day, and fireworks on New Year's Day and, in the United States, on
- * the Fourth of July. They start and end at midnight; outside its season each
- * doesn't exist at all. Dan is here every day, and joins in.
+ * Valentine's Day, balloons on AppWatch's birthday, and fireworks on New Year's
+ * Day and, in the United States, on the Fourth of July. They start and end at
+ * midnight; outside its season each doesn't exist at all. Dan is here every day,
+ * and joins in.
  */
 
 import { useEffect, useState } from 'preact/hooks';
@@ -14,12 +15,15 @@ import { readPref, writePref } from '../prefs.ts';
 export const SNOW_PREF_KEY = 'appwatch:snow:v1';
 export const HEARTS_PREF_KEY = 'appwatch:hearts:v1';
 export const FIREWORKS_PREF_KEY = 'appwatch:fireworks:v1';
+export const BALLOONS_PREF_KEY = 'appwatch:balloons:v1';
 export const DAN_PREF_KEY = 'appwatch:dan:v1';
 
 const JANUARY = 0;
 const FEBRUARY = 1;
 const JULY = 6;
 const DECEMBER = 11;
+/** AppWatch was made on July 14 of this year. */
+const MADE_IN = 2026;
 /** Timers are unreliable over long sleeps, so re-check at least this often. */
 const MAX_WAIT_MS = 60 * 60 * 1000;
 
@@ -66,6 +70,16 @@ export function isFourthOfJuly(now: Date): boolean {
   return now.getMonth() === JULY && now.getDate() === 4 && isInUnitedStates();
 }
 
+/** How old AppWatch is after its birthday this year. */
+export function ageOf(now: Date): number {
+  return now.getFullYear() - MADE_IN;
+}
+
+/** The day it was made on doesn't count: there is no birthday without a candle. */
+export function isBirthday(now: Date): boolean {
+  return now.getMonth() === JULY && now.getDate() === 14 && ageOf(now) > 0;
+}
+
 /** Milliseconds until midnight, in local time: seasons only change then. */
 export function msUntilMidnight(now: Date): number {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime();
@@ -94,8 +108,8 @@ export function useSeason(isOn: (now: Date) => boolean): boolean {
 }
 
 /**
- * Snow, hearts, fireworks and Dan are on by default, except for people who ask their
- * system for reduced motion. Either way, a choice made with the button is remembered.
+ * Snow, hearts, balloons, fireworks and Dan are on by default, except for people who ask
+ * their system for reduced motion. Either way, a choice made with the button is remembered.
  */
 export function initialEffect(prefKey: string): boolean {
   const saved = readPref(prefKey);

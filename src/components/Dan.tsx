@@ -31,6 +31,7 @@ export function Dan({ visit, theme, show, snow, tips, news, onCrown }: DanProps)
   const stageRef = useRef<HTMLDivElement>(null);
   const danRef = useRef<HTMLCanvasElement>(null);
   const leftRef = useRef<HTMLCanvasElement>(null);
+  const cakeRef = useRef<HTMLCanvasElement>(null);
   const skyRef = useRef<HTMLCanvasElement>(null);
   const bubbleRef = useRef<HTMLAnchorElement>(null);
   const scene = useRef<DanScene | null>(null);
@@ -43,10 +44,10 @@ export function Dan({ visit, theme, show, snow, tips, news, onCrown }: DanProps)
     useCallback(
       ({ createDanScene }) => {
         const [stage, canvas, left] = [stageRef.current, danRef.current, leftRef.current];
-        const [sky, bubble] = [skyRef.current, bubbleRef.current];
-        if (!stage || !canvas || !left || !sky || !bubble) return null;
+        const [sky, cake, bubble] = [skyRef.current, cakeRef.current, bubbleRef.current];
+        if (!stage || !canvas || !left || !sky || !cake || !bubble) return null;
         return createDanScene(
-          { stage, canvas, left, sky, bubble },
+          { stage, canvas, left, sky, cake, bubble },
           {
             visit,
             findShow: () => show.current,
@@ -66,6 +67,7 @@ export function Dan({ visit, theme, show, snow, tips, news, onCrown }: DanProps)
     <div ref={stageRef} class="dan-stage" aria-hidden="true">
       <canvas ref={skyRef} class="dan-sky" />
       <canvas ref={leftRef} class="dan dan--launcher" hidden />
+      <canvas ref={cakeRef} class="dan dan--cake" hidden />
       <canvas ref={danRef} class="dan" hidden />
       <a ref={bubbleRef} class="dan-says" tabIndex={-1}>
         <span class="dan-says__text" />

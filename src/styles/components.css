@@ -33,7 +33,7 @@
   opacity: 1;
 }
 
-/* While they spell a number, the fireworks are in front, so no card covers it. */
+/* While they spell a number, the fireworks or balloons are in front, so no card covers it. */
 .fireworks.is-front {
   z-index: 60;
 }
@@ -41,6 +41,12 @@
 .snow + .layout,
 .fireworks + .layout {
   z-index: 1;
+}
+
+/* On AppWatch's birthday the mouse is on a balloon to pop, or on the cake. */
+[data-balloon],
+[data-cake] {
+  cursor: pointer;
 }
 
 /* Room above the title, and around the words of the footer, for Dan (see Dan.tsx). */
@@ -229,6 +235,16 @@
   fill: currentColor;
 }
 
+.season-toggle--balloons.is-on,
+.season-toggle--balloons.is-on:hover {
+  color: var(--balloon);
+}
+
+/* The balloon itself, and not its string. */
+.season-toggle--balloons.is-on svg path:first-child {
+  fill: color-mix(in srgb, currentColor 30%, transparent);
+}
+
 @media print {
   .snow,
   .fireworks,
@@ -266,13 +282,6 @@
 
 .logo {
   overflow: visible;
-}
-
-/* White trim, outlined so it shows on the light themes too. */
-.logo__hat {
-  fill: #ffffff;
-  stroke: rgb(40 55 80 / 0.35);
-  stroke-width: 0.7;
 }
 
 .brand__name {
@@ -2766,7 +2775,8 @@
   gap: 16px;
 }
 
-.paint-palette {
+.paint-palette,
+.paint-wall {
   display: none;
 }
 

@@ -86,6 +86,16 @@ export function HeartIcon({ size, class: c }: IconProps) {
   );
 }
 
+export function BalloonIcon({ size, class: c }: IconProps) {
+  return (
+    <svg {...base(size, c)}>
+      <path d="M12 2.5c-3.7 0-6.4 2.8-6.4 6.5 0 4.2 3.1 7.7 6.4 7.7s6.4-3.5 6.4-7.7c0-3.7-2.7-6.5-6.4-6.5Z" />
+      <path d="m10.5 19.1 1.5-2.4 1.5 2.4ZM12 19.1c0 1.3-1.3 1.3-1.3 2.6" />
+      <path d="M9 8.7c.2-1.5 1.1-2.5 2.4-2.8" />
+    </svg>
+  );
+}
+
 export function FireworkIcon({ size, class: c }: IconProps) {
   return (
     <svg {...base(size, c)}>
@@ -232,31 +242,84 @@ export function PulseIcon({ size }: IconProps) {
   );
 }
 
-/** A Santa hat, tipped over the logo's top left corner. It wobbles when Dan has just put it on. */
+/** The red part of a Santa hat, and its fur: lots of round tufts next to each other. */
+const HAT =
+  'M-8.7 0C-8.1-2.4-7.1-9.1-5.3-12.3-3.6-15.5-.6-18.8 1.8-19.6 4.2-20.5 7-19.5 9.1-17.5 11.3-15.4 13.8-9 14.8-7.3L12.2-5.8C10.7-7.7 9.2-9 7.9-9.9L8.7 0Z';
+const TUFTS = { fill: 'none', 'stroke-linecap': 'round', 'stroke-dasharray': '0 1' } as const;
+
+/** The same as Dan has (see danHats.ts), tipped over the logo's top left corner. It wobbles when he has just put it on. */
 function SantaHat({ fresh }: { fresh: boolean }) {
   return (
-    <g class="logo__hat" transform="translate(8.5 3.5) rotate(-20)">
+    <g class="logo__hat" transform="translate(8.5 3.5) rotate(-20) scale(.91)">
       <g class={fresh ? 'logo__hat-fresh' : undefined}>
+        <path d={HAT} fill="#a81f2e" />
+        <path d={HAT} fill="#dc3340" transform="translate(-1.4 -.6)" />
         <path
-          d="M-8 -1C-7 -9 -2 -14.5 4 -13.5C9 -12.6 12.5 -9 13 -4.5C10.5 -7 8.6 -7.4 7 -6.6L8 -1Z"
-          fill="#d8293a"
-        />
-        <path
-          d="M7 -6.6C5.6 -6 4.6 -5 4 -3.6"
+          d="M10.2-8.4C8.4-10.3 6.6-11.6 4.6-11.4"
           fill="none"
-          stroke="#a81526"
-          stroke-width="1"
+          stroke="#a81f2e"
+          stroke-width="1.4"
           stroke-linecap="round"
         />
-        <circle cx="13" cy="-3.6" r="2.9" />
-        <rect x="-10" y="-2.6" width="20" height="5.4" rx="2.7" />
+        <path
+          d="M-4.4-8.1C-4-9.2-3.1-13.1-1.7-14.7-.3-16.4 2.9-17.6 3.8-18.2"
+          fill="none"
+          stroke="#ee6a70"
+          stroke-width="1.4"
+          stroke-linecap="round"
+        />
+        {(['#c3cfdd', '#ffffff'] as const).map((color, light) => (
+          <g key={color} stroke={color} transform={light ? 'translate(-.3 -.15)' : undefined}>
+            <circle cx="13.5" cy="-6.6" r="2.8" fill={color} />
+            <circle
+              {...TUFTS}
+              cx="13.5"
+              cy="-6.6"
+              r="2.8"
+              pathLength="9"
+              stroke-width={2.7 - 1.2 * light}
+            />
+            <path
+              {...TUFTS}
+              d="M-8.7 0Q0 2.9 8.7 0"
+              pathLength="8"
+              stroke-width={5.6 - 1.2 * light}
+            />
+          </g>
+        ))}
       </g>
     </g>
   );
 }
 
+/** Dan's hat for AppWatch's birthday: a cone of paper with dots all over it, and a tassel. */
+function PartyHat() {
+  return (
+    <g transform="translate(8.4 3.4) rotate(-20) scale(.84)">
+      <g fill="none" stroke-width="1.4" stroke-linecap="round">
+        <path d="M0-17Q-2.6-20.4-5.2-19.2M0-17Q2.6-20.4 5.2-19.2" stroke="#fff3c4" />
+        <path d="M0-17Q-1.2-21.4-3-22M0-17Q1.2-21.4 3-22" stroke="#f2609c" />
+        <path d="M0-17V-22.6" stroke="#9c2a63" />
+      </g>
+      <path d="M-7.8 0-.7-18H.7L7.8 0Q0 3.4-7.8 0Z" fill="#9c2a63" />
+      <path d="M-6.6-.4-.6-16.8H-.1L5.8-.1Q0 2-6.6-.4Z" fill="#f2609c" />
+      <g fill="#fff3c4">
+        <circle cx="-1.6" cy="-3.6" r="1.5" />
+        <circle cx="3.4" cy="-3.2" r="1.35" />
+        <circle cx="-.1" cy="-8.4" r="1.4" />
+        <circle cx="-3.6" cy="-7" r=".9" />
+        <circle cx="1" cy="-12.8" r="1" />
+      </g>
+      <path {...TUFTS} d="M-7.8.1Q0 3.5 7.8.1" pathLength="8" stroke="#fff3c4" stroke-width="2.4" />
+    </g>
+  );
+}
+
+/** What the logo wears: nothing, a Santa hat, that one when Dan has just put it on, or a party hat. */
+export type LogoHat = 'santa' | 'new santa' | 'party' | null;
+
 /** The AppWatch mark: a watch/radar ring with a sweep, in the brand blue. */
-export function LogoIcon({ size = 26, hat = false }: IconProps & { hat?: boolean | 'new' }) {
+export function LogoIcon({ size = 26, hat = null }: IconProps & { hat?: LogoHat }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden class="logo">
       <rect
@@ -287,7 +350,7 @@ export function LogoIcon({ size = 26, hat = false }: IconProps & { hat?: boolean
         stroke-linecap="round"
       />
       <circle cx="16" cy="16" r="2.6" fill="var(--logo-ring)" />
-      {hat ? <SantaHat fresh={hat === 'new'} /> : null}
+      {hat === 'party' ? <PartyHat /> : hat ? <SantaHat fresh={hat === 'new santa'} /> : null}
     </svg>
   );
 }
