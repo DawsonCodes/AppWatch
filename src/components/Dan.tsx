@@ -7,6 +7,7 @@ import type { DanScene } from '../lib/seasonal/danStage.ts';
 import type { SnowScene } from '../lib/seasonal/snow.ts';
 import { useScene } from '../lib/seasonal/useScene.ts';
 import type { Tip } from '../lib/tips.ts';
+import type { Garden } from './Nest.tsx';
 
 const download = () => import('../lib/seasonal/danStage.ts');
 
@@ -19,6 +20,10 @@ interface DanProps {
   /** What he can point out, and what he has to say right away. */
   tips: readonly Tip[];
   news: Tip | null;
+  /** The egg hunt, while there is one. */
+  garden: Garden | null;
+  /** For whoever has to know where he is. */
+  scene: RefObject<DanScene>;
   /** He has put the hat on the logo. */
   onCrown: () => void;
 }
@@ -27,16 +32,16 @@ interface DanProps {
  * The sidekick. Purely decorative: everything he says is on the page already, so
  * screen readers and the keyboard leave him out. Only his speech bubble can be pressed.
  */
-export function Dan({ visit, theme, show, snow, tips, news, onCrown }: DanProps) {
+export function Dan(props: DanProps) {
+  const { visit, theme, show, snow, tips, news, garden, scene, onCrown } = props;
   const stageRef = useRef<HTMLDivElement>(null);
   const danRef = useRef<HTMLCanvasElement>(null);
   const leftRef = useRef<HTMLCanvasElement>(null);
   const cakeRef = useRef<HTMLCanvasElement>(null);
   const skyRef = useRef<HTMLCanvasElement>(null);
   const bubbleRef = useRef<HTMLAnchorElement>(null);
-  const scene = useRef<DanScene | null>(null);
-  const known = useRef(tips);
-  known.current = tips;
+  const known = useRef({ tips, garden });
+  known.current = { tips, garden };
 
   useScene(
     scene,
@@ -52,7 +57,8 @@ export function Dan({ visit, theme, show, snow, tips, news, onCrown }: DanProps)
             visit,
             findShow: () => show.current,
             findSnow: () => snow.current,
-            findTips: () => known.current,
+            findTips: () => known.current.tips,
+            findGarden: () => known.current.garden,
             onCrown,
           },
         );
@@ -60,8 +66,8 @@ export function Dan({ visit, theme, show, snow, tips, news, onCrown }: DanProps)
       [visit, show, snow, onCrown],
     ),
   );
-  useEffect(() => scene.current?.refreshTheme(), [theme]);
-  useEffect(() => scene.current?.tell(news), [news]);
+  useEffect(() => scene.current?.refreshTheme(), [scene, theme]);
+  useEffect(() => scene.current?.tell(news), [scene, news]);
 
   return (
     <div ref={stageRef} class="dan-stage" aria-hidden="true">

@@ -864,3 +864,118 @@ describe('the button for the season', () => {
     expect(hat()).toBeNull();
   });
 });
+
+describe('the egg hunt at Easter', () => {
+  const button = () => $('.season-toggle');
+  const eggs = () => [...root.querySelectorAll<HTMLElement>('.nest .egg')];
+  const placeOf = (egg: Element) => egg.closest<HTMLElement>('.nest')!.dataset.place!;
+  const news = () => [...root.querySelectorAll('[role="status"]')].map((one) => one.textContent);
+  /** Wait for the eggs, which come after the page. */
+  const grown = async () => {
+    for (let i = 0; i < 40 && !$('.nest'); i++) await settle();
+  };
+  const startOn = async (date: Date, hash = '') => {
+    vi.setSystemTime(date);
+    render(null, root);
+    await start(hash);
+  };
+  const easter = (year = 2027, day = 28) => new Date(year, 2, day, 12);
+  const goTo = async (hash: string) => {
+    location.hash = hash;
+    await settle();
+  };
+  const search = async (value: string) => {
+    const input = $('.search input') as HTMLInputElement;
+    input.value = value;
+    act(() => void input.dispatchEvent(new Event('input', { bubbles: true })));
+    await settle();
+  };
+  /** Finds all that are on this page. */
+  const findAll = async () => {
+    const found = eggs().map(placeOf);
+    for (let egg = eggs()[0]; egg; egg = eggs()[0]) {
+      act(() => egg!.click());
+      await settle();
+    }
+    return found;
+  };
+
+  it('is on from the Saturday before it to the Monday after it', async () => {
+    for (const day of [26, 30]) {
+      await startOn(easter(2027, day));
+      expect([button(), $('.nest'), $('.logo > g')]).toEqual([null, null, null]);
+    }
+    for (const day of [27, 28, 29]) {
+      await startOn(easter(2027, day));
+      expect(button()!.title).toBe('Turn egg hunt off');
+      // Eggs hold still, so they are there for reduced motion, too. And the logo has ears.
+      expect(button()!.getAttribute('aria-pressed')).toBe('true');
+      expect($('.logo > g')).not.toBeNull();
+      await grown();
+      expect(button()!.textContent).toBe('0/7');
+      expect(button()!.getAttribute('aria-label')).toBe('Egg hunt, 0 of 7 found');
+    }
+  });
+
+  it('goes over all pages, and ends with a chick', async () => {
+    await startOn(easter());
+    await grown();
+    for (const egg of eggs()) expect(egg.getAttribute('aria-label')).toBe('Easter egg');
+    const home = await findAll();
+    expect(home.sort()).toEqual(['card:chatgpt', 'card:grok', 'footer', 'search']);
+    expect(button()!.textContent).toBe('4/7');
+    expect(news()).toContain('You found an egg. 4 of 7.');
+    // The keyboard goes on from where the last one was.
+    expect(document.activeElement!.classList).toContain('nest');
+
+    await goTo('#/updates');
+    expect((await findAll()).map((place) => place.split(':')[0])).toEqual(['day']);
+    await goTo('#/chatgpt');
+    expect((await findAll()).map((place) => place.split(':')[0])).toEqual(['app']);
+    await goTo('');
+    await search('chat');
+    expect(eggs()).toHaveLength(0);
+    await search('Easter eggs');
+    expect(eggs().map((egg) => egg.getAttribute('aria-label'))).toEqual(['Golden Easter egg']);
+    await findAll();
+    expect(button()!.textContent).toBe('7/7');
+    expect(news()).toContain('You found all 7 eggs, and a chick has hatched from the last one.');
+    expect($('.logo__rider')).not.toBeNull();
+    // It is still there after a reload, and there is another round for those who want one.
+    await startOn(easter());
+    await grown();
+    expect([button()!.textContent, eggs().length]).toEqual(['7/7', 0]);
+    act(() => button()!.click());
+    await settle();
+    expect([button()!.textContent, $('.nest'), $('.logo__rider')]).toEqual(['', null, null]);
+    act(() => button()!.click());
+    await grown();
+    expect(button()!.textContent).toBe('0/7');
+    expect(eggs().length).toBeGreaterThan(0);
+    expect($('.logo__rider')).not.toBeNull();
+  });
+
+  it('goes on where someone left it, and starts over in the next year', async () => {
+    await startOn(easter());
+    await grown();
+    const before = eggs().map(placeOf);
+    act(() => eggs()[0]!.click());
+    await settle();
+    await startOn(easter(2027, 29));
+    await grown();
+    expect(eggs().map(placeOf)).toEqual(before.slice(1));
+    // Off and on again doesn't lose anything.
+    act(() => button()!.click());
+    await settle();
+    act(() => button()!.click());
+    await grown();
+    expect(button()!.textContent).toBe('1/7');
+    act(() => button()!.click());
+    await startOn(easter(2027, 29));
+    expect([button()!.title, $('.nest')]).toEqual(['Turn egg hunt on', null]);
+    act(() => button()!.click());
+    await startOn(new Date(2028, 3, 16, 12));
+    await grown();
+    expect(button()!.textContent).toBe('0/7');
+  });
+});

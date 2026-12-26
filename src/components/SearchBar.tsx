@@ -1,5 +1,6 @@
 import type { Ref } from 'preact';
 import { CloseIcon, SearchIcon } from './Icons.tsx';
+import { Nest } from './Nest.tsx';
 
 interface SearchBarProps {
   value: string;
@@ -7,6 +8,9 @@ interface SearchBarProps {
   onSubmit: () => void;
   inputRef: Ref<HTMLInputElement>;
 }
+
+/** At Easter there is an egg that nobody finds without searching for it. */
+const FOR_EGGS = /\b(egg|easter)/i;
 
 /**
  * The one search field: filters tracked apps as you type, and Enter looks
@@ -62,6 +66,8 @@ export function SearchBar({ value, onInput, onSubmit, inputRef }: SearchBarProps
       >
         <CloseIcon size={14} />
       </button>
+      <Nest at="search" />
+      {FOR_EGGS.test(value) ? <Nest at="golden" /> : null}
     </form>
   );
 }

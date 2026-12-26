@@ -6,7 +6,7 @@ import { FEELS } from '../src/lib/seasonal/ground.ts';
 import { armsOf, cards, drawn, floorOf, home, onDuty, TICK, title } from './danWorld.ts';
 
 const onBirthday = (seed: number, candles = 1, floors: readonly Floor[] = home()) =>
-  onDuty(seed, floors, false, candles);
+  onDuty(seed, floors, { candles });
 /** All that he does, one after the other. */
 const listOf = () => {
   const list: Doing[] = [];

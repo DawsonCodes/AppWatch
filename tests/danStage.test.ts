@@ -129,7 +129,8 @@ function onStage(tips: readonly Tip[], page = PAGE, around: Partial<Surroundings
   scene = createDanScene(
     { stage, canvas: canvas!, left: left!, sky: sky!, cake: cake!, bubble },
     {
-      ...{ visit: 'everyday', findShow: nobody, findSnow: nobody, onCrown: nobody },
+      ...{ visit: 'everyday', findShow: nobody, findSnow: nobody, findGarden: nobody },
+      onCrown: nobody,
       findTips: () => tips,
       ...around,
     },

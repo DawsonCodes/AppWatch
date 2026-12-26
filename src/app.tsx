@@ -27,6 +27,8 @@ import { SearchBar } from './components/SearchBar.tsx';
 import { SinceVisit } from './components/SinceVisit.tsx';
 import { Dan } from './components/Dan.tsx';
 import { Letters } from './components/Letters.tsx';
+import type { Garden } from './components/Nest.tsx';
+import { EggHunt, GardenContext } from './components/Nest.tsx';
 import { Rolling } from './components/Rolling.tsx';
 import { Safe } from './components/Safe.tsx';
 import { Snow } from './components/Snow.tsx';
@@ -70,15 +72,18 @@ import { appHref, parseRoute, VIEW_HREFS, yearHref } from './lib/route.ts';
 import { applyTheme, currentTheme, persistTheme } from './lib/theme.ts';
 import type { ThemeId } from './lib/theme.ts';
 import type { Visit as DanVisit } from './lib/seasonal/danLooks.ts';
+import type { DanScene } from './lib/seasonal/danStage.ts';
 import type { FireworksScene } from './lib/seasonal/fireworks.ts';
 import type { SnowScene } from './lib/seasonal/snow.ts';
 import {
   BALLOONS_PREF_KEY,
   FIREWORKS_PREF_KEY,
   DAN_PREF_KEY,
+  EGGS_PREF_KEY,
   HEARTS_PREF_KEY,
   initialEffect,
   isBirthday,
+  isEaster,
   isFourthOfJuly,
   isHatSeason,
   isNewYearsDay,
@@ -132,6 +137,7 @@ const DAN_IS: Record<DanVisit, string> = {
   'fourth-of-july': 'The man with the fireworks',
   december: 'Points out updates, plays in the snow',
   winter: 'Points out updates, plays in the snow',
+  easter: 'Hides eggs, and catches the ones you find',
   everyday: 'Walks around, points out updates',
 };
 
@@ -244,6 +250,7 @@ export function App() {
   const newYear = useSeason(isNewYearsDay);
   const hatSeason = useSeason(isHatSeason);
   const valentinesDay = useSeason(isValentinesDay);
+  const easter = useSeason(isEaster);
   const fourthOfJuly = useSeason(isFourthOfJuly);
   const birthday = useSeason(isBirthday);
   const show = useRef<FireworksScene>(null);
@@ -251,13 +258,19 @@ export function App() {
   const [hearts, setHearts] = useState(() => initialEffect(HEARTS_PREF_KEY));
   const [fireworks, setFireworks] = useState(() => initialEffect(FIREWORKS_PREF_KEY));
   const [balloons, setBalloons] = useState(() => initialEffect(BALLOONS_PREF_KEY));
+  // Eggs hold still, so they are there without motion, too.
+  const [eggs, setEggs] = useState(() => readPref(EGGS_PREF_KEY) !== '0');
+  /** Whether they have been turned on just now, instead of having been on all the time. */
+  const eggsAgain = useRef(false);
+  const [garden, setGarden] = useState<Garden | null>(null);
   const snowScene = useRef<SnowScene>(null);
+  const danScene = useRef<DanScene>(null);
   const [dan, setDan] = useState(() => initialEffect(DAN_PREF_KEY));
   const changeDan = useCallback((on: boolean) => {
     persistEffect(DAN_PREF_KEY, on);
     setDan(on);
   }, []);
-  /** What Dan is here for. Without snow, hearts, fireworks or balloons it is an ordinary day. */
+  /** What Dan is here for. Without snow, hearts, eggs, fireworks or balloons it is an ordinary day. */
   const visit: DanVisit =
     snowSeason && snow
       ? newYear
@@ -267,18 +280,20 @@ export function App() {
           : 'winter'
       : valentinesDay && hearts
         ? 'valentines'
-        : fourthOfJuly && fireworks
-          ? 'fourth-of-july'
-          : birthday && balloons
-            ? 'birthday'
-            : 'everyday';
+        : easter && eggs
+          ? 'easter'
+          : fourthOfJuly && fireworks
+            ? 'fourth-of-july'
+            : birthday && balloons
+              ? 'birthday'
+              : 'everyday';
   /** What he has to say right away. */
   const [danNews, setDanNews] = useState<Tip | null>(null);
   /** In December he puts the hat on the logo, if he is here. */
   const [crowned, setCrowned] = useState(false);
   const crown = useCallback(() => setCrowned(true), []);
   const waitsForHat = dan && visit === 'december' && !crowned;
-  let logoHat: LogoHat = birthday ? 'party' : null;
+  let logoHat: LogoHat = birthday ? 'party' : easter ? 'ears' : null;
   if (hatSeason && !waitsForHat) logoHat = crowned ? 'new santa' : 'santa';
   const changeSnow = useCallback((on: boolean) => {
     persistEffect(SNOW_PREF_KEY, on);
@@ -287,6 +302,11 @@ export function App() {
   const changeHearts = useCallback((on: boolean) => {
     persistEffect(HEARTS_PREF_KEY, on);
     setHearts(on);
+  }, []);
+  const changeEggs = useCallback((on: boolean) => {
+    persistEffect(EGGS_PREF_KEY, on);
+    eggsAgain.current = on;
+    setEggs(on);
   }, []);
   const changeFireworks = useCallback((on: boolean) => {
     persistEffect(FIREWORKS_PREF_KEY, on);
@@ -547,6 +567,18 @@ export function App() {
     panelRef.current?.focus({ preventScroll: true });
   }, [dismissNew]);
 
+  // Eggs are hidden on the cards of these, by where they are on the page without any filter.
+  const huntOn = easter && eggs && load.phase === 'ready';
+  const huntKeys = useMemo(
+    () =>
+      huntOn
+        ? filterGroups(groups, DEFAULT_GROUP_FILTERS, watchedIds, collectionOrder)
+            .filter(({ source }) => source === 'tracked')
+            .map(({ key }) => key)
+        : [],
+    [huntOn, groups],
+  );
+
   const filteredGroups = useMemo(
     () => filterGroups(groups, filters, watchedIds, collectionOrder, undefined, nextTimes, newIds),
     [groups, filters, watchedIds, collectionOrder, nextTimes, newIds],
@@ -681,8 +713,11 @@ export function App() {
   ]);
   /** And on every page. */
   const tips = useMemo(
-    () => (dan && theme === 'ms-paint' ? [...pageTips, PAINT_TIP] : pageTips),
-    [pageTips, dan, theme],
+    () =>
+      dan
+        ? [...pageTips, ...(garden?.tips ?? []), ...(theme === 'ms-paint' ? [PAINT_TIP] : [])]
+        : pageTips,
+    [pageTips, garden, dan, theme],
   );
 
   // Older links (#app=apple%3A123) are rewritten to the readable form.
@@ -977,6 +1012,15 @@ export function App() {
 
   return (
     <ShortVersionsContext.Provider value={shortVersions}>
+      {huntOn ? (
+        <EggHunt
+          apps={huntKeys}
+          dan={dan}
+          scene={danScene}
+          again={eggsAgain.current}
+          onChange={setGarden}
+        />
+      ) : null}
       <Safe>
         {snowSeason ? (
           <Snow on={snow} theme={theme} fireworks={newYear} show={show} scene={snowScene} />
@@ -991,324 +1035,336 @@ export function App() {
           <Fireworks occasion="birthday" on={balloons} theme={theme} scene={show} />
         ) : null}
       </Safe>
-      <div class={`layout${dan ? ' is-visited' : ''}`}>
-        <a
-          class="skip-link"
-          href="#main"
-          onClick={(event) => {
-            event.preventDefault();
-            mainRef.current?.focus();
-          }}
-        >
-          Skip to content
-        </a>
-        <Header
-          theme={theme}
-          onThemeChange={changeTheme}
-          shortVersions={shortVersions}
-          onShortVersionsChange={changeShortVersions}
-          hat={logoHat}
-          season={
-            snowSeason
-              ? {
-                  icon: 'snow',
-                  label: newYear ? 'Snow and fireworks' : 'Snow',
-                  on: snow,
-                  onChange: changeSnow,
-                }
-              : valentinesDay
-                ? { icon: 'hearts', label: 'Hearts', on: hearts, onChange: changeHearts }
-                : fourthOfJuly
-                  ? {
-                      icon: 'fireworks',
-                      label: 'Fireworks',
-                      on: fireworks,
-                      onChange: changeFireworks,
-                    }
-                  : birthday
+      <GardenContext.Provider value={garden}>
+        <div class={`layout${dan ? ' is-visited' : ''}`}>
+          <a
+            class="skip-link"
+            href="#main"
+            onClick={(event) => {
+              event.preventDefault();
+              mainRef.current?.focus();
+            }}
+          >
+            Skip to content
+          </a>
+          <Header
+            theme={theme}
+            onThemeChange={changeTheme}
+            shortVersions={shortVersions}
+            onShortVersionsChange={changeShortVersions}
+            hat={logoHat}
+            rider={garden?.rider}
+            season={
+              snowSeason
+                ? {
+                    icon: 'snow',
+                    label: newYear ? 'Snow and fireworks' : 'Snow',
+                    on: snow,
+                    onChange: changeSnow,
+                  }
+                : valentinesDay
+                  ? { icon: 'hearts', label: 'Hearts', on: hearts, onChange: changeHearts }
+                  : easter
                     ? {
-                        icon: 'balloons',
-                        label: 'Balloons',
-                        on: balloons,
-                        onChange: changeBalloons,
+                        ...{ icon: 'eggs', label: 'Egg hunt', count: garden },
+                        ...{ on: eggs, onChange: changeEggs },
                       }
-                    : null
-          }
-          dan={{ on: dan, description: DAN_IS[visit] }}
-          onDanChange={changeDan}
-        />
+                    : fourthOfJuly
+                      ? {
+                          icon: 'fireworks',
+                          label: 'Fireworks',
+                          on: fireworks,
+                          onChange: changeFireworks,
+                        }
+                      : birthday
+                        ? {
+                            icon: 'balloons',
+                            label: 'Balloons',
+                            on: balloons,
+                            onChange: changeBalloons,
+                          }
+                        : null
+            }
+            dan={{ on: dan, description: DAN_IS[visit] }}
+            onDanChange={changeDan}
+          />
 
-        <main
-          id="main"
-          class="main"
-          ref={mainRef}
-          tabIndex={-1}
-          onPointerOver={expectHistory}
-          onFocusIn={expectHistory}
-        >
-          {appPage ?? yearPage ?? (
-            <div class="list-page">
-              <section class="intro" aria-labelledby="intro-title">
-                <h1 class="intro__title" id="intro-title">
-                  {dan ? <Letters text="App updates" /> : 'App updates'}
-                </h1>
-                {seeYear !== null ? (
-                  <a class="chip year-link" href={yearHref(seeYear)}>
-                    <CalendarIcon size={14} />
-                    <span>
-                      {seeYear}
-                      <span class="year-link__what"> in updates</span>
-                    </span>
-                  </a>
+          <main
+            id="main"
+            class="main"
+            ref={mainRef}
+            tabIndex={-1}
+            onPointerOver={expectHistory}
+            onFocusIn={expectHistory}
+          >
+            {appPage ?? yearPage ?? (
+              <div class="list-page">
+                <section class="intro" aria-labelledby="intro-title">
+                  <h1 class="intro__title" id="intro-title">
+                    {dan ? <Letters text="App updates" /> : 'App updates'}
+                  </h1>
+                  {seeYear !== null ? (
+                    <a class="chip year-link" href={yearHref(seeYear)}>
+                      <CalendarIcon size={14} />
+                      <span>
+                        {seeYear}
+                        <span class="year-link__what"> in updates</span>
+                      </span>
+                    </a>
+                  ) : null}
+                </section>
+
+                {ready && isDataStale(status) ? (
+                  <p class="notice notice--warn" role="status">
+                    The last check was more than {STALE_AFTER_HOURS} hours ago, so this may be out
+                    of date.
+                  </p>
                 ) : null}
-              </section>
+                {ready && !watchlist.persistent && (watchedIds.size > 0 || localApps.length > 0) ? (
+                  <p class="notice" role="status">
+                    Your browser is blocking storage, so your watchlist won’t be saved.
+                  </p>
+                ) : null}
 
-              {ready && isDataStale(status) ? (
-                <p class="notice notice--warn" role="status">
-                  The last check was more than {STALE_AFTER_HOURS} hours ago, so this may be out of
-                  date.
-                </p>
-              ) : null}
-              {ready && !watchlist.persistent && (watchedIds.size > 0 || localApps.length > 0) ? (
-                <p class="notice" role="status">
-                  Your browser is blocking storage, so your watchlist won’t be saved.
-                </p>
-              ) : null}
-
-              <div class="toolbar">
-                <Tabs
-                  class="view-tabs"
-                  variant="pill"
-                  role="tablist"
-                  label="View"
-                  controls="view-panel"
-                  value={view}
-                  onChange={showView}
-                  items={[
-                    {
-                      ...{ value: 'apps', href: VIEW_HREFS.apps },
-                      ...{ label: 'Apps', icon: <GridIcon size={15} /> },
-                    },
-                    {
-                      ...{ value: 'updates', href: VIEW_HREFS.updates },
-                      ...{ label: 'Updates', icon: <PulseIcon size={15} /> },
-                    },
-                  ]}
-                />
-                <SearchBar
-                  value={filters.query}
-                  inputRef={searchRef}
-                  onSubmit={submitSearch}
-                  onInput={(query) => {
-                    updateFilters({ query });
-                    setDiscovery({ phase: 'idle' });
-                  }}
-                />
-              </div>
-
-              {ready || loading ? (
-                <div class="categories">
+                <div class="toolbar">
                   <Tabs
-                    variant="chips"
-                    role="radiogroup"
-                    label="Categories"
-                    value={filters.collection}
-                    onChange={(collection) => updateFilters({ collection })}
-                    items={collectionTabs}
+                    class="view-tabs"
+                    variant="pill"
+                    role="tablist"
+                    label="View"
+                    controls="view-panel"
+                    value={view}
+                    onChange={showView}
+                    items={[
+                      {
+                        ...{ value: 'apps', href: VIEW_HREFS.apps },
+                        ...{ label: 'Apps', icon: <GridIcon size={15} /> },
+                      },
+                      {
+                        ...{ value: 'updates', href: VIEW_HREFS.updates },
+                        ...{ label: 'Updates', icon: <PulseIcon size={15} /> },
+                      },
+                    ]}
+                  />
+                  <SearchBar
+                    value={filters.query}
+                    inputRef={searchRef}
+                    onSubmit={submitSearch}
+                    onInput={(query) => {
+                      updateFilters({ query });
+                      setDiscovery({ phase: 'idle' });
+                    }}
                   />
                 </div>
-              ) : null}
 
-              {ready || loading ? (
-                <div class="filters">
-                  <Dropdown
-                    label="Platform"
-                    options={platformOptions}
-                    value={filters.platform}
-                    onChange={(platform) => updateFilters({ platform })}
-                  />
-                  {filters.newOnly ? (
-                    <Chip on onToggle={() => updateFilters({ newOnly: false })}>
-                      New since last visit
-                    </Chip>
-                  ) : view === 'apps' ? (
-                    <Chip
-                      on={filters.recentOnly}
-                      onToggle={() => updateFilters({ recentOnly: !filters.recentOnly })}
-                    >
-                      Updated this week
-                    </Chip>
-                  ) : null}
-                  <Chip
-                    on={filters.watchedOnly}
-                    onToggle={() => updateFilters({ watchedOnly: !filters.watchedOnly })}
-                  >
-                    Watching
-                  </Chip>
-                  <span class="filters__spacer" />
-                  <p class="results">
-                    {active ? (
-                      <button type="button" class="link-button" onClick={clearFilters}>
-                        Clear filters
-                      </button>
+                {ready || loading ? (
+                  <div class="categories">
+                    <Tabs
+                      variant="chips"
+                      role="radiogroup"
+                      label="Categories"
+                      value={filters.collection}
+                      onChange={(collection) => updateFilters({ collection })}
+                      items={collectionTabs}
+                    />
+                  </div>
+                ) : null}
+
+                {ready || loading ? (
+                  <div class="filters">
+                    <Dropdown
+                      label="Platform"
+                      options={platformOptions}
+                      value={filters.platform}
+                      onChange={(platform) => updateFilters({ platform })}
+                    />
+                    {filters.newOnly ? (
+                      <Chip on onToggle={() => updateFilters({ newOnly: false })}>
+                        New since last visit
+                      </Chip>
+                    ) : view === 'apps' ? (
+                      <Chip
+                        on={filters.recentOnly}
+                        onToggle={() => updateFilters({ recentOnly: !filters.recentOnly })}
+                      >
+                        Updated this week
+                      </Chip>
                     ) : null}
-                    <span aria-live="polite">
-                      <Rolling
-                        text={
-                          loading
-                            ? 'Loading…'
-                            : view === 'apps'
-                              ? filteredGroups.length === groups.length
-                                ? `${groups.length} apps`
-                                : `${filteredGroups.length} of ${groups.length} apps`
-                              : updates?.phase === 'ready'
-                                ? `${timeline.length.toLocaleString()} update${timeline.length === 1 ? '' : 's'}`
-                                : updates?.phase === 'error'
-                                  ? ''
-                                  : 'Loading updates…'
+                    <Chip
+                      on={filters.watchedOnly}
+                      onToggle={() => updateFilters({ watchedOnly: !filters.watchedOnly })}
+                    >
+                      Watching
+                    </Chip>
+                    <span class="filters__spacer" />
+                    <p class="results">
+                      {active ? (
+                        <button type="button" class="link-button" onClick={clearFilters}>
+                          Clear filters
+                        </button>
+                      ) : null}
+                      <span aria-live="polite">
+                        <Rolling
+                          text={
+                            loading
+                              ? 'Loading…'
+                              : view === 'apps'
+                                ? filteredGroups.length === groups.length
+                                  ? `${groups.length} apps`
+                                  : `${filteredGroups.length} of ${groups.length} apps`
+                                : updates?.phase === 'ready'
+                                  ? `${timeline.length.toLocaleString()} update${timeline.length === 1 ? '' : 's'}`
+                                  : updates?.phase === 'error'
+                                    ? ''
+                                    : 'Loading updates…'
+                          }
+                        />
+                      </span>
+                    </p>
+                    {view === 'apps' ? (
+                      <Dropdown
+                        label="Sort by"
+                        options={SORT_OPTIONS}
+                        value={filters.sort}
+                        onChange={(sort) => updateFilters({ sort })}
+                        align="end"
+                        buttonContent={
+                          <>
+                            <SortIcon size={14} class="dropdown__sort" />
+                            <span class="dropdown__prefix">Sort:</span>
+                            {SORT_OPTIONS.find((o) => o.value === filters.sort)?.label}
+                          </>
                         }
                       />
-                    </span>
-                  </p>
-                  {view === 'apps' ? (
-                    <Dropdown
-                      label="Sort by"
-                      options={SORT_OPTIONS}
-                      value={filters.sort}
-                      onChange={(sort) => updateFilters({ sort })}
-                      align="end"
-                      buttonContent={
-                        <>
-                          <SortIcon size={14} class="dropdown__sort" />
-                          <span class="dropdown__prefix">Sort:</span>
-                          {SORT_OPTIONS.find((o) => o.value === filters.sort)?.label}
-                        </>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                <div
+                  ref={panelRef}
+                  class="view"
+                  id="view-panel"
+                  role="tabpanel"
+                  tabIndex={-1}
+                  aria-label={view === 'apps' ? 'Apps' : 'Updates'}
+                >
+                  {loading ? <LoadingGrid /> : null}
+                  {load.phase === 'error' ? (
+                    <LoadFailed message={load.message} onRetry={() => fetchData()} />
+                  ) : null}
+
+                  {newGroups.length > 0 && !filters.newOnly && filters.query === '' ? (
+                    <SinceVisit
+                      groups={newGroups}
+                      watched={
+                        newGroups.filter((group) => isGroupWatched(group, watchedIds)).length
                       }
+                      before={lastVisit}
+                      onShow={showNew}
+                      onDismiss={hideNew}
                     />
                   ) : null}
-                </div>
-              ) : null}
 
-              <div
-                ref={panelRef}
-                class="view"
-                id="view-panel"
-                role="tabpanel"
-                tabIndex={-1}
-                aria-label={view === 'apps' ? 'Apps' : 'Updates'}
-              >
-                {loading ? <LoadingGrid /> : null}
-                {load.phase === 'error' ? (
-                  <LoadFailed message={load.message} onRetry={() => fetchData()} />
-                ) : null}
-
-                {newGroups.length > 0 && !filters.newOnly && filters.query === '' ? (
-                  <SinceVisit
-                    groups={newGroups}
-                    watched={newGroups.filter((group) => isGroupWatched(group, watchedIds)).length}
-                    before={lastVisit}
-                    onShow={showNew}
-                    onDismiss={hideNew}
-                  />
-                ) : null}
-
-                {ready && view === 'apps' ? (
-                  <>
-                    <DiscoverySection
-                      query={filters.query}
-                      parsedRef={parsedRef}
-                      knownIds={knownIds}
-                      trackedIds={trackedIds}
-                      state={discovery}
-                      quiet={filteredGroups.length === 0}
-                      onLookup={submitSearch}
-                      onAddDiscovered={addDiscovered}
-                      onAddUnresolved={addUnresolved}
-                    />
-                    {groups.length === 0 ? (
-                      <NoAppsYet />
-                    ) : filteredGroups.length > 0 ? (
-                      <AppGrid
-                        order={filteredGroups.map(({ key }) => key)}
-                        arrives={arrives.current}
-                      >
-                        {filteredGroups.map((group) => (
-                          <AppCard
-                            key={group.key}
-                            group={group}
-                            watched={isGroupWatched(group, watchedIds)}
-                            newIds={newIds}
-                            now={now}
-                            hint={
-                              filters.sort === 'next' && group.source === 'tracked'
-                                ? (nextHint(group) ??
-                                  (updates?.phase === 'error'
-                                    ? 'Forecasts couldn’t be loaded'
-                                    : 'Loading forecast…'))
-                                : undefined
-                            }
-                            onToggleWatch={toggleWatch}
-                          />
-                        ))}
-                      </AppGrid>
-                    ) : elsewhere > 0 ? (
-                      <MatchesElsewhere count={elsewhere} onSearchAll={searchAll} />
-                    ) : filters.query.trim().length < 2 ? (
-                      <NoResults onClear={clearFilters} />
-                    ) : parsedRef === null && discovery.phase === 'idle' ? (
-                      <NotTracked query={filters.query.trim()} onSearchStore={submitSearch} />
-                    ) : null}
-                  </>
-                ) : null}
-
-                {ready && view === 'updates' ? (
-                  updates?.phase === 'ready' ? (
+                  {ready && view === 'apps' ? (
                     <>
-                      {filters.newOnly ? null : <ExpectedSoon items={expected} now={now} />}
-                      <UpdatesTimeline
-                        events={timeline}
-                        limit={updatesShown}
-                        onShowMore={() => setUpdatesShown((shown) => shown + UPDATES_AT_ONCE)}
-                        isNew={isNew}
-                        now={now}
-                        onClearFilters={clearFilters}
-                        filtered={active || filters.collection !== 'all'}
+                      <DiscoverySection
+                        query={filters.query}
+                        parsedRef={parsedRef}
+                        knownIds={knownIds}
+                        trackedIds={trackedIds}
+                        state={discovery}
+                        quiet={filteredGroups.length === 0}
+                        onLookup={submitSearch}
+                        onAddDiscovered={addDiscovered}
+                        onAddUnresolved={addUnresolved}
                       />
+                      {groups.length === 0 ? (
+                        <NoAppsYet />
+                      ) : filteredGroups.length > 0 ? (
+                        <AppGrid
+                          order={filteredGroups.map(({ key }) => key)}
+                          arrives={arrives.current}
+                        >
+                          {filteredGroups.map((group) => (
+                            <AppCard
+                              key={group.key}
+                              group={group}
+                              watched={isGroupWatched(group, watchedIds)}
+                              newIds={newIds}
+                              now={now}
+                              hint={
+                                filters.sort === 'next' && group.source === 'tracked'
+                                  ? (nextHint(group) ??
+                                    (updates?.phase === 'error'
+                                      ? 'Forecasts couldn’t be loaded'
+                                      : 'Loading forecast…'))
+                                  : undefined
+                              }
+                              onToggleWatch={toggleWatch}
+                            />
+                          ))}
+                        </AppGrid>
+                      ) : elsewhere > 0 ? (
+                        <MatchesElsewhere count={elsewhere} onSearchAll={searchAll} />
+                      ) : filters.query.trim().length < 2 ? (
+                        <NoResults onClear={clearFilters} />
+                      ) : parsedRef === null && discovery.phase === 'idle' ? (
+                        <NotTracked query={filters.query.trim()} onSearchStore={submitSearch} />
+                      ) : null}
                     </>
-                  ) : updates?.phase === 'error' ? (
-                    <LoadFailed
-                      title="Couldn’t load the updates"
-                      message="The rest of the site still works. Try again in a moment."
-                      onRetry={() => retryHistory(UPDATES_FILE)}
-                    />
-                  ) : (
-                    <div class="loading-lines" aria-hidden="true">
-                      {Array.from({ length: 5 }, (_, i) => (
-                        <span class="skeleton skeleton--row" key={i} />
-                      ))}
-                    </div>
-                  )
-                ) : null}
-              </div>
-            </div>
-          )}
-        </main>
+                  ) : null}
 
-        <Footer visited={dan} />
-        {dan ? (
-          <Safe>
-            <Dan
-              visit={visit}
-              theme={theme}
-              show={show}
-              snow={snowScene}
-              tips={tips}
-              news={danNews}
-              onCrown={crown}
-            />
-          </Safe>
-        ) : null}
-      </div>
+                  {ready && view === 'updates' ? (
+                    updates?.phase === 'ready' ? (
+                      <>
+                        {filters.newOnly ? null : <ExpectedSoon items={expected} now={now} />}
+                        <UpdatesTimeline
+                          events={timeline}
+                          limit={updatesShown}
+                          onShowMore={() => setUpdatesShown((shown) => shown + UPDATES_AT_ONCE)}
+                          isNew={isNew}
+                          now={now}
+                          onClearFilters={clearFilters}
+                          filtered={active || filters.collection !== 'all'}
+                        />
+                      </>
+                    ) : updates?.phase === 'error' ? (
+                      <LoadFailed
+                        title="Couldn’t load the updates"
+                        message="The rest of the site still works. Try again in a moment."
+                        onRetry={() => retryHistory(UPDATES_FILE)}
+                      />
+                    ) : (
+                      <div class="loading-lines" aria-hidden="true">
+                        {Array.from({ length: 5 }, (_, i) => (
+                          <span class="skeleton skeleton--row" key={i} />
+                        ))}
+                      </div>
+                    )
+                  ) : null}
+                </div>
+              </div>
+            )}
+          </main>
+
+          <Footer visited={dan} />
+          {dan ? (
+            <Safe>
+              <Dan
+                visit={visit}
+                theme={theme}
+                show={show}
+                snow={snowScene}
+                tips={tips}
+                news={danNews}
+                garden={garden}
+                scene={danScene}
+                onCrown={crown}
+              />
+            </Safe>
+          ) : null}
+        </div>
+      </GardenContext.Provider>
 
       {toast ? <Toast key={toast.id} toast={toast} onDone={dropToast} /> : null}
     </ShortVersionsContext.Provider>

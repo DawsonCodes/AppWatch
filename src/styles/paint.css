@@ -69,6 +69,10 @@
   color: var(--balloon);
 }
 
+[data-theme='ms-paint'] .site-header .season-toggle--eggs.is-on {
+  color: var(--egg);
+}
+
 [data-theme='ms-paint'] .chip.is-on {
   background: #ffffff;
   color: #000080;

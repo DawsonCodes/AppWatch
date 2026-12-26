@@ -12,6 +12,8 @@
  * it. On Valentine's Day he has a bow instead, and shoots hearts (see danBow.ts).
  * In the snow he builds snowmen, and looks after them. On AppWatch's birthday he
  * brings a cake with a candle for every year, and blows them out (see danCake.ts).
+ * At Easter he hides some of the eggs, and catches the ones that someone finds
+ * (see danEggs.ts).
  *
  * He stays with the visible part of the page. When what he stands on goes away,
  * he falls, and when he is left behind, he comes back in from the outside.
@@ -22,7 +24,8 @@
 
 import type { Point } from './fireworks.ts';
 import { angleOfFire, steepness } from './aim.ts';
-import { createBoard, HOVERS, THICK } from './danBoard.ts';
+import type { Board, Ride } from './danBoard.ts';
+import { createBoard, HOVERS } from './danBoard.ts';
 import {
   arrowAt,
   CARRIED,
@@ -46,12 +49,17 @@ import { nearestPiece } from './ground.ts';
 import type { Ball, Snowballs } from './snowballs.ts';
 import { BITS, drawShape, hatFlop, shapeOf } from './snowman.ts';
 import type { Bit, Shape } from './snowman.ts';
-import { danced, flexed, GAMES, hatLift, isPlay, jackAt, JIG_S } from './danPlays.ts';
+import { danced, dyeTime, FLINCHES, flexed, GAMES, hatLift, isPlay } from './danPlays.ts';
+import { jackAt, JIG_S, jigOf } from './danPlays.ts';
 import type { Play } from './danPlays.ts';
 import { footing, liftOf, plant, strideLength } from './danSteps.ts';
 import { drawHat } from './danHats.ts';
 import { bake, createFlames, drawCake, STAND } from './danCake.ts';
 import type { Flames } from './danCake.ts';
+import { aboveHeap, drawBasket, drawChick, IN_BASKET } from './danEggs.ts';
+import type { Landing, Perch } from './eggFlight.ts';
+import type { EggLook } from './eggs.ts';
+import { CHICK_HIGH, drawEgg, EGG_LOOKS, EGG_MIDDLE, EGG_PX, PETALS } from './eggs.ts';
 import { circle, during, mix, smooth } from './drawing.ts';
 import { BRUSH, brushAt, drawBrush, drawPalette, STARTS_S, strokesFor } from './danPaint.ts';
 import type { Painted, Paper, Strokes } from './danPaint.ts';
@@ -123,6 +131,12 @@ export type Doing =
   | 'serve'
   | 'wish'
   | 'blow'
+  /** Putting an egg into the grass, and asking us not to tell anyone. */
+  | 'hide'
+  | 'hush'
+  /** Holding out his basket for an egg that someone has found, and watching one hatch. */
+  | 'catch'
+  | 'marvel'
   | Play;
 
 /** The side of something he can climb: -1 is its left side. */
@@ -164,7 +178,7 @@ export interface Floor {
   charm: number;
   /** Where he can lean against a word: its end, and which way he leans. */
   lean?: { x: number; side: number };
-  /** Where his launcher waits for him when he has his bow. */
+  /** Where what he rides on waits for him, if he does. */
   shelf?: number;
   yard?: Yard | undefined;
   /** There is no edge to sit on. */
@@ -185,6 +199,8 @@ export interface Errand {
   seconds: number;
   /** It can't wait until he is done with something else. */
   prompt: boolean;
+  /** He is so happy about it that he dances, and doesn't point at anything. */
+  glad?: boolean;
   /** Someone is about to press it: he goes on for as long as that. */
   held: boolean;
   /** He has said it. */
@@ -209,6 +225,32 @@ export interface Studio {
   /** Someone wants to see him paint with this one. He takes it only once. */
   readonly pick: PaintColor | null;
   take(): PaintColor | null;
+}
+
+/** Some grass, and whether there is room for an egg in it. */
+export interface Nest {
+  /** What it is called in the hunt. */
+  place: string;
+  free: boolean;
+  /** What it grows on, and where on that the egg goes. */
+  floor: Floor;
+  x: number;
+  /** How much of an egg is out of sight in it, and how that is turned, in radians. */
+  deep: number;
+  angle: number;
+}
+
+/** What there is to do for him in the egg hunt (see eggHunt.ts). */
+export interface Meadow {
+  /** The next egg that he has to hide, if there is one, and whether it is the only one left. */
+  next: EggLook | null;
+  waits: boolean;
+  nests: readonly Nest[];
+  hide(place: string): void;
+  /** What has been found is in his basket. */
+  basket: readonly EggLook[];
+  /** So many have hatched, and sit on his head. */
+  chicks: number;
 }
 
 /** What is around him. */
@@ -239,6 +281,8 @@ export interface World {
   findTables?: ((wide: number, high: number) => readonly Table[]) | undefined;
   /** He doesn't come in with his cake yet: everyone looks at something else. */
   waits?: boolean;
+  /** Easter: an egg hunt is on. */
+  garden?: Meadow | null;
 }
 
 /** Where a cake can stand. */
@@ -251,6 +295,8 @@ export interface Table extends Stretch {
 interface Puff extends Point {
   /** Glowing, on its way down. */
   spark?: true;
+  /** One of a flower, in this color. */
+  petal?: string;
   vx: number;
   vy: number;
   size: number;
@@ -303,7 +349,9 @@ type Job =
   | { kind: 'paint'; from: number; way: number }
   /** The cake goes there, or its candles are burning. */
   | { kind: 'serve'; from: number; way: number; at: number }
-  | { kind: 'blow'; from: number; way: number };
+  | { kind: 'blow'; from: number; way: number }
+  /** There is some grass for an egg. */
+  | { kind: 'hide'; from: number; way: number; place: string };
 
 interface Tray {
   size: number;
@@ -337,6 +385,17 @@ interface Cake extends Point {
   /** How often he has blown out its candles, and how long until they go on again. */
   blown: number;
   relights: number;
+}
+
+/** An egg on its way into the grass, by its middle. */
+interface Gift extends Point {
+  look: EggLook;
+  angle: number;
+  /** For how long he has had it in his hands. */
+  age: number;
+  /** Where it belongs, and how long it has been there. */
+  nest: Nest;
+  hidden: number;
 }
 
 /** What he paints, from the idea on. */
@@ -377,6 +436,16 @@ export interface Dan {
   drawCake(ctx: CanvasRenderingContext2D): void;
   /** Someone has lit its candles again. */
   lightCake(): void;
+  /**
+   * An egg that someone has found comes from there. Gives where it lands in his basket and how
+   * big it is in there, in px, or null if he can't catch it now.
+   */
+  catchEgg(from: Point): Landing | null;
+  /**
+   * Something is about to hatch, or has: that is where it is right now. He watches it until
+   * there is nothing there any more. Gives where it can sit on his head, if he is around.
+   */
+  watch(at: Point | null): Perch | null;
   /** Something of his is flying around, further away from him than `REACH`. */
   readonly scattered: boolean;
   /** Where his launcher is when he doesn't have it on him, and whether its smoke is far from it. */
@@ -546,6 +615,37 @@ const RELIGHTS_S = [12, 30, 70] as const;
 const PATIENT_S = 40;
 /** He takes out another cake this long after the last one was gone. */
 const NEXT_CAKE_S = 14;
+/** Putting an egg into the grass, when it is there, and how far from it he stands. */
+const HIDE_S = 1.6;
+const HIDDEN_AT = 0.85;
+const HIDES_FROM = 23;
+/** His finger is on his lips for this long. */
+const HUSH_S = 1.9;
+/** He leaves the next egg in his pocket for this long. */
+const NEXT_EGG_S = 11;
+/** He doesn't stay in front of one that lies there: he is at least this far to one side of it. */
+const CLEAR_OF_EGG = 26;
+/** Hopping along like a bunny: how high, how far, and with how much room to one of his sides. */
+const BUNNY = { high: 15, near: 28, far: 40, room: 120 };
+/** He is quicker to do that again than any other jump. */
+const BUNNY_CROUCH_S = 0.11;
+/** How far ahead of him he holds an egg, and how far its middle is off the ground. */
+const HUGS = { ahead: 13, up: 35 };
+/** The same for the foot of his basket. */
+const HOLDS = { ahead: 19, up: 30 };
+/** An egg takes at least this long to get there, and that is how much longer he looks at it. */
+const CATCHES_S = 1.2;
+const CATCH_PER_PX = 1 / 1500;
+const ADMIRES_S = 1.5;
+/** So long does it take to get out his basket, and for an egg to fall down into that. */
+const BASKET_S = 0.34;
+const FALLS_S = 0.1;
+/** How big the chick on his hat is, and how far its middle is above the edge of that. */
+const CHICK_SIZE = 0.56;
+const CHICK_UP = 14.4;
+const MOST_CHICKS = 3;
+/** So long does he look up when it has landed there. */
+const GASPS_S = 1.5;
 
 /** The page has to have stopped this long before he comes after it. */
 const SETTLES_S = 0.3;
@@ -603,6 +703,7 @@ type Face = Pick<
   | 'wide'
   | 'smile'
   | 'puff'
+  | 'teeth'
 >;
 
 const BLINK_S = 0.16;
@@ -634,16 +735,21 @@ const WHIMS: Partial<Face>[] = [
   { gaze: 1, brows: 0.7, eyes: 1.1 },
 ];
 
-/**
- * `fire` sends something from one spot to another in that many seconds. With
- * `hasBow` he has his bow today. An arrow starts where the middle of it is, and
- * is drawn as big as he is. With `candles` he brings a cake that has so many.
- */
+/** What he has with him today. */
+export interface Gear {
+  /** An arrow starts where the middle of his bow is, and is drawn as big as he is. */
+  bow?: boolean;
+  /** What he calls to ride on. Then he has nothing on his back, but for his arrows. */
+  rides?: Ride;
+  /** So many are on the cake that he brings. */
+  candles?: number;
+}
+
+/** `fire` sends something from one spot to another in that many seconds. */
 export function createDan(
   fire: (from: Point, to: Point, seconds: number, size: number) => void,
   random: () => number = Math.random,
-  hasBow = false,
-  candles = 0,
+  { bow: hasBow = false, rides, candles = 0 }: Gear = {},
 ): Dan {
   let x = 0;
   let y = 0;
@@ -688,8 +794,8 @@ export function createDan(
   };
   /** He `floats` down when he comes from above with the cake. */
   let flight = { from: { x: 0, y: 0 }, top: 0, time: 1, vx: 0, vy: 0, floats: false };
-  /** His launcher when it isn't on him all day, and how he rides on it. */
-  const board = hasBow ? createBoard() : null;
+  /** What he rides on, and how he does that. */
+  const board = rides ? createBoard(rides) : null;
   const RESTLESS = hasBow ? BOW_RESTLESS_S : RESTLESS_S;
   let voyage = { from: { x: 0, y: 0 }, start: { x: 0, y: 0 }, time: 1, pitch: 0 };
   /** What his hands are on when he hangs. */
@@ -755,6 +861,22 @@ export function createDan(
   /** How often he has looked for a place for it, and how many breaths he has taken. */
   let seeks = 0;
   let breaths = 0;
+  /** The egg that he is about to hide, and how long ago he has hidden one. */
+  let egg: Gift | null = null;
+  let sinceHid = NEXT_EGG_S - 3;
+  /** The one that he paints before that, and the last one that is done. */
+  let dyes = EGG_LOOKS[0]!;
+  let dyed: EggLook | null = null;
+  /**
+   * His basket: how much of it he has taken out, how many eggs are in it and on their way, how
+   * far the last one has pushed it down, how long ago that fell into it, and where it came from.
+   */
+  const basket = {
+    ...{ out: 0, count: 0, awaits: 0, dip: 0, dips: 0, fell: 1 },
+    ...{ from: { x: 0, y: 0 }, since: 0, lands: 0 },
+  };
+  /** Where something hatches. */
+  let marvel: Point | null = null;
   /** The paint under his feet, the one in front first. */
   const soles = [0, 1].map(() => ({ color: null as PaintColor | null, left: 0, down: true }));
   /** Whether he sits, slides at the end of this run, or turns over in this jump. */
@@ -841,6 +963,7 @@ export function createDan(
     holdBX: 0,
     holdBY: 0,
     finger: 0,
+    hushed: 0,
     perch: 0,
     climbed: 0,
     scarf: 0.5,
@@ -856,6 +979,7 @@ export function createDan(
     wide: 1,
     smile: 1,
     puff: 0,
+    teeth: 0,
     clock: 0,
     bow: hasBow ? restingBow() : null,
   };
@@ -870,6 +994,7 @@ export function createDan(
     gripA: createSpring(0, 24),
     gripB: createSpring(0, 24),
     finger: createSpring(0, 20),
+    hushed: createSpring(0, 20),
     perch: createSpring(0, 18),
     tuck: createSpring(0, 22),
     sit: createSpring(0, 11),
@@ -902,6 +1027,7 @@ export function createDan(
     wide: createSpring(1, 18),
     smile: createSpring(1, 14),
     puff: createSpring(0, 17),
+    teeth: createSpring(0, 20),
   };
   const bowSprings = {
     stow: createSpring(1, 11),
@@ -971,6 +1097,10 @@ export function createDan(
     paint: 11,
     cake: 9,
     eat: 4.5,
+    hide: 24,
+    dye: 40,
+    nibble: 3,
+    bunny: 6.5,
   };
   type Idea = keyof typeof likes;
   let lastIdea: Idea = 'wave';
@@ -979,14 +1109,15 @@ export function createDan(
   let startled = false;
   /** He doesn't play the same thing again right away. */
   let played: Play[] = [];
-  /** How many more hops on the spot. */
   let hops = 0;
+  /** While he hops along like a bunny: to the right (1) or to the left (-1). */
+  let along = 0;
   /** Which way he jumps along the columns of a chart, and how many more of them. */
   let tour: { way: number; left: number; rested: boolean; cheered: boolean } | null = null;
 
   function begin(next: Doing, seconds = 0): void {
     startled = false;
-    grown = 0;
+    grown = along = 0;
     doing = next;
     since = 0;
     lasts = seconds;
@@ -1047,6 +1178,10 @@ export function createDan(
         return baked && lacksCake() && tableFor(floor) !== null;
       }
       if (idea === 'eat' && !cake?.floor) return false;
+      if (idea === 'hide') return mayHide() && sinceHid > NEXT_EGG_S;
+      if (idea === 'dye') return paintsNext();
+      if (idea === 'nibble' && !world.garden) return false;
+      if (idea === 'bunny') return !!world.garden && lastIdea !== 'bunny' && roomToHop(floor);
       if (idea === 'skip') return floor.chart !== undefined && lastIdea !== 'skip';
       if (isNarrow(floor) && ['walk', 'run', 'jacks'].includes(idea)) return false;
       if (isPlay(idea)) return !played.includes(idea);
@@ -1070,6 +1205,9 @@ export function createDan(
     let idea = oneOf(ideas, liking)!;
     if (findTarget && sinceShot > (stand ? 2.5 : 1) * RESTLESS) idea = 'fire';
     if (wanted === 'takeup' && !stand) wanted = null;
+    if (wanted === 'hide' && !mayHide()) wanted = null;
+    // Someone has found everything else, and waits for him.
+    if (!wanted && world.garden?.waits && mayHide() && sinceHid > 2) wanted = 'hide';
     if (wanted) [idea, wanted] = [wanted, null];
     lastIdea = idea;
     pace = PACE * between(0.65, 1);
@@ -1129,6 +1267,8 @@ export function createDan(
       art = newArt(studio!, null);
       if (!goOnPainting(floor)) begin('look', 0.5);
     } else if (idea === 'cake') serve(floor);
+    else if (idea === 'hide') hideEgg(floor);
+    else if (idea === 'bunny') playBunny(floor);
     else startJob(idea, floor);
   }
 
@@ -1143,13 +1283,23 @@ export function createDan(
   function startPlay(play: Play, seconds = between(...GAMES[play].seconds)): void {
     slung = true;
     if (play === 'sit') seated = true;
+    if (play === 'dye') {
+      dyes = world.garden!.next!;
+      seconds = dyeTime(dyes);
+      // And then it goes into the grass.
+      wanted = 'hide';
+    }
     played = [...played.slice(-3), play];
     begin(play, seconds);
   }
 
+  /** What his games depend on. */
+  const today = () => ({ winter: world.cold === true, egg: dyes });
+
   /** He turns to us first, and gets his hands free. */
   function goOnPlaying(floor: Floor): void {
     if (since < 0.1 && !(handsFree() && Math.abs(pose.turn) < 0.3)) since = 0;
+    if (job?.kind === 'tell') return point(floor);
     if (doing === 'nap' && still === 0 && since > 1) {
       // Someone is there!
       whim = STARTLED;
@@ -1157,10 +1307,14 @@ export function createDan(
       return begin('look', 1.2);
     }
     if (since < lasts) return;
+    if (doing === 'dye') dyed = dyes;
     if (!seated) return doing === 'jacks' ? begin('look', 0.8) : decide(floor);
     // As long as he sits there anyway...
-    const next = (['nap', 'drink', 'photo', 'read'] as const).filter(
-      (one) => !played.includes(one) && (one !== 'nap' || (world.quiet && still > DOZES_S)),
+    const next = (['nap', 'drink', 'photo', 'read', 'nibble'] as const).filter(
+      (one) =>
+        !played.includes(one) &&
+        (one !== 'nap' || (world.quiet && still > DOZES_S)) &&
+        (one !== 'nibble' || world.garden),
     );
     const busy = world.errand || (world.findTarget && sinceShot > RESTLESS);
     if (next.length === 0 || busy || random() < 0.35) return begin('look', 0.6);
@@ -1184,16 +1338,20 @@ export function createDan(
   const turnedToMe = () => since > 0.28 && Math.abs((stand?.turn ?? facing) - facing) < 0.04;
 
   /**
-   * He doesn't stay right in front of the cake, or of his launcher when it waits there, if there
-   * is room next to it.
+   * He doesn't stay right in front of the cake, of his launcher when it waits there or of an
+   * egg, if there is room next to it.
    */
   function stepsAside(floor: Floor): boolean {
-    const { shelf, left, right } = floor;
+    const { shelf } = floor;
     const treat = cakeOn(floor);
-    const room = (treat ? blownFrom : 1.4 * BESIDE) * size;
     const it = treat?.x ?? shelf;
-    if (it === undefined || Math.abs(it - x) > room) return false;
-    const spots = [it - room - 4, it + room + 4].filter((at) => at >= left && at <= right);
+    const things = eggsOn(floor).map((nest) => ({ at: nest.x, room: CLEAR_OF_EGG * size }));
+    if (it !== undefined) things.push({ at: it, room: (treat ? blownFrom : 1.4 * BESIDE) * size });
+    const isClear = (spot: number) => things.every(({ at, room }) => Math.abs(at - spot) > room);
+    if (isClear(x)) return false;
+    const spots = things
+      .flatMap(({ at, room }) => [at - room - 4, at + room + 4])
+      .filter((spot) => within(spot, floor) === spot && isClear(spot));
     if (spots.length === 0) return false;
     goal = oneOf(spots, (at) => 1 / Math.abs(at - x))!;
     begin('walk', 5);
@@ -1202,11 +1360,15 @@ export function createDan(
 
   /** Whether there is room in front of him to put it down. */
   function mayPutDown(floor: Floor): boolean {
-    if (hasBow || (world.studio && isSame(world.studio.colors, floor))) return false;
+    if (board || (world.studio && isSame(world.studio.colors, floor))) return false;
     const at = x + facing * BESIDE * floor.size;
     const { yard } = floor;
     const treat = cakeOn(floor);
     if (treat && Math.abs(treat.x - at) < blownFrom * floor.size) return false;
+    // Not on somebody's egg.
+    const isThere = (nest: Nest) =>
+      isSame(nest.floor, floor) && Math.abs(nest.x - at) < 30 * floor.size;
+    if (world.garden?.nests.some(isThere)) return false;
     const inTheWay = yard?.balls.all.some((ball) => Math.abs(yard.x + ball.x - at) < ball.r + 14);
     return !inTheWay && within(at, floor) === at && floor.right - floor.left > 170 * floor.size;
   }
@@ -1439,7 +1601,7 @@ export function createDan(
     land(to);
   }
 
-  /** Where the middle of his launcher waits for him to hop onto it, ahead of him. */
+  /** Where the middle of what he rides on waits for him to hop onto it, ahead of him. */
   const boarding = () => {
     const from = doing === 'ride' ? voyage.from : { x, y };
     return { x: from.x + facing * AHEAD * size, y: from.y - HOVERS * size, size };
@@ -1456,7 +1618,7 @@ export function createDan(
     const landing = { x: within(route.x, to), y: to.y };
     const end = {
       x: landing.x - facing * AHEAD * to.size,
-      y: to.y - (HOVERS + THICK) * to.size,
+      y: to.y - (HOVERS + board.thick) * to.size,
     };
     const hop = (a: Point, b: Point, part: number, high: number) => {
       x = a.x + (b.x - a.x) * part;
@@ -1501,7 +1663,7 @@ export function createDan(
   /** It is here: get ready to hop onto it. */
   function getOn(to: Floor): void {
     const { x: middleX, y: middleY } = boarding();
-    const start = { x: middleX, y: middleY - THICK * size };
+    const start = { x: middleX, y: middleY - board!.thick * size };
     const far = Math.hypot(within(route!.x, to) - x, to.y - y);
     const time = Math.min(3.7, Math.max(1.5, 0.75 + far / (RIDING * size)));
     voyage = { from: { x, y }, start, time, pitch: 0 };
@@ -1539,7 +1701,7 @@ export function createDan(
     good: (floor: Floor) => boolean,
     { hurry = false, rather }: { hurry?: boolean; rather?: 'on foot' } = {},
   ): boolean {
-    // When he has to call his launcher first, that takes too long while nobody can see him.
+    // When he has to call for his ride first, that takes too long while nobody can see him.
     const mayFly = board ? inView(from) : !stand;
     const options = world.floors
       .filter((floor) => floor !== from && inView(floor) && good(floor))
@@ -1644,6 +1806,34 @@ export function createDan(
     jumpTo({ x: to, y: floor.y });
   }
 
+  const roomToHop = (floor: Floor) =>
+    Math.max(floor.right - x, x - floor.left) > BUNNY.room * floor.size;
+
+  /** With those ears he has to. */
+  function playBunny(floor: Floor): void {
+    slung = true;
+    // Mostly to where there is more room.
+    const way = random() * (floor.right - floor.left) < floor.right - x ? 1 : -1;
+    hops = Math.floor(between(3, 8));
+    hopAlong(floor, way);
+  }
+
+  /** The next hop: over an egg, but never onto one. He turns around at the end. */
+  function hopAlong(floor: Floor, ahead: number): void {
+    const eggs = eggsOn(floor);
+    const far = between(BUNNY.near, BUNNY.far) * size;
+    const spot = (way: number) => {
+      const under = eggs.find((nest) => Math.abs(nest.x - (x + way * far)) < 17 * size);
+      return under ? under.x + way * 18 * size : x + way * far;
+    };
+    const way = within(spot(ahead), floor) === spot(ahead) ? ahead : -ahead;
+    const to = within(spot(way), floor);
+    route = { kind: 'jump', to: floor, key: keyAt(floor, to), x: to };
+    jumpTo({ x: to, y: floor.y }, BUNNY.high);
+    since = CROUCH_S - BUNNY_CROUCH_S;
+    along = way;
+  }
+
   /** An arc from where he is that peaks above the higher end. The higher, the faster. */
   function arcTo(to: Point, above: number): typeof jump {
     const peak = Math.min(y, to.y) - above * size;
@@ -1708,11 +1898,20 @@ export function createDan(
     if (kind !== 'jump') return catchHold(to, x, 0);
     const across = (jump.to.x - jump.from.x) / jump.time;
     const onTheSpot = jump.from.y === jump.to.y;
+    const way = along;
     land(to);
     // He runs on out of the jump, if there is room for it.
     goal = within(x + Math.sign(across) * between(14, 40) * size, to);
     const room = Math.sqrt(2 * SLOW_DOWN * size * Math.abs(goal - x));
     speed = Math.sign(across) * Math.min(Math.abs(across), room);
+    if (way !== 0 && doing === 'walk') {
+      if (hops-- > 0) return hopAlong(to, way);
+      goal = x;
+      begin('look', 1.5);
+      // He is still a bunny for a moment.
+      along = way;
+      return;
+    }
     if (hops > 0 && onTheSpot) {
       hops -= 1;
       hop(to);
@@ -1738,7 +1937,7 @@ export function createDan(
       proud = false;
       rejoice();
     } else if (hard > 2) begin('look', 0.7);
-    else if (random() < WOBBLES && !cake?.held) trip();
+    else if (random() < WOBBLES && !cake?.held && !along) trip();
     else begin('walk', between(2, 5));
   }
 
@@ -1965,7 +2164,7 @@ export function createDan(
     // His launcher is still where he left it, or on his back if nobody can see that.
     if (stand && !isSeen(stand)) stand = null;
     slung = true;
-    const alone = stand !== null || hasBow;
+    const alone = stand !== null || board !== null;
     pose.apart = springs.apart.set(Number(alone));
     for (const name of ['shoulder', 'sling'] as const) {
       pose[name] = springs[name].set(Number(!alone));
@@ -1984,7 +2183,7 @@ export function createDan(
       for (const name of ['fold', 'tilt'] as const) pose[name] = springs[name].set(lounging(name));
       goal = x;
       standOn(corner);
-      if (hasBow) return begin('lounge', LOUNGE_S);
+      if (board) return begin('lounge', LOUNGE_S);
       // His launcher is next to him.
       slung = false;
       stand = putAt(x + 2 * BESIDE * size, corner);
@@ -3102,6 +3301,229 @@ export function createDan(
     ctx.globalAlpha = 1;
   }
 
+  // ---------------------------------------------------------------- Eggs, at Easter
+
+  /** Whether he still has one, and there is a place for it. */
+  const mayHide = () =>
+    !!world.garden?.next && world.garden.nests.some(({ free, floor }) => free && inView(floor));
+
+  /** The ones that lie there. */
+  const eggsOn = (floor: Floor) =>
+    (world.garden?.nests ?? []).filter((nest) => !nest.free && isSame(nest.floor, floor));
+
+  /** Whether he paints the next one before he hides it. When someone waits for that, he doesn't. */
+  const paintsNext = () =>
+    mayHide() && sinceHid > NEXT_EGG_S && dyed !== world.garden!.next && !world.garden!.waits;
+
+  /** Take one to some grass, or go to where there is some. */
+  function hideEgg(floor: Floor): void {
+    const { next, nests } = world.garden!;
+    slung = true;
+    const spots = nests
+      .filter((nest) => nest.free && isSame(nest.floor, floor))
+      .flatMap((nest) =>
+        [-1, 1].map((way) => ({ nest, way, from: nest.x - way * HIDES_FROM * size })),
+      )
+      .filter(({ from }) => within(from, floor) === from);
+    const spot = oneOf(spots, ({ from }) => 1 / (1 + Math.abs(from - x) / (120 * size)));
+    if (spot) {
+      const { nest, way, from } = spot;
+      job = { kind: 'hide', from, way, place: nest.place };
+      egg = { ...{ x, y, angle: 0, age: 0, hidden: 0 }, look: next!, nest };
+      return resume(floor);
+    }
+    const grows = (one: Floor) => nests.some((nest) => nest.free && isSame(nest.floor, one));
+    if (cross(floor, grows)) wanted = 'hide';
+    // He needs his launcher to get there.
+    else if (stand) fetchStand(floor);
+    else begin('look', 0.8);
+  }
+
+  /** He is next to the grass with it. */
+  function startHiding(way: number): void {
+    facing = way;
+    if (pose.turn === facing && egg && egg.age > 0.7) begin('hide', HIDE_S);
+  }
+
+  /** There it lies. */
+  function putEgg(floor: Floor): void {
+    if (job?.kind !== 'hide' || !egg) {
+      endJob();
+      return decide(floor);
+    }
+    if (since > HIDDEN_AT && egg.hidden === 0) {
+      egg.hidden = 0.001;
+      sinceHid = 0;
+      world.garden?.hide(egg.nest.place);
+      floor.row.press(egg.nest.x, 2);
+    }
+    if (since < lasts) return;
+    job = null;
+    egg = null;
+    begin('hush', HUSH_S);
+  }
+
+  const groundUnder = ({ floor, x: at }: Nest) => floor.row.heightAt(at);
+
+  /** Where it is while he has it: from behind him into his arms, and down into the grass. */
+  function moveEgg(seconds: number): void {
+    sinceHid += seconds;
+    if (!egg) return;
+    if (egg.hidden > 0) egg.hidden += seconds;
+    // Someone may have changed the page.
+    const nest = world.garden?.nests.find(({ place }) => place === egg!.nest.place);
+    if (nest?.free || (nest && egg.hidden > 0)) egg.nest = nest;
+    else if (egg.hidden === 0) {
+      endJob();
+      return begin('look', 0.5);
+    }
+    if (handsFree()) egg.age += seconds;
+    const out = smooth(Math.min(1, egg.age / 0.55));
+    const held = {
+      x: x + (pose.hips + mix(-5, HUGS.ahead, out)) * pose.turn * size,
+      y: y + (dropOf(pose) - mix(40, HUGS.up, out)) * size,
+    };
+    const down = doing === 'hide' ? during(since, 0.12, HIDDEN_AT - 0.05) : 0;
+    const { x: toX, deep, angle } = egg.nest;
+    const ground = groundUnder(egg.nest);
+    // It wobbles in his arms at every step.
+    const wobble = 0.09 * Math.sin(pose.stride) * pose.walking;
+    egg.x = mix(held.x, toX, down);
+    egg.y = mix(held.y, ground + deep - EGG_MIDDLE * EGG_PX, down);
+    egg.angle = mix(0.12 * pose.turn + wobble, angle, down);
+  }
+
+  /** His arms are around it, or he holds it by its sides to put it down. */
+  function eggHands({ x: atX, y: atY, age }: Gift): [Point, Point] | [null, null] {
+    if (age === 0 || (doing === 'hide' && since > HIDDEN_AT + 0.12)) return [null, null];
+    const down = doing === 'hide' ? during(since, 0.1, HIDDEN_AT - 0.1) : 0;
+    const at = (ahead: number, up: number) => ({ x: atX + pose.turn * ahead, y: atY - up });
+    const wide = 6.4 * EGG_PX;
+    return [
+      at(mix(wide + 1, wide, down), mix(-2, 5, down)),
+      at(mix(-1, -wide, down), mix(-8, 4, down)),
+    ];
+  }
+
+  /** How far down he is while he puts it there: 0 when he stands. */
+  const stoops = () =>
+    during(since, 0.05, HIDDEN_AT - 0.1) - during(since, HIDDEN_AT + 0.15, HIDE_S);
+
+  /** His finger is on his lips. */
+  const hushes = () => doing === 'hush' && since > 0.1 && since < lasts - 0.25;
+
+  /** Whether he can stop with what he is doing right now, for something that is about to happen. */
+  const isFree = () =>
+    here !== null &&
+    inView(here) &&
+    hat.state === 'on' &&
+    !egg &&
+    !art &&
+    !cake?.held &&
+    (isPlay(doing) || ['walk', 'look', 'wave', 'point', 'lounge', 'hush'].includes(doing));
+
+  /** He stands still, and turns to what is over there. Not for what is right at his feet. */
+  function turnTo(at: Point, next: Doing, seconds: number): void {
+    endJob();
+    route = null;
+    tour = null;
+    hops = 0;
+    glides = false;
+    fetching = false;
+    slung = true;
+    if (Math.abs(at.x - x) > 14 * size) facing = at.x < x ? -1 : 1;
+    begin(next, seconds);
+  }
+
+  /** Where he will have come to a stop. */
+  const stopsAt = (floor: Floor) =>
+    within(x + (speed * Math.abs(speed)) / (2 * SPEED_UP * size), floor);
+
+  /** He holds out his basket until all of them are in it, and is pleased with them. */
+  function holdBasket(floor: Floor): void {
+    const count = world.garden?.basket.length ?? 0;
+    if (count > basket.count) {
+      basket.awaits = Math.max(0, basket.awaits - (count - basket.count));
+      basket.fell = 0;
+      if (basket.awaits === 0) lasts = since + ADMIRES_S;
+    }
+    basket.count = count;
+    if (since > lasts) decide(floor);
+  }
+
+  /** It comes out from behind his back and goes back there, and gives way when something falls into it. */
+  function stepBasket(seconds: number): void {
+    const holds = doing === 'catch' && since > 0.08 && since < lasts - BASKET_S - 0.05;
+    const step = (seconds / BASKET_S) * (holds ? 1 : -1);
+    basket.out = Math.min(1, Math.max(0, basket.out + step));
+    if (basket.fell < FALLS_S && basket.fell + seconds >= FALLS_S) basket.dips += 52;
+    basket.fell += seconds;
+    basket.dips -= (basket.dip * 330 + basket.dips * 15) * seconds;
+    basket.dip += basket.dips * seconds;
+  }
+
+  /** The middle of its foot. He has it further ahead of him than what he carries. */
+  function basketAt(): Point {
+    const out = smooth(basket.out);
+    return {
+      x: x + pose.turn * mix(-8, HOLDS.ahead, out) * size,
+      y: y - (mix(HOLDS.up + 7, HOLDS.up, out) - basket.dip) * size,
+    };
+  }
+
+  function paintBasket(ctx: CanvasRenderingContext2D): void {
+    const at = basketAt();
+    const count = world.garden?.basket.length ?? 0;
+    const { falls } = aboveHeap(count - 1);
+    ctx.save();
+    ctx.translate(at.x, at.y);
+    const grown = size * mix(0.35, 1, smooth(Math.min(1, basket.out * 1.4)));
+    ctx.scale(grown, grown);
+    const above = falls * Math.max(0, 1 - (basket.fell / FALLS_S) ** 2);
+    drawBasket(ctx, world.garden?.basket ?? [], above);
+    ctx.restore();
+  }
+
+  /** What he sees of an egg on its way to him: how far to the side, and up. */
+  function towardsEgg(): { look: number; gaze: number } {
+    const part = during(since, basket.since + 0.45, basket.lands);
+    const to = basketAt();
+    const over = 130 * part * (1 - part);
+    const at = {
+      x: mix(basket.from.x, to.x, part),
+      y: mix(basket.from.y - 30, to.y - 14 * size, part) - over,
+    };
+    return towardsSpot(at);
+  }
+
+  /** From his eyes to something. */
+  function towardsSpot(at: Point): { look: number; gaze: number } {
+    const [dx, dy] = [at.x - x, y - 64 * size - at.y];
+    const far = Math.max(12 * size, Math.hypot(dx, dy));
+    return { look: dx / far, gaze: dy / far };
+  }
+
+  /** He can't take his eyes off it, until it sits on his head. */
+  function lookAtChick(floor: Floor): void {
+    if (marvel && since < lasts) {
+      if (Math.abs(marvel.x - x) > 14 * size) facing = marvel.x < x ? -1 : 1;
+      return;
+    }
+    marvel = null;
+    if (since > lasts) decide(floor);
+  }
+
+  /** Is it...? On his head! */
+  function gasp(): void {
+    // His ears feel it.
+    tip.bobs -= 7;
+    if (!world.garden?.chicks || !(doing === 'marvel' || isFree())) return;
+    endJob();
+    route = null;
+    if (!world.errand?.prompt) wanted = 'dance';
+    begin('marvel', GASPS_S);
+  }
+
   // ---------------------------------------------------------------- Something to tell
 
   /** Go to what it is about. Or say it from here, when that is out of view. */
@@ -3123,7 +3545,7 @@ export function createDan(
     resume(floor);
   }
 
-  /** With one finger, and he says what it is. */
+  /** He says what it is, and points at it with one finger. Or he dances. */
   function point(floor: Floor): void {
     if (job?.kind !== 'tell' || world.errand !== job.errand) {
       endJob();
@@ -3135,6 +3557,8 @@ export function createDan(
     job = null;
     errand.done();
     lastIdea = 'wave';
+    // He has said that he is hiding them, so that is what he does next.
+    if (mayHide() && sinceHid > NEXT_EGG_S) wanted ??= 'hide';
     begin(random() < 0.4 ? 'wave' : 'look', between(0.8, 1.6));
   }
 
@@ -3250,6 +3674,7 @@ export function createDan(
 
   function endJob(): void {
     if (job?.kind === 'build' || job?.kind === 'throw') job.ball = null;
+    egg = null;
     if (item) item = null;
     for (const { yard } of world.floors) {
       yard?.balls.all.filter((ball) => ball.kept).forEach((ball) => yard.balls.leave(ball));
@@ -3274,8 +3699,11 @@ export function createDan(
     pace = PACE * (art?.asked ? 1.7 : 1.25);
     route = null;
     if (job && 'from' in job && job.kind !== 'tell' && job.kind !== 'throw') {
-      // He is careful with the cake.
+      // He is careful with the cake, and nobody has to hear him with an egg.
       if (job.kind === 'serve') pace = PACE * 0.8;
+      if (job.kind === 'hide') {
+        pace = PACE * (0.68 + 0.8 * Math.min(1, Math.abs(job.from - x) / (700 * size)));
+      }
       goal = within(job.from, floor);
       return begin('walk', 20);
     }
@@ -3322,9 +3750,11 @@ export function createDan(
     if (job?.kind === 'crown') return takeOutHat();
     if (job?.kind === 'dip' || job?.kind === 'paint') return startPainting(job.way);
     if (job?.kind === 'serve' || job?.kind === 'blow') return startWithCake(job);
+    if (job?.kind === 'hide') return startHiding(job.way);
     if (job?.kind === 'tell') {
       const { errand } = job;
       if (errand !== world.errand) return resume(floor);
+      if (errand.glad) return startPlay('dance', jigOf(errand.seconds));
       facing = errand.at.x < x ? -1 : 1;
       // One hand is enough for that.
       if (pose.turn === facing && (hasBow || handsFree())) begin('point', errand.seconds);
@@ -3526,7 +3956,7 @@ export function createDan(
     const talk = Math.max(0, Math.sin(clock * 13) * 0.6 + Math.sin(clock * 7.3) * 0.4);
     const calm: Face = {
       ...{ look: 0.6 * facing, gaze: 0, eyes: 1, wink: 0, brows: 0, frown: 0, quirk: 0 },
-      ...{ open: 0, wide: 1, smile: 1, puff: 0 },
+      ...{ open: 0, wide: 1, smile: 1, puff: 0, teeth: 0 },
     };
     const shocked = { eyes: 1.35, brows: 1, frown: -1, open: 0.8, wide: 0.65, smile: -0.5 };
     if (doing === 'fall' || (doing === 'hang' && !hold.side && hard > 1 && since < 0.5)) {
@@ -3541,7 +3971,7 @@ export function createDan(
     if (isPlay(doing))
       return {
         ...calm,
-        ...GAMES[doing].face(since, world.cold === true),
+        ...GAMES[doing].face(since, today()),
         ...(doing === 'sit' && whim),
       };
     if (doing === 'wish') return { ...calm, eyes: 0, brows: 0.6, wide: 0.9, smile: 1.1 };
@@ -3567,6 +3997,43 @@ export function createDan(
         return { ...calm, ...at, eyes: 0, brows: -0.1, frown: 0.7, ...lips };
       }
       return { ...calm, ...at, brows: 0.5, open: 0.3, smile: 0.9 };
+    }
+    if (doing === 'hide') {
+      // It is a bit heavy.
+      const down = stoops();
+      const lips = { open: 0.12, wide: 0.6, smile: 0.7 };
+      return { ...calm, look: facing, gaze: -0.9 * down, eyes: 0.9, brows: 0.4, ...lips };
+    }
+    if (doing === 'hush') {
+      // Don't tell anyone!
+      const knows = during(since, 0.7, 0.85) - during(since, 1.2, 1.35);
+      return { ...calm, look: 0, eyes: 1.05, brows: 0.7, wink: knows, wide: 0.8, smile: 0.8 };
+    }
+    if (egg) {
+      // Is anyone looking?
+      const sneaks = { eyes: 1.12, brows: 0.6, wide: 0.7, smile: 0.7 };
+      return { ...calm, ...sneaks, look: Math.tanh(3 * Math.sin(clock * 2.6)), gaze: 0.1 };
+    }
+    if (doing === 'catch') {
+      if (basket.awaits > 0) {
+        const near = during(since, basket.lands - 0.5, basket.lands);
+        return {
+          ...calm,
+          ...towardsEgg(),
+          eyes: 1.2,
+          brows: 0.9,
+          open: 0.3 + 0.4 * near,
+          wide: 0.8,
+        };
+      }
+      // Into his basket, and at whoever has found it.
+      const atUs = since > lasts - 0.7;
+      const glad = { eyes: atUs ? 0.6 : 1.1, brows: 0.8, open: 0.55, wide: 1.15, smile: 1.25 };
+      return { ...calm, ...glad, look: atUs ? 0 : facing, gaze: atUs ? 0 : -0.7 };
+    }
+    if (doing === 'marvel') {
+      const at = marvel ? towardsSpot(marvel) : { look: 0, gaze: 1 };
+      return { ...calm, ...at, eyes: 1.25, brows: 1, open: 0.45, wide: 0.75, smile: 0.8 };
     }
     if (cake?.held || doing === 'serve') {
       // He is proud of it, and doesn't let it out of his sight.
@@ -3700,6 +4167,12 @@ export function createDan(
       return { ...calm, look: 0, eyes: 1 + 0.15 * hello, brows: 0.5 + 0.5 * hello, ...happy };
     }
     if (startled) return { ...calm, ...STARTLED };
+    if (along !== 0) {
+      // He sniffs, and then he has a look at us.
+      const looks = doing === 'look' && since > 0.25 ? { look: 0, eyes: 1.15, brows: 0.8 } : {};
+      const bunny = { wide: 0.75, smile: 1.1, teeth: 1 };
+      return { ...calm, eyes: 1.05, brows: 0.5, ...bunny, ...looks };
+    }
     if (doing === 'jump') return { ...calm, eyes: 1.2, brows: 0.8, open: 0.6, wide: 0.8 };
     if (doing === 'look') {
       const around = Math.sin(clock * 2.4);
@@ -3740,7 +4213,19 @@ export function createDan(
   /** Where his hands are, if they hold on to something. */
   function hands(): [Point | null, Point | null] {
     if (cake?.held) return cakeHands(cake);
+    if (egg) return eggHands(egg);
     if (doing === 'wish') return [onHim([8.6, -45.6]), onHim([6.4, -45])];
+    if (hushes()) return [onHim([0.7, -52.3]), null];
+    // Like paws.
+    if (along !== 0) return [onHim([10.6, -46.8]), onHim([7.4, -45.2])];
+    if (doing === 'catch') {
+      if (basket.out < 0.06) return [null, null];
+      const { x: atX, y: atY } = basketAt();
+      const at = (ahead: number) => ({ x: atX + pose.turn * ahead * size, y: atY - 1.4 * size });
+      return [at(6), at(-7.5)];
+    }
+    // Isn't that sweet?
+    if (doing === 'marvel') return [onHim([9.4, -47.4]), onHim([6.8, -46.6])];
     if (doing === 'climb' && route?.wall) {
       const wall = route.wall.x + route.wall.side * size;
       const reach = Math.sin(pose.climbed) * 12;
@@ -3751,7 +4236,7 @@ export function createDan(
     }
     if (isPlay(doing)) {
       if (since === 0) return [null, null];
-      const spots = GAMES[doing].hands(since, lasts - since, world.cold === true);
+      const spots = GAMES[doing].hands(since, lasts - since, today());
       const onPage = (spot: Point | null) =>
         spot && { x: x + spot.x * size, y: y + (spot.y + dropOf(pose)) * size };
       return [onPage(spots[0]), onPage(spots[1])];
@@ -3868,6 +4353,7 @@ export function createDan(
       isPlay(doing) ||
       doing === 'lounge' ||
       doing === 'wave' ||
+      doing === 'hush' ||
       ((doing === 'hang' || doing === 'hoist') && !hold.side);
     const aside = inFront ? 0.25 : doing === 'ride' && since > CROUCH_S ? RIDES_TURNED : 0;
     const side = aside > 0 ? Math.PI / 2 - aside * facing : facing > 0 ? 0 : Math.PI;
@@ -3882,6 +4368,10 @@ export function createDan(
     } else spin = 0;
     pose.turn = Math.cos(yaw);
     pose.clock += seconds;
+    // Whatever happens to the ears of that bunny, his own feel it, too.
+    const flinches =
+      doing === 'nibble' && FLINCHES.some((at) => since >= at && since - seconds < at);
+    if (flinches) tip.bobs -= 6;
     pose.flash *= Math.exp(-9 * seconds);
     shout *= Math.exp(-3.5 * seconds);
     const falling = doing === 'fall';
@@ -3939,6 +4429,10 @@ export function createDan(
     else if (doing === 'dip') bent = 1.7 * Math.sin(Math.min(1, since / DIP_S) * Math.PI);
     else if (doing === 'serve') bent = (2.2 + 0.03 * bulk) * bows();
     else if (doing === 'blow') bent = 0.35;
+    else if (doing === 'hide') bent = 2.25 * stoops();
+    else if (doing === 'catch') bent = 0.2 + 0.1 * Math.max(0, basket.dip);
+    // On tiptoe, more or less.
+    else if (egg) bent = 0.4;
     // Down to the lower end of his picture, too.
     else if (doing === 'paint') bent = 0.3 + 0.5 * Math.min(1, Math.max(0, (brush.y + 46) / 22));
     // Shivering.
@@ -3980,6 +4474,9 @@ export function createDan(
     }
     // Back a little, against the weight of the cake.
     else if (cake?.held && doing !== 'fly') lean -= 0.07;
+    else if (doing === 'hide') lean = 0.5 * stoops();
+    else if (egg) lean = 0.05;
+    else if (doing === 'marvel') lean = 0.08;
     else if (doing === 'paint') {
       lean = 0.04 + 0.32 * Math.min(1, Math.max(0, (brush.x * facing - 24) / 26));
     } else if (doing === 'nap') lean = 0.7 + 0.12 * Math.sin(since * 1.9);
@@ -3999,7 +4496,7 @@ export function createDan(
     const up = doing === 'aim' && pose.turn === facing && !hasBow;
     const busy =
       !stand &&
-      !hasBow &&
+      !board &&
       (HANDS_FULL.includes(doing) ||
         isPlay(doing) ||
         job !== null ||
@@ -4017,7 +4514,7 @@ export function createDan(
       lift: lifted,
       shoulder: Number(up || busy || pose.sling > 0.04),
       sling: Number(onBack),
-      apart: Number(hasBow || (stand !== null && !(doing === 'takeup' && turnedToMe()))),
+      apart: Number(!!board || (stand !== null && !(doing === 'takeup' && turnedToMe()))),
       fold: Number(doing === 'lounge'),
       tilt,
       sit: Number(seated && since > 0),
@@ -4034,7 +4531,8 @@ export function createDan(
       finger:
         doing === 'dance' && since > 0
           ? danced(since, lasts - since).finger
-          : Number(doing === 'point'),
+          : Number(doing === 'point' || hushes()),
+      hushed: Number(hushes()),
       perch: Number(doing === 'climb'),
       tuck,
       recoil: pose.flash,
@@ -4073,6 +4571,7 @@ export function createDan(
     }
     holds.forEach((spot, index) => moveHand(index as 0 | 1, spot, seconds));
     moveBrush(seconds);
+    stepBasket(seconds);
     stepBow(seconds);
   }
 
@@ -4291,8 +4790,8 @@ export function createDan(
       if (since > lasts || isOn(floor) || !stand) decide(floor);
     } else if (doing === 'slide') return slide(seconds, floor);
     else if (doing === 'walk') {
-      // On his feet first.
-      if (pose.sit > 0.12) return 0;
+      // On his feet first, and with the egg in his arms.
+      if (pose.sit > 0.12 || (egg && egg.age < 0.6)) return 0;
       const speedy = towards(goal);
       if (glides && Math.abs(speed) > SLIDES_FROM * size) {
         begin('slide');
@@ -4334,6 +4833,9 @@ export function createDan(
     else if (doing === 'dip') dip(floor);
     else if (doing === 'paint') paint(floor);
     else if (doing === 'serve') putCake(floor);
+    else if (doing === 'hide') putEgg(floor);
+    else if (doing === 'catch') holdBasket(floor);
+    else if (doing === 'marvel') lookAtChick(floor);
     else if (doing === 'blow') blowCandles(floor);
     else if (doing === 'wish') {
       if (since > lasts) takeBreath();
@@ -4383,7 +4885,7 @@ export function createDan(
       }
     } else {
       // He turns to us first, with his launcher on his back.
-      if (doing === 'wave' && Math.abs(pose.turn) > 0.6) since = 0;
+      if ((doing === 'wave' || doing === 'hush') && Math.abs(pose.turn) > 0.6) since = 0;
       if (since > lasts) decide(floor);
     }
     return 0;
@@ -4406,13 +4908,13 @@ export function createDan(
   /** He is where he can leave for the other floor. */
   function depart(): number {
     const { kind, to, wall, x: landing } = route!;
-    const rides = kind === 'fly' && board !== null;
-    if (kind !== 'jump' && !rides && !handsFree()) return 0;
+    const calls = kind === 'fly' && board !== null;
+    if (kind !== 'jump' && !calls && !handsFree()) return 0;
     if (kind === 'fly') {
       if (Math.abs(landing - x) > 3) facing = landing < x ? -1 : 1;
       if (pose.turn !== facing) return 0;
       speed = 0;
-      if (rides) begin('call', 7);
+      if (calls) begin('call', 7);
       else begin('fly');
     } else if (kind === 'climb') {
       facing = -wall!.side;
@@ -4496,7 +4998,7 @@ export function createDan(
     hat.state === 'on' &&
     (isPlay(doing) || ['walk', 'look', 'wave', 'aim'].includes(doing));
 
-  /** The launcher on the day that he has his bow: it waits on its shelf, or does what it was told. */
+  /** What he rides on waits on its shelf, or does what it was told. */
   function stepBoard(seconds: number): void {
     if (!board) return;
     if (doing !== 'call' && doing !== 'ride') board.leave();
@@ -4507,7 +5009,39 @@ export function createDan(
       press: (weight: number) => on.row.press(spot, weight),
     };
     board.step(seconds, home ?? null, boarding(), world.view);
-    if (board.at.power > 0) blow(trail, board.at, seconds, board.at.power, 0, board.blows);
+    const { power } = board.at;
+    if (rides === 'carrot') shed(board, seconds);
+    else if (power > 0) blow(trail, board.at, seconds, power, 0, board.blows);
+  }
+
+  /** A carrot has no flames. It leaves petals behind. */
+  function shed({ at, blows }: Board, seconds: number): void {
+    for (let left = 30 * at.power * seconds; left > random(); left--) {
+      const [fast, aside] = [between(15, 90) * at.size, between(-26, 26) * at.size];
+      trail.push({
+        x: at.x + between(-6, 6) * at.size,
+        y: at.y + between(-6, 6) * at.size,
+        vx: blows.x * fast + blows.y * aside,
+        vy: blows.y * fast + blows.x * aside,
+        size: between(1.9, 3) * at.size,
+        age: 0,
+        petal: oneOf(PETALS)!,
+      });
+    }
+  }
+
+  /** What is in the ground isn't there to see, nor is any of it once the one on the page is there. */
+  function paintEgg(ctx: CanvasRenderingContext2D, one: Gift): void {
+    if (one.hidden > 0.1) return;
+    ctx.save();
+    if (doing === 'hide') {
+      ctx.beginPath();
+      ctx.rect(one.x - 60, groundUnder(one.nest) - 300, 120, 300);
+      ctx.clip();
+    }
+    const grown = Math.min(1, 0.15 + one.age * 3.4);
+    drawEgg(ctx, one.look, { x: one.x, y: one.y, size: EGG_PX * grown, angle: one.angle });
+    ctx.restore();
   }
 
   /** Two bits of a circle that spread from his mouth, once he blows. */
@@ -4549,10 +5083,11 @@ export function createDan(
     for (const puff of [...puffs, ...trail]) {
       puff.age += seconds;
       puff.vx *= Math.exp(-3 * seconds);
-      puff.vy = puff.vy * Math.exp(-3 * seconds) - 12 * seconds;
+      // Smoke goes up, and petals come down.
+      puff.vy = puff.vy * Math.exp(-3 * seconds) + (puff.petal ? 95 : -12) * seconds;
       puff.x += puff.vx * seconds;
       puff.y += puff.vy * seconds;
-      if (!puff.spark) puff.size += 7 * size * seconds;
+      if (!puff.spark && !puff.petal) puff.size += 7 * size * seconds;
     }
     // Its smoke stays when he takes it.
     if (!board && (!stand || pose.apart < 1)) [puffs, trail] = [[...puffs, ...trail], []];
@@ -4564,7 +5099,19 @@ export function createDan(
   function drawPuffs(ctx: CanvasRenderingContext2D, list: readonly Puff[], at: Point): void {
     for (const puff of list) {
       const [aside, below] = [Math.abs(puff.x - at.x), puff.y - at.y];
-      const near = Math.min(1, Math.max(0, Math.min((310 - aside) / 90, (108 - below) / 45)));
+      const room = Math.min((310 - aside) / 90, (108 - below) / 45, (275 + below) / 90);
+      const near = Math.min(1, Math.max(0, room));
+      if (puff.petal) {
+        // They tumble, so we see them from the side now and then.
+        const turned = puff.age * 5 + puff.size * 9;
+        ctx.globalAlpha = near * Math.min(1, (1.1 - puff.age) * 2.5);
+        ctx.fillStyle = puff.petal;
+        ctx.beginPath();
+        const thin = puff.size * (0.3 + 0.4 * Math.abs(Math.sin(turned * 1.3)));
+        ctx.ellipse(puff.x, puff.y, puff.size, thin, turned, 0, Math.PI * 2);
+        ctx.fill();
+        continue;
+      }
       ctx.globalAlpha = (puff.spark ? 0.95 : 0.45) * near * (1 - puff.age / 1.1);
       ctx.fillStyle = puff.spark ? '#ffb53a' : SMOKE;
       circle(ctx, puff.x, puff.y, puff.size);
@@ -4591,7 +5138,8 @@ export function createDan(
     pose,
     hat,
     get telling() {
-      return doing === 'point' && job?.kind === 'tell' ? job.errand : null;
+      if (job?.kind !== 'tell') return null;
+      return doing === 'point' || (doing === 'dance' && since > 0) ? job.errand : null;
     },
     get busy() {
       if (art) return true;
@@ -4617,6 +5165,43 @@ export function createDan(
       // The cloud with his wish is high above him.
       return flies || between || doing === 'wish';
     },
+    catchEgg(from) {
+      const { garden } = world;
+      if (!garden || !here || (doing !== 'catch' && !isFree())) return null;
+      if (doing !== 'catch') {
+        turnTo(from, 'catch', 0);
+        Object.assign(basket, { count: garden.basket.length, awaits: 0 });
+      }
+      const spot = aboveHeap(basket.count + basket.awaits);
+      const to = {
+        x: stopsAt(here) + (facing * HOLDS.ahead + spot.x) * size,
+        y: here.y + (spot.y - HOLDS.up) * size,
+      };
+      const far = Math.hypot(to.x - from.x, to.y - from.y);
+      const seconds = CATCHES_S + Math.min(0.8, far * CATCH_PER_PX);
+      basket.awaits++;
+      Object.assign(basket, { from, since, lands: since + seconds });
+      // It may be a bit late.
+      lasts = since + seconds + 1;
+      return { ...to, seconds, size: IN_BASKET * size, angle: spot.angle };
+    },
+    watch(at) {
+      const landed = marvel !== null && at === null;
+      marvel = at;
+      if (landed) gasp();
+      if (at && doing !== 'marvel' && doing !== 'catch' && isFree()) turnTo(at, 'marvel', 20);
+      if (doing === 'away' || !world.garden || y < world.view.top || y > world.view.bottom + 20) {
+        return null;
+      }
+      const before = Math.min(MOST_CHICKS - 1, world.garden.chicks);
+      const up = (CHICK_UP + before * CHICK_HIGH * CHICK_SIZE) * size;
+      const { angle } = hat;
+      return {
+        x: hat.x + Math.sin(angle) * up,
+        y: hat.y - Math.cos(angle) * up,
+        ...{ size: CHICK_SIZE * size, angle },
+      };
+    },
     get left() {
       const one = board ? board.out && board.at : pose.apart === 1 && stand;
       return one ? { x: one.x, y: one.y, size: one.size, smokes: trail.length > 0 } : null;
@@ -4627,6 +5212,11 @@ export function createDan(
       if (!one) return;
       drawPuffs(ctx, trail, one);
       ctx.save();
+      if (board && board.ground !== null) {
+        ctx.beginPath();
+        ctx.rect(one.x - 200, board.ground - 300, 400, 300);
+        ctx.clip();
+      }
       ctx.translate(one.x, one.y);
       ctx.scale(one.size, one.size);
       drawLeft(ctx, outfit, { clock: pose.clock, ...one });
@@ -4685,6 +5275,7 @@ export function createDan(
       const off = ['jump', 'climb', 'hang', 'hoist', 'fall', 'fly', 'ride', 'away'].includes(now);
       if (here && !off) move(going, seconds, here);
       stepCake(seconds);
+      moveEgg(seconds);
       adjust(seconds);
       carryItem(seconds);
       blowScarf(seconds);
@@ -4705,17 +5296,22 @@ export function createDan(
       const { angle, flop, bob, state } = hat;
       const where = { x: (hat.x - at.x) / size, y: (hat.y - at.y) / size };
       const [front, back] = soles.map(({ color, left }) => (left > 0 ? color : null));
-      const one = cake?.held ? cake : null;
+      const one = cake?.held ? cake : egg;
       const drawIt = () => {
         ctx.save();
         ctx.scale(1 / size, 1 / size);
         ctx.translate(-at.x, -at.y);
-        paintCake(ctx, one!);
+        if (cake?.held) paintCake(ctx, cake);
+        else if (egg) paintEgg(ctx, egg);
+        else paintBasket(ctx);
         ctx.restore();
       };
+      const chicks = Math.min(MOST_CHICKS, world.garden?.chicks ?? 0);
+      const has = one !== null || basket.out > 0;
       // He takes it out from behind his back.
-      const hidden = one && one.age < 0.22;
-      if (hidden) drawIt();
+      const hidden = one ? one.age < 0.22 : basket.out < 0.42;
+      if (has && hidden) drawIt();
+      const carries = has && !hidden;
       drawMan(
         ctx,
         outfit,
@@ -4723,7 +5319,17 @@ export function createDan(
         { ...where, angle, flop, bob, worn: state === 'on' },
         {
           soles: [front ?? null, back ?? null],
-          ...(one && !hidden && { carries: drawIt }),
+          ...(carries && { carries: drawIt }),
+          ...(chicks > 0 && {
+            rider: () => {
+              ctx.translate(0, -CHICK_UP - 4.6 * bob);
+              ctx.scale(CHICK_SIZE * (1 - 0.3 * bob), CHICK_SIZE * (1 + 0.5 * bob));
+              for (let i = 0; i < chicks; i++) {
+                drawChick(ctx, pose.clock + 1.3 * i, Math.min(1, Math.abs(bob) * 3.2));
+                ctx.translate(0, -CHICK_HIGH);
+              }
+            },
+          }),
         },
       );
       const { draw } = GAMES[toy.play];
@@ -4734,7 +5340,7 @@ export function createDan(
           { x: pose.holdAX, y: pose.holdAY - drop },
           { x: pose.holdBX, y: pose.holdBY - drop },
         ] as const;
-        draw(ctx, toy.time, held, toy.grown, outfit.scarf !== null);
+        draw(ctx, toy.time, held, toy.grown, { winter: outfit.scarf !== null, egg: dyes });
       }
       drawTools(ctx);
       ctx.restore();

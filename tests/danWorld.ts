@@ -3,7 +3,7 @@ import type { Point } from '../src/lib/seasonal/fireworks.ts';
 import { PAINT_COLORS } from '../src/lib/paintColors.ts';
 import type { PaintColor } from '../src/lib/paintColors.ts';
 import { createDan, wallAt } from '../src/lib/seasonal/dan.ts';
-import type { Dan, Doing, Floor, Studio, World } from '../src/lib/seasonal/dan.ts';
+import type { Dan, Doing, Floor, Gear, Studio, World } from '../src/lib/seasonal/dan.ts';
 import { wallsOf } from '../src/lib/seasonal/danStage.ts';
 import type { Box } from '../src/lib/seasonal/danStage.ts';
 import { OUTFITS } from '../src/lib/seasonal/danLooks.ts';
@@ -178,7 +178,7 @@ export interface Fired {
   hands: [Point, Point];
 }
 
-export function onDuty(seed = 11, floors: readonly Floor[] = home(), hasBow = false, candles = 0) {
+export function onDuty(seed = 11, floors: readonly Floor[] = home(), gear: Gear = {}) {
   const random = steadyRandom(seed);
   const shots: Fired[] = [];
   const dan = createDan(
@@ -191,8 +191,7 @@ export function onDuty(seed = 11, floors: readonly Floor[] = home(), hasBow = fa
       shots.push({ from, to, seconds, size, x: dan.x, facing: dan.facing, hands });
     },
     random,
-    hasBow,
-    candles,
+    gear,
   );
   const world: World = {
     floors,

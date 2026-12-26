@@ -5,9 +5,12 @@
  */
 
 import { drawPiece } from './danCake.ts';
+import { drawBunny, drawPainted, drawSparkle, paintingTime, strokeAt } from './danEggs.ts';
 import { HAT_Y, INK, SKIN, SKIN_SHADE } from './danLooks.ts';
 import type { Pose } from './danLooks.ts';
+import { drawBrush } from './danPaint.ts';
 import { circle, smooth } from './drawing.ts';
+import type { EggLook } from './eggs.ts';
 import type { Point } from './fireworks.ts';
 import { fillHeart } from './hearts.ts';
 
@@ -33,7 +36,10 @@ export type Play =
   /** Blowing us two, on Valentine's Day. */
   | 'kiss'
   /** A piece of the birthday cake. */
-  | 'eat';
+  | 'eat'
+  /** At Easter: painting the egg that he is about to hide, and a bunny of chocolate. */
+  | 'dye'
+  | 'nibble';
 
 type Hands = [Point | null, Point | null];
 type Face = Pick<
@@ -51,21 +57,27 @@ type Face = Pick<
   | 'puff'
 >;
 
+/** What it depends on: whether it is cold, and which egg he paints. */
+interface Now {
+  winter: boolean;
+  egg: EggLook;
+}
+
 interface Game {
   /** How long he does it, at least and at most. */
   seconds: [least: number, most: number];
   /** He can do it sitting, too. */
   seated?: true;
   /** `left` is how much longer he goes on. */
-  hands(time: number, left: number, winter: boolean): Hands;
-  face(time: number, winter: boolean): Partial<Face>;
+  hands(time: number, left: number, now: Now): Hands;
+  face(time: number, now: Now): Partial<Face>;
   /** What he has in his hands. `grown` goes from 0 to 1 as he takes it out. */
   draw?(
     ctx: CanvasRenderingContext2D,
     time: number,
     hands: readonly [Point, Point],
     grown: number,
-    winter: boolean,
+    now: Now,
   ): void;
 }
 
@@ -174,6 +186,9 @@ const MOVE = 4;
 const TADA_S = 0.8;
 /** A short one, when he is happy with what he did: one move, and there he stands. */
 export const JIG_S = BEAT_S * MOVE + TADA_S;
+/** At least this long, with nothing but whole moves. */
+export const jigOf = (seconds: number): number =>
+  JIG_S + Math.max(0, Math.ceil((seconds - JIG_S) / (BEAT_S * MOVE))) * BEAT_S * MOVE;
 
 interface Step {
   hands: [Point, Point];
@@ -310,6 +325,49 @@ const eating = (time: number) => {
 };
 /** Its tip is this far from his hand. */
 const FORK = { x: -8.5, y: -3.4 };
+
+/**
+ * An egg gets its colors, and then he holds it up for us. It is in the hand on our left, and
+ * this is how far the other one is from the tip of the brush.
+ */
+const PAINTS_FROM = 0.75;
+const SHOWS_S = 2;
+const BRUSH = { x: 13.4, y: 6.4 };
+export const dyeTime = (egg: EggLook): number => PAINTS_FROM + paintingTime(egg) + SHOWS_S;
+const showing = (time: number, egg: EggLook) => {
+  const done = PAINTS_FROM + paintingTime(egg);
+  return rise(time, done + 0.1, done + 0.5);
+};
+function dyeing(time: number, egg: EggLook): Point & { size: number; angle: number } {
+  const shows = showing(time, egg);
+  const { x, y } = mix({ x: -6.6, y: -44.6 }, { x: -20, y: -68 }, shows);
+  // He turns it a bit while he paints, and to and fro to show it.
+  const angle = 0.12 * Math.sin(time * 2.2) * (1 - shows) + 0.2 * Math.sin(time * 5) * shows;
+  return { x, y, size: 0.82 + 0.16 * shows, angle };
+}
+
+/** A bite of each ear of a chocolate bunny. After the first one he has to feel for his own. */
+const NIBBLES = [1.45, 5.55] as const;
+const NIBBLED_S = 8.4;
+/** That is also when those give a start. */
+export const FLINCHES: readonly number[] = [...NIBBLES, 3.65, 3.95];
+const nibbling = (time: number) => {
+  const at = (bite: number) =>
+    rise(time, bite - 0.42, bite - 0.08) - rise(time, bite + 0.1, bite + 0.5);
+  const chewed = (bite: number) =>
+    rise(time, bite + 0.12, bite + 0.3) - rise(time, bite + 1.3, bite + 1.5);
+  const opened = (bite: number) =>
+    rise(time, bite - 0.3, bite - 0.1) - rise(time, bite, bite + 0.1);
+  return {
+    first: at(NIBBLES[0]),
+    second: at(NIBBLES[1]),
+    chews: chewed(NIBBLES[0]) + chewed(NIBBLES[1]),
+    opens: opened(NIBBLES[0]) + opened(NIBBLES[1]),
+    // Are they still there?
+    feels: rise(time, 3.05, 3.4) - rise(time, 4.3, 4.65),
+    worried: rise(time, 2.95, 3.1) - rise(time, 4.05, 4.25),
+  };
+};
 
 type Line = readonly (readonly [x: number, y: number])[];
 /** What the newspaper is called, a letter in every square. */
@@ -646,7 +704,7 @@ export const GAMES: Record<Play, Game> = {
       look: Math.sin((time / CATCH_S) * Math.PI) * 0.7,
       ...{ gaze: 0.9, brows: 0.6, open: 0.25, wide: 0.7, eyes: 1.1 },
     }),
-    draw(ctx, time, _hands, grown, winter) {
+    draw(ctx, time, _hands, grown, { winter }) {
       const colors = winter ? ['#ffffff', '#ffffff', '#ffffff'] : ['#e0414d', '#ffffff', '#4a86f0'];
       colors.forEach((color, ball) => {
         const { x, y } = juggled(ball, time);
@@ -661,7 +719,7 @@ export const GAMES: Record<Play, Game> = {
     seconds: [SIP_S * 2, SIP_S * 2],
     seated: true,
     // From a cup he drinks with a straw. A mug takes both hands, up to his mouth.
-    hands(time, _left, winter) {
+    hands(time, _left, { winter }) {
       if (!winter) return [null, mix({ x: 13, y: -35 }, { x: 10, y: -46.5 }, sipping(time))];
       // Its rim stays at his lips while he tips it.
       const y = -39.5 - 15.4 * raising(time) + 1.8 * tipping(time);
@@ -670,7 +728,7 @@ export const GAMES: Record<Play, Game> = {
         { x: HANDLE, y },
       ];
     },
-    face(time, winter) {
+    face(time, { winter }) {
       const sip = winter ? raising(time) : sipping(time);
       const lips = { wide: 1 - 0.55 * sip, smile: 1.2 - sip };
       if (!winter)
@@ -681,7 +739,7 @@ export const GAMES: Record<Play, Game> = {
         ...{ brows: 0.5 * sip + 0.7 * good, open: 0.5 * good, ...lips },
       };
     },
-    draw: (ctx, time, hands, grown, winter) =>
+    draw: (ctx, time, hands, grown, { winter }) =>
       (winter ? drawMug : drawCup)(ctx, time, hands, grown),
   },
   photo: {
@@ -1066,6 +1124,126 @@ export const GAMES: Record<Play, Game> = {
       ctx.fillStyle = SKIN;
       circle(ctx, 0, 0, 3.4);
       ctx.restore();
+    },
+  },
+  dye: {
+    seconds: [7, 7],
+    seated: true,
+    hands: (time, _left, { egg }) => {
+      const at = dyeing(time, egg);
+      const shows = showing(time, egg);
+      const tip = strokeAt(egg, time - PAINTS_FROM);
+      const paints = {
+        x: at.x + tip.x * at.size + BRUSH.x,
+        y: at.y + tip.y * at.size + BRUSH.y,
+      };
+      // It waits next to the egg until he begins.
+      const ready = rise(time, 0.4, PAINTS_FROM);
+      const brush = mix({ x: 14, y: -38 }, paints, ready);
+      return [{ x: at.x - 2.2, y: at.y + 8.4 * at.size }, mix(brush, { x: 15.5, y: -36 }, shows)];
+    },
+    face: (time, { egg }) => {
+      const shows = showing(time, egg);
+      const { x, index } = strokeAt(egg, time - PAINTS_FROM);
+      // He squints at what he has done before he takes the next color.
+      const squints = index > 0 && Math.abs(x) > 8 ? 0.4 : 0;
+      if (shows > 0.4) {
+        const proud = { eyes: 0.65, brows: 0.8, open: 0.5, wide: 1.15, smile: 1.25 };
+        return { ...proud, look: 0, gaze: 0.2 };
+      }
+      return {
+        ...{ look: -0.45 + 0.02 * x, gaze: -0.85, eyes: 0.95 - squints, brows: 0.25 },
+        ...{ frown: 0.25, open: 0.14, wide: 0.55, smile: 0.9 },
+      };
+    },
+    draw(ctx, time, [far, near], grown, { egg }) {
+      const at = dyeing(time, egg);
+      const shows = showing(time, egg);
+      // It stays in his hand, wherever that is.
+      const [x, y] = [far.x + 2.2, far.y - 8.4 * at.size];
+      drawPainted(ctx, egg, time - PAINTS_FROM, { ...at, x, y, size: at.size * grown });
+      drawFingers(ctx, x - 7 * at.size, y + 4.6 * at.size, -1, 0.72 * grown);
+      const { color } = strokeAt(egg, time - PAINTS_FROM);
+      const reach = mix(BRUSH, { x: 4, y: 13 }, shows);
+      const tip = { x: near.x - reach.x, y: near.y - reach.y };
+      drawBrush(ctx, near, tip, time < 0.6 ? null : color, grown);
+      ctx.fillStyle = SKIN;
+      circle(ctx, near.x, near.y, 3.4 * grown);
+      if (shows < 0.9) return;
+      for (const [aside, up, late] of [
+        [-13, 2, 0],
+        [-9, 14, 0.44],
+        [3, 17, 0.22],
+        [-12, -9, 0.66],
+      ] as const) {
+        const now = wrap(time - late, 1.1);
+        drawSparkle(
+          ctx,
+          x + aside,
+          y - up,
+          3.4 * Math.sin(Math.min(1, now / 0.5) * Math.PI) * grown,
+        );
+      }
+    },
+  },
+  nibble: {
+    seconds: [NIBBLED_S, NIBBLED_S],
+    seated: true,
+    hands: (time) => {
+      const { first, second, feels } = nibbling(time);
+      const rests = { x: 15.5, y: -41 };
+      // One of its ears to his lips, and then the other one, which is below that.
+      const spot = mix(mix(rests, { x: 16, y: -46.7 }, first), { x: 20, y: -52.2 }, second);
+      const wiggles = 0.8 * Math.sin(time * 21) * feels;
+      return [feels > 0.02 ? { x: -8.8 + wiggles, y: -31 - 48 * feels } : null, spot];
+    },
+    face: (time) => {
+      const { chews, opens, worried, feels } = nibbling(time);
+      const chew = chews * (0.5 + 0.5 * Math.sin(time * 17));
+      // At what is left of it, and then at us.
+      const grins = rise(time, NIBBLED_S - 1.3, NIBBLED_S - 1.1);
+      const relieved = feels * (1 - worried);
+      return {
+        look: 0.55 * (1 - worried) * (1 - grins) - 0.35 * worried,
+        gaze: -0.55 * (1 - worried) * (1 - grins) + worried,
+        eyes: 1 - 0.95 * chews + 0.3 * worried - 0.35 * relieved,
+        brows: 0.35 + 0.55 * worried + 0.3 * chews,
+        frown: -0.7 * worried,
+        wink: Number(time > NIBBLED_S - 1 && time < NIBBLED_S - 0.55),
+        puff: 0.5 * chews + 0.25 * chew,
+        open: 0.75 * opens + 0.14 * chew + 0.3 * worried + 0.3 * Math.max(relieved, grins),
+        wide: 1 - 0.3 * Math.max(chews, worried) + 0.1 * grins,
+        smile: 1.15 - 1.3 * worried,
+      };
+    },
+    draw(ctx, time, [, hand], grown) {
+      const { first, second } = nibbling(time);
+      const gone = (bite: number) => (time < bite ? 0 : 0.72);
+      ctx.save();
+      ctx.translate(hand.x, hand.y);
+      ctx.scale(grown, grown);
+      ctx.rotate(0.1 - 1.05 * Math.max(first, second));
+      ctx.translate(-4.4, -3.6);
+      drawBunny(ctx, [gone(NIBBLES[1]), gone(NIBBLES[0])]);
+      drawFingers(ctx, 4.8, 3.6, 1, 0.8);
+      ctx.restore();
+      // Crumbs.
+      ctx.fillStyle = '#a5663c';
+      for (const bite of NIBBLES) {
+        const since = time - bite;
+        if (since < 0 || since > 0.6) continue;
+        ctx.globalAlpha = Math.min(1, (0.6 - since) * 5);
+        for (const [aside, up, size] of [
+          [-14, 30, 1.1],
+          [9, 42, 0.9],
+          [20, 24, 1.2],
+          [-5, 12, 0.8],
+        ] as const) {
+          const x = LIPS.x + 2 + aside * since;
+          circle(ctx, x, LIPS.y + 1 - up * since + 190 * since ** 2, size);
+        }
+        ctx.globalAlpha = 1;
+      }
     },
   },
 };

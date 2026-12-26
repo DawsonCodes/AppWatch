@@ -1,9 +1,11 @@
+import type { ComponentChild } from 'preact';
 import { seasonPop } from '../lib/motion.ts';
 import type { ThemeId } from '../lib/theme.ts';
 import { THEMES } from '../lib/theme.ts';
 import { Dropdown } from './Dropdown.tsx';
 import {
   BalloonIcon,
+  EggIcon,
   FireworkIcon,
   GitHubIcon,
   HeartIcon,
@@ -12,10 +14,12 @@ import {
   SnowflakeIcon,
 } from './Icons.tsx';
 import type { LogoHat } from './Icons.tsx';
+import { Rolling } from './Rolling.tsx';
 
 const SEASON_ICONS = {
   snow: SnowflakeIcon,
   hearts: HeartIcon,
+  eggs: EggIcon,
   balloons: BalloonIcon,
   fireworks: FireworkIcon,
 };
@@ -23,6 +27,8 @@ const SEASON_ICONS = {
 export interface SeasonToggle {
   icon: keyof typeof SEASON_ICONS;
   label: string;
+  /** How many of them someone has found, if that is counted. */
+  count?: { found: number; total: number } | null;
   on: boolean;
   onChange: (on: boolean) => void;
 }
@@ -33,6 +39,8 @@ interface HeaderProps {
   shortVersions: boolean;
   onShortVersionsChange: (on: boolean) => void;
   hat: LogoHat;
+  /** Who sits on the logo. */
+  rider: ComponentChild;
   /** The button for what the season brings, or null when there is nothing to turn off. */
   season: SeasonToggle | null;
   /** Whether Dan is around, and what he is up to today. */
@@ -71,17 +79,19 @@ export function Header({
   shortVersions,
   onShortVersionsChange,
   hat,
+  rider,
   season,
   dan,
   onDanChange,
 }: HeaderProps) {
   const current = THEMES.find((option) => option.id === theme);
   const SeasonIcon = season && SEASON_ICONS[season.icon];
+  const count = season?.on ? season.count : null;
   return (
     <header class="site-header">
       <div class="site-header__inner">
         <a class="brand" href="#" aria-label="AppWatch home">
-          <LogoIcon size={28} hat={hat} />
+          <LogoIcon size={28} hat={hat} rider={rider} />
           <span class="brand__name">
             <span class="brand__app">App</span>
             <span class="brand__watch">Watch</span>
@@ -94,7 +104,9 @@ export function Header({
               type="button"
               class={`icon-button season-toggle season-toggle--${season.icon}${season.on ? ' is-on' : ''}`}
               aria-pressed={season.on}
-              aria-label={season.label}
+              aria-label={
+                count ? `${season.label}, ${count.found} of ${count.total} found` : season.label
+              }
               title={`Turn ${season.label.toLowerCase()} ${season.on ? 'off' : 'on'}`}
               onClick={(event) => {
                 if (!season.on) seasonPop(event.currentTarget.firstElementChild, season.icon);
@@ -102,6 +114,9 @@ export function Header({
               }}
             >
               <SeasonIcon size={17} />
+              {count ? (
+                <Rolling class="season-toggle__count" text={`${count.found}/${count.total}`} />
+              ) : null}
             </button>
           ) : null}
           <Dropdown

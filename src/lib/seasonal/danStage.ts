@@ -10,11 +10,23 @@ import type { PaintColor } from '../paintColors.ts';
 import type { Tip } from '../tips.ts';
 import { birthdayTip, createMemory, URGENT } from '../tips.ts';
 import { createDan, POINTS_FROM, REACH, TALL, wallAt } from './dan.ts';
-import type { Errand, Floor, Stretch, Studio, Table, Wall, World, Yard } from './dan.ts';
+import type {
+  Errand,
+  Floor,
+  Meadow,
+  Nest,
+  Stretch,
+  Studio,
+  Table,
+  Wall,
+  World,
+  Yard,
+} from './dan.ts';
 import { OUTFITS } from './danLooks.ts';
 import type { Visit } from './danLooks.ts';
 import { createPaper } from './danPaint.ts';
 import { picturesFor } from './danPictures.ts';
+import type { Landing, Perch } from './eggFlight.ts';
 import type { FireworksScene, Point } from './fireworks.ts';
 import type { Feel, Give, Piece, Row } from './ground.ts';
 import { atRest, createRow, FEELS, nearestPiece } from './ground.ts';
@@ -110,7 +122,7 @@ const CAKE_BUBBLE = { width: 150, height: 36 };
 /** He comes in with it after the number. That begins this soon once the sky is there, or never. */
 const NUMBER_MS = 400;
 const SKY_MS = 8000;
-/** Where it stands on a title when he has his bow: on the letter that is the closest to here. */
+/** Where what he rides on waits on a title: on the letter that is the closest to here. */
 const SHELF_AT = 0.42;
 /** Fast screens don't need all of their frames for him, and nobody watches him sleep that closely. */
 const FRAME_MS = 9.5;
@@ -226,6 +238,13 @@ export interface DanScene {
   refreshTheme(): void;
   /** Say this as soon as he can, or never mind. */
   tell(tip: Tip | null): void;
+  /**
+   * An egg that someone has found comes from there, in px from the upper left corner of the
+   * page. Gives where it lands in his basket, or null if he can't catch it now.
+   */
+  catchEgg(from: Point): Landing | null;
+  /** Something is about to hatch there, or has. Gives where it can sit on his head, if he is around. */
+  watch(at: Point | null): Perch | null;
   destroy(): void;
 }
 
@@ -248,6 +267,8 @@ interface Surroundings {
   findShow: () => FireworksScene | null;
   findSnow: () => SnowScene | null;
   findTips: () => readonly Tip[];
+  /** What there is to do for him in the egg hunt, while there is one. */
+  findGarden: () => Omit<Meadow, 'nests'> | null;
   /** He has put the hat on the logo. */
   onCrown: () => void;
 }
@@ -270,7 +291,7 @@ interface Size {
 /** Bring him to life. */
 export function createDanScene(
   { stage, canvas, left, cake, sky, bubble }: Props,
-  { visit, findShow, findSnow, findTips, onCrown }: Surroundings,
+  { visit, findShow, findSnow, findTips, findGarden, onCrown }: Surroundings,
 ): DanScene | null {
   const page = stage.parentElement;
   const [ctx, leftCtx, cakeCtx, skyCtx] = [canvas, left, cake, sky].map((one) =>
@@ -312,15 +333,19 @@ export function createDanScene(
   /** On AppWatch's birthday: where a cake has room, as long as nothing has changed. */
   const age = visit === 'birthday' ? ageOf(new Date()) : 0;
   let tables: { floors: readonly Floor[]; all: Table[] } | null = null;
+  /** The grass of the egg hunt that he can walk through. */
+  let nests: (Nest & { element: HTMLElement })[] = [];
   /** Since when he waits for the sky, and since when that is there. */
   const began = performance.now();
   let skyAt: number | null = null;
 
+  const rides = visit === 'valentines' ? 'launcher' : visit === 'easter' ? 'carrot' : undefined;
+  /** What he says is above his hat, and that one has the ears of a bunny. */
+  const hatted = visit === 'easter' ? TALL + 14 : TALL;
   const dan = createDan(
     (from, to, seconds, size) => findShow()?.shoot(onScreen(from), onScreen(to), seconds, size),
     Math.random,
-    visit === 'valentines',
-    age,
+    { bow: visit === 'valentines', rides, candles: age },
   );
   const onScreen = ({ x, y }: Point): Point => ({ x: x + origin.x, y: y + origin.y });
 
@@ -425,7 +450,7 @@ export function createDanScene(
     return floor && { ...floor, walls: [] };
   }
 
-  /** Where the launcher waits on a title while he has his bow. */
+  /** Where what he rides on waits for him on a title. */
   function shelfOn({ row }: Floor): number {
     const letters = row.pieces.filter(({ key }) => /\S/.test((key as Element).textContent));
     const [first, last] = [row.pieces[0]!, row.pieces.at(-1)!];
@@ -477,7 +502,7 @@ export function createDanScene(
       const inFooter = element.matches('.site-footer__brand');
       const floor = wordsOf(element, inFooter ? (size * FOOTER_SIZE) / SIZE : size);
       if (floor && inFooter) floor.big = true;
-      else if (floor) floor.shelf = shelfOn(floor);
+      else if (floor && rides) floor.shelf = shelfOn(floor);
       if (floor) words.push({ floor, element });
       found.push(floor);
       if (!inFooter) continue;
@@ -492,6 +517,7 @@ export function createDanScene(
     for (const { floor, element } of words) findCorner(floor, element);
     const snow = findSnow()?.yard;
     if (snow) snowOn(snow);
+    nests = findGarden() ? findNests() : [];
     // Scrolled away.
     if (telling && !aimAt(telling)) drop();
 
@@ -630,6 +656,32 @@ export function createDanScene(
     }
   }
 
+  /** Where grass grows on something that he can stand on (see Tuft in EggHunt.tsx). */
+  function findNests(): typeof nests {
+    return [...page!.querySelectorAll<HTMLElement>('.nest')].flatMap((element) => {
+      const { left, bottom } = boxOf(element);
+      const { place = '', egg = '' } = element.dataset;
+      const [inside = 0, deep = 0, angle = 0] = egg.split(' ').map(Number);
+      const x = left + inside;
+      // Where it is right now, as whoever has just jumped on it has pushed it down.
+      const isUnder = (one: Floor) =>
+        one.left < x && one.right > x && Math.abs(one.row.heightAt(x) - bottom) < 6;
+      const floor = floors.find(isUnder);
+      if (!floor) return [];
+      const free = !element.querySelector('.egg');
+      return { ...{ place, x, deep, floor, element, free }, angle: (angle * Math.PI) / 180 };
+    });
+  }
+
+  /** It moves when he goes through it. */
+  function rustle(before: number): void {
+    if (Math.abs(dan.x - before) < 0.3) return;
+    for (const { element, x, floor } of nests) {
+      if (Math.abs(floor.y - dan.y) > 2 || Math.abs(x - dan.x) > 18 * dan.size) continue;
+      element.classList.add('is-rustling');
+    }
+  }
+
   /** The snow that lies on one of the floors: he sinks into it, and leaves footprints. */
   function snowOn({ x, y, width, under, pile, balls }: NonNullable<SnowScene['yard']>): void {
     const [left, top] = [x - origin.x, y - origin.y];
@@ -748,6 +800,10 @@ export function createDanScene(
   /** Find out where it is about, and what he can stand on for it. Gives false if there is no such place. */
   function aimAt({ tip, errand }: Pick<Telling, 'tip' | 'errand'>): boolean {
     if (tip.at === '.dan--cake') return aimAtCake(errand);
+    if (tip.at === '.dan') {
+      Object.assign(errand, { at: { x: dan.x, y: dan.y }, glad: true });
+      return true;
+    }
     let best: { at: Point; spot: Errand['spot']; away: number } | null = null;
     const [top, bottom] = [-origin.y, -origin.y + window.innerHeight];
     for (const element of page!.querySelectorAll(tip.at)) {
@@ -791,7 +847,7 @@ export function createDanScene(
   /** Next to what he points at, so that neither he nor his bubble is in front of it. */
   function standClear(box: Box, at: Point, spot: NonNullable<Errand['spot']>): void {
     const { y, size } = spot.floor;
-    const hat = y - TALL * size;
+    const hat = y - hatted * size;
     const covers = (top: number, bottom: number) => box.top < bottom && box.bottom > top;
     const inBubble = covers(hat - BUBBLE_GAP - BUBBLE.height, hat - BUBBLE_GAP);
     if (!inBubble && !covers(hat, y)) return;
@@ -812,7 +868,7 @@ export function createDanScene(
     if (!name) return null;
     const covers = (top: number, bottom: number) => name.y < bottom && name.y + NAME > top;
     const end = name.right + TOES * size;
-    const hat = y - TALL * size;
+    const hat = y - hatted * size;
     const bubble = hat - BUBBLE_GAP;
     if (!covers(bubble - BUBBLE.height, bubble)) return covers(hat, y) ? end + BESIDE * size : null;
     const right = end + BUBBLE_GAP + BUBBLE.width;
@@ -833,7 +889,7 @@ export function createDanScene(
   /** On top of it if he can, or somewhere next to it. */
   function spotFor(element: Element, at: Point): (Errand['spot'] & { own: boolean }) | null {
     // On a phone there is only room for his bubble above him.
-    const room = window.innerWidth < PHONE ? TALL + 80 : TALL;
+    const room = window.innerWidth < PHONE ? hatted + 80 : hatted;
     const fits = ({ y, size }: Floor) =>
       y - room * size >= -origin.y && y <= -origin.y + window.innerHeight - 2;
     let near: { floor: Floor; away: number } | null = null;
@@ -938,7 +994,7 @@ export function createDanScene(
       x: Math.max(EDGE, Math.min(wide - EDGE - width, x)),
       y:
         side === 'top'
-          ? dan.y - TALL * size - BUBBLE_GAP - height + closer
+          ? dan.y - hatted * size - BUBBLE_GAP - height + closer
           : dan.y - 62 * size - height / 2,
     };
   }
@@ -1114,6 +1170,8 @@ export function createDanScene(
     const show = findShow();
     // His rockets start in front of the page, where he is.
     if (show) show.near = skyCtx!;
+    const garden = findGarden();
+    const before = dan.x;
     dan.step(seconds, {
       floors,
       view: { top: -top, bottom: -top + window.innerHeight },
@@ -1123,6 +1181,7 @@ export function createDanScene(
       errand: telling?.errand ?? null,
       crown: findCrown(),
       ...{ scrolling, shuffling, studio },
+      garden: garden && { ...garden, nests },
       ...(age > 0 && {
         findTables,
         waits: isNumberNext(show, time),
@@ -1132,6 +1191,7 @@ export function createDanScene(
           ? { x: pointer.x - left, y: pointer.y - top }
           : null,
     });
+    if (nests.length > 0) rustle(before);
     if (dan.cake?.floor) announce();
     // Nobody listens while the number is in the sky, and he doesn't talk while he paints.
     stepTips(time, seconds, show?.spelling || pick !== null || dan.busy);
@@ -1198,6 +1258,12 @@ export function createDanScene(
     window.addEventListener('pointermove', onHover, quietly);
     listening.signal.addEventListener('abort', () => root.removeAttribute('data-cake'));
   }
+  const onStill = ({ target, animationName }: AnimationEvent) => {
+    if (animationName === 'grass-rustles') {
+      (target as Element).closest('.nest')?.classList.remove('is-rustling');
+    }
+  };
+  page.addEventListener('animationend', onStill, quietly);
   const hold = (event: PointerEvent) => {
     if (telling && event.pointerType === 'mouse') {
       telling.errand.held = event.type === 'pointerenter';
@@ -1220,12 +1286,23 @@ export function createDanScene(
   // A hidden tab gets no frames.
   frame = requestAnimationFrame(tick);
 
+  /** The upper left corner of the stage in the page. */
+  const corner = (): Point => {
+    const { left, top } = stage.getBoundingClientRect();
+    return { x: left + window.scrollX, y: top + window.scrollY };
+  };
+  const inPage = <T extends Point>(spot: T | null, { x, y } = corner()): T | null =>
+    spot && { ...spot, x: spot.x + x, y: spot.y + y };
+  const onStage = ({ x, y }: Point, from = corner()): Point => ({ x: x - from.x, y: y - from.y });
+
   return {
     refreshTheme,
     tell(tip) {
       if (tip) say(tip);
       else if (telling?.errand.prompt) telling = null;
     },
+    catchEgg: (from) => inPage(dan.catchEgg(onStage(from))),
+    watch: (at) => inPage(dan.watch(at && onStage(at))),
     destroy() {
       const show = findShow();
       if (show?.near === skyCtx) show.near = null;

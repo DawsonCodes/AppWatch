@@ -8,6 +8,7 @@ import { PREVIEW_NOTES } from '../shared/historyFiles.ts';
 import { truncate } from '../shared/text.ts';
 import { AppIcon } from './AppIcon.tsx';
 import { ArrowRightIcon } from './Icons.tsx';
+import { Nest } from './Nest.tsx';
 import { namesUpdates, shortUpdateTitle, splitUpdateTitle, StoreBadge } from './StoreBadge.tsx';
 
 /** How many there are at first, and more each time. */
@@ -70,7 +71,7 @@ export function UpdatesTimeline({
 
   return (
     <div class="timeline">
-      {days.map((day) => (
+      {days.map((day, index) => (
         <section class="timeline__day" key={day.key} aria-labelledby={`day-${day.key}`}>
           <h2 class="timeline__date" id={`day-${day.key}`}>
             {day.label}
@@ -78,6 +79,7 @@ export function UpdatesTimeline({
               {day.events.length} update{day.events.length === 1 ? '' : 's'}
             </span>
           </h2>
+          <Nest at={`day:${index}`} ledge />
           <ol class="timeline__list">
             {day.events.map((event) => {
               const at = timeOfDay(event.releaseDate);

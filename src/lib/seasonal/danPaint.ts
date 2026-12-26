@@ -298,7 +298,7 @@ export function drawBrush(
   ctx: CanvasRenderingContext2D,
   hand: Point,
   tip: Point,
-  color: PaintColor | null,
+  color: string | null,
   grown: number,
 ): void {
   const [dx, dy] = [tip.x - hand.x, tip.y - hand.y];

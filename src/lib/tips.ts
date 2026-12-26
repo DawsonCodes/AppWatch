@@ -18,7 +18,7 @@ export interface Tip {
   /** He says every one of them once. */
   id: string;
   text: string;
-  /** What it is about, on the page: a CSS selector. */
+  /** What it is about, on the page: a CSS selector. When that is Dan himself, he dances. */
   at: string;
   /** Where pressing his speech bubble goes. */
   href?: string;

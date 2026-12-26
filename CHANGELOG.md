@@ -14,6 +14,14 @@ What changed in each version of AppWatch, newest first. The format follows
 - **Dan brings a cake**, with one candle for every year. He flies in with it, puts it down, makes a wish
   and blows the candles out. They are trick candles, so they go on again. Press the cake to light them
   yourself. What comes out of his launcher that day is confetti.
+- **An egg hunt at Easter.** From the Saturday before it to the Monday after it, grass and flowers grow on
+  the cards, and twelve eggs are hidden all over the site, in other places for everyone. Press one to
+  collect it. An egg button in the header counts them, and turns the hunt off and on. Out of the last egg
+  comes a chick. The date is worked out for every year.
+- **Dan is the Easter bunny.** He has a hat with long ears, paints eggs, hides them in the grass, gives
+  hints, and catches the ones you find in his basket. When he whistles, a giant carrot pulls itself out of
+  the title of the page, and he rides on it. He also hops around like a bunny, and nibbles on a chocolate
+  one.
 - **Dan paints in MS Paint.** He walks on the colors at the bottom of the page, dips his brush into one
   and paints a small picture on the wall: a cat, a boat, a cactus and many more. Press a color, and he
   paints something with that one.
@@ -27,6 +35,11 @@ What changed in each version of AppWatch, newest first. The format follows
   his way down, and back again on his way up, instead of all at once.
 - The MS Paint theme fills the whole page: the bar at its lower end is gone, and the colors have moved
   down.
+
+### Fixed
+
+- On Valentine's Day the end of Dan's launcher dipped into the page for a moment when it turned around
+  next to him.
 
 ## 2.8.0 - 2026-12-26
 
