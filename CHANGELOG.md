@@ -36,6 +36,11 @@ What changed in each version of AppWatch, newest first. The format follows
 - The MS Paint theme fills the whole page: the bar at its lower end is gone, and the colors have moved
   down.
 
+### Fixed
+
+- On Valentine's Day the end of Dan's launcher dipped into the page for a moment when it turned around
+  next to him.
+
 ## 2.8.0 - 2026-12-26
 
 A look back at every year in updates, hearts and a bow for Valentine's Day, and a page that moves more

@@ -76,6 +76,16 @@
   outline: none;
 }
 
+/* The field is not in use when someone is at an egg on top of it. */
+.search:has(.nest:focus-within) {
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+
+[data-theme='ms-paint'] .search:has(.nest:focus-within) {
+  box-shadow: var(--bevel-sunken);
+}
+
 /* It can be pressed a bit around it, also below the ground. */
 .egg {
   position: absolute;

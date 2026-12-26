@@ -144,6 +144,13 @@ export function createBoard(kind: Ride): Board {
   /** How high its nose is. */
   const noseAt = () => middle.y - Math.cos(at.lean) * half * at.size;
 
+  /** While it turns around next to him, its ends stay out of the ground that he stands on. */
+  function lift(him: Point & { size: number }, part = 1): void {
+    const lowest = middle.y + Math.abs(Math.cos(at.lean)) * half * at.size;
+    const deep = Math.max(0, lowest - (him.y + HOVERS * him.size));
+    if (deep > 0) place({ x: middle.x, y: middle.y - deep * part }, at.lean);
+  }
+
   return {
     thick,
     at,
@@ -240,6 +247,7 @@ export function createBoard(kind: Ride): Board {
         const bob = Math.sin(at.clock * 5) * 1.2 * size;
         const lean = turned(at.lean, way * level, ease(12, seconds));
         place({ x: him.x, y: him.y + bob }, lean);
+        lift(him);
         return;
       }
       if (state === 'comes') {
@@ -248,7 +256,9 @@ export function createBoard(kind: Ride): Board {
         const first = { x: 0, y: -Math.min(120, 40 + long * 0.2) * size };
         const last = { x: way * Math.min(260, 90 + long * 0.35) * size, y: 14 * size };
         if (trip.since === 0) trip.time = Math.min(2.1, 0.95 + long / 560);
-        if (fly(seconds, him, first, last, false) === 1) state = 'hovers';
+        const part = fly(seconds, him, first, last, false);
+        lift(him, during(part, 0.4, 0.62));
+        if (part === 1) state = 'hovers';
         if (ground !== null) ground = home && noseAt() > home.y ? home.y : null;
         return;
       }
