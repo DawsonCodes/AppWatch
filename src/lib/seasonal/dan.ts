@@ -161,8 +161,9 @@ export interface Yard {
   x: number;
   y: number;
   width: number;
-  /** How deep it is, on average. */
+  /** How deep it is, on average, and in one spot. There is none beside it, or where it has been swept off. */
   depth: number;
+  depthAt(x: number): number;
   balls: Snowballs;
   /** Where nothing is right above it, which a snowman would stand behind. */
   open: readonly Stretch[];
@@ -593,6 +594,9 @@ const SLIDE_ROOM = 230;
 const DOZES_S = 12;
 /** Snow this deep is enough for a snowman, who needs this much room on both sides. */
 const ENOUGH_SNOW = 4;
+/** How deep it has to be for a snowball, and how far ahead of him he takes it from. */
+const HANDFUL = 2;
+const GRABS_AT = 15;
 const ELBOWS = 30;
 /** How fast he rolls a snowball. */
 const ROLLING = 44;
@@ -3666,6 +3670,26 @@ export function createDan(
       .map(({ left, right }) => ({ left: left + ELBOWS * size, right: right - ELBOWS * size }))
       .filter(({ left, right }) => right > left);
 
+  /** The place nearest to `from` where he gets a handful of snow, if there is one. */
+  function snowNear(yard: Yard, floor: Floor, from: number, way: number): number | null {
+    const rim = 10 * size;
+    const box = { left: yard.x + rim, right: yard.x + yard.width - rim };
+    for (let away = 0; away < yard.width + Math.abs(from - yard.x); away += 6) {
+      for (const at of [from - away * way, from + away * way]) {
+        const hand = at + way * GRABS_AT * size;
+        if (within(at, floor) !== at || within(hand, box) !== hand) continue;
+        if (yard.depthAt(hand) >= HANDFUL) return at;
+      }
+    }
+    return null;
+  }
+
+  /** Whether there is enough snow for a ball on the way from one spot to another. */
+  function isSnowy(yard: Yard, from: number, to: number): boolean {
+    const depths = Array.from({ length: 9 }, (_, i) => yard.depthAt(mix(from, to, i / 8)));
+    return depths[0]! >= HANDFUL && depths.reduce((sum, one) => sum + one, 0) / 9 > ENOUGH_SNOW;
+  }
+
   /** Throw a snowball away from the snowmen. Or right at one, when there are two, or at a stray ball. */
   function startThrow(floor: Floor, yard: Yard, heads: Ball[]): void {
     // Too many balls lying around are in his way.
@@ -3683,6 +3707,14 @@ export function createDan(
       if (Math.abs(to - from) < 60 * size) return begin('look', 0.5);
     }
     if (way === 0) return begin('look', 0.5);
+    // Someone may have swept it off there, and there is none next to the box that it lies on.
+    const near = snowNear(yard, floor, from, way);
+    const ahead = at ? [yard.x + at.x] : [];
+    const past = (other: number) => (other - near!) * way < 60 * size;
+    if (near === null || ahead.some(past) || (!at && !spotted.every(past))) {
+      return begin('look', 0.5);
+    }
+    from = near;
     job = { kind: 'throw', way, from, ball: null, at };
     resume(floor);
   }
@@ -3712,7 +3744,8 @@ export function createDan(
       const spot = spots.find((at) => {
         const start = at - way * (far + elbows);
         const free = taken.every((other) => isClear(other, at));
-        return within(start, space) === start && within(start, floor) === start && free;
+        const fits = within(start, space) === start && within(start, floor) === start;
+        return fits && free && isSnowy(yard, at - way * (far + 12 * size), at);
       });
       if (spot === undefined) return begin('look', 0.5);
       job = { kind: 'build', way, spot, far, base: null, ball: null };
@@ -3839,7 +3872,9 @@ export function createDan(
     if (job.kind === 'build') {
       facing = job.way;
       if (pose.turn !== facing || !handsFree()) return;
-      job.ball = yard.balls.start(x + job.way * 14 * size - yard.x);
+      const at = x + job.way * 14 * size;
+      if (yard.depthAt(at) < 1) return giveUp();
+      job.ball = yard.balls.start(at - yard.x);
       if (!job.ball) return giveUp();
       goal = x;
       return begin('roll');
@@ -3867,8 +3902,8 @@ export function createDan(
     const spots: [part: number, ahead: number, up: number][] =
       doing === 'scoop'
         ? [
-            [0, 15, 3],
-            [BEND_S / SCOOP_S, 15, 3],
+            [0, GRABS_AT, 3],
+            [BEND_S / SCOOP_S, GRABS_AT, 3],
             [1, 14, 36],
           ]
         : [
@@ -3898,7 +3933,11 @@ export function createDan(
     if (job?.kind !== 'throw' || !yard || (job.ball && !job.ball.kept)) return giveUp();
     const at = ballInHand();
     if (since > BEND_S) {
-      if (!job.ball) floor.row.press(at.x, 4);
+      if (!job.ball) {
+        // It was still there when he came for it.
+        if (yard.depthAt(at.x) < 1) return giveUp();
+        floor.row.press(at.x, 4);
+      }
       job.ball ??= yard.balls.start(at.x - yard.x);
       if (!job.ball) return giveUp();
       yard.balls.carry(job.ball, at.x - yard.x, at.y - yard.y);

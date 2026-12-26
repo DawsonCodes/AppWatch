@@ -695,7 +695,7 @@ export function createDanScene(
       .map(boxOf)
       .filter(({ bottom }) => bottom > top - SNOWMAN * floor.size);
     const open = without({ left, right: left + width }, above);
-    const yard: Yard = { x: left, y: top, width, depth: depth || 0, balls, open };
+    const yard: Yard = { x: left, y: top, width, depth: depth || 0, depthAt, balls, open };
     floor.yard = yard;
     floor.row = {
       pieces: row.pieces,
