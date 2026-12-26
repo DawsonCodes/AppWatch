@@ -6836,6 +6836,12 @@
     ],
     "apple:447188370": [
       {
+        "version": "14.37.1.0",
+        "releaseDate": "2026-12-26T17:22:00.000Z",
+        "releaseNotes": "Just a little tune-up to keep everything running smoothly!",
+        "detectedAt": "2026-12-26T18:51:22.949Z"
+      },
+      {
         "version": "14.37.0.55",
         "releaseDate": "2026-12-16T12:02:54.000Z",
         "releaseNotes": "Just a little tune-up to keep everything running smoothly!",
@@ -6939,6 +6945,12 @@
       }
     ],
     "google:com.snapchat.android": [
+      {
+        "version": "14.37.1.0",
+        "releaseDate": "2026-12-19T02:10:12.000Z",
+        "releaseNotes": "Just a little tune-up to keep everything running smoothly! 👻",
+        "detectedAt": "2026-12-26T18:51:22.949Z"
+      },
       {
         "version": "14.37.0.56",
         "releaseDate": "2026-12-15T21:13:24.000Z",

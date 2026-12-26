@@ -1,38 +1,38 @@
 {
   "schemaVersion": 2,
-  "trainedAt": "2026-12-26T13:01:53.779Z",
+  "trainedAt": "2026-12-26T18:57:27.563Z",
   "effects": {
-    "base": 0.188,
-    "calendar": 0.646,
+    "base": 0.189,
+    "calendar": 0.645,
     "working": 0.467,
-    "weekday": 0.645,
-    "nextDay": -0.158,
-    "secondDay": 0.1,
+    "weekday": 0.643,
+    "nextDay": -0.159,
+    "secondDay": 0.098,
     "waited": 0.112,
-    "christmas": -0.823,
-    "newYear": -0.967,
+    "christmas": -0.772,
+    "newYear": -0.966,
     "holiday": -0.624,
     "independence": -0.436,
     "follows": 2.034
   },
   "weekdays": {
     "apple": [
-      0.62,
-      2.097,
-      0.906,
-      1.45,
-      0.967,
-      0.654,
-      0.306
+      0.619,
+      2.095,
+      0.905,
+      1.449,
+      0.966,
+      0.653,
+      0.313
     ],
     "google": [
       0.231,
-      1.531,
-      1.531,
-      1.148,
-      1.089,
-      1.267,
-      0.205
+      1.529,
+      1.529,
+      1.147,
+      1.088,
+      1.272,
+      0.204
     ],
     "winget": [
       0.151,
@@ -93,11 +93,11 @@
       1,
       0.494,
       0.313,
-      0.224,
-      0.158,
-      0.117,
-      0.074,
-      0.027,
+      0.225,
+      0.159,
+      0.118,
+      0.075,
+      0.028,
       0.012
     ],
     "winget": [
@@ -135,9 +135,9 @@
     0.0334,
     0.0455,
     0.0391,
-    0.0464,
+    0.0463,
     0.0573,
-    0.0643,
+    0.0644,
     0.0756,
     0.0796,
     0.0403,
@@ -146,11 +146,11 @@
     0.0407,
     0.0383,
     0.0461,
-    0.0258,
+    0.0259,
     0.0308,
     0.0232,
-    0.0155,
-    0.0209
+    0.0154,
+    0.0208
   ],
   "listings": {
     "apple:1050023752": {
@@ -540,18 +540,18 @@
     },
     "apple:447188370": {
       "replay": {
-        "results": "110100101110111",
+        "results": "1101001011101110",
         "medianErrorDays": 1
       },
       "live": {
-        "forecasts": 10,
+        "forecasts": 11,
         "hits": 6,
         "medianErrorDays": 2
       }
     },
     "apple:454638411": {
       "replay": {
-        "results": "11001110101",
+        "results": "11001110111",
         "medianErrorDays": 2
       },
       "live": {
@@ -628,7 +628,7 @@
     },
     "apple:545519333": {
       "replay": {
-        "results": "01111010110110110001",
+        "results": "01011010110110110001",
         "medianErrorDays": 1
       },
       "live": {
@@ -957,7 +957,7 @@
     "google:com.amazon.avod.thirdpartyclient": {
       "replay": {
         "results": "00111111001111101110",
-        "medianErrorDays": 1.5
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 20,
@@ -1396,12 +1396,12 @@
     },
     "google:com.snapchat.android": {
       "replay": {
-        "results": "11011111000111",
+        "results": "110111110001111",
         "medianErrorDays": 0
       },
       "live": {
-        "forecasts": 9,
-        "hits": 6,
+        "forecasts": 10,
+        "hits": 7,
         "medianErrorDays": 1
       }
     },
@@ -1639,7 +1639,7 @@
     "mac:homebrew:blender": {
       "replay": {
         "results": "11010011110110101111",
-        "medianErrorDays": 11
+        "medianErrorDays": 10.5
       },
       "live": {
         "forecasts": 4,
@@ -1660,7 +1660,7 @@
     },
     "mac:homebrew:canva": {
       "replay": {
-        "results": "10011000010010101101",
+        "results": "10011000010010101001",
         "medianErrorDays": 10.5
       },
       "live": {
@@ -2000,7 +2000,7 @@
     },
     "mac:homebrew:vivaldi": {
       "replay": {
-        "results": "11111110101011101111",
+        "results": "11111110101011100111",
         "medianErrorDays": 1
       },
       "live": {
@@ -2022,7 +2022,7 @@
     },
     "mac:homebrew:zen": {
       "replay": {
-        "results": "01111011110011011001",
+        "results": "01111011110011011011",
         "medianErrorDays": 2
       },
       "live": {
@@ -2033,7 +2033,7 @@
     },
     "mac:homebrew:zoom": {
       "replay": {
-        "results": "11101011101000000100",
+        "results": "11101011100000000100",
         "medianErrorDays": 12
       },
       "live": {
@@ -2090,7 +2090,7 @@
     },
     "mac:steam:570": {
       "replay": {
-        "results": "01110111001100101101",
+        "results": "01110111001100101111",
         "medianErrorDays": 10.5
       }
     },
@@ -2335,7 +2335,7 @@
         {
           "id": "mac:homebrew:canva",
           "lift": [
-            1.452,
+            1.453,
             0
           ]
         }
@@ -2403,13 +2403,13 @@
     "windows:winget:GOG.Galaxy": {
       "replay": {
         "results": "01111101111111110110",
-        "medianErrorDays": 18
+        "medianErrorDays": 16.5
       }
     },
     "windows:winget:GodotEngine.GodotEngine": {
       "replay": {
         "results": "00101111111110",
-        "medianErrorDays": 24.5
+        "medianErrorDays": 25
       },
       "live": {
         "forecasts": 1,
@@ -2674,7 +2674,7 @@
     "windows:winget:VideoLAN.VLC": {
       "replay": {
         "results": "111",
-        "medianErrorDays": 161
+        "medianErrorDays": 164
       }
     },
     "windows:winget:Vivaldi.Vivaldi": {
@@ -2712,13 +2712,13 @@
     }
   },
   "replay": {
-    "forecasts": 7602,
-    "hits": 5455,
+    "forecasts": 7604,
+    "hits": 5451,
     "medianErrorDays": 2
   },
   "live": {
-    "forecasts": 1604,
-    "hits": 1213,
+    "forecasts": 1606,
+    "hits": 1214,
     "medianErrorDays": 1
   }
 }
