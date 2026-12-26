@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Dan, Doing, World } from '../src/lib/seasonal/dan.ts';
 import { ARM, dressedFor, SHRUG } from '../src/lib/seasonal/danLooks.ts';
 import type { Visit } from '../src/lib/seasonal/danLooks.ts';
+import { higherHand, STROKE_S, strokeAt } from '../src/lib/seasonal/danRake.ts';
 import { createLitter, makeLeaf } from '../src/lib/seasonal/leafLitter.ts';
 import type { Litter } from '../src/lib/seasonal/leafLitter.ts';
 import { armsOf, cards, drawn, onDuty, search, steadyRandom, TICK, title } from './danWorld.ts';
@@ -119,6 +120,33 @@ describe('Dan in the fall', () => {
     expect(jumped).toBeGreaterThan(3);
   });
 
+  it('holds the rake the right way around, clear of himself', () => {
+    let pulled = Infinity;
+    for (let time = 0; time < STROKE_S; time += 1 / 60) {
+      const { rake, tips, pulls } = strokeAt(time);
+      const [ahead, up] = [Math.sin(rake.angle), Math.cos(rake.angle)];
+      // The tines come out of the end of the handle, and are bent back to him, down on the ground.
+      const bend = { x: rake.x + ahead * rake.far, y: rake.y - up * rake.far };
+      expect(tips).toBeLessThan(bend.x - 1);
+      expect(bend.y).toBeLessThan(-3);
+      if (pulls) {
+        expect(bend.y).toBeGreaterThan(-9);
+        // And that way they go.
+        expect(tips).toBeLessThanOrEqual(pulled);
+        pulled = tips;
+      }
+      // Both of his hands are in front of him, and he can reach that far.
+      const higher = higherHand(rake, 1);
+      for (const hand of [rake, higher]) {
+        expect(hand.x).toBeGreaterThan(9);
+        expect(hand.x).toBeLessThan(42);
+        expect(hand.y).toBeGreaterThan(-54);
+        expect(hand.y).toBeLessThan(-18);
+      }
+      expect(higher.y).toBeLessThan(rake.y);
+    }
+  });
+
   it('does not make a pile bigger and bigger, or lose any leaves', () => {
     const { dan, litter, run } = inTheFall(2);
     let [most, before] = [0, countOf(litter)];
@@ -209,12 +237,52 @@ describe('Dan at night', () => {
       return { all, asleep };
     });
     const [day, night] = nights as [(typeof nights)[0], (typeof nights)[0]];
-    expect([...night.all]).toEqual(expect.arrayContaining(['yawn', 'stargaze', 'nap']));
+    expect([...night.all]).toEqual(expect.arrayContaining(['yawn', 'stargaze', 'swing', 'nap']));
     expect(day.all).not.toContain('yawn');
     expect(day.all).not.toContain('stargaze');
+    expect(day.all).not.toContain('swing');
     expect(night.asleep).toBeGreaterThan(day.asleep * 1.5);
     // But there is more to him than that.
     expect(night.asleep).toBeLessThan(12 * 200 * 0.3);
+  });
+
+  it('has a look at the moon as soon as he can when it comes out', () => {
+    for (let seed = 1; seed <= 8; seed++) {
+      const { dan, world, run } = atNight(seed);
+      run(20 + seed);
+      world.moon = true;
+      let looks = -1;
+      let time = 0;
+      run(75, () => {
+        time += TICK;
+        if (looks < 0 && dan.doing === 'stargaze') looks = time;
+      });
+      expect(looks, `${seed}`).toBeGreaterThanOrEqual(0);
+      expect(looks, `${seed}`).toBeLessThan(40);
+    }
+  });
+
+  it('swings his lantern back and forth, and never lets go of it for that', () => {
+    let [times, widest] = [0, 0];
+    for (let seed = 1; seed <= 6; seed++) {
+      const { dan, run } = atNight(seed);
+      let last: Doing = 'away';
+      let [left, right] = [Infinity, -Infinity];
+      run(200, () => {
+        if (dan.doing === 'swing') {
+          if (last !== 'swing') times++;
+          const light = lightOf(dan);
+          expect(light?.reach ?? 0, `${seed}`).toBeGreaterThan(30);
+          [left, right] = [Math.min(left, light!.x - dan.x), Math.max(right, light!.x - dan.x)];
+        } else if (last === 'swing') {
+          widest = Math.max(widest, right - left);
+          [left, right] = [Infinity, -Infinity];
+        }
+        last = dan.doing;
+      });
+    }
+    expect(times).toBeGreaterThan(3);
+    expect(widest).toBeGreaterThan(22);
   });
 
   it('never snaps from one pose to another', () => {
@@ -311,7 +379,16 @@ describe('Dan at night', () => {
         [x, y] = [dan.x, dan.y];
       });
     }
-    for (const doing of ['walk', 'look', 'wave', 'point', 'sit', 'yawn', 'stargaze'] as const) {
+    for (const doing of [
+      'walk',
+      'look',
+      'wave',
+      'point',
+      'sit',
+      'yawn',
+      'stargaze',
+      'swing',
+    ] as const) {
       const [withIt, all] = lit.get(doing) ?? [0, 0];
       expect(withIt / all, doing).toBeGreaterThan(0.9);
     }

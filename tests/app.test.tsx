@@ -794,6 +794,10 @@ describe('Dan', () => {
 
   it('comes with the moon at night, and only then', async () => {
     const moon = () => $('.moon');
+    // Nobody waits minutes for it here: it comes out as soon as it can, and that is now.
+    const { setTimeout: later } = globalThis;
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    vi.stubGlobal('setTimeout', (then: () => void, ms = 0) => later(then, ms === 5000 ? 0 : ms));
     const startAt = async (hour: number) => {
       vi.setSystemTime(new Date(2027, 5, 18, hour, 30));
       render(null, root);
@@ -823,6 +827,7 @@ describe('Dan', () => {
     expect(moon()!.getAttribute('aria-hidden')).toBe('true');
     await flip();
     expect(moon()).toBeNull();
+    vi.restoreAllMocks();
   });
 });
 

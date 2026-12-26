@@ -6,9 +6,9 @@
 
 import { drawPiece } from './danCake.ts';
 import { drawBunny, drawPainted, drawSparkle, paintingTime, strokeAt } from './danEggs.ts';
-import { HAT_Y, INK, SKIN, SKIN_SHADE } from './danLooks.ts';
+import { drawFist, HAT_Y, INK, SKIN, SKIN_SHADE } from './danLooks.ts';
 import type { Pose } from './danLooks.ts';
-import { drawSpyglass, spyglassAt } from './danNight.ts';
+import { drawSpyglass, spyglassAt, SWINGING_S, swinging } from './danNight.ts';
 import { drawBrush } from './danPaint.ts';
 import { circle, smooth } from './drawing.ts';
 import type { EggLook } from './eggs.ts';
@@ -44,9 +44,11 @@ export type Play =
   | 'nibble'
   /** Behind a big leaf of a maple, in the fall. */
   | 'peekaboo'
-  /** At night: a big yawn, and a look at the moon. */
+  /** At night: a big yawn, and a look at the moon and the stars. */
   | 'yawn'
-  | 'stargaze';
+  | 'stargaze'
+  /** His lantern, back and forth. */
+  | 'swing';
 
 type Hands = [Point | null, Point | null];
 type Face = Pick<
@@ -1285,7 +1287,26 @@ export const GAMES: Record<Play, Game> = {
       };
     },
     draw(ctx, time, [, hand], grown) {
-      drawSpyglass(ctx, hand, spyglassAt(...gazing(time)).angle, grown);
+      const { angle } = spyglassAt(...gazing(time));
+      drawSpyglass(ctx, hand, angle, grown);
+      drawFist(ctx, [hand.x, hand.y], { angle: -angle, side: 1, thick: 5.4 }, 0, grown);
+    },
+  },
+  swing: {
+    seconds: [SWINGING_S, SWINGING_S],
+    // The one with his lantern goes along with that.
+    hands: () => [null, null],
+    face: (time) => {
+      const { aside, up } = swinging(time);
+      const wonders = Math.sin(Math.max(0, time - 3.5) * 3.4);
+      return {
+        look: 0.35 + 0.45 * aside + 0.3 * up * wonders,
+        gaze: -0.45 * (1 - up) + 0.25 * up,
+        eyes: 1 + 0.14 * up,
+        brows: 0.25 + 0.5 * up,
+        quirk: 0.5 * up,
+        smile: 1 - 0.4 * up,
+      };
     },
   },
   peekaboo: {

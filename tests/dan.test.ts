@@ -475,7 +475,17 @@ describe('Dan', () => {
     // Easter and leaves for the fall. He is only tired at night, and he only shows off where he
     // is big.
     const others = [
-      ...(['kiss', 'eat', 'dye', 'nibble', 'peekaboo', 'yawn', 'stargaze', 'flex'] as const),
+      ...([
+        'kiss',
+        'eat',
+        'dye',
+        'nibble',
+        'peekaboo',
+        'yawn',
+        'stargaze',
+        'swing',
+        'flex',
+      ] as const),
     ];
     const plays = (Object.keys(GAMES) as Doing[]).filter(
       (play) => !others.some((it) => it === play),

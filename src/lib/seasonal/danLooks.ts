@@ -10,7 +10,7 @@ import { CARROT, drawCarrot } from './danEggs.ts';
 import { drawHat } from './danHats.ts';
 import type { Step } from './danSteps.ts';
 import { armOf, bobOf, HANGING, stepOf } from './danSteps.ts';
-import { circle, limb, mix } from './drawing.ts';
+import { circle, limb, mix, smooth } from './drawing.ts';
 import type { Spot } from './drawing.ts';
 
 /** How he looks right now. All of it changes gradually, so that he never snaps from one to another. */
@@ -512,13 +512,21 @@ export function drawMan(
   hat: Point & { angle: number; flop: number; bob: number; worn: boolean },
   {
     soles = [null, null],
+    behind: beyondHim,
     carries,
+    hangs: hanging,
+    grips = [null, null],
     rider,
   }: {
     /** The paint under the foot in front, and under the other one. */
     soles?: readonly [string | null, string | null];
-    /** Draws what he has in both of his hands, in front of him, and who sits on his hat. */
+    /** Draws what he has over his shoulder, what is in his hands, and who sits on his hat. */
+    behind?: () => void;
     carries?: () => void;
+    /** Draws what hangs from his other hand, in front of that arm. */
+    hangs?: () => void;
+    /** What his far hand and the other one are around. */
+    grips?: readonly [Grip | null, Grip | null];
     rider?: () => void;
   } = {},
 ): void {
@@ -728,6 +736,7 @@ export function drawMan(
     ctx.translate(0, -MIDDLE);
   }
 
+  beyondHim?.();
   const alone = apart > 0.002;
   /** The strap of the carrot is around him until he takes that off. */
   const tight = pack ? Math.max(0, 1 - apart / 0.4) : 1;
@@ -904,6 +913,11 @@ export function drawMan(
     fold * (1 - pose.gripB),
   );
   drawArm(ctx, outfit, nearArm, bent, trigger);
+  if (hanging) {
+    ctx.restore();
+    hanging();
+    lean();
+  }
   if (bow && !bow.behind) arrow();
   if (stowed && !stowed.hung) drawIt();
   // From the side it is in front of them, and never in between.
@@ -953,12 +967,18 @@ export function drawMan(
     circle(ctx, ...hand, 4);
     ctx.restore();
   }
+  const [farGrip, nearGrip] = grips;
+  const closes = (part: number, { firm = 1 }: Grip) =>
+    firm * smooth(Math.min(1, Math.max(0, (part - 0.68) / 0.28)));
   ctx.fillStyle = SKIN;
   circle(ctx, ...trigger, 3.4);
+  if (nearGrip) drawFist(ctx, trigger, nearGrip, leaning(pose), closes(pose.gripB, nearGrip));
   if (!bow?.behind && beyond < 1) {
     ctx.save();
     ctx.globalAlpha *= 1 - beyond;
+    ctx.fillStyle = SKIN;
     circle(ctx, ...hand, 3.3);
+    if (farGrip) drawFist(ctx, hand, farGrip, leaning(pose), closes(pose.gripA, farGrip));
     ctx.restore();
   }
   if (raising > 0.3) {
@@ -966,6 +986,52 @@ export function drawMan(
   }
   if (pose.finger > 0.05) limb(ctx, SKIN, 2.3, hand, tip);
   ctx.restore();
+  ctx.restore();
+}
+
+/** What one of his hands is around, like the handle of something. */
+export interface Grip {
+  /** Which way that goes. */
+  angle: number;
+  /** To which side of it the back of his hand is: to the left of that way (1), or to the right. */
+  side: number;
+  /** How thick it is, and how much of it is there already. */
+  thick?: number;
+  firm?: number;
+}
+
+/** His fingers are around it, next to each other, with his thumb ahead of them. */
+export function drawFist(
+  ctx: CanvasRenderingContext2D,
+  at: Spot,
+  { angle, side, thick = 3 }: Grip,
+  lean: number,
+  closed: number,
+): void {
+  if (closed === 0) return;
+  ctx.save();
+  ctx.translate(...(at as [number, number]));
+  ctx.rotate(angle - lean);
+  ctx.scale(1, side);
+  // The back of his hand, his fingers over what he holds, and his thumb.
+  const over = mix(-1, thick / 2 + 1.1, closed);
+  const fingers = [-2.9, -1, 0.9, 2.8].map((along): Spot[] => [
+    [along, -1.7],
+    [along + 0.25, over],
+  ]);
+  const thumb: Spot[] = [
+    [2.4, -2.2],
+    [mix(3.4, 4.5, closed), mix(-2, -0.7, closed)],
+  ];
+  limb(ctx, SKIN_SHADE, 5.4, [-1.6, -1.6], [1.6, -1.6]);
+  for (const spots of fingers) limb(ctx, SKIN_SHADE, 3.1, ...spots);
+  limb(ctx, SKIN_SHADE, 3.1, ...thumb);
+  limb(ctx, SKIN, 4.4, [-1.6, -1.6], [1.6, -1.6]);
+  for (const spots of fingers) {
+    limb(ctx, SKIN_SHADE, 2.5, ...spots);
+    limb(ctx, SKIN, 1.8, ...spots);
+  }
+  limb(ctx, SKIN, 2.1, ...thumb);
   ctx.restore();
 }
 

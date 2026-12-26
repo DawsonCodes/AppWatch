@@ -56,7 +56,11 @@
   width: 130px;
   overflow: visible;
   pointer-events: none;
-  animation: moon-rises 900ms ease-out;
+  animation: moon-rises 5s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+
+.moon--sets {
+  animation: moon-sets 4.5s ease-out forwards;
 }
 
 .moon__dark {
@@ -91,7 +95,14 @@
 @keyframes moon-rises {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(44px);
+  }
+}
+
+@keyframes moon-sets {
+  to {
+    opacity: 0;
+    transform: translateY(44px);
   }
 }
 

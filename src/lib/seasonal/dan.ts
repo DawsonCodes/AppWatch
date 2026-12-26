@@ -44,13 +44,23 @@ import {
 } from './danBow.ts';
 import type { Shot } from './danBow.ts';
 import { ARROW } from './hearts.ts';
-import type { Outfit, Pose } from './danLooks.ts';
+import type { Grip, Outfit, Pose } from './danLooks.ts';
 import type { Row } from './ground.ts';
 import { nearestPiece } from './ground.ts';
 import { makeLeaf } from './leafLitter.ts';
 import type { Leaf, Litter } from './leafLitter.ts';
 import { drawLeaf } from './leafShapes.ts';
-import { drawGlow, drawLantern, LAMP_BESIDE, LAMP_HIGH, LAMP_IN_HAND } from './danNight.ts';
+import {
+  drawLantern,
+  drawLight,
+  LAMP_BESIDE,
+  LAMP_HIGH,
+  LAMP_IN_HAND,
+  sprayLight,
+  SWINGS,
+  swinging,
+} from './danNight.ts';
+import type { Lamp } from './danNight.ts';
 import {
   betweenRakes,
   CLONK_S,
@@ -61,13 +71,13 @@ import {
   drawStars,
   GOES_ON_AT,
   handsInPile,
+  higherHand,
   HITS_AT,
   IN_PILE_S,
   isTimeFor,
   LETS_GO_AT,
   LIES_AT,
   looksInPile,
-  lowerHand,
   PEEKS_AT,
   PICKS_UP_AT,
   RAKES_FROM,
@@ -334,6 +344,8 @@ export interface World {
   quiet?: boolean;
   /** It is dark out there. */
   night?: boolean;
+  /** The moon is out, which doesn't happen often. */
+  moon?: boolean;
   /** It is snowing. */
   cold?: boolean;
   errand?: Errand | null;
@@ -675,7 +687,7 @@ const SLIDE_ROOM = 230;
 const DOZES_S = 12;
 const DOZES_AT_NIGHT_S = 4;
 /** With his lantern in one hand he can do that. */
-const WITH_LAMP: Doing[] = ['walk', 'look', 'jump', 'stumble'];
+const WITH_LAMP: Doing[] = ['walk', 'look', 'jump', 'stumble', 'swing'];
 /** For these he puts it down next to him, like for whatever he plays. */
 const LAMP_WAITS: Doing[] = ['lounge', 'wave', 'point', 'call', 'takeup', 'aim', 'crown'];
 /** What takes too much of him late in the evening. */
@@ -948,6 +960,8 @@ export function createDan(
   let fetching = false;
   let without = 0;
   let wanted: Idea | null = null;
+  /** Whether he has had a look at the moon since it came out. */
+  let marveled = false;
   /** Whether he has the launcher on his back while he wanders around. */
   let slung = false;
   let job: Job | null = null;
@@ -1009,7 +1023,17 @@ export function createDan(
    * At night he has a lantern: how much of it he has taken out, whether it is in his hand (0) or
    * stands next to him (1), and where that is. `before` is where he was until now.
    */
-  const lamp = { out: 0, down: 0, x: 0, y: 0, before: 0, swing: 0, speed: 0 };
+  const lamp = { out: 0, down: 0, x: 0, y: 0, before: 0, floor: 0 };
+  /**
+   * Its handle swings from his hand, and the rest of it from its handle. He moves his hand back
+   * and forth for that, `far` ahead. `at` and `pace` are where that was, and how fast.
+   * `shows` is how much he holds it out for us, in his `hand`.
+   */
+  const hangs = {
+    ...{ swing: 0, speed: 0, tilt: 0, turns: 0, lies: 0 },
+    ...{ far: 0, plays: 0, shows: 0, at: 0, pace: 0 },
+    hand: swinging(0).hand,
+  };
   let lampPlace: ReturnType<typeof placeOf>;
   /** Where its tines are after he has thrown it down, and since when he has stood on them. */
   let thrown: { x: number; way: number; from: number } | null = null;
@@ -1252,6 +1276,7 @@ export function createDan(
     peekaboo: 3.5,
     yawn: 7,
     stargaze: 5,
+    swing: 4.5,
   };
   type Idea = keyof typeof likes;
   let lastIdea: Idea = 'wave';
@@ -1334,6 +1359,7 @@ export function createDan(
       if (idea === 'nibble' && !world.garden) return false;
       if (idea === 'peekaboo' && !hasLeaves()) return false;
       if ((idea === 'yawn' || idea === 'stargaze') && !world.night) return false;
+      if (idea === 'swing' && lamp.out < 1) return false;
       if (idea === 'bunny') return !!world.garden && lastIdea !== 'bunny' && roomToHop(floor);
       if (idea === 'rake') return mayRake(floor);
       if (idea === 'dive') return mayDive(floor) && lastIdea !== 'dive';
@@ -1347,6 +1373,7 @@ export function createDan(
     const liking = (one: Idea) => {
       // The longer he has been somewhere, the more he wants to see something else.
       if (one === 'takeup') return likes.takeup * (0.4 + without / 16);
+      if (one === 'stargaze' && world.moon) return likes.stargaze * 2;
       if (one === 'cross') return likes.cross * (0.9 + stayed / 9 + (stayed / 12) ** 2);
       if (one === 'paint') {
         // Once he has found out that he can, he has to try it.
@@ -1366,6 +1393,8 @@ export function createDan(
     if (wanted === 'hide' && !mayHide()) wanted = null;
     // Someone has found everything else, and waits for him.
     if (!wanted && world.garden?.waits && mayHide() && sinceHid > 2) wanted = 'hide';
+    // He has to see that!
+    if (!wanted && world.moon && !marveled) wanted = 'stargaze';
     if (wanted) [idea, wanted] = [wanted, null];
     lastIdea = idea;
     pace = PACE * between(0.65, 1);
@@ -1454,6 +1483,7 @@ export function createDan(
       wanted = 'hide';
     }
     played = [...played.slice(-3), play];
+    if (play === 'stargaze' && world.moon) marveled = true;
     begin(play, seconds);
   }
 
@@ -3845,7 +3875,8 @@ export function createDan(
   /** He takes it along, and puts it down where he needs his hands. */
   function stepLamp(seconds: number): void {
     const night = world.night === true && !hasBow;
-    const stays = night && here !== null && (isPlay(doing) || LAMP_WAITS.includes(doing));
+    const stops = doing !== 'swing' && (isPlay(doing) || LAMP_WAITS.includes(doing));
+    const stays = night && here !== null && stops;
     const moved = x - lamp.before;
     lamp.before = x;
     if (lamp.down === 0 && stays && handsFree()) {
@@ -3853,6 +3884,7 @@ export function createDan(
       if (at !== null) {
         // Without it in his hand it is just there.
         lamp.down = lamp.out < 0.5 ? 1 : 0.01;
+        if (lamp.down === 1) hangs.lies = 1;
         lamp.x = at;
         lampPlace = placeOf(here!);
       }
@@ -3876,17 +3908,62 @@ export function createDan(
     }
     lamp.out = Math.min(1, Math.max(0, lamp.out + (shows ? 4 : -5.5) * seconds));
     if (lamp.out === 0) lamp.down = 0;
-    const jolt = here ? (0.32 * speed * pose.turn) / size / PACE : 0;
-    const rest = lamp.down > 0.9 ? 0 : 0.03 * Math.sin(pose.clock * 2.3) - jolt * (1 - lamp.down);
-    lamp.speed += ((rest - lamp.swing) * 75 - lamp.speed * 4.5) * seconds;
-    lamp.swing += lamp.speed * seconds;
+    lamp.floor = Math.min(1, Math.max(0, lamp.floor + (here ? 7 : -7) * seconds));
+    swingLamp(seconds);
   }
 
-  /** Where its ring is, from his feet and in his units. */
+  /** It swings along with his steps, and back and forth while he stands there. */
+  function swingLamp(seconds: number): void {
+    const plays = doing === 'look' && lamp.down === 0 && Math.sin(pose.clock * 0.7) > -0.5;
+    hangs.plays += (Number(plays) - hangs.plays) * Math.min(1, 3.2 * seconds);
+    const steps = 4.2 * Math.sin(pose.stride) * Math.min(1, pose.walking);
+    hangs.far = (steps + 6 * hangs.plays * Math.sin(pose.clock * SWINGS)) * (1 - lamp.down);
+    // The harder his hand pulls it to one side, the more it stays behind.
+    if (doing === 'swing') hangs.hand = swinging(since).hand;
+    hangs.shows = Math.min(1, Math.max(0, hangs.shows + (doing === 'swing' ? 4 : -4) * seconds));
+    const at = x / size + lampAt().x;
+    const pace = seconds > 0 ? (at - hangs.at) / seconds : 0;
+    const pull = Math.max(-300, Math.min(300, (pace - hangs.pace) * 14));
+    hangs.at = at;
+    hangs.pace += (pace - hangs.pace) * Math.min(1, 14 * seconds);
+    const [stands, free] = [lamp.down > 0.9, 1 - lamp.down];
+    const [heavy, stops] = stands ? [160, 16] : [SWINGS ** 2 * 1.1, 1.9];
+    hangs.speed += ((free * pull) / 23 - heavy * hangs.swing - stops * hangs.speed) * seconds;
+    hangs.swing = Math.max(-0.95, Math.min(0.95, hangs.swing + hangs.speed * seconds));
+    const follows = stands ? 0 : 0.5 * hangs.swing;
+    hangs.turns += ((follows - hangs.tilt) * 90 - hangs.turns * 5.5) * seconds;
+    hangs.tilt += hangs.turns * seconds;
+    // Its handle falls over when he lets go of it, away from him.
+    const falls = lamp.down === 1 ? 5.5 : -9;
+    hangs.lies = Math.min(1, Math.max(0, hangs.lies + falls * seconds));
+  }
+
+  /** Where its handle is, from his feet and in his units, and how it hangs there. */
+  function lampNow(): Lamp {
+    const { swing, tilt, lies } = hangs;
+    // It bounces a bit.
+    const fallen = lies ** 2 * (1 - 0.13 * Math.sin(Math.min(1, lies) * Math.PI * 3) * lies);
+    const side = lamp.x < x ? -1 : 1;
+    return { ...lampAt(), swing, tilt, lies: side * fallen };
+  }
+
+  /** His fingers go around it from above. */
+  const gripOnLamp = (): Grip => ({
+    angle: hangs.swing + (pose.turn < 0 ? Math.PI : 0),
+    side: pose.turn < 0 ? -1 : 1,
+    firm: lamp.out,
+  });
+
   function lampAt(): Point {
-    const hand = onHim([...LAMP_IN_HAND]);
+    const hand = onHim([LAMP_IN_HAND[0] + hangs.far, LAMP_IN_HAND[1]]);
     const bobs = 0.9 * Math.sin(2 * pose.stride) * Math.min(1, pose.walking);
-    const held = { x: (hand.x - x) / size, y: (hand.y - y) / size + bobs };
+    const lifts = 0.055 * hangs.far ** 2;
+    const held = { x: (hand.x - x) / size, y: (hand.y - y) / size + bobs - lifts };
+    if (hangs.shows > 0) {
+      const part = smooth(hangs.shows);
+      held.x = mix(held.x, hangs.hand.x, part);
+      held.y = mix(held.y, hangs.hand.y, part);
+    }
     if (lamp.down === 0) return held;
     const part = smooth(lamp.down);
     return {
@@ -4249,13 +4326,27 @@ export function createDan(
     rake.works = Math.min(1, Math.max(0, rake.works + (works ? 1 : -1) * 2.7 * seconds));
   }
 
+  /** His hands come from above it when he rakes, and from below when it is over his shoulder. */
+  function gripsOnRake(): [Grip | null, Grip | null] {
+    const { angle, turn } = rakeNow();
+    const grip = {
+      angle: Math.atan2(-Math.cos(angle), Math.sin(angle) * turn),
+      side: turn < 0 ? -1 : 1,
+      firm: rake.out,
+    };
+    if (!thrown) return [grip, grip];
+    const [far, near] = clonkedHands(since, sinceStep());
+    return [far === 'rake' ? grip : null, near === 'rake' ? grip : null];
+  }
+
   /** Where it is, from his feet and in his units. */
   function rakeNow(): RakeAt & { turn: number } {
     const { turn } = pose;
     const hand = onHim([CARRIED_RAKE.x, CARRIED_RAKE.y]);
     const sways = 0.05 * Math.sin(2 * pose.stride) * Math.min(1, pose.walking);
     const carried = {
-      ...{ x: (hand.x - x) / size, y: (hand.y - y) / size, far: CARRIED_RAKE.far },
+      ...CARRIED_RAKE,
+      ...{ x: (hand.x - x) / size, y: (hand.y - y) / size },
       angle: CARRIED_RAKE.angle + pose.lean + sways,
     };
     if (thrown) {
@@ -4268,7 +4359,7 @@ export function createDan(
     const { rake: at, tips } = strokeAt(rake.time);
     const under = here ? (here.row.heightAt(x + facing * tips * size) - y) / size : 0;
     const working = { ...at, x: at.x * turn, y: at.y + under };
-    return { ...betweenRakes(carried, working, smooth(rake.works)), turn };
+    return { ...betweenRakes(carried, working, smooth(rake.works), 9 * turn), turn };
   }
 
   // ---------------------------------------------------------------- In the snow
@@ -5046,8 +5137,8 @@ export function createDan(
     if (rake.out > 0.02) {
       const now = rakeNow();
       return [
-        rake.works > 0.35 && doing === 'rake' ? onPage(lowerHand(now, pose.turn)) : null,
         onPage(now),
+        rake.works > 0.5 && doing === 'rake' ? onPage(higherHand(now, pose.turn)) : null,
       ];
     }
     if (dives && since > CROUCH_S) {
@@ -6161,6 +6252,7 @@ export function createDan(
       world = next;
       since += seconds;
       if (world.findTarget) sinceShot += seconds;
+      if (!world.moon) marveled = false;
       const rush = Math.abs(world.scrolling ?? 0);
       settled = rush > 30 ? 0 : settled + seconds;
       still = rush > 30 || world.pointer ? 0 : still + seconds;
@@ -6251,8 +6343,8 @@ export function createDan(
       const carries = has && !hidden;
       const holdsRake = rake.out > 0.02;
       const lit = lamp.out > 0.02;
-      const putLamp = () => drawLantern(ctx, lampAt(), lamp.swing, pose.clock, smooth(lamp.out));
-      if (lit) drawGlow(ctx, lampAt(), pose.clock, smooth(lamp.out), sprays);
+      const putLamp = () => drawLantern(ctx, lampNow(), pose.clock, smooth(lamp.out));
+      if (lit && sprays) sprayLight(ctx, lampNow(), smooth(lamp.out));
       if (lit && lamp.down > 0.6) putLamp();
       const leaf = onHat;
       const stars = thrown ? starsAt(sinceStep()) : 0;
@@ -6274,12 +6366,15 @@ export function createDan(
           soles: [front ?? null, back ?? null],
           ...(carries && { carries: drawIt }),
           ...(holdsRake && {
-            carries: () => {
+            // Over his shoulder it is behind him, and in front of him once all of it is.
+            [rake.works > 0.55 ? 'carries' : 'behind']: () => {
               const now = rakeNow();
               drawRake(ctx, now, now.turn, smooth(rake.out));
             },
+            grips: gripsOnRake(),
           }),
-          ...(lit && lamp.down <= 0.6 && { carries: putLamp }),
+          ...(lit && lamp.down <= 0.6 && { hangs: putLamp }),
+          ...(lit && lamp.down < 1 && { grips: [null, gripOnLamp()] as const }),
           ...(leaf && {
             rider: () => {
               ctx.translate(3.5, -8.6 - 3 * bob);
@@ -6304,14 +6399,20 @@ export function createDan(
       const { draw } = GAMES[toy.play];
       if (draw && toy.grown > 0.03) {
         const drop = dropOf(pose);
+        ctx.save();
         ctx.translate(0, drop);
         const held = [
           { x: pose.holdAX, y: pose.holdAY - drop },
           { x: pose.holdBX, y: pose.holdBY - drop },
         ] as const;
         draw(ctx, toy.time, held, toy.grown, { winter: outfit.scarf !== null, egg: dyes });
+        ctx.restore();
       }
       drawTools(ctx);
+      if (lit && !sprays) {
+        const around = { room: REACH.side - 1, below: REACH.down - 1, ground: lamp.floor };
+        drawLight(ctx, lampNow(), pose.clock, smooth(lamp.out), around);
+      }
       ctx.restore();
       drawWish(ctx);
       drawBreath(ctx);

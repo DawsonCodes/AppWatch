@@ -35,7 +35,7 @@ const ONLY_ON: Partial<Record<Doing, Visit[]>> = {
   ...{ buried: ['fall'], shake: ['fall'], toss: ['fall'], peekaboo: ['fall'] },
 };
 /** And only at night, on any of them. */
-const AT_NIGHT: Doing[] = ['yawn', 'stargaze'];
+const AT_NIGHT: Doing[] = ['yawn', 'stargaze', 'swing'];
 
 /** The home page on one of those days, with everything that it has then. */
 function onDay(visit: Visit, seed: number, night = false) {

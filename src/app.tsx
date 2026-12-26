@@ -249,6 +249,7 @@ export function App() {
 
   const today = useSeason(visitOn);
   const night = useSeason(isNight);
+  const moon = useRef(false);
   const { snow: snowSeason, leaves: leafSeason, logo: hatOfToday } = DAYS[today];
   const newYear = today === 'new-year';
   const valentinesDay = today === 'valentines';
@@ -1021,7 +1022,7 @@ export function App() {
         />
       ) : null}
       <Safe>
-        {dan && night ? <Moon /> : null}
+        {dan && night ? <Moon out={moon} /> : null}
         {snowSeason ? (
           <Snow on={snow} theme={theme} fireworks={newYear} show={show} scene={snowScene} />
         ) : null}
@@ -1356,6 +1357,7 @@ export function App() {
               <Dan
                 visit={visit}
                 night={night}
+                moon={moon}
                 theme={theme}
                 show={show}
                 snow={snowScene}

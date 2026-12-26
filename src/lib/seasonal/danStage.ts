@@ -271,6 +271,7 @@ interface Surroundings {
   findLeaves: () => LeafScene | null;
   /** Whether it is dark where the visitor is. */
   findNight: () => boolean;
+  findMoon: () => boolean;
   findTips: () => readonly Tip[];
   /** What there is to do for him in the egg hunt, while there is one. */
   findGarden: () => Omit<Meadow, 'nests'> | null;
@@ -296,7 +297,17 @@ interface Size {
 /** Bring him to life. */
 export function createDanScene(
   { stage, canvas, left, cake, sky, bubble }: Props,
-  { visit, findShow, findSnow, findLeaves, findNight, findTips, findGarden, onCrown }: Surroundings,
+  {
+    visit,
+    findShow,
+    findSnow,
+    findLeaves,
+    findNight,
+    findMoon,
+    findTips,
+    findGarden,
+    onCrown,
+  }: Surroundings,
 ): DanScene | null {
   const day = DAYS[visit];
   const page = stage.parentElement;
@@ -1228,6 +1239,7 @@ export function createDanScene(
       findTarget: day.shoots && show && !show.spelling ? findTarget : null,
       quiet: !day.shoots,
       night: findNight(),
+      moon: findMoon(),
       cold: day.snow === true,
       errand: telling?.errand ?? null,
       // Nobody would see it while the page is dark for the number.

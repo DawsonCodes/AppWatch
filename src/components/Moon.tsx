@@ -1,4 +1,5 @@
-import { useMemo } from 'preact/hooks';
+import type { RefObject } from 'preact';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { litShape, moonAt, seesItFromTheSouth } from '../lib/seasonal/moon.ts';
 
 /** Where its dark spots are: across, down, and how big they are. */
@@ -25,12 +26,37 @@ const STARS = [
 const starShape = (x: number, y: number, r: number) =>
   `M${x} ${y - 2 * r}Q${x} ${y} ${x + 2 * r} ${y}Q${x} ${y} ${x} ${y + 2 * r}Q${x} ${y} ${x - 2 * r} ${y}Q${x} ${y} ${x} ${y - 2 * r}Z`;
 
-/** Tonight's moon, up in the corner while Dan is out with his lantern. Purely decorative. */
-export function Moon() {
-  const shape = useMemo(() => litShape(moonAt(new Date()), 27), []);
+type Stage = 'away' | 'out' | 'sets';
+const NEXT: Record<Stage, Stage> = { away: 'out', out: 'sets', sets: 'away' };
+const between = (least: number, most: number, part: number) => least + (most - least) * part;
+/** Nobody knows when it comes out. It may be right away, but it mostly takes some minutes. */
+const LASTS_MS: Record<Stage, () => number> = {
+  away: () => between(5_000, 9 * 60_000, Math.random() ** 2),
+  out: () => between(75_000, 150_000, Math.random()),
+  // As long as its animation takes.
+  sets: () => 4_500,
+};
+
+/**
+ * Tonight's moon. It is up in the corner now and then while Dan is out with his lantern, for
+ * whoever happens to be there. `out` tells him about it. Purely decorative.
+ */
+export function Moon({ out }: { out: RefObject<boolean> }) {
+  const [stage, setStage] = useState<Stage>('away');
+  useEffect(() => {
+    out.current = stage === 'out';
+    const timer = setTimeout(() => setStage(NEXT[stage]), LASTS_MS[stage]());
+    return () => {
+      clearTimeout(timer);
+      out.current = false;
+    };
+  }, [stage, out]);
+  const away = stage === 'away';
+  const shape = useMemo(() => (away ? '' : litShape(moonAt(new Date()), 27)), [away]);
+  if (away) return null;
   const turned = seesItFromTheSouth() ? 160 : -20;
   return (
-    <svg class="moon" viewBox="0 0 130 100" aria-hidden="true">
+    <svg class={`moon moon--${stage}`} viewBox="0 0 130 100" aria-hidden="true">
       {STARS.map(([x, y, r], i) => (
         <path
           key={x}

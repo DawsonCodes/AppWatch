@@ -429,6 +429,7 @@
 
 /* Drawn with the pencil: no smooth edges, and a line around it. */
 [data-theme='ms-paint'] .moon {
+  animation-timing-function: steps(14);
   shape-rendering: crispEdges;
 }
 

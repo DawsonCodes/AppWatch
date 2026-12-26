@@ -199,11 +199,13 @@ a second tier, and with 30 a third.
 
 ## At night
 
-From 9 in the evening until 6 in the morning, by the clock of the visitor's device, the moon is out across
-from the title of the page, with a few stars around it. It is as full as the real one is that night. That is
-worked out in the browser, so nothing is asked for or sent anywhere. For visitors south of the equator it
-is the other way around, like in their sky. Dan is ready for the night, too (see below). The moon goes
-along with him: without Dan, there is no moon either.
+From 9 in the evening until 6 in the morning, by the clock of the visitor's device, it is night on the page,
+and Dan is ready for it (see below). Every now and then there is a surprise: the moon rises across from the
+title, with a few stars around it, stays for a minute or two and goes down again. Nobody knows when. It may
+come out right away, but mostly takes some minutes, up to nine, and it comes back later. It is as full as
+the real one is that night. That is worked out in the browser, so nothing is asked for or sent anywhere. For
+visitors south of the equator it is the other way around, like in their sky. The moon goes along with Dan:
+without him, there is none.
 
 ## Dan, the sidekick
 
@@ -263,9 +265,11 @@ On the page:
   arms up. For a while nothing is left of him but a rustle. Then he peeks out, throws leaves around, hops
   out and shakes the rest off. Sometimes he throws the rake down first and forgets where it is. He also
   throws a handful into the air, plays peekaboo behind a big leaf, and kicks them up as he walks.
-- At night he has a lantern in his hand, and light around him. When he sits down or needs his hands he
-  puts it down next to him, and picks it up again to go on. He yawns, rubs his eyes, looks at the moon
-  through his spyglass, and falls asleep sooner.
+- At night he has a lantern in his hand, and its light on him and on what he stands on. It hangs from its
+  handle, so it sways as he walks, and he likes to swing it back and forth. When he sits down or needs his
+  hands he puts it down next to him, and picks it up again to go on. He yawns, rubs his eyes, looks at the
+  stars through his spyglass, and at the moon as soon as he can when it comes out. He falls asleep sooner,
+  too.
 - In between he sits down, reads the newspaper, looks through a magnifying glass, juggles, plays with a
   yo-yo, takes pictures, drinks something, dances, does jumping jacks, slides and does flips. He dozes
   off when nobody moves the mouse or scrolls for a while.
@@ -290,7 +294,7 @@ hearts, the egg hunt, the fireworks or the balloons makes it an ordinary day for
 | When                                 | What he only does then                                                                                                                                                                                                         |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Fall, September 22 to November 30    | Rakes up the leaves and jumps into the pile, steps on the rake, throws leaves and kicks them up, plays peekaboo behind one, paints a maple leaf                                                                                |
-| At night, 9 to 6                     | Carries a lantern, wears a nightcap unless the day has a hat of its own, yawns, looks through his spyglass                                                                                                                     |
+| At night, 9 to 6                     | Carries a lantern and swings it, wears a nightcap unless the day has a hat of its own, yawns, looks through his spyglass                                                                                                       |
 | While it snows, December and January | Builds snowmen, gives them a hat and mends them, throws snowballs, leaves footprints, blows on his cold hands, catches flakes with his mouth, drinks something hot, paints a snowman                                           |
 | December                             | Puts a Santa hat on the logo, paints a Christmas tree                                                                                                                                                                          |
 | New Year's Day                       | Fires fireworks                                                                                                                                                                                                                |

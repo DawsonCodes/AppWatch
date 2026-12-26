@@ -5,36 +5,38 @@
  */
 
 import { during, limb, mix, smooth } from './drawing.ts';
+import type { Spot } from './drawing.ts';
 import type { Point } from './fireworks.ts';
 
 type Ctx = CanvasRenderingContext2D;
 
-/** How long it is, and where his hands are on it: that far from the tips of its tines. */
-const LONG = 61;
-const HIGHER = 54;
-const LOWER = 39;
+/** How long it is, and where his hands are on it when he rakes: that far from its tines. */
+const LONG = 59;
+const HIGHER = 55;
+const LOWER = 40;
+/** How far its tines are bent at their ends. */
+const BENT = 5.4;
 
-/** By his higher hand, at (x, y). */
+/** By his far hand, at (x, y). The other one only helps when he rakes. */
 export interface RakeAt extends Point {
   /** Which way its tines are from there: 0 is up, and above 0 ahead of him. */
   angle: number;
   /** How far they are from that. */
   far: number;
-  /** How far apart its tines seem to be, and whether their tips point down (1) or up (-1). */
-  spread?: number;
-  hooks?: number;
+  /** Whether we see its fan from above (0), or from the side with the ends of its tines (1). */
+  roll: number;
 }
 
-/** Over his shoulder, with its tines behind his head. That leans along with him. */
-export const CARRIED_RAKE: RakeAt = { x: 12.5, y: -39, angle: -0.92, far: 47 };
+/** Over his far shoulder, with its tines behind his head. That leans along with him. */
+export const CARRIED_RAKE: RakeAt = { x: 14, y: -42, angle: -0.98, far: 47, roll: 0 };
 
 /** Once out with the rake, and pulling it back: how long that takes, and all of it. */
 const REACHES_S = 0.5;
 const PULLS_S = 0.82;
 export const STROKE_S = REACHES_S + PULLS_S;
 /** How far ahead of him its tines come down, where he lifts them, and how far he steps back. */
-export const RAKES_FROM = 60;
-export const RAKES_TO = 38;
+export const RAKES_FROM = 63;
+const RAKES_TO = 46;
 const STEPS_BACK = 46;
 
 export interface Stroke {
@@ -55,14 +57,17 @@ export function strokeAt(time: number): Stroke {
   const pulled = smooth(part);
   const tips = mix(mix(RAKES_TO, RAKES_FROM, out), RAKES_TO, pulled);
   // The handle gets steeper the closer it is. On the way out he lifts the tines over the leaves.
-  const steep = mix(mix(0.9, 0.6, out), 0.9, pulled);
+  const steep = mix(mix(0.86, 0.6, out), 0.86, pulled);
   const lifted = 11 * Math.sin(out * Math.PI);
+  const [cos, sin] = [Math.cos(steep), Math.sin(steep)];
   return {
     rake: {
-      x: tips - HIGHER * Math.cos(steep),
-      y: -lifted - HIGHER * Math.sin(steep),
+      // The ends of its tines are on the ground, and the rest of it goes up from there.
+      x: tips - LOWER * cos + BENT * sin,
+      y: -1.6 - lifted - LOWER * sin - BENT * cos,
       angle: Math.PI / 2 + steep,
-      far: HIGHER,
+      far: LOWER,
+      roll: 1,
     },
     tips,
     pulls: part > 0 && part < 1,
@@ -72,82 +77,91 @@ export function strokeAt(time: number): Stroke {
   };
 }
 
-/** On its way from one to the other its tines go over his head. */
-export const betweenRakes = (from: RakeAt, to: RakeAt, part: number): RakeAt => ({
-  x: mix(from.x, to.x, part),
+/** On its way from one to the other its tines go over his head, and its end stays clear of him. */
+export const betweenRakes = (from: RakeAt, to: RakeAt, part: number, clear = 0): RakeAt => ({
+  x: mix(from.x, to.x, part) + clear * Math.sin(part * Math.PI),
   y: mix(from.y, to.y, part),
   angle: mix(from.angle, to.angle, part),
   far: mix(from.far, to.far, part),
-  spread: mix(from.spread ?? 1, to.spread ?? 1, part),
-  hooks: mix(from.hooks ?? 1, to.hooks ?? 1, part),
+  roll: mix(from.roll, to.roll, part),
 });
 
 /** Where his other hand is, if he is turned that far to the right (1) or to the left (-1). */
-export const lowerHand = ({ x, y, angle, far }: RakeAt, turn: number): Point => ({
-  x: x + Math.sin(angle) * (far - LOWER) * turn,
-  y: y - Math.cos(angle) * (far - LOWER),
+export const higherHand = ({ x, y, angle }: RakeAt, turn: number): Point => ({
+  x: x - Math.sin(angle) * (HIGHER - LOWER) * turn,
+  y: y + Math.cos(angle) * (HIGHER - LOWER),
 });
 
 const WOOD = { color: '#d9a566', shade: '#8f5f31' };
 const FAN = { color: '#38b6d8', shade: '#187a98' };
-/** How many tines it has to each side of the middle one, how wide they get, and how long they are. */
-const TINES = 3;
+/** How many tines it has, how wide they get to each side, and how long they are. */
+const TINES = 6;
 const WIDE = 9.5;
 const FERRULE = 14.5;
+/** Where we see something that is closer to us by 1: we look at it a bit from above. */
+const CLOSER = { x: -0.64, y: 0.2 };
 
 /** It grows from his hand. */
 export function drawRake(ctx: Ctx, rake: RakeAt, turn: number, grown: number): void {
-  const { x, y, angle, far, spread = 1, hooks = 1 } = rake;
+  const { x, y, angle, far, roll } = rake;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(grown, grown);
-  const [aheadX, aheadY] = [Math.sin(angle) * turn, -Math.cos(angle)];
-  const at = (from: number): [number, number] => [aheadX * (far - from), aheadY * (far - from)];
-  const [end, ferrule] = [at(LONG), at(FERRULE)];
-  // We see it a bit from the side. On the ground all of its tips are next to each other.
-  const flat = angle + smooth(Math.min(1, Math.max(0, (angle + 0.92) / 2.9))) * (Math.PI - angle);
   const side = turn < 0 ? -1 : 1;
-  const [acrossX, acrossY] = [Math.cos(flat) * side * spread, Math.sin(flat) * spread];
-  // The ends of the tines are bent down, or to his back when he carries it.
-  const [hookX, hookY] = [Math.cos(angle) * side * hooks, Math.sin(angle) * hooks];
-  const tip = at(0);
-  const tines = Array.from({ length: 2 * TINES + 1 }, (_, i) => {
-    const out = ((i - TINES) / TINES) * WIDE;
-    // The outer ones aren't as long.
-    const less = 1.6 * (out / WIDE) ** 2;
-    return {
-      x: tip[0] - acrossX * out - aheadX * less,
-      y: tip[1] - acrossY * out - (Math.abs(acrossY) > 0.2 ? aheadY * less : 0),
-    };
-  });
+  // Along the handle to the tines, and the way that their ends are bent if we see it from the side.
+  const ahead: Spot = [Math.sin(angle) * turn, -Math.cos(angle)];
+  const down: Spot = [Math.cos(angle) * side, Math.sin(angle)];
+  const closer: Spot = [CLOSER.x * side, CLOSER.y];
+  const rolled = (Math.PI / 2) * roll;
+  const [cos, sin] = [Math.cos(rolled), Math.sin(rolled)];
+  /** That far from the ends of the tines, across the fan, and the way that they are bent. */
+  const at = (from: number, across = 0, bent = 0): [number, number] => {
+    // From above, we hardly see how they are bent.
+    const [flat, deep] = [across * cos + bent * sin, across * sin - 0.2 * bent * cos];
+    const spot = (axis: 0 | 1) =>
+      ahead[axis] * (far - from) + down[axis] * flat + closer[axis] * deep;
+    return [spot(0), spot(1)];
+  };
   ctx.lineCap = ctx.lineJoin = 'round';
-  for (const [color, wide] of [
-    [FAN.shade, 2.6],
-    [FAN.color, 1.5],
-  ] as const) {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = wide;
-    ctx.beginPath();
-    for (const { x: tipX, y: tipY } of tines) {
-      const [midX, midY] = [tipX + hookX * 5.2 + aheadX * 0.6, tipY + hookY * 5.2 + aheadY * 0.6];
-      ctx.moveTo(ferrule[0], ferrule[1]);
-      ctx.quadraticCurveTo(midX, midY, tipX, tipY);
+  const line = (path: () => void, wide: number, less: number) => {
+    for (const [color, width] of [
+      [FAN.shade, wide],
+      [FAN.color, wide - less],
+    ] as const) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      path();
+      ctx.stroke();
     }
-    ctx.stroke();
-    // What holds them together.
-    const [first, last] = [tines[0]!, tines.at(-1)!];
-    const over = (one: Point): [number, number] => [
-      mix(ferrule[0], one.x + hookX * 3, 0.55),
-      mix(ferrule[1], one.y + hookY * 3, 0.55),
-    ];
-    const middle = over({ x: tip[0] + aheadX * 3, y: tip[1] + aheadY * 3 });
-    ctx.beginPath();
-    ctx.moveTo(...over(first));
-    ctx.quadraticCurveTo(...middle, ...over(last));
-    ctx.stroke();
+  };
+  limb(ctx, WOOD.shade, 3.5, at(LONG), at(FERRULE - 1));
+  limb(ctx, WOOD.color, 2.3, at(LONG), at(FERRULE - 1));
+  // The ones that are further away first.
+  for (let i = 0; i < TINES; i++) {
+    const across = ((2 * i) / (TINES - 1) - 1) * WIDE;
+    // The outer ones aren't as long.
+    const less = 1.7 * (across / WIDE) ** 2;
+    line(
+      () => {
+        ctx.moveTo(...at(FERRULE));
+        ctx.lineTo(...at(less + 2.4, across * 0.85));
+        ctx.quadraticCurveTo(...at(less - 0.4, across), ...at(less + 0.4, across, 2.2));
+        ctx.lineTo(...at(less + 1.6, across, BENT));
+      },
+      2.1,
+      0.9,
+    );
   }
-  limb(ctx, WOOD.shade, 3.5, end, at(FERRULE - 1));
-  limb(ctx, WOOD.color, 2.3, end, at(FERRULE - 1));
+  // What holds them together.
+  line(
+    () => {
+      ctx.moveTo(...at(7.4, -WIDE * 0.55));
+      ctx.quadraticCurveTo(...at(5.6), ...at(7.4, WIDE * 0.55));
+    },
+    2.4,
+    1,
+  );
   limb(ctx, FAN.shade, 4, at(FERRULE + 2.5), at(FERRULE - 1));
   ctx.restore();
 }
@@ -263,9 +277,9 @@ const handleUp = (time: number) =>
 
 /** On the ground, with the tips of its tines up. He gets hold of it further down. */
 function lyingRake(ahead: number, up: number, far: number): RakeAt {
-  const above = mix(-0.09, 1.44, up);
-  const [x, y] = [ahead + Math.cos(above) * far, mix(-7, -2, up) - Math.sin(above) * far];
-  return { x, y, angle: -Math.PI / 2 - above, far, spread: mix(0.3, 1, up), hooks: -1 };
+  const above = 1.44 * up;
+  const [x, y] = [ahead + Math.cos(above) * far, -1.8 - Math.sin(above) * far];
+  return { x, y, angle: -Math.PI / 2 - above, far, roll: 1 };
 }
 
 /** Where it is `time` after he starts to throw it down, `step` after he has stepped on it. */
@@ -273,12 +287,16 @@ export function thrownRake(carried: RakeAt, ahead: number, time: number, step: n
   if (time < LETS_FALL_AT) return carried;
   if (time < LIES_AT) {
     const part = (time - LETS_FALL_AT) / (LIES_AT - LETS_FALL_AT);
-    const flies = betweenRakes(carried, lyingRake(ahead, 0, HIGHER), part);
+    const flies = betweenRakes(carried, lyingRake(ahead, 0, CARRIED_RAKE.far), part);
     return { ...flies, y: flies.y - 13 * Math.sin(part * Math.PI) };
   }
   // It bounces once.
   const bounces = 0.05 * Math.abs(Math.sin(during(time, LIES_AT, LIES_AT + 0.25) * Math.PI));
-  const lies = lyingRake(ahead, Math.max(bounces, handleUp(step)), step < 1 ? HIGHER : 13);
+  const lies = lyingRake(
+    ahead,
+    Math.max(bounces, handleUp(step)),
+    step < 1 ? CARRIED_RAKE.far : 16,
+  );
   return step < TAKES_AT ? lies : betweenRakes(lies, carried, during(step, TAKES_AT, CLONK_S));
 }
 
@@ -287,8 +305,8 @@ export function clonkedHands(
   time: number,
   step: number,
 ): [Point | 'rake' | null, Point | 'rake' | null] {
-  if (time < LETS_FALL_AT) return [null, 'rake'];
-  if (time < LIES_AT) return [null, { x: 25, y: -37 }];
+  if (time < LETS_FALL_AT) return ['rake', null];
+  if (time < LIES_AT) return [{ x: 25, y: -37 }, null];
   if (time < GOES_ON_AT - 0.1) {
     // That was that.
     const rubs = 3.6 * Math.sin((time - LIES_AT) * 15);
@@ -306,7 +324,7 @@ export function clonkedHands(
   }
   // His nose!
   if (step < BENDS_AT) return [{ x: 9.5, y: -58.5 }, step < 1.5 ? { x: 11.5, y: -60 } : null];
-  return [null, 'rake'];
+  return ['rake', null];
 }
 
 /** How he stands then: he flinches, sways with stars around his head, and bends down for it. */
