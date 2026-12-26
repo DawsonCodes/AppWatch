@@ -9,28 +9,23 @@ import {
   initialEffect,
   isBirthday,
   isEaster,
+  isFallSeason,
   isFourthOfJuly,
   isInUnitedStates,
   isHatSeason,
   isNewYearsDay,
+  isNight,
   isSnowSeason,
   isValentinesDay,
-  msUntilMidnight,
+  msUntilChange,
+  partOfFall,
   persistEffect,
   SNOW_PREF_KEY,
   visitOn,
 } from '../src/lib/seasonal/season.ts';
 import { isFirstShowing } from '../src/lib/seasonal/fireworks.ts';
-import {
-  calmAir,
-  flakeCount,
-  gustAt,
-  makeFlake,
-  stepFlake,
-  stillAir,
-  stirAir,
-  windAt,
-} from '../src/lib/seasonal/snow.ts';
+import { calmAir, gustAt, stillAir, stirAir, windAt } from '../src/lib/seasonal/air.ts';
+import { flakeCount, makeFlake, stepFlake } from '../src/lib/seasonal/snow.ts';
 
 describe('snow season', () => {
   const zone = process.env.TZ;
@@ -53,7 +48,7 @@ describe('snow season', () => {
     const instant = '2027-02-01T04:30:00Z';
     process.env.TZ = 'America/New_York';
     expect(isSnowSeason(new Date(instant))).toBe(true);
-    expect(msUntilMidnight(new Date(instant))).toBe(30 * 60 * 1000);
+    expect(msUntilChange(new Date(instant))).toBe(30 * 60 * 1000);
     process.env.TZ = 'Asia/Tokyo';
     expect(isSnowSeason(new Date(instant))).toBe(false);
     // And Tokyo starts first: 15:00 UTC on November 30 is midnight there.
@@ -67,6 +62,47 @@ describe('snow season', () => {
     expect(isHatSeason(new Date(2026, 11, 1))).toBe(true);
     expect(isHatSeason(new Date(2026, 11, 31, 23, 59, 59))).toBe(true);
     expect(isHatSeason(new Date(2027, 0, 1))).toBe(false);
+  });
+
+  it('has leaves from September 22 until it snows, every year and everywhere', () => {
+    for (const zone of ['America/Chicago', 'Asia/Tokyo', 'UTC']) {
+      process.env.TZ = zone;
+      for (const year of [2026, 2027, 2100]) {
+        const [first, last] = [new Date(year, 8, 22), new Date(year, 10, 30, 23, 59, 59)];
+        expect(isFallSeason(new Date(year, 8, 21, 23, 59, 59))).toBe(false);
+        expect(isFallSeason(first)).toBe(true);
+        expect(isFallSeason(new Date(year, 9, 1))).toBe(true);
+        expect(isFallSeason(last)).toBe(true);
+        expect(isFallSeason(new Date(year, 11, 1))).toBe(false);
+        expect(isFallSeason(new Date(year, 2, 22))).toBe(false);
+        expect(partOfFall(first)).toBe(0);
+        expect(partOfFall(new Date(year, 9, 27))).toBeCloseTo(0.5, 2);
+        expect(partOfFall(last)).toBeCloseTo(1, 3);
+      }
+    }
+  });
+
+  it("is night from 9 in the evening until 6 in the morning, by the visitor's own clock", () => {
+    for (const [hour, minute, night] of [
+      ...([
+        [0, 0, true],
+        [5, 59, true],
+        [6, 0, false],
+      ] as const),
+      ...([
+        [12, 0, false],
+        [20, 59, false],
+        [21, 0, true],
+        [23, 59, true],
+      ] as const),
+    ]) {
+      expect(isNight(new Date(2027, 5, 18, hour, minute)), `${hour}:${minute}`).toBe(night);
+    }
+    // 02:00 UTC: late in the evening in New York, and the middle of the day in Tokyo.
+    process.env.TZ = 'America/New_York';
+    expect(isNight(new Date('2027-06-18T02:00:00Z'))).toBe(true);
+    process.env.TZ = 'Asia/Tokyo';
+    expect(isNight(new Date('2027-06-18T02:00:00Z'))).toBe(false);
   });
 
   it("has fireworks on New Year's Day only, every year", () => {
@@ -228,6 +264,8 @@ describe('snow season', () => {
         expect(days.get('december')).toHaveLength(31);
         expect(days.get('valentines')).toEqual(['2/14']);
         expect(days.get('birthday')).toEqual(['7/14']);
+        expect(days.get('fall')).toHaveLength(70);
+        expect([days.get('fall')!.at(0), days.get('fall')!.at(-1)]).toEqual(['9/22', '11/30']);
         expect(days.get('fourth-of-july')).toEqual(
           zone === 'America/New_York' ? ['7/4'] : undefined,
         );
@@ -235,9 +273,23 @@ describe('snow season', () => {
     }
   });
 
-  it('counts down to midnight, when seasons can change', () => {
-    expect(msUntilMidnight(new Date(2026, 11, 31, 23, 59, 0))).toBe(60_000);
-    expect(msUntilMidnight(new Date(2027, 0, 1, 23, 0, 0))).toBe(3_600_000);
+  it('counts down to when something can change: midnight, dawn and dusk', () => {
+    expect(msUntilChange(new Date(2026, 11, 31, 23, 59, 0))).toBe(60_000);
+    expect(msUntilChange(new Date(2027, 0, 1, 23, 0, 0))).toBe(3_600_000);
+    expect(msUntilChange(new Date(2027, 0, 1))).toBe(6 * 3_600_000);
+    expect(msUntilChange(new Date(2027, 0, 1, 6, 0, 0))).toBe(15 * 3_600_000);
+    expect(msUntilChange(new Date(2027, 0, 1, 20, 59, 59))).toBe(1000);
+    expect(msUntilChange(new Date(2027, 0, 1, 21, 0, 0))).toBe(3 * 3_600_000);
+  });
+
+  it('never waits for nothing, also where the clocks change', () => {
+    for (const zone of ['America/New_York', 'Europe/Berlin', 'America/Santiago', 'Africa/Cairo']) {
+      process.env.TZ = zone;
+      for (let half = 0; half < 2 * 24 * 366; half++) {
+        const wait = msUntilChange(new Date(Date.UTC(2028, 0, 1, 0, 30 * half)));
+        if (!(wait > 0 && wait <= 17 * 3_600_000)) throw new Error(`${zone} ${half} ${wait}`);
+      }
+    }
   });
 });
 

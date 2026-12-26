@@ -508,9 +508,29 @@ export function cakePicture(candles: number): Picture {
   };
 }
 
+const LEAF: Picture = {
+  name: 'leaf',
+  suits: 'royg',
+  on: ['fall'],
+  best: ['fall'],
+  rows: [
+    '.....X.....',
+    '....XXX....',
+    '.X..XXX..X.',
+    'XXX.XXX.XXX',
+    '.XXXXmXXXX.',
+    '.XXXXmXXXX.',
+    'XXXmXmXmXXX',
+    '.XXXmmmXXX.',
+    '...XXmXX...',
+    '.....m.....',
+    '.....m.....',
+  ],
+};
+
 /** What he may paint on this day. AppWatch is that old. */
 export const picturesFor = (visit: Visit, years: number): Picture[] =>
-  [...PICTURES, cakePicture(years)].filter(({ on }) => !on || on.includes(visit));
+  [...PICTURES, cakePicture(years), LEAF].filter(({ on }) => !on || on.includes(visit));
 
 /** Whether a picture looks good in that color. */
 export const suits = (picture: Picture, color: PaintColor): boolean =>

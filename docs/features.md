@@ -103,6 +103,21 @@ number stays when nothing else ever changes (`6.0.261207`). Nothing is invented,
 reads "156 → 156", the full number shows on hover, and app pages always show the full version. Switch
 it off to see raw versions everywhere.
 
+## Fall
+
+From September 22 until midnight on December 1, in the visitor's own time zone, leaves come down behind
+the page in every theme. A leaf button in the header turns them off and on, and the choice is remembered
+in the browser.
+
+- They are maple, oak and beech leaves. On their way down they swing from side to side and turn over.
+  Early in the fall many are still green, and late in it most are red or brown.
+- The wind takes them along, and so does a moving pointer.
+- Some come to rest on the search box, on the Next update card on an app's page and on the calendar of a
+  year. Sweep the pointer over them, and they are up in the air again. Strong gusts take some along, too.
+- Dan rakes them into a pile and jumps into it (see below). A pile that he leaves alone gets flat again.
+- They never take a click meant for something on the page, pause in hidden tabs, and start switched off
+  under `prefers-reduced-motion`.
+
 ## Winter
 
 From December 1 until midnight on February 1, in the visitor's own time zone, snow falls behind the
@@ -182,6 +197,14 @@ a second tier, and with 30 a third.
   no room for it, it bursts into confetti, and he brings a new one a while later.
 - He helps himself to a piece now and then, and what he fires from his launcher that day is confetti.
 
+## At night
+
+From 9 in the evening until 6 in the morning, by the clock of the visitor's device, the moon is out next
+to the title of the page, with a few stars around it. It is as full as the real one is that night. That is
+worked out in the browser, so nothing is asked for or sent anywhere. For visitors south of the equator it
+is the other way around, like in their sky. Dan is ready for the night, too (see below). The moon goes
+along with him: without Dan, there is no moon either.
+
 ## Dan, the sidekick
 
 Dan is all over the home page and the app pages, every day of the year, with his firework launcher.
@@ -235,11 +258,20 @@ On the page:
 - He carries the launcher in his hands or on his back by its strap, or leaves it standing somewhere
   while he climbs around. To get it back he walks over to it, or whistles and it flies to him.
 - The launcher is his jetpack, too: he flies to places that he can't climb to.
+- In the fall he rakes up the leaves on the search box, from both sides, with his launcher parked next to
+  that. He takes the rake over his shoulder, has a look at the pile, wiggles, runs, and jumps in with both
+  arms up. For a while nothing is left of him but a rustle. Then he peeks out, throws leaves around, hops
+  out and shakes the rest off. Sometimes he throws the rake down first and forgets where it is. He also
+  throws a handful into the air, plays peekaboo behind a big leaf, and kicks them up as he walks.
+- At night he has a lantern in his hand, and light around him. When he sits down or needs his hands he
+  puts it down next to him, and picks it up again to go on. He yawns, rubs his eyes, looks at the moon
+  through his spyglass, and falls asleep sooner.
 - In between he sits down, reads the newspaper, looks through a magnifying glass, juggles, plays with a
   yo-yo, takes pictures, drinks something, dances, does jumping jacks, slides and does flips. He dozes
   off when nobody moves the mouse or scrolls for a while.
 - His hat hops at every shot. Now and then it falls off, and he goes to pick it up.
-- He wears a cap most of the year. In winter he has boots and a scarf that blows in the wind, with a
+- He wears a cap most of the year, and a striped nightcap at night. In the fall he has a checked shirt,
+  boots and a flat cap. In winter he has boots and a scarf that blows in the wind, with a
   Santa hat until New Year's Day and a knitted hat after that. On Valentine's Day he has a headband
   with two hearts on springs, at Easter a hat with bunny ears, on the Fourth of July a striped top hat,
   and on AppWatch's birthday a party hat.
@@ -252,11 +284,13 @@ On the page:
   He starts switched off under `prefers-reduced-motion`.
 - His code is loaded once the page is ready, and he takes it easy in a hidden tab and while he sleeps.
 
-Some of it he only does on certain days, and never on any other. Turning off the snow, the hearts, the
-egg hunt, the fireworks or the balloons makes it an ordinary day for him, too.
+Some of it he only does on certain days, and never on any other. Turning off the snow, the leaves, the
+hearts, the egg hunt, the fireworks or the balloons makes it an ordinary day for him, too.
 
 | When                                 | What he only does then                                                                                                                                                                                                         |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Fall, September 22 to November 30    | Rakes up the leaves and jumps into the pile, steps on the rake, throws leaves and kicks them up, plays peekaboo behind one, paints a maple leaf                                                                                |
+| At night, 9 to 6                     | Carries a lantern, wears a nightcap unless the day has a hat of its own, yawns, looks through his spyglass                                                                                                                     |
 | While it snows, December and January | Builds snowmen, gives them a hat and mends them, throws snowballs, leaves footprints, blows on his cold hands, catches flakes with his mouth, drinks something hot, paints a snowman                                           |
 | December                             | Puts a Santa hat on the logo, paints a Christmas tree                                                                                                                                                                          |
 | New Year's Day                       | Fires fireworks                                                                                                                                                                                                                |
@@ -298,7 +332,7 @@ once, so nothing has to wait for an animation, gets stuck because of one, or is 
   popping in later.
 - The theme switch reveals the new theme in a circle from the theme button. Watching an app makes the
   star turn, with a few sparks, and the season button does what is on it: the snowflake turns, the
-  heart beats, the firework bursts and the balloon bobs up and down.
+  leaf floats down, the heart beats, the firework bursts and the balloon bobs up and down.
 - In MS Paint everything moves in a few big steps, like a cartoon with too few pictures.
 - Everything becomes an instant change under `prefers-reduced-motion`.
 

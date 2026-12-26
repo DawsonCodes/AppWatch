@@ -23,7 +23,7 @@ import type {
   Yard,
 } from './dan.ts';
 import { DAYS } from './danDays.ts';
-import { OUTFITS } from './danLooks.ts';
+import { dressedFor, OUTFITS } from './danLooks.ts';
 import type { Visit } from './danLooks.ts';
 import { createPaper } from './danPaint.ts';
 import { picturesFor } from './danPictures.ts';
@@ -31,6 +31,7 @@ import type { Landing, Perch } from './eggFlight.ts';
 import type { FireworksScene, Point } from './fireworks.ts';
 import type { Feel, Give, Piece, Row } from './ground.ts';
 import { atRest, createRow, FEELS, nearestPiece } from './ground.ts';
+import type { LeafScene } from './leaves.ts';
 import { ON_LOGO } from './logoHats.ts';
 import { isOpen, thingsOn } from './onScreen.ts';
 import type { Area } from './onScreen.ts';
@@ -171,6 +172,8 @@ const ARROW = 17;
 const SINKS = 0.55;
 /** How high a snowman is, with his hat and the snow that he stands on. */
 const SNOWMAN = 68;
+/** How high a pile of leaves gets, and what lies on top of it. */
+const PILE = 46;
 
 /** A box with a flat top. */
 export interface Box {
@@ -265,6 +268,9 @@ interface Surroundings {
   visit: Visit;
   findShow: () => FireworksScene | null;
   findSnow: () => SnowScene | null;
+  findLeaves: () => LeafScene | null;
+  /** Whether it is dark where the visitor is. */
+  findNight: () => boolean;
   findTips: () => readonly Tip[];
   /** What there is to do for him in the egg hunt, while there is one. */
   findGarden: () => Omit<Meadow, 'nests'> | null;
@@ -290,7 +296,7 @@ interface Size {
 /** Bring him to life. */
 export function createDanScene(
   { stage, canvas, left, cake, sky, bubble }: Props,
-  { visit, findShow, findSnow, findTips, findGarden, onCrown }: Surroundings,
+  { visit, findShow, findSnow, findLeaves, findNight, findTips, findGarden, onCrown }: Surroundings,
 ): DanScene | null {
   const day = DAYS[visit];
   const page = stage.parentElement;
@@ -516,6 +522,8 @@ export function createDanScene(
     for (const { floor, element } of words) findCorner(floor, element);
     const snow = day.snow && findSnow()?.yard;
     if (snow) snowOn(snow);
+    const leaves = day.leaves && findLeaves()?.yard;
+    if (leaves) leavesOn(leaves);
     nests = day.eggs && findGarden() ? findNests() : [];
     // Scrolled away.
     if (telling && !aimAt(telling)) drop();
@@ -711,6 +719,40 @@ export function createDanScene(
         }
       },
     };
+  }
+
+  /** The leaves that lie on one of the floors. */
+  function leavesOn({ x, y, width, under, leaves }: NonNullable<LeafScene['yard']>): void {
+    const [left, top] = [x - origin.x, y - origin.y];
+    const floor = floors.find(
+      (one) => Math.abs(one.y - top) < 12 && one.left < left + width && one.right > left,
+    );
+    if (!floor) return;
+    const above = [...page!.querySelectorAll(under)]
+      .map(boxOf)
+      .filter(({ bottom }) => bottom > top - PILE * floor.size);
+    const open = without({ left, right: left + width }, above);
+    floor.bed = { x: left, y: top, width, leaves, open };
+  }
+
+  /** He kicks some of them up on his way through, and more when he jumps into them. */
+  let scuffed = 0;
+  let wasUp = false;
+  function scuff(before: number): void {
+    const up = dan.doing === 'jump' || dan.doing === 'fall';
+    const lands = wasUp && !up;
+    wasUp = up;
+    if (up || ['rake', 'buried', 'away'].includes(dan.doing)) return;
+    const bed = floors.find((floor) => floor.bed && Math.abs(floor.y - dan.y) < 2)?.bed;
+    if (!bed) return;
+    const [at, moved] = [dan.x - bed.x, dan.x - before];
+    if (lands) bed.leaves.kick(at, 24 * dan.size, 0, -135, 0.6);
+    scuffed += Math.abs(moved);
+    if (scuffed < 17 * dan.size) return;
+    scuffed = 0;
+    const fast = Math.min(3, Math.abs(moved) / dan.size / 2.4);
+    const way = Math.sign(moved);
+    bed.leaves.kick(at + way * 7, 8 * dan.size, way * (25 + 32 * fast), -38 - 34 * fast, 0.4);
   }
 
   /** What a cake can stand on without covering anything, if it is that big. */
@@ -1136,12 +1178,19 @@ export function createDanScene(
 
   function draw(): void {
     const around = dan.left?.smokes ? WIDE_SHEET : LEFT;
-    paint(leftCtx!, around, dan.left, () => dan.drawLeft(leftCtx!, OUTFITS[visit]));
+    paint(leftCtx!, around, dan.left, () => dan.drawLeft(leftCtx!, dressedFor(visit, findNight())));
     // Of a few sizes only, so that it isn't made anew all the time while he grows.
     const treat = dan.cake;
     paint(cakeCtx!, sheetFor(treat?.size ?? 1, AROUND_CAKE), treat, () => dan.drawCake(cakeCtx!));
     const sheet = dan.scattered ? WIDE_SHEET : sheetFor(Math.ceil(dan.size * 5) / 5);
-    paint(ctx!, sheet, dan.doing === 'away' ? null : dan, () => dan.draw(ctx!, OUTFITS[visit]));
+    paint(ctx!, sheet, dan.doing === 'away' ? null : dan, () => {
+      dan.draw(ctx!, dressedFor(visit, findNight()), pixels);
+      const leaves = day.leaves && dan.scattered && findLeaves();
+      const { x, y } = (leaves && leaves.yard) || origin;
+      if (!leaves) return;
+      ctx!.translate(x - origin.x, y - origin.y);
+      leaves.drawFront(ctx!);
+    });
   }
 
   /** Whether everyone still waits for the number, or looks at it. */
@@ -1178,6 +1227,7 @@ export function createDanScene(
       view: { top: -top, bottom: -top + window.innerHeight },
       findTarget: day.shoots && show && !show.spelling ? findTarget : null,
       quiet: !day.shoots,
+      night: findNight(),
       cold: day.snow === true,
       errand: telling?.errand ?? null,
       // Nobody would see it while the page is dark for the number.
@@ -1194,6 +1244,7 @@ export function createDanScene(
           : null,
     });
     if (nests.length > 0) rustle(before);
+    if (day.leaves) scuff(before);
     if (dan.cake?.floor) announce();
     // Nobody listens while the number is in the sky, and he doesn't talk while he paints.
     stepTips(time, seconds, show?.spelling || pick !== null || dan.busy);

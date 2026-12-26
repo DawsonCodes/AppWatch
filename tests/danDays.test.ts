@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Doing, Floor, Meadow, Nest, World } from '../src/lib/seasonal/dan.ts';
 import { DAYS } from '../src/lib/seasonal/danDays.ts';
-import { OUTFITS } from '../src/lib/seasonal/danLooks.ts';
+import { dressedFor, OUTFITS } from '../src/lib/seasonal/danLooks.ts';
 import type { Visit } from '../src/lib/seasonal/danLooks.ts';
 import { PICTURES, picturesFor } from '../src/lib/seasonal/danPictures.ts';
 import { EGG_LOOKS } from '../src/lib/seasonal/eggs.ts';
+import { createLitter, makeLeaf } from '../src/lib/seasonal/leafLitter.ts';
 import { createSnowballs } from '../src/lib/seasonal/snowballs.ts';
 import { createSnowPile } from '../src/lib/seasonal/snowPile.ts';
-import { cards, onDuty, search, TICK, title } from './danWorld.ts';
+import { cards, onDuty, search, steadyRandom, TICK, title } from './danWorld.ts';
 
 const VISITS = Object.keys(DAYS) as Visit[];
 const SNOW: Visit[] = ['new-year', 'december', 'winter'];
@@ -29,14 +30,21 @@ const ONLY_ON: Partial<Record<Doing, Visit[]>> = {
   ...{ unstrap: ['easter'], strap: ['easter'] },
   // When he can carry it, he doesn't have to stand on it.
   ride: ['valentines', 'easter'],
+  // The leaves: he rakes them up, may step on the rake, jumps into the pile, and throws some.
+  ...{ rake: ['fall'], admire: ['fall'], clonk: ['fall'], ready: ['fall'], dash: ['fall'] },
+  ...{ buried: ['fall'], shake: ['fall'], toss: ['fall'], peekaboo: ['fall'] },
 };
+/** And only at night, on any of them. */
+const AT_NIGHT: Doing[] = ['yawn', 'stargaze'];
 
 /** The home page on one of those days, with everything that it has then. */
-function onDay(visit: Visit, seed: number) {
+function onDay(visit: Visit, seed: number, night = false) {
   const day = DAYS[visit];
   const floors: Floor[] = [title(day.rides && { shelf: 102 }), search(), cards(0), cards(1)];
   const guy = onDuty(seed, floors, { ...day, candles: day.cake ? 2 : 0 });
-  const world: World = Object.assign(guy.world, { quiet: !day.shoots, cold: day.snow === true });
+  const world: World = Object.assign(guy.world, {
+    ...{ quiet: !day.shoots, cold: day.snow === true, night },
+  });
   if (!day.shoots) world.findTarget = null;
   const steps: (() => void)[] = [];
   if (day.snow) {
@@ -49,6 +57,21 @@ function onDay(visit: Visit, seed: number) {
     floors[1]!.yard = { x: 238, y: 190, width: 522, depth: 14, depthAt, balls, open };
     steps.push(() => pile.step(TICK));
     steps.push(() => balls.step(TICK, { left: -238, right: 1200, floor: 700 }));
+  }
+  if (day.leaves) {
+    const leaves = createLitter(0.5, steadyRandom(seed + 40));
+    leaves.fit(522, 8, 60);
+    floors[1]!.bed = { x: 238, y: 190, width: 522, leaves, open: [{ left: 238, right: 760 }] };
+    // One comes down every second.
+    const random = steadyRandom(seed + 80);
+    let ticks = 0;
+    steps.push(() => {
+      if (++ticks % 60 === 0) {
+        const leaf = Object.assign(makeLeaf(0.5, random), { x: 522 * random(), y: 0 });
+        leaves.settle(leaf, -1);
+      }
+      leaves.step(TICK);
+    });
   }
   if (day.logo) {
     const put = () => (world.crown = null);
@@ -97,6 +120,17 @@ describe('What Dan does on which day', () => {
       expect(falls > 0).toBe(DAYS[visit].cake === true);
       seen.set(visit, all);
       for (const doing of all) expect(ONLY_ON[doing] ?? VISITS, doing).toContain(visit);
+      for (const doing of AT_NIGHT) expect(all).not.toContain(doing);
+    });
+
+    it(`is only tired at night, and does nothing of another day then either: ${visit}`, () => {
+      const all = new Set<Doing>();
+      for (const seed of [1, 2]) {
+        const { dan, run } = onDay(visit, seed, true);
+        run(150, () => all.add(dan.doing));
+      }
+      expect(AT_NIGHT.some((doing) => all.has(doing))).toBe(true);
+      for (const doing of all) expect(ONLY_ON[doing] ?? VISITS, doing).toContain(visit);
     });
   }
 
@@ -112,13 +146,17 @@ describe('What Dan does on which day', () => {
 
   it('is dressed for it, and paints what suits it', () => {
     for (const visit of VISITS) {
-      const [{ snow, eggs, cake, bow }, { scarf, hat, carrot }] = [DAYS[visit], OUTFITS[visit]];
+      const [{ snow, eggs, cake, bow, leaves }, { scarf, hat, carrot }] = [
+        DAYS[visit],
+        OUTFITS[visit],
+      ];
       expect(scarf !== null, visit).toBe(snow === true);
       expect(['santa', 'knit'].includes(hat), visit).toBe(snow === true);
       expect(hat === 'ears', visit).toBe(eggs === true);
       expect(carrot, visit).toBe(eggs);
       expect(hat === 'party', visit).toBe(cake === true);
       expect(hat === 'hearts', visit).toBe(bow === true);
+      expect(hat === 'flat', visit).toBe(leaves === true);
       const names = picturesFor(visit, 1).map(({ name }) => name);
       expect(names.includes('snowman'), visit).toBe(snow === true);
       expect(names.includes('pine'), visit).toBe(visit === 'december');
@@ -126,7 +164,20 @@ describe('What Dan does on which day', () => {
         expect(names.includes(name), `${name}, ${visit}`).toBe(eggs === true);
       }
       expect(names.includes('cake'), visit).toBe(cake === true);
+      expect(names.includes('leaf'), visit).toBe(leaves === true);
     }
     expect(PICTURES.filter(({ on }) => !on).length).toBeGreaterThan(15);
+  });
+
+  it('has his nightcap on at night, unless there is a hat for that day', () => {
+    for (const visit of VISITS) {
+      expect(dressedFor(visit, false)).toBe(OUTFITS[visit]);
+      const { hat, ...clothes } = dressedFor(visit, true);
+      const special = visit !== 'everyday' && visit !== 'fall';
+      expect(hat, visit).toBe(special ? OUTFITS[visit].hat : 'nightcap');
+      expect({ ...clothes, hat: OUTFITS[visit].hat }).toEqual(OUTFITS[visit]);
+      // The same one every time, so that nothing is worked out anew for every frame.
+      expect(dressedFor(visit, true)).toBe(dressedFor(visit, true));
+    }
   });
 });

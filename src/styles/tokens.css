@@ -69,6 +69,12 @@
   --dan-says: var(--surface-3);
   --dan-says-edge: #4b535e;
   --star: #ffc53d;
+  --leaf: #ff9a4d;
+  --moon: #f3ead0;
+  --moon-spot: #ddd0ac;
+  --moon-dark: #1d2126;
+  --moon-glow: drop-shadow(0 0 9px rgba(243, 226, 176, 0.32));
+  --star: #cfd6e2;
   --heart: #ff6b99;
   --balloon: #f57fd0;
   --egg: #ffc95c;
@@ -212,6 +218,12 @@
   --dan-says: #ffffff;
   --dan-says-edge: var(--border-strong);
   --star: #f0a800;
+  --leaf: #b84a00;
+  --moon: #f7dc93;
+  --moon-spot: #e9c670;
+  --moon-dark: #dde3ec;
+  --moon-glow: drop-shadow(0 0 7px rgba(214, 168, 60, 0.35));
+  --star: #a9b6cb;
   --heart: #d61f5e;
   --balloon: #b81a90;
   --egg: #a55d00;
@@ -282,6 +294,12 @@
   --dan-says: #ffffe1;
   --dan-says-edge: #000000;
   --star: #c08000;
+  --leaf: #a03c00;
+  --moon: #ffffc0;
+  --moon-spot: #e0d060;
+  --moon-dark: #a0a0a0;
+  --moon-glow: none;
+  --star: #ffffff;
   --heart: #c00000;
   --balloon: #a000a0;
   --egg: #7c4a00;

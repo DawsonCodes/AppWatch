@@ -791,6 +791,39 @@ describe('Dan', () => {
     await flip();
     expect(dan()).toBeNull();
   });
+
+  it('comes with the moon at night, and only then', async () => {
+    const moon = () => $('.moon');
+    const startAt = async (hour: number) => {
+      vi.setSystemTime(new Date(2027, 5, 18, hour, 30));
+      render(null, root);
+      await start();
+    };
+    // Without him, the page is what it always is.
+    await startAt(23);
+    expect(moon()).toBeNull();
+    localStorage.setItem('appwatch:dan:v1', '1');
+    for (const [hour, there] of [
+      ...([
+        [21, true],
+        [2, true],
+        [5, true],
+      ] as const),
+      ...([
+        [6, false],
+        [13, false],
+        [20, false],
+      ] as const),
+    ]) {
+      await startAt(hour);
+      expect(dan()).not.toBeNull();
+      expect(moon() !== null, `${hour}:30`).toBe(there);
+    }
+    await startAt(23);
+    expect(moon()!.getAttribute('aria-hidden')).toBe('true');
+    await flip();
+    expect(moon()).toBeNull();
+  });
 });
 
 describe('the button for the season', () => {
@@ -811,6 +844,29 @@ describe('the button for the season', () => {
     // Off for reduced motion, until someone asks for them.
     expect(button()!.getAttribute('aria-pressed')).toBe('false');
     expect(button()!.title).toBe('Turn hearts on');
+  });
+
+  it('is a leaf in the fall, from its first day until it snows', async () => {
+    await startOn(9, 21);
+    expect(button()).toBeNull();
+    for (const [month, day] of [
+      [9, 22],
+      [11, 30],
+    ] as const) {
+      await startOn(month, day);
+      expect(button()!.getAttribute('aria-label')).toBe('Leaves');
+      expect(button()!.title).toBe('Turn leaves on');
+      expect($('.leaves.is-on')).toBeNull();
+      act(() => button()!.click());
+      await settle();
+      expect($('.leaves.is-on')!.getAttribute('aria-hidden')).toBe('true');
+      act(() => button()!.click());
+      await settle();
+      expect($('.leaves.is-on')).toBeNull();
+    }
+    await startOn(12, 1);
+    expect(button()!.getAttribute('aria-label')).toBe('Snow');
+    expect($('.leaves')).toBeNull();
   });
 
   it('remembers what was picked, and gives Dan his bow', async () => {

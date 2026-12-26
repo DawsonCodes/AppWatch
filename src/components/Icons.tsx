@@ -83,6 +83,15 @@ export function SnowflakeIcon({ size, class: c }: IconProps) {
   );
 }
 
+export function LeafIcon({ size, class: c }: IconProps) {
+  return (
+    <svg {...base(size, c)}>
+      <path d="m12 1.8 1.6 3.4 2.2-.6-.8 4.4 2.4-2 .8 1.8 3.6-.4-1.4 2.8 1.6 1.5-4 2.6.4 2.2H5.6l.4-2.2-4-2.6 1.6-1.5L2.2 8.4l3.6.4L6.6 7 9 9l-.8-4.4 2.2.6Z" />
+      <path d="M12 22v-9.5" />
+    </svg>
+  );
+}
+
 export function HeartIcon({ size, class: c }: IconProps) {
   return (
     <svg {...base(size, c)}>

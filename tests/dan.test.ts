@@ -472,8 +472,11 @@ describe('Dan', () => {
       });
     }
     // Kisses are for Valentine's Day, there is cake on a birthday, eggs and bunnies are for
-    // Easter, and he only shows off where he is big.
-    const others = ['kiss', 'eat', 'dye', 'nibble', 'flex'] as const;
+    // Easter and leaves for the fall. He is only tired at night, and he only shows off where he
+    // is big.
+    const others = [
+      ...(['kiss', 'eat', 'dye', 'nibble', 'peekaboo', 'yawn', 'stargaze', 'flex'] as const),
+    ];
     const plays = (Object.keys(GAMES) as Doing[]).filter(
       (play) => !others.some((it) => it === play),
     );
