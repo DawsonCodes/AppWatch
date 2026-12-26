@@ -199,8 +199,8 @@ a second tier, and with 30 a third.
 
 ## At night
 
-From 9 in the evening until 6 in the morning, by the clock of the visitor's device, the moon is out next
-to the title of the page, with a few stars around it. It is as full as the real one is that night. That is
+From 9 in the evening until 6 in the morning, by the clock of the visitor's device, the moon is out across
+from the title of the page, with a few stars around it. It is as full as the real one is that night. That is
 worked out in the browser, so nothing is asked for or sent anywhere. For visitors south of the equator it
 is the other way around, like in their sky. Dan is ready for the night, too (see below). The moon goes
 along with him: without Dan, there is no moon either.

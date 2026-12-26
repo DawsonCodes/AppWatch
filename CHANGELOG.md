@@ -34,8 +34,8 @@ What changed in each version of AppWatch, newest first. The format follows
   peeks out with one of them on his cap. Sometimes he steps on his rake first. He also throws leaves into
   the air, hides behind a big one, and kicks them up when he walks through them. For all that he has a
   checked shirt, boots and a flat cap.
-- **Night.** From 9 in the evening until 6 in the morning, by your own clock, the moon is out next to the
-  title. It is the real one: as full as it is that night, and the other way around south of the equator.
+- **Night.** From 9 in the evening until 6 in the morning, by your own clock, the moon is out across from
+  the title. It is the real one: as full as it is that night, and the other way around south of the equator.
   Dan has a lantern then, which he takes along and puts down where he needs his hands. He wears a
   nightcap, yawns, looks at the moon through his spyglass, and dozes off sooner.
 - **Dan paints in MS Paint.** He walks on the colors at the bottom of the page, dips his brush into one

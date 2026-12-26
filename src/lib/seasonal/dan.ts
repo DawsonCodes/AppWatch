@@ -676,6 +676,8 @@ const DOZES_S = 12;
 const DOZES_AT_NIGHT_S = 4;
 /** With his lantern in one hand he can do that. */
 const WITH_LAMP: Doing[] = ['walk', 'look', 'jump', 'stumble'];
+/** For these he puts it down next to him, like for whatever he plays. */
+const LAMP_WAITS: Doing[] = ['lounge', 'wave', 'point', 'call', 'takeup', 'aim', 'crown'];
 /** What takes too much of him late in the evening. */
 const LIVELY: string[] = ['run', 'flip', 'jacks', 'slide', 'skip', 'dance', 'flex'];
 const YAWNS: Partial<Face> = { eyes: 0.06, open: 0.95, wide: 0.72, brows: 0.7, smile: 0, look: 0 };
@@ -1005,9 +1007,10 @@ export function createDan(
   const rake = { out: 0, works: 0, time: 0, strokes: 0, done: false };
   /**
    * At night he has a lantern: how much of it he has taken out, whether it is in his hand (0) or
-   * stands next to him (1), and where that is.
+   * stands next to him (1), and where that is. `before` is where he was until now.
    */
-  const lamp = { out: 0, down: 0, x: 0, swing: 0, speed: 0 };
+  const lamp = { out: 0, down: 0, x: 0, y: 0, before: 0, swing: 0, speed: 0 };
+  let lampPlace: ReturnType<typeof placeOf>;
   /** Where its tines are after he has thrown it down, and since when he has stood on them. */
   let thrown: { x: number; way: number; from: number } | null = null;
   /** He is about to jump into the pile. Then he is in there, on ground this high. */
@@ -2419,9 +2422,9 @@ export function createDan(
       goal = x;
       standOn(corner);
       if (board) return begin('lounge', LOUNGE_S);
-      // His launcher is next to him.
+      // His launcher is next to him, and at night his lantern is in between.
       slung = false;
-      stand = putAt(x + 2 * BESIDE * size, corner);
+      stand = putAt(x + (2 * BESIDE + (world.night === true ? 22 : 0)) * size, corner);
       pose.apart = springs.apart.set(1);
       for (const name of ['shoulder', 'sling'] as const) pose[name] = springs[name].set(0);
       return begin('lounge', LOUNGE_S);
@@ -3829,33 +3832,47 @@ export function createDan(
     handsFree() &&
     busyHands()[1] === null;
 
-  /** Next to him, if there is room for it. */
-  function besideHim(floor: Floor): number | null {
-    const at = x + LAMP_BESIDE * size;
-    const inTheWay = stand && Math.abs(stand.x - at) < 22 * size;
-    return within(at, floor) === at && !inTheWay ? at : null;
+  /** Ahead of him or behind him, where there is room for it. */
+  function besideHim({ left, right }: Floor): number | null {
+    const isFree = (at: number) =>
+      Math.min(at - left, right - at) > 10 * size && !(stand && Math.abs(stand.x - at) < 22 * size);
+    // Not under his hand while he points at something.
+    const side = doing === 'point' ? -facing : facing;
+    const both = [side, -side].map((way) => x + way * LAMP_BESIDE * size);
+    return both.find(isFree) ?? null;
   }
 
   /** He takes it along, and puts it down where he needs his hands. */
   function stepLamp(seconds: number): void {
-    const stays = world.night === true && !hasBow && isPlay(doing) && here !== null;
-    let shows = lamp.down > 0 ? world.night === true : holdsLamp();
+    const night = world.night === true && !hasBow;
+    const stays = night && here !== null && (isPlay(doing) || LAMP_WAITS.includes(doing));
+    const moved = x - lamp.before;
+    lamp.before = x;
     if (lamp.down === 0 && stays && handsFree()) {
       const at = besideHim(here!);
       if (at !== null) {
-        lamp.x = at;
         // Without it in his hand it is just there.
         lamp.down = lamp.out < 0.5 ? 1 : 0.01;
-        shows = true;
+        lamp.x = at;
+        lampPlace = placeOf(here!);
       }
     }
-    if (lamp.down > 0) {
-      const near = here !== null && Math.abs(lamp.x - x) < (LAMP_BESIDE + 6) * size;
-      // He had to go, all of a sudden.
-      if (!near) shows = false;
-      else if (stays || WITH_LAMP.includes(doing)) {
-        lamp.down = Math.min(1, Math.max(0, lamp.down + (stays ? 2.3 : -2.3) * seconds));
-      } else shows = false;
+    let shows = night;
+    if (lamp.down === 0) shows = holdsLamp();
+    else {
+      const isHome = here !== null && placeOf(here) === lampPlace;
+      if (isHome) lamp.y = here!.row.heightAt(lamp.x);
+      const near = Math.abs(lamp.x - x) < (LAMP_BESIDE + 6) * size;
+      if (stays && isHome && near) lamp.down = Math.min(1, lamp.down + 2.3 * seconds);
+      else if (!stays && holdsLamp() && (lamp.down < 1 || (isHome && near))) {
+        // Once he has it in his hand it comes along, into the air too.
+        lamp.down = Math.max(0, lamp.down - 2.8 * seconds);
+        if (!isHome) Object.assign(lamp, { x: lamp.x + moved, y });
+      } else {
+        // It waits until he has a hand for it, unless he had to go.
+        const waits = WITH_LAMP.includes(doing) && lamp.down === 1;
+        shows &&= waits && near && (isHome || here === null);
+      }
     }
     lamp.out = Math.min(1, Math.max(0, lamp.out + (shows ? 4 : -5.5) * seconds));
     if (lamp.out === 0) lamp.down = 0;
@@ -3871,11 +3888,10 @@ export function createDan(
     const bobs = 0.9 * Math.sin(2 * pose.stride) * Math.min(1, pose.walking);
     const held = { x: (hand.x - x) / size, y: (hand.y - y) / size + bobs };
     if (lamp.down === 0) return held;
-    const ground = here ? here.row.heightAt(lamp.x) : y;
     const part = smooth(lamp.down);
     return {
       x: mix(held.x, (lamp.x - x) / size, part),
-      y: mix(held.y, (ground - y) / size - LAMP_HIGH, part),
+      y: mix(held.y, (lamp.y - y) / size - LAMP_HIGH, part),
     };
   }
 

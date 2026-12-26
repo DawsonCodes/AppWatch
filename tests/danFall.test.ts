@@ -242,6 +242,81 @@ describe('Dan at night', () => {
     for (const [doing, long] of all) expect(long, doing).toBeLessThan(ARM + SHRUG + 1);
   });
 
+  /** Where the light of his lantern is on the page, and how far it reaches. */
+  function lightOf(dan: Dan): { x: number; y: number; reach: number } | null {
+    let light: ReturnType<typeof lightOf> = null;
+    let [a, b, c, d, e, f] = [1, 0, 0, 1, 0, 0];
+    const kept: number[][] = [];
+    const moves: Record<string, (...args: number[]) => unknown> = {
+      save: () => kept.push([a, b, c, d, e, f]),
+      restore: () =>
+        ([a, b, c, d, e, f] = kept.pop() as [number, number, number, number, number, number]),
+      translate: (x, y) => ([e, f] = [e + a * x! + c * y!, f + b * x! + d * y!]),
+      scale: (x, y) => ([a, b, c, d] = [a * x!, b * x!, c * y!, d * y!]),
+      rotate: (by) => {
+        const [sin, cos] = [Math.sin(by!), Math.cos(by!)];
+        [a, b, c, d] = [a * cos + c * sin, b * cos + d * sin, c * cos - a * sin, d * cos - b * sin];
+      },
+      createRadialGradient: (x, y, from, _x, _y, reach) => {
+        if (x === 0 && y === 0 && from === 2) light = { x: e, y: f, reach: reach! };
+        return { addColorStop: () => undefined };
+      },
+    };
+    const canvas = new Proxy(moves, { get: (all, name: string) => all[name] ?? (() => undefined) });
+    dan.draw(canvas as unknown as CanvasRenderingContext2D, dressedFor('everyday', true));
+    return light;
+  }
+
+  it('has his lantern with him from the start, in his hand or next to him', () => {
+    const { dan, run } = atNight(21);
+    const { list, note } = listOf();
+    let time = 0;
+    run(8, () => {
+      note(dan.doing);
+      time += TICK;
+      const light = lightOf(dan);
+      if (time < 0.4) return;
+      expect(light, `${dan.doing} ${time}`).not.toBeNull();
+      expect(light!.reach).toBeGreaterThan(30);
+      expect(Math.abs(light!.x - dan.x)).toBeLessThan(40);
+    });
+    expect(list.slice(0, 4)).toEqual(['lounge', 'walk', 'takeup', 'wave']);
+  });
+
+  it('never lets it jump, and has it for whatever he does with his feet on the ground', () => {
+    const lit = new Map<Doing, [with_: number, all: number]>();
+    for (let seed = 1; seed <= 8; seed++) {
+      const { dan, world, run } = atNight(seed);
+      let last: ReturnType<typeof lightOf> = null;
+      let [x, y] = [0, 0];
+      let time = 0;
+      run(120, () => {
+        time += TICK;
+        // Now and then he has something to tell.
+        if (time % 40 < TICK) {
+          const said = { spot: null, seconds: 4, prompt: true, held: false };
+          const done = () => (world.errand = null);
+          world.errand = { at: { x: dan.x + 90, y: dan.y + 60 }, ...said, done };
+        }
+        const light = lightOf(dan);
+        if (light && last && Math.min(light.reach, last.reach) > 8) {
+          // As he walks along, or jumps, it goes with him.
+          const his = Math.hypot(dan.x - x, dan.y - y);
+          const far = Math.hypot(light.x - last.x, light.y - last.y);
+          expect(far, `${seed}, ${dan.doing}`).toBeLessThan(his + 5);
+        }
+        const count = lit.get(dan.doing) ?? [0, 0];
+        lit.set(dan.doing, [count[0] + Number((light?.reach ?? 0) > 20), count[1] + 1]);
+        last = light;
+        [x, y] = [dan.x, dan.y];
+      });
+    }
+    for (const doing of ['walk', 'look', 'wave', 'point', 'sit', 'yawn', 'stargaze'] as const) {
+      const [withIt, all] = lit.get(doing) ?? [0, 0];
+      expect(withIt / all, doing).toBeGreaterThan(0.9);
+    }
+  });
+
   it('goes on as if nothing had happened when the night starts, and when it is over', () => {
     const { dan, world, run } = atNight(21, { night: false });
     run(1);
