@@ -4,7 +4,10 @@ What changed in each version of AppWatch, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 2.8.0 - 2026-12-26
+
+A look back at every year in updates, hearts and a bow for Valentine's Day, and a page that moves more
+smoothly. The checks also keep going now when a store hangs or sends something broken.
 
 ### Added
 
@@ -46,17 +49,11 @@ What changed in each version of AppWatch, newest first. The format follows
 - When the next update is more than about two weeks away, the forecast is about weeks: its chart shows a
   column for each, and it names the likeliest day of the likeliest one. Before, the day it named could
   be next to a taller column.
-
 - New data goes live without testing the code again, which hasn't changed. That is faster, and nothing
   but bad data can hold it up.
 
 ### Fixed
 
-- A store that hangs no longer holds up the check of all the others. It gets ten minutes, and the apps
-  that are left come first the next time.
-- When a store sends something unusable about one app, only the check of that app fails. Before, none of
-  the updates found in that check were saved.
-- New updates are saved even if the forecast can't learn from them.
 - With the filter for Windows or Mac, most apps lost their icon and only showed a letter. They keep it
   now.
 - Dan is there on all of the page every day. Outside of the seasons he was only visible on the first
@@ -81,6 +78,11 @@ What changed in each version of AppWatch, newest first. The format follows
 - Dan's rockets no longer show up double for a moment on their way behind the page.
 - The snowflake and the firework button have their color right after you turn them on, and not only once
   the mouse has left them.
+- A store that hangs no longer holds up the check of all the others. It gets ten minutes, and the apps
+  that are left come first the next time.
+- When a store sends something unusable about one app, only the check of that app fails. Before, none of
+  the updates found in that check were saved.
+- New updates are saved even if the forecast can't learn from them.
 
 ## 2.7.0 - 2026-12-25
 
