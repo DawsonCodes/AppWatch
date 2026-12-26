@@ -9,7 +9,7 @@ import { drawBow, drawHeldArrow, drawQuiver, pullOf, quiverEnds, stowing } from 
 import { CARROT, drawCarrot } from './danEggs.ts';
 import { drawHat } from './danHats.ts';
 import type { Step } from './danSteps.ts';
-import { armOf, bobOf, stepOf } from './danSteps.ts';
+import { armOf, bobOf, HANGING, stepOf } from './danSteps.ts';
 import { circle, limb, mix } from './drawing.ts';
 import type { Spot } from './drawing.ts';
 
@@ -32,6 +32,9 @@ export interface Pose {
   sling: number;
   /** 1 when he has put it down, and where that is from where he stands. */
   apart: number;
+  /** How that leans, and flies, when it is the carrot: see `carrotAt`. */
+  standLean: number;
+  standPower: number;
   standX: number;
   standY: number;
   /** How far the last shot has pushed him back, and how bright its flash still is. */
@@ -265,6 +268,44 @@ export function launcherAt(
   return { back, front: { x: back.x + ahead * BARREL, y: back.y - up * BARREL }, lift };
 }
 
+/**
+ * The carrot hangs on his back with its tip down: where its leaves are, how much it leans, and
+ * how far it goes across his back when he is turned to us.
+ */
+const WORN = { x: -24.5, y: -71.5, slant: 0.29, across: 10 };
+/** Where the strap is on it, from its leaves. */
+const STRAPPED = [9, 40] as const;
+
+/**
+ * Where the carrot is, from where he stands: its leaves, which way its tip points (up at 0), and
+ * how `long` it looks. In between his back and where it is without him when `apart` is.
+ */
+export function carrotAt(pose: Pose): Point & { lean: number; long: number } {
+  const { turn, apart, hips, fold } = pose;
+  const angle = leaning(pose);
+  const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
+  // Behind the shoulder that we see more of, but not in front of a word that he leans on.
+  const side = Math.max(-1, Math.min(1, 4 * turn)) * (1 - 3.1 * fold);
+  const across = (1 - Math.abs(turn)) * side;
+  // It swings away from him.
+  const slant = WORN.slant - 0.45 * pose.swing;
+  const [aside, down] = [Math.sin(slant) * turn + 0.42 * across, Math.cos(slant)];
+  const x = WORN.x * turn - WORN.across * across + 7 * fold;
+  const y = WORN.y + pose.bounce - HIPS;
+  const hangs = Math.atan2(aside, -down) + angle;
+  const over = pose.standLean - hangs;
+  const at = {
+    x: mix(hips + x * cos - y * sin, pose.standX, apart),
+    y: mix(HIPS + dropOf(pose) + x * sin + y * cos, pose.standY, apart),
+    lean: hangs + Math.atan2(Math.sin(over), Math.cos(over)) * apart,
+    long: mix(Math.hypot(aside, down), 1, apart),
+  };
+  // When he sits or bends his knees its tip touches the ground, and pushes it up.
+  const tip = at.y - Math.cos(at.lean) * CARROT * at.long;
+  const deep = 1.5 * Math.log1p(Math.exp((tip + 2.5) / 1.5));
+  return { ...at, y: at.y - deep * Math.min(1, 5 * (1 - apart)) };
+}
+
 /** How much lower than standing straight his body is. */
 export function dropOf({ crouch, stride, walking, clock, sink, sit, hop }: Pose): number {
   const bob = bobOf(stride, walking) + Math.sin(clock * 2.4) * 0.4;
@@ -282,10 +323,12 @@ function clearOfGround([x, y]: Spot, { lean, turn }: Pose, drop: number): number
 /** How high his hips are: he leans from there. His ankles are this high, and his legs this long. */
 export const HIPS = -28;
 const ANKLE = -5.5;
-const LEG = 23.6;
+const LEG = 22.9;
 /** The last bit of it that he stretches, and closer than this his foot is at his hip. */
-const SOFT = 1.8;
+const SOFT = 0.8;
 const NEAR = 11;
+/** How far each of his legs is from the middle, when he is turned to us. */
+const HIP = 3.3;
 /** How much lower he is when he sits, and how far his feet hang down then. */
 const SEAT = 23;
 const DANGLE = 17;
@@ -343,10 +386,10 @@ export function footOf(pose: Pose, front: boolean): { x: number; raised: number;
  * The elbow from the side: `side` is 1 when he faces right. It is always on the
  * same side of his arm, which is straight if it has to reach far.
  */
-function elbowOf(from: Spot, to: Spot, side: number): [number, number] {
+function elbowOf(from: Spot, to: Spot, side: number, arm = ARM): [number, number] {
   const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
   const flat = Math.hypot(dx, dy);
-  const out = Math.sqrt(Math.max(0, (ARM / 2) ** 2 - (flat / 2) ** 2));
+  const out = Math.sqrt(Math.max(0, (arm / 2) ** 2 - (flat / 2) ** 2));
   // A hand at his shoulder is on no side of it. His elbow is down behind him then, or it
   // would whip around when the hand passes by.
   const long = Math.max(flat, CLOSE);
@@ -361,14 +404,19 @@ function elbowOf(from: Spot, to: Spot, side: number): [number, number] {
  * The elbow of an arm that isn't flat in front of us: his hand is also towards us,
  * unless it is far away. It points to where `pole` does, but square to his arm.
  */
-function elbowTo(from: Spot, to: Spot, pole: readonly [number, number, number]): [number, number] {
+function elbowTo(
+  from: Spot,
+  to: Spot,
+  pole: readonly [number, number, number],
+  arm = ARM,
+): [number, number] {
   const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
   const flat = Math.hypot(dx, dy);
-  const long = Math.max(flat, ARM * STRETCHED);
+  const long = Math.max(flat, arm * STRETCHED);
   const near = Math.sqrt(long ** 2 - flat ** 2);
   const along = (dx * pole[0] + dy * pole[1] + near * pole[2]) / long ** 2;
   const [x, y, z] = [pole[0] - along * dx, pole[1] - along * dy, pole[2] - along * near];
-  const out = Math.sqrt(Math.max(0, (ARM / 2) ** 2 - (long / 2) ** 2)) / (Math.hypot(x, y, z) || 1);
+  const out = Math.sqrt(Math.max(0, (arm / 2) ** 2 - (long / 2) ** 2)) / (Math.hypot(x, y, z) || 1);
   return [from[0] + dx / 2 + x * out, from[1] + dy / 2 + y * out];
 }
 
@@ -377,8 +425,8 @@ function elbowTo(from: Spot, to: Spot, pole: readonly [number, number, number]):
  * Turned to us it comes towards us, and a bit to its own side.
  */
 function kneeOf(
-  { turn, sit, perch, hips: from }: Pose,
-  hips: number,
+  { turn, sit, perch }: Pose,
+  [from, hips]: Spot,
   ankle: Spot,
   below: number,
   side: number,
@@ -455,6 +503,7 @@ export function drawMan(
   const upright = Math.PI / 2;
   // It stands on its back end when he has put it down.
   const onBack = sling * (1 - apart);
+  const pack = outfit.carrot ? carrotAt(pose) : null;
   const angle = mix(lift, upright, apart) + pose.swing * onBack;
   const [ahead, high] = [Math.cos(angle) * turn, Math.sin(angle)];
   const end = {
@@ -474,17 +523,35 @@ export function drawMan(
       on(BARREL, 0),
       Math.sqrt(1 - turn ** 2) * Math.abs(Math.cos(angle)),
     );
+  // Wherever his body is, his hands stay on what he holds.
+  const holds = (x: number, y: number): [number, number] => {
+    const [dx, dy] = [x - pose.hips, y - drop - HIPS];
+    const back = -leaning(pose);
+    return [
+      dx * Math.cos(back) - dy * Math.sin(back),
+      dx * Math.sin(back) + dy * Math.cos(back) + HIPS,
+    ];
+  };
+  const onPack = (along: number) =>
+    holds(
+      pack!.x + Math.sin(pack!.lean) * along * pack!.long,
+      pack!.y - Math.cos(pack!.lean) * along * pack!.long,
+    );
   // The strap goes from one end of the launcher around him to the other. It hangs loose
   // when he holds the launcher or has put it down, and is tight around his chest when
   // that is on his back. There, it goes from his hip over his shoulder.
-  const [low, top] = bow ? quiverEnds(turn) : [on(9, 3), on(mix(38, 45, sling), 3)];
+  const [low, top] = pack
+    ? [onPack(STRAPPED[1]), onPack(STRAPPED[0])]
+    : bow
+      ? quiverEnds(turn)
+      : [on(9, 3), on(mix(38, 45, sling), 3)];
   const loop = on(18, 15);
   const slack = [
     mix(mix(-13, 1, shoulder) * turn + pose.strapX * 1.6, loop[0], apart),
     mix(mix(-55, -22, shoulder) + pose.strapY * 1.6, loop[1], apart),
   ] as const;
   const toUs = Math.sqrt(1 - turn ** 2);
-  const wrapped = bow ? 1 : sling * (1 - apart);
+  const wrapped = bow || pack ? 1 : sling * (1 - apart);
   const strapAt = (part: number): { x: number; y: number; near: number } => {
     const curve = (axis: 0 | 1) =>
       low[axis] * (1 - part) ** 2 + 2 * slack[axis] * part * (1 - part) + top[axis] * part ** 2;
@@ -539,35 +606,28 @@ export function drawMan(
   ];
   // With the launcher on his back, his arms swing as he walks.
   const free = Math.min(1, Math.max(0, (Math.max(sling, apart) - 0.25) / 0.6));
-  const walks = Math.min(1, walking);
   const toFront = 1 - Math.abs(turn);
   const facing = 10 * toFront;
+  const swings = [armOf(pose.stride, walking), armOf(pose.stride + Math.PI, walking)] as const;
+  // His shoulders go along with his arms: the one on the far side, and the one closer to us.
+  const farSide: Spot = [(1.5 + 1.4 * swings[0].swing) * turn - facing * 0.8, -48];
+  const nearSide: Spot = [(-0.5 + 1.4 * swings[1].swing) * turn + facing * 0.8, -47];
   const loose = (side: number): [number, number] => {
-    const arm = armOf(side === 1 ? pose.stride : pose.stride + Math.PI, walking);
-    const hangs: Spot = [
-      (2.5 + side * 3.5 * (1 - 0.8 * walks) + arm.ahead) * turn - side * facing,
-      -48 + mix(24.5, arm.down, walks),
-    ];
+    const [arm, from] = side === 1 ? [swings[0], farSide] : [swings[1], nearSide];
+    const hangs: Spot = [from[0] + arm.ahead * turn - side * 0.35 * facing, from[1] + arm.down];
     const much = Math.min(1, Math.abs(pose.fling));
     const way = pose.fling * (pose.fling < 0 ? 1 : 2.2 + 0.25 * side);
     const flung: Spot = [
       (2 * side + 24 * Math.sin(way)) * turn - side * (facing + 9 * much * toFront),
       -48 + 24 * Math.cos(way),
     ];
-    return spot(hangs, flung, much);
+    // Sitting, it lies on his thigh.
+    const lies: Spot = [1.5 * turn - 8.5 * side, HIPS + 1.5];
+    return spot(spot(hangs, flung, much), lies, pose.sit);
   };
   // Pointing up, he can hold it further from its end.
   const held = on(mix(13 + 11 * Math.sin(lift) ** 2, 40, shoulder), mix(-4, 4, shoulder));
   const grip = spot(held, loose(1), free);
-  // Wherever his body is, his hands stay on what he holds.
-  const holds = (x: number, y: number): [number, number] => {
-    const [dx, dy] = [x - pose.hips, y - drop - HIPS];
-    const back = -leaning(pose);
-    return [
-      dx * Math.cos(back) - dy * Math.sin(back),
-      dx * Math.sin(back) + dy * Math.cos(back) + HIPS,
-    ];
-  };
   const brim = holds(hat.x + 5 * turn, hat.y + 1);
   // Round and round, when he is about to fall over.
   const round = clock * 15;
@@ -576,7 +636,6 @@ export function drawMan(
     mix(mix(grip[1], Math.sin(round) * 14 - 54, flail), brim[1], reach),
   ];
   // His arm goes up to wave from the side, and then only his forearm swings.
-  const farSide: Spot = [-3 * turn - facing * 0.8, -48];
   const raising = wave * wave * (3 - 2 * wave);
   const jointAt = (from: Spot, angle: number): Spot => [
     from[0] - (Math.sin(angle) * ARM) / 2,
@@ -597,6 +656,11 @@ export function drawMan(
   const wild: [number, number] = [(15 - Math.cos(round) * 12) * turn, -55 - Math.sin(round) * 14];
   const near = spot(on(mix(3, 28, shoulder), 4 - 8 * steep), spot(loose(-1), wild, flail), free);
   const own = spot(spot(near, [-6.5, -40], fold), holds(pose.holdBX, pose.holdBY), pose.gripB);
+  // How much each of them just hangs there. They look a bit shorter then.
+  const hangs = free * (1 - flail) * (1 - fold) * (1 - 0.6 * pose.sit);
+  const farHangs = hangs * (1 - reach) * (1 - pose.gripA) * (1 - waves);
+  const nearHangs = hangs * (1 - pose.gripB);
+  const seen = (hanging: number) => mix(ARM, HANGING, hanging);
   // The bow points where the string is pulled from. Hanging down, it stays clear of the ground.
   const tilt = !bow
     ? 0
@@ -637,8 +701,31 @@ export function drawMan(
   }
 
   const alone = apart > 0.002;
-  // Once it stands there it is drawn by itself (see drawLeft).
-  if (alone && apart < 1) {
+  /** The strap of the carrot is around him until he takes that off. */
+  const tight = pack ? Math.max(0, 1 - apart / 0.4) : 1;
+  const strapOn = (inFront: boolean) => {
+    if (tight === 0) return;
+    ctx.save();
+    ctx.globalAlpha *= tight;
+    strap(inFront);
+    ctx.restore();
+  };
+  if (pack) {
+    lean();
+    strapOn(false);
+    ctx.restore();
+    // He swings it past behind his legs, and it doesn't lean along with him then.
+    if (apart < 1) {
+      ctx.save();
+      ctx.translate(0, pivot);
+      ctx.rotate(-pose.tilt * apart);
+      ctx.translate(pack.x, pack.y - pivot);
+      const loose = Math.min(1, Math.max(0, (apart - 0.2) / 0.5));
+      drawPack(ctx, outfit, { ...pack, power: pose.standPower * apart, clock, loose });
+      ctx.restore();
+    }
+    // Once it stands there it is drawn by itself (see drawLeft).
+  } else if (alone && apart < 1) {
     // By itself, it doesn't lean or swing along with him.
     ctx.save();
     ctx.translate(0, pivot);
@@ -662,10 +749,20 @@ export function drawMan(
     if (stowed!.hung) drawIt();
     ctx.restore();
   }
+  const hips = HIPS + drop;
+  // From the side, the leg and the arm that are further away are in the shade.
+  const shaded = Math.abs(turn);
+  const inShade = (part: number, color: string, wide: number, ...spots: Spot[]) => {
+    ctx.save();
+    ctx.globalAlpha *= part * shaded;
+    limb(ctx, color, wide, ...spots);
+    ctx.restore();
+  };
   for (const front of [false, true]) {
     const foot = footOf(pose, front);
     const sole = (front ? pose.frontFoot : pose.backFoot) - foot.raised;
-    const hips = HIPS + drop;
+    // Turned to us, his legs are next to each other.
+    const hip: Spot = [pose.hips + (front ? 1 : -1) * HIP * toFront, hips];
     // The end of it that is on the ground stays there while the rest of it comes up.
     const [cos, sin] = [Math.cos(foot.pitch), Math.sin(foot.pitch)];
     const end = foot.pitch > 0 ? HEEL : TOES;
@@ -674,36 +771,43 @@ export function drawMan(
       sole - 2.9 - (at - end) * sin - up * cos,
     ];
     const [heel, toes, ankle] = [part(HEEL, 0), part(TOES, 0), part(0, -ANKLE - 2.9)];
-    const knee = kneeOf(pose, hips, ankle, foot.x, front ? 1 : -1);
-    const thigh: Spot = [(pose.hips + knee[0]) / 2, (hips + knee[1]) / 2];
+    const knee = kneeOf(pose, hip, ankle, foot.x, front ? 1 : -1);
+    const thigh: Spot = [(hip[0] + knee[0]) / 2, (hips + knee[1]) / 2];
     if (front) limb(ctx, outfit.shade.pants, 7.8, thigh, knee, ankle);
-    limb(ctx, outfit.pants, 6.5, [pose.hips, hips], knee, ankle);
+    limb(ctx, outfit.pants, 6.5, hip, knee, ankle);
+    limb(ctx, outfit.pants, 7.6, hip, thigh);
+    if (!front) inShade(0.62, outfit.shade.pants, 6.6, hip, knee, ankle);
     if (front) limb(ctx, outfit.shade.shoes, 6.8, heel, toes);
     limb(ctx, outfit.shoes, 5.8, heel, toes);
+    if (!front) inShade(0.5, outfit.shade.shoes, 5.9, heel, toes);
     const paint = soles[front ? 0 : 1];
     if (paint) limb(ctx, paint, 1.7, part(HEEL - 1, -2.3), part(TOES + 1, -2.3));
   }
 
-  lean();
-  // His neck, in the shade of his chin.
-  limb(ctx, SKIN_SHADE, 6.4, [0, -48], [0, -58]);
-  limb(ctx, outfit.shirt, 15, [0, -33], [0, -45]);
-  if (!behind) launcher();
-  if (!alone || bow) strap(true);
-  // Seen from the front, his scarf hangs down behind his arms.
-  if (outfit.scarf) drawScarfEnd(ctx, outfit.scarf, pose);
+  // His pants go all the way around his hips.
+  const wide = 1 + HIP * toFront;
+  limb(ctx, outfit.pants, 9.4, [pose.hips - wide, hips - 1], [pose.hips + wide, hips - 1]);
+
   // From the side, his elbows point behind him.
   const sideways = Math.min(1, Math.max(0, (Math.abs(turn) - 0.35) / 0.4));
   // Turned to us, his arm comes towards us when his hand is in front of him, and his elbow
   // hangs down on its `own` side (-1 is the left).
-  const elbowOn = (from: Spot, to: Spot, own: number) =>
-    spot(elbowTo(from, to, [0.5 * own, 1, -0.3]), elbowOf(from, to, turn < 0 ? -1 : 1), sideways);
+  const elbowOn = (from: Spot, to: Spot, own: number, arm: number) =>
+    spot(
+      elbowTo(from, to, [0.5 * own, 1, -0.3], arm),
+      elbowOf(from, to, turn < 0 ? -1 : 1, arm),
+      sideways,
+    );
   const farArm = shoulderOf(farSide, hand);
   // With his hand at his hat, his elbow is behind him.
   const raised = reach * (1 - pose.gripA);
   let elbow = spot(
     spot(
-      spot(elbowOn(farArm, hand, -1), elbowTo(farArm, hand, [-turn, 0.4, 0]), raised),
+      spot(
+        elbowOn(farArm, hand, -1, seen(farHangs)),
+        elbowTo(farArm, hand, [-turn, 0.4, 0]),
+        raised,
+      ),
       [-11.5, -39],
       fold * (1 - pose.gripA),
     ),
@@ -722,7 +826,30 @@ export function drawMan(
     const part = Math.min(1, ARM / 2 / long);
     elbow = spot(elbow, spot(farArm, straight, part), bow.back * pose.gripA);
   }
-  drawArm(ctx, outfit, farArm, elbow, hand);
+  // Just hanging there, this arm is on the other side of him.
+  const beyond = sideways * farHangs;
+  const farArmIs = (behindHim: boolean) => {
+    const seenThere = behindHim ? 1 : 1 - beyond;
+    if (seenThere === 0 || (behindHim && beyond === 0)) return;
+    ctx.save();
+    ctx.globalAlpha *= seenThere;
+    drawArm(ctx, outfit, farArm, elbow, hand);
+    inShade(0.5 * beyond, outfit.shade.shirt, 5.6, farArm, elbow, hand);
+    ctx.fillStyle = SKIN;
+    circle(ctx, ...hand, 3.3);
+    ctx.restore();
+  };
+
+  lean();
+  farArmIs(true);
+  // His neck, in the shade of his chin.
+  limb(ctx, SKIN_SHADE, 6.4, [0, -48], [0, -58]);
+  limb(ctx, outfit.shirt, 15, [0, -33], [0, -45]);
+  if (!behind && !pack) launcher();
+  if (pack || !alone || bow) strapOn(true);
+  // Seen from the front, his scarf hangs down behind his arms.
+  if (outfit.scarf) drawScarfEnd(ctx, outfit.scarf, pose);
+  farArmIs(false);
   if (bow?.behind) {
     if (!bow.inside) arrow();
     ctx.fillStyle = SKIN;
@@ -741,8 +868,12 @@ export function drawMan(
     carries();
     lean();
   }
-  const nearArm = shoulderOf([2 * turn + facing * 0.8, -47], trigger);
-  const bent = spot(elbowOn(nearArm, trigger, 1), [11.5, -38], fold * (1 - pose.gripB));
+  const nearArm = shoulderOf(nearSide, trigger);
+  const bent = spot(
+    elbowOn(nearArm, trigger, 1, seen(nearHangs)),
+    [11.5, -38],
+    fold * (1 - pose.gripB),
+  );
   drawArm(ctx, outfit, nearArm, bent, trigger);
   if (bow && !bow.behind) arrow();
   if (stowed && !stowed.hung) drawIt();
@@ -795,7 +926,12 @@ export function drawMan(
   }
   ctx.fillStyle = SKIN;
   circle(ctx, ...trigger, 3.4);
-  if (!bow?.behind) circle(ctx, ...hand, 3.3);
+  if (!bow?.behind && beyond < 1) {
+    ctx.save();
+    ctx.globalAlpha *= 1 - beyond;
+    circle(ctx, ...hand, 3.3);
+    ctx.restore();
+  }
   if (raising > 0.3) {
     drawOpenHand(ctx, hand, Math.PI - forearm + (pose.swings - pose.wrist) * 0.5, raising);
   }
@@ -1043,15 +1179,9 @@ export function drawLeft(
   outfit: Outfit,
   { turn, power, lean, clock }: { turn: number; power: number; lean: number; clock: number },
 ): void {
+  if (outfit.carrot) return drawPack(ctx, outfit, { lean, power, clock, long: 1, loose: 1 });
   ctx.save();
   ctx.rotate(lean);
-  if (outfit.carrot) {
-    ctx.translate(0, -CARROT);
-    ctx.rotate(Math.PI / 2);
-    drawCarrot(ctx, outfit, { lean, power, clock });
-    ctx.restore();
-    return;
-  }
   // They blow down when it leans a little, and straight out of it when it lies flat.
   const aside = -Math.sin(lean) * Math.max(0, Math.cos(lean));
   if (power > 0.02) drawJet(ctx, [0, 0], aside, power, clock);
@@ -1070,6 +1200,50 @@ export function drawLeft(
   ctx.stroke();
   ctx.fillStyle = BUCKLE;
   circle(ctx, (low[0] + 2 * loop[0] + top[0]) / 4, (low[1] + 2 * loop[1] + top[1]) / 4, 1.9);
+  ctx.restore();
+}
+
+/**
+ * The carrot with its strap, from its leaves: its tip is where it `lean`s to. The strap hangs
+ * down behind it when he doesn't wear it: that is how `loose` it is.
+ */
+function drawPack(
+  ctx: CanvasRenderingContext2D,
+  outfit: Outfit,
+  look: { lean: number; long: number; power: number; clock: number; loose: number },
+): void {
+  const { lean, long, power, clock, loose } = look;
+  if (loose > 0) {
+    const [ahead, up] = [Math.sin(lean), Math.cos(lean)];
+    const [flat, steep] = [Math.abs(ahead), Math.abs(up)];
+    const at = (along: number): Spot => [ahead * along * long, -up * along * long];
+    const middle = at(24);
+    // Behind it when it flies, and it flutters then.
+    const flutter = 5 * power * Math.sin(clock * 21);
+    const loop: Spot = [
+      middle[0] + 21 * steep - ahead * 9 * power,
+      middle[1] + 6 * steep + (15 + 13 * power + flutter) * flat + up * 9 * power,
+    ];
+    const [low, top] = [at(STRAPPED[1]), at(STRAPPED[0])];
+    ctx.save();
+    ctx.globalAlpha *= loose;
+    ctx.strokeStyle = outfit.strap;
+    ctx.lineWidth = 2.8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(...(low as [number, number]));
+    ctx.quadraticCurveTo(...(loop as [number, number]), ...(top as [number, number]));
+    ctx.stroke();
+    ctx.fillStyle = BUCKLE;
+    circle(ctx, (low[0] + 2 * loop[0] + top[0]) / 4, (low[1] + 2 * loop[1] + top[1]) / 4, 1.9);
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.rotate(lean);
+  ctx.scale(1, long);
+  ctx.translate(0, -CARROT);
+  ctx.rotate(Math.PI / 2);
+  drawCarrot(ctx, outfit, { lean, power, clock });
   ctx.restore();
 }
 

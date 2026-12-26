@@ -226,10 +226,11 @@ On the page:
   the page. When he wants to go somewhere he whistles, it comes flying, and he rides on it like on a
   surfboard. After that it goes back up by itself. When he needs both hands, to climb for example, he
   hangs the bow on his back.
-- At Easter it is a giant carrot that he rides on, with petals flying out behind it. It waits with its tip
-  in the title of the page, and pulls itself out when he whistles. He also hops along like a bunny, over
-  the eggs, and bites the ears off a chocolate one. In the MS Paint theme he paints eggs, a bunny and a
-  chick on the wall.
+- At Easter he has a giant carrot on his back, on a strap. To go somewhere he swings it off and rides on
+  it, with petals flying out behind it, and mostly slings it back on when he gets there. Sometimes he
+  sends it away instead. Then it waits with its tip in the title of the page, and pulls itself out when he
+  whistles. He also hops along like a bunny, over the eggs, and bites the ears off a chocolate one. In
+  the MS Paint theme he paints eggs, a bunny and a chick on the wall.
 - He carries the launcher in his hands or on his back by its strap, or leaves it standing somewhere
   while he climbs around. To get it back he walks over to it, or whistles and it flies to him.
 - The launcher is his jetpack, too: he flies to places that he can't climb to.

@@ -54,9 +54,12 @@ export function linesOf(draw: (ctx: CanvasRenderingContext2D) => void): Line[] {
 export const drawn = (dan: Dan, outfit = OUTFITS.december) =>
   linesOf((ctx) => dan.draw(ctx, outfit));
 
-/** His arms are the only lines in the colour of his shirt with one bend: shoulder, elbow and hand. */
-export const isArm = ({ color, points }: Line, { shirt }: Outfit = OUTFITS.december) =>
-  color === shirt && points.length === 3;
+/**
+ * His arms are the only lines in the colour of his shirt with one bend: shoulder, elbow and hand.
+ * While he turns, the one on his far side is there twice: solid behind him, and fading in front.
+ */
+export const isArm = ({ color, solid, points }: Line, { shirt }: Outfit = OUTFITS.december) =>
+  color === shirt && solid === 1 && points.length === 3;
 export const armsOf = (lines: Line[], outfit = OUTFITS.december) =>
   lines.filter((line) => isArm(line, outfit)).map(({ points }) => points);
 

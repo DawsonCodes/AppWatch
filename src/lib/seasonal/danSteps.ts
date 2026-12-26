@@ -24,8 +24,8 @@ function gaitOf(walking: number): { reach: number; stays: number; run: number } 
   const run = runOf(walking);
   return {
     reach: 13 * Math.sqrt(Math.min(1, Math.max(0, walking))) + 1.5 * run,
-    // Less than half of it, and he is off the ground in between.
-    stays: mix(0.5, 0.38, run),
+    // In a walk both of them are down for a moment. In a run he is off the ground in between.
+    stays: mix(0.54, 0.38, run),
     run,
   };
 }
@@ -145,18 +145,30 @@ export function liftOf(stride: number, walking: number): number {
 export function bobOf(stride: number, walking: number): number {
   const run = runOf(walking);
   const much = Math.min(1, Math.max(0, walking));
-  return (liftOf(stride, walking) * mix(1.1, 1.9, run) - mix(1.2, 1.7, run)) * much;
+  return (liftOf(stride, walking) * mix(1.3, 1.9, run) - mix(1.35, 1.7, run)) * much;
 }
+
+/** How long his arms look when they hang down. They are a bit out to the side then. */
+export const HANGING = 26.5;
 
 /**
  * Where a hand is that swings along: how far ahead of his shoulder and below it. That on
- * the one side goes with the leg on the other. He bends his arms when he runs.
+ * the one side goes with the leg on the other. They swing from his shoulders, and his elbows
+ * give way a little on the way forward. When he runs he keeps them bent.
  */
-export function armOf(stride: number, walking: number): { ahead: number; down: number } {
+export function armOf(
+  stride: number,
+  walking: number,
+): { ahead: number; down: number; swing: number } {
   const run = runOf(walking);
   const much = Math.min(1, Math.max(0, walking));
   const swing = Math.sin(stride - 0.15) * much;
-  const angle = swing * mix(0.5, 0.95, run) + mix(0.06, 0.2, run) * much;
-  const long = mix(25.5, 20.5, run) - 1.6 * Math.max(0, swing) * (1 - run);
-  return { ahead: Math.sin(angle) * long, down: Math.cos(angle) * long };
+  const upper = mix(-0.14 + 0.4 * swing, -0.42 + 0.78 * swing, run);
+  const bent = mix(0.34 + 0.2 * swing, 1.5 + 0.2 * swing, run);
+  const half = HANGING / 2;
+  return {
+    ahead: (Math.sin(upper) + Math.sin(upper + bent)) * half,
+    down: (Math.cos(upper) + Math.cos(upper + bent)) * half,
+    swing,
+  };
 }

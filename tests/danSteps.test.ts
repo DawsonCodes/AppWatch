@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Doing, Floor } from '../src/lib/seasonal/dan.ts';
 import { footOf, OUTFITS } from '../src/lib/seasonal/danLooks.ts';
-import { armOf, bobOf, stepOf, strideLength } from '../src/lib/seasonal/danSteps.ts';
+import { armOf, bobOf, HANGING, stepOf, strideLength } from '../src/lib/seasonal/danSteps.ts';
 import { armsOf, cards, drawn, linesOf, onDuty, SIZE, TICK } from './danWorld.ts';
 
 /** From a stroll to a run. */
@@ -60,6 +60,53 @@ describe('How Dan walks', () => {
       }
       expect(along).toBeLessThan(0);
     }
+  });
+
+  it('lets his arms hang when he stands or walks, and bends them when he runs', () => {
+    const standing = armOf(0, 0);
+    expect(Math.abs(standing.ahead)).toBeLessThan(2);
+    expect(standing.down).toBeGreaterThan(HANGING * 0.97);
+    const all = (pace: number) => STRIDE.map((stride) => armOf(stride, pace));
+    const walking = all(1);
+    for (const { ahead, down } of walking) {
+      expect(Math.hypot(ahead, down)).toBeGreaterThan(HANGING * 0.95);
+    }
+    // They swing ahead of him and behind him.
+    expect(Math.max(...walking.map(({ ahead }) => ahead))).toBeGreaterThan(8);
+    expect(Math.min(...walking.map(({ ahead }) => ahead))).toBeLessThan(-8);
+    for (const { ahead, down } of all(1.45)) {
+      expect(Math.hypot(ahead, down)).toBeLessThan(HANGING * 0.85);
+    }
+  });
+
+  it('has a leg on either side when he is turned to us, and one behind the other from the side', () => {
+    const outfit = OUTFITS.everyday;
+    const seen = { front: 0, side: 0 };
+    for (const seed of [5, 6]) {
+      const { dan, run } = onDuty(seed);
+      run(90, () => {
+        if (dan.doing === 'away') return;
+        const legs = drawn(dan, outfit)
+          .filter(({ color, solid }) => color === outfit.pants && solid === 1)
+          .filter(({ points }) => points.length === 3);
+        expect(legs).toHaveLength(2);
+        const [back, front] = legs.map(({ points }) => points) as [number[][], number[][]];
+        const apart = (at: number) => front[at]![0]! - back[at]![0]!;
+        const turned = Math.abs(dan.pose.turn);
+        if (turned < 0.3) {
+          expect(apart(0)).toBeGreaterThan(4);
+          seen.front++;
+        } else if (turned > 0.99) {
+          expect(Math.abs(apart(0))).toBeLessThan(1);
+          seen.side++;
+        }
+        // Standing there, they don't get in each other's way.
+        if (dan.doing === 'look' && turned < 0.3 && dan.pose.walking < 0.05) {
+          expect(Math.min(apart(1), apart(2))).toBeGreaterThan(3);
+        }
+      });
+    }
+    expect(Math.min(seen.front, seen.side)).toBeGreaterThan(500);
   });
 
   it('is highest when his legs pass each other, and lowest just after a foot lands', () => {

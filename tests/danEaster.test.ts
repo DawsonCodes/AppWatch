@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Doing, Meadow, Nest } from '../src/lib/seasonal/dan.ts';
 import { CARROT, drawBunny, drawPainted, paintingTime } from '../src/lib/seasonal/danEggs.ts';
-import { ARM, OUTFITS, SHRUG } from '../src/lib/seasonal/danLooks.ts';
+import { ARM, carrotAt, OUTFITS, SHRUG } from '../src/lib/seasonal/danLooks.ts';
 import { isPlay } from '../src/lib/seasonal/danPlays.ts';
 import { EGG_LOOKS } from '../src/lib/seasonal/eggs.ts';
 import { armsOf, cards, drawn, IN_THE_AIR, onDuty, search, TICK, title } from './danWorld.ts';
@@ -88,23 +88,53 @@ describe('Dan at Easter', () => {
     }
   });
 
-  it('whistles for his carrot, rides on it, and sends it back into its letter', () => {
-    let [rides, waits] = [0, 0];
-    for (const seed of [41, 42, 43]) {
+  it('has his carrot on his back, and swings it off to ride on it', () => {
+    /** What came right before each ride, and what he did with it after that. */
+    const [before, after]: [Set<Doing>, Doing[]] = [new Set(), []];
+    let worn = 0;
+    for (const seed of [41, 42, 43, 44]) {
+      const { dan, run } = atEaster(seed);
+      const { list, note } = listOf();
+      run(1);
+      expect(dan.pose.apart).toBe(0);
+      expect(dan.left).toBeFalsy();
+      run(240, () => {
+        note(dan.doing);
+        const { apart } = dan.pose;
+        if (dan.doing === 'ride') expect(apart).toBe(1);
+        // It is never in two places.
+        if (apart < 1) expect(dan.left).toBeFalsy();
+        if (apart === 0) worn += TICK / (4 * 240);
+      });
+      list.forEach((doing, i) => {
+        if (doing !== 'ride' || !list[i + 1]) return;
+        before.add(list[i - 1]!);
+        after.push(list[i + 1]!);
+      });
+    }
+    // Off his back, or out of its letter.
+    expect([...before].sort()).toEqual(['call', 'unstrap']);
+    expect(after.length).toBeGreaterThan(8);
+    const kept = after.filter((doing) => doing === 'strap').length / after.length;
+    expect(kept).toBeGreaterThan(0.4);
+    expect(kept).toBeLessThan(1);
+    // That is where it is for most of the day.
+    expect(worn).toBeGreaterThan(0.5);
+  });
+
+  it('sends his carrot into its letter now and then, and whistles for it', () => {
+    let [waited, called] = [0, 0];
+    for (const seed of [41, 42, 43, 44]) {
       const { dan, run } = atEaster(seed);
       let [before, since]: [Doing, number] = [dan.doing, 0];
       let last = dan.left;
+      let waits = 0;
       run(240, () => {
-        // It is never on his back.
-        expect(dan.pose.apart).toBe(1);
         const { left, doing } = dan;
-        if (doing === 'ride' && before !== 'ride') {
-          rides++;
-          expect(before).toBe('call');
-        }
         since = doing === before ? since + TICK : 0;
+        if (doing === 'call' && before !== 'call') called++;
         before = doing;
-        if (dan.y < 0 || !left) return void (last = left);
+        if (dan.y < 0 || !left) return void ([last, waits] = [left, 0]);
         if (last) expect(Math.hypot(left.x - last.x, left.y - last.y)).toBeLessThan(30);
         last = left;
         // From his feet to its tip is half of it, and how thick it is.
@@ -112,9 +142,9 @@ describe('Dan at Easter', () => {
         if (doing === 'ride' && since > 0.9 && since < 1.5) {
           expect(far).toBeLessThan((CARROT / 2 + 9) * dan.size);
         }
-        if (doing === 'call' || doing === 'ride') waits = 0;
-        else waits += TICK;
+        waits = ['call', 'ride', 'strap', 'unstrap'].includes(doing) ? 0 : waits + TICK;
         if (waits < 6) return;
+        waited += TICK;
         expect(left.x).toBeCloseTo(SHELF);
         // Its tip is in there, and its leaves are up in the air.
         const up = (TITLE_Y - left.y) / dan.size;
@@ -122,7 +152,38 @@ describe('Dan at Easter', () => {
         expect(up).toBeLessThan(CARROT * 0.95);
       });
     }
-    expect(rides).toBeGreaterThan(8);
+    expect(waited).toBeGreaterThan(5);
+    expect(called).toBeGreaterThan(3);
+  });
+
+  it('never lets go of his carrot on its way to his back, or off it', () => {
+    let steps = 0;
+    /** Where its leaves are, and how far its tip is off the ground. */
+    const placeOf = ({ pose, size, x, y }: ReturnType<typeof onDuty>['dan']) => {
+      const at = carrotAt(pose);
+      const low = Math.max(at.y, at.y - Math.cos(at.lean) * CARROT * at.long);
+      return { x: x + at.x * size, y: y + at.y * size, low, lean: at.lean };
+    };
+    for (const seed of [41, 42, 43, 44]) {
+      const { dan, run } = atEaster(seed);
+      let last: ReturnType<typeof placeOf> | null = null;
+      run(240, () => {
+        const moves = dan.doing === 'strap' || dan.doing === 'unstrap';
+        const now = placeOf(dan);
+        if (moves && last) {
+          steps++;
+          expect(Math.hypot(now.x - last.x, now.y - last.y)).toBeLessThan(9);
+          const turned = Math.abs(now.lean - last.lean) % (2 * Math.PI);
+          expect(Math.min(turned, 2 * Math.PI - turned)).toBeLessThan(0.2);
+        }
+        // Its tip isn't in what he stands on, however he moves.
+        if (dan.pose.apart < 1 && !IN_THE_AIR.includes(dan.doing)) {
+          expect(now.low, dan.doing).toBeLessThan(1);
+        }
+        last = moves ? now : null;
+      });
+    }
+    expect(steps).toBeGreaterThan(400);
   });
 
   it('hops along like a bunny, over the eggs and never onto one', () => {
@@ -168,7 +229,7 @@ describe('Dan at Easter', () => {
 
   it('nibbles a chocolate bunny now and then', () => {
     let nibbles = 0;
-    for (const seed of [61, 62, 63]) {
+    for (const seed of [61, 62, 63, 64, 65]) {
       const { dan, run } = atEaster(seed);
       const { list, note } = listOf();
       run(200, () => note(dan.doing));
@@ -223,7 +284,7 @@ describe('Dan at Easter', () => {
       });
     }
     expect([...longest.keys()]).toEqual(
-      expect.arrayContaining(['hide', 'hush', 'dye', 'nibble', 'ride', 'call']),
+      expect.arrayContaining(['hide', 'hush', 'dye', 'ride', 'unstrap', 'strap']),
     );
     for (const [doing, long] of longest) expect(long, doing).toBeLessThan(ARM + SHRUG + 1);
   });
