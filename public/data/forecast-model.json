@@ -1,37 +1,37 @@
 {
   "schemaVersion": 2,
-  "trainedAt": "2026-12-26T18:57:27.563Z",
+  "trainedAt": "2026-12-26T23:41:57.359Z",
   "effects": {
-    "base": 0.189,
-    "calendar": 0.645,
-    "working": 0.467,
-    "weekday": 0.643,
-    "nextDay": -0.159,
-    "secondDay": 0.098,
+    "base": 0.19,
+    "calendar": 0.65,
+    "working": 0.463,
+    "weekday": 0.647,
+    "nextDay": -0.156,
+    "secondDay": 0.1,
     "waited": 0.112,
-    "christmas": -0.772,
-    "newYear": -0.966,
-    "holiday": -0.624,
-    "independence": -0.436,
+    "christmas": -0.647,
+    "newYear": -0.97,
+    "holiday": -0.627,
+    "independence": -0.437,
     "follows": 2.034
   },
   "weekdays": {
     "apple": [
-      0.619,
-      2.095,
-      0.905,
-      1.449,
-      0.966,
-      0.653,
-      0.313
+      0.618,
+      2.091,
+      0.903,
+      1.446,
+      0.964,
+      0.652,
+      0.326
     ],
     "google": [
-      0.231,
-      1.529,
-      1.529,
-      1.147,
-      1.088,
-      1.272,
+      0.23,
+      1.528,
+      1.528,
+      1.146,
+      1.087,
+      1.278,
       0.204
     ],
     "winget": [
@@ -82,7 +82,7 @@
   "unseen": {
     "apple": [
       1,
-      0.156,
+      0.155,
       0.094,
       0.078,
       0.041,
@@ -94,7 +94,7 @@
       0.494,
       0.313,
       0.225,
-      0.159,
+      0.158,
       0.118,
       0.075,
       0.028,
@@ -133,13 +133,13 @@
     0.0456,
     0.0309,
     0.0334,
-    0.0455,
-    0.0391,
+    0.0454,
+    0.039,
     0.0463,
     0.0573,
-    0.0644,
+    0.0645,
     0.0756,
-    0.0796,
+    0.0797,
     0.0403,
     0.0536,
     0.0712,
@@ -149,19 +149,19 @@
     0.0259,
     0.0308,
     0.0232,
-    0.0154,
+    0.0156,
     0.0208
   ],
   "listings": {
     "apple:1050023752": {
       "replay": {
-        "results": "110101",
-        "medianErrorDays": 4.5
+        "results": "1101010",
+        "medianErrorDays": 5
       },
       "live": {
-        "forecasts": 5,
+        "forecasts": 6,
         "hits": 3,
-        "medianErrorDays": 5
+        "medianErrorDays": 5.5
       }
     },
     "apple:1052879175": {
@@ -266,7 +266,7 @@
     "apple:1633234600": {
       "replay": {
         "results": "111",
-        "medianErrorDays": 8
+        "medianErrorDays": 7
       },
       "live": {
         "forecasts": 1,
@@ -628,13 +628,13 @@
     },
     "apple:545519333": {
       "replay": {
-        "results": "01011010110110110001",
+        "results": "10110101101101100010",
         "medianErrorDays": 1
       },
       "live": {
-        "forecasts": 16,
+        "forecasts": 17,
         "hits": 12,
-        "medianErrorDays": 1.5
+        "medianErrorDays": 2
       }
     },
     "apple:546505307": {
@@ -978,7 +978,7 @@
     },
     "google:com.anthropic.claude": {
       "replay": {
-        "results": "11111111010110111011",
+        "results": "11111110101101110111",
         "medianErrorDays": 0
       },
       "live": {
@@ -2000,7 +2000,7 @@
     },
     "mac:homebrew:vivaldi": {
       "replay": {
-        "results": "11111110101011100111",
+        "results": "11111110101011101111",
         "medianErrorDays": 1
       },
       "live": {
@@ -2033,7 +2033,7 @@
     },
     "mac:homebrew:zoom": {
       "replay": {
-        "results": "11101011100000000100",
+        "results": "11101011101000000100",
         "medianErrorDays": 12
       },
       "live": {
@@ -2246,7 +2246,7 @@
     },
     "windows:steam:570": {
       "replay": {
-        "results": "01110111001100101101",
+        "results": "01110111001100101111",
         "medianErrorDays": 10.5
       },
       "live": {
@@ -2403,7 +2403,7 @@
     "windows:winget:GOG.Galaxy": {
       "replay": {
         "results": "01111101111111110110",
-        "medianErrorDays": 16.5
+        "medianErrorDays": 18
       }
     },
     "windows:winget:GodotEngine.GodotEngine": {
@@ -2478,7 +2478,7 @@
           "id": "mac:homebrew:microsoft-teams",
           "lift": [
             0,
-            0.904
+            0.903
           ]
         }
       ],
@@ -2572,7 +2572,7 @@
         {
           "id": "mac:homebrew:proton-mail",
           "lift": [
-            1.001,
+            1.002,
             0
           ]
         }
@@ -2674,7 +2674,7 @@
     "windows:winget:VideoLAN.VLC": {
       "replay": {
         "results": "111",
-        "medianErrorDays": 164
+        "medianErrorDays": 161
       }
     },
     "windows:winget:Vivaldi.Vivaldi": {
@@ -2712,12 +2712,12 @@
     }
   },
   "replay": {
-    "forecasts": 7604,
-    "hits": 5451,
+    "forecasts": 7607,
+    "hits": 5457,
     "medianErrorDays": 2
   },
   "live": {
-    "forecasts": 1606,
+    "forecasts": 1608,
     "hits": 1214,
     "medianErrorDays": 1
   }

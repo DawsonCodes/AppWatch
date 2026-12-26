@@ -1544,6 +1544,12 @@
     ],
     "google:com.anthropic.claude": [
       {
+        "version": "1.261225.19",
+        "releaseDate": "2026-12-26T05:08:23.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-26T23:39:58.431Z"
+      },
+      {
         "version": "1.261224.19",
         "releaseDate": "2026-12-25T04:39:08.000Z",
         "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
@@ -12553,6 +12559,12 @@
       }
     ],
     "apple:545519333": [
+      {
+        "version": "10.162.1",
+        "releaseDate": "2026-12-26T17:53:47.000Z",
+        "releaseNotes": "Bug fixes and performance improvements",
+        "detectedAt": "2026-12-26T23:39:58.431Z"
+      },
       {
         "version": "10.162",
         "releaseDate": "2026-12-18T13:15:56.000Z",
@@ -57031,6 +57043,12 @@
       }
     ],
     "apple:1050023752": [
+      {
+        "version": "2.19.8",
+        "releaseDate": "2026-12-26T19:24:31.000Z",
+        "releaseNotes": "Minor bug fixes and improvements.",
+        "detectedAt": "2026-12-26T23:39:58.431Z"
+      },
       {
         "version": "2.19.7",
         "releaseDate": "2026-12-14T04:57:02.000Z",
