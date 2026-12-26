@@ -73,4 +73,40 @@ describe.each(['launcher', 'carrot'] as const)('The %s that Dan rides on', (kind
     expect(Math.hypot(board.at.x - before.x, board.at.y - before.y)).toBeLessThan(1);
     expect(board.at.power).toBe(0);
   });
+
+  it('can be on his back, and is ready to go as soon as he takes it off', () => {
+    const board = createBoard(kind);
+    const him = { x: 600, y: 480, size: 0.94 };
+    const run = (times: number) => {
+      for (let i = 0; i < times; i++) board.step(TICK, home(), him, VIEW);
+    };
+    board.wear();
+    run(30);
+    // Nobody sees it anywhere else, and it doesn't leave by itself.
+    expect(board.out).toBe(false);
+    board.leave();
+    run(120);
+    expect(board.out || board.ready).toBe(false);
+
+    board.offer(-1, him);
+    expect(board.out && board.ready).toBe(true);
+    const [a, b] = endsOf(kind, board.at);
+    expect((a.x + b.x) / 2).toBeCloseTo(him.x);
+    expect((a.y + b.y) / 2).toBeCloseTo(him.y);
+    expect(Math.sin(board.at.lean)).toBeLessThan(-0.98);
+
+    // After the ride it waits next to him, until it is on his back again.
+    board.carry({ x: 300, y: 250 }, 0.1, him.size);
+    run(5);
+    const before = { ...board.at };
+    board.stay();
+    Object.assign(him, { x: 300, y: 250 + board.thick * him.size });
+    run(1);
+    expect(Math.hypot(board.at.x - before.x, board.at.y - before.y)).toBeLessThan(5);
+    run(200);
+    expect(board.ready).toBe(true);
+    board.wear();
+    expect(board.out).toBe(false);
+    expect(board.at.power).toBe(0);
+  });
 });

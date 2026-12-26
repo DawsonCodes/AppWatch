@@ -68,6 +68,7 @@ import type { Picture } from './danPictures.ts';
 import type { PaintColor } from '../paintColors.ts';
 import {
   ARM,
+  carrotAt,
   HIPS,
   drawLeft,
   drawMan,
@@ -107,6 +108,9 @@ export type Doing =
   | 'takeup'
   /** Whistling for it, when it is too far away. */
   | 'call'
+  /** Swinging the carrot off his back, and slinging it onto it. */
+  | 'unstrap'
+  | 'strap'
   /** Rolling a snowball, lifting it, picking up what fell off a snowman, and giving him something. */
   | 'roll'
   | 'lift'
@@ -544,6 +548,13 @@ const BESIDE = 21;
 /** It fires up this long before it takes off. */
 const WARMS_UP_S = 0.45;
 const WHISTLE_S = 0.5;
+/** He reaches for the carrot this long before he takes it off his back, or puts it there. */
+const REACHES_S = 0.2;
+/** Where he holds it, from its leaves: next to his head, and by its tip when it is behind him. */
+const BY_LEAVES = 14;
+const BY_TIP = 46;
+/** How often he puts it on his back again after a ride. If not, it goes into its letter. */
+const KEEPS = 0.7;
 const DRESS_S = 1;
 /** Picking up a handful of snow, and throwing it: when he lets go, as a share of it. */
 const SCOOP_S = 0.6;
@@ -796,6 +807,11 @@ export function createDan(
   let flight = { from: { x: 0, y: 0 }, top: 0, time: 1, vx: 0, vy: 0, floats: false };
   /** What he rides on, and how he does that. */
   const board = rides ? createBoard(rides) : null;
+  /** The carrot has a strap: it can be on his back, and at first it is. */
+  const straps = rides === 'carrot';
+  let worn = straps;
+  /** The side of him that it is on when he picks it up. */
+  let berth = 1;
   const RESTLESS = hasBow ? BOW_RESTLESS_S : RESTLESS_S;
   let voyage = { from: { x: 0, y: 0 }, start: { x: 0, y: 0 }, time: 1, pitch: 0 };
   /** What his hands are on when he hangs. */
@@ -925,6 +941,8 @@ export function createDan(
     shoulder: 0,
     sling: 0,
     apart: 0,
+    standLean: 0,
+    standPower: 0,
     standX: 0,
     standY: 0,
     recoil: 0,
@@ -1159,7 +1177,7 @@ export function createDan(
     const dangles = (groundOf(floor)?.y ?? Infinity) - floor.y > DANGLE * size;
     const ideas = (Object.keys(likes) as Idea[]).filter((idea) => {
       if (idea === 'fire') return findTarget !== null && lastIdea !== 'fire';
-      if (idea === 'takeup') return stand !== null && lastIdea !== 'putdown';
+      if (idea === 'takeup') return (stand || (straps && !worn)) && lastIdea !== 'putdown';
       if (idea === 'putdown') return !stand && lastIdea !== 'takeup' && mayPutDown(floor);
       if (idea === 'build') {
         return yard && yard.depth > ENOUGH_SNOW && heads.length < 2 && roomIn(yard).length > 0;
@@ -1220,6 +1238,7 @@ export function createDan(
       [wanted, idea] = [idea, 'takeup'];
     }
     if (idea === 'takeup') fetchStand(floor);
+    else if (idea === 'putdown' && board) begin('unstrap');
     else if (idea === 'putdown') {
       slung = false;
       begin('putdown', PUT_DOWN_S);
@@ -1360,7 +1379,9 @@ export function createDan(
 
   /** Whether there is room in front of him to put it down. */
   function mayPutDown(floor: Floor): boolean {
-    if (board || (world.studio && isSame(world.studio.colors, floor))) return false;
+    // The carrot goes into its letter, as long as we can see that.
+    if (board) return worn && world.floors.some((one) => one.shelf !== undefined && inView(one));
+    if (world.studio && isSame(world.studio.colors, floor)) return false;
     const at = x + facing * BESIDE * floor.size;
     const { yard } = floor;
     const treat = cakeOn(floor);
@@ -1375,6 +1396,10 @@ export function createDan(
 
   /** Go and get it, or have it come to him. */
   function fetchStand(floor: Floor): void {
+    if (straps) {
+      fetching = true;
+      return begin('call', 7);
+    }
     if (!stand) return begin('look', 0.3);
     if (isNarrow(floor)) {
       // There is no room for it up here.
@@ -1601,11 +1626,51 @@ export function createDan(
     land(to);
   }
 
-  /** Where the middle of what he rides on waits for him to hop onto it, ahead of him. */
+  /**
+   * Where the middle of what he rides on waits for him to hop onto it, ahead of him. After a
+   * ride it is behind him.
+   */
   const boarding = () => {
     const from = doing === 'ride' ? voyage.from : { x, y };
-    return { x: from.x + facing * AHEAD * size, y: from.y - HOVERS * size, size };
+    const side = doing === 'strap' || worn ? berth : facing;
+    return { x: from.x + side * AHEAD * size, y: from.y - HOVERS * size, size };
   };
+
+  /** Off his back it swings, and then he rides on it, or it goes into its letter. */
+  function takeOff(): void {
+    if (!board || !readyToSwing()) return;
+    if (worn && since > REACHES_S) {
+      worn = false;
+      board.offer(facing, boarding());
+    }
+    if (pose.apart < 1) return;
+    if (route) return getOn(route.to);
+    whim = { look: 0.5 * facing, gaze: 0.8, smile: 1.1, brows: 0.6 };
+    whimLeft = 1.1;
+    begin('look', 1.2);
+  }
+
+  /** Up onto his back. */
+  function putOn(floor: Floor): void {
+    if (!board || !readyToSwing()) return;
+    if (since > REACHES_S) worn = true;
+    if (worn && pose.apart === 0) decide(floor);
+  }
+
+  /** On his feet, and turned the way he goes. */
+  function readyToSwing(): boolean {
+    if (since > REACHES_S || (pose.sit < 0.05 && pose.turn === facing)) return true;
+    since = 0;
+    return false;
+  }
+
+  /** Go and put it on, with the carrot on that side of him. */
+  function sling(side: number): void {
+    berth = side;
+    lastIdea = 'takeup';
+    board!.stay();
+    begin('strap');
+  }
 
   /** He hops onto it, off they go, and he hops off again when they are there. */
   function ride(seconds: number): void {
@@ -1633,7 +1698,10 @@ export function createDan(
       hop(end, landing, part, 11);
       if (part < 1) return;
       drop = 150 * size;
-      return land(to);
+      land(to);
+      // It is right behind him, so he may as well take it along.
+      if (straps && (doing as Doing) === 'walk' && random() < KEEPS) sling(-facing);
+      return;
     }
     const done = smooth((since - on) / time);
     const before = { x, y };
@@ -2131,6 +2199,11 @@ export function createDan(
     drop = 0;
     hatMoves = { up: 0, vx: 0, vy: 0, lean: 0, time: 0 };
     hat.state = 'on';
+    if (straps) {
+      // It is on his back or on its way by itself, and nothing in between.
+      if (worn) board!.wear();
+      pose.apart = springs.apart.set(Number(!worn));
+    }
     begin('away');
   }
 
@@ -2164,10 +2237,10 @@ export function createDan(
     // His launcher is still where he left it, or on his back if nobody can see that.
     if (stand && !isSeen(stand)) stand = null;
     slung = true;
-    const alone = stand !== null || board !== null;
+    const alone = stand !== null || (board !== null && !worn);
     pose.apart = springs.apart.set(Number(alone));
     for (const name of ['shoulder', 'sling'] as const) {
-      pose[name] = springs[name].set(Number(!alone));
+      pose[name] = springs[name].set(Number(straps || !alone));
     }
     const table = !stand && lacksCake() ? tableFor(null) : null;
     if (table) return floatDown(table);
@@ -4113,6 +4186,10 @@ export function createDan(
       const at = { look: dx / far, gaze: stand ? 0.5 : dy / far };
       return { ...calm, ...at, eyes: 1.15, brows: 0.8, open: 0.2 };
     }
+    if (doing === 'strap' || doing === 'unstrap') {
+      const look = doing === 'strap' ? 0.6 * berth : 0.6 * facing;
+      return { ...calm, look, gaze: -0.4, eyes: 0.9, brows: 0.4, quirk: 0.4, open: 0.15 };
+    }
     if (job?.kind === 'mend' && doing === 'look') {
       return { ...calm, ...shocked, look: facing, gaze: -0.6 };
     }
@@ -4303,6 +4380,16 @@ export function createDan(
         { x: at.x - job.way * r * 0.95, y: at.y + r * low },
       ];
     }
+    if (doing === 'unstrap' || doing === 'strap') {
+      if (since === 0) return [null, null];
+      // He lets go once it is in the air, or on his back.
+      const lets = doing === 'unstrap' ? pose.apart > 0.86 : worn && pose.apart < 0.06;
+      if (lets) return [null, null];
+      const along = doing === 'strap' && berth !== facing ? BY_TIP : BY_LEAVES;
+      const { x: atX, y: atY, lean, long } = carrotAt(pose);
+      const at = { x: atX + Math.sin(lean) * along * long, y: atY - Math.cos(lean) * along * long };
+      return [{ x: x + at.x * size, y: y + at.y * size }, null];
+    }
     // Two fingers in his mouth.
     if (doing === 'call' && since < WHISTLE_S) {
       return [{ x: x + facing * 6.5 * size, y: y + (dropOf(pose) - 58) * size }, null];
@@ -4393,6 +4480,9 @@ export function createDan(
     else if (doing === 'putdown') bent = 1.1 * Math.sin(Math.min(1, since / lasts) * Math.PI);
     else if (doing === 'takeup')
       bent = 1.1 * Math.max(0, Math.sin((since / lasts) * 1.4 * Math.PI));
+    // It is close to the ground, wherever he takes it from or puts it.
+    else if (doing === 'unstrap') bent = 1.5 * pose.apart * (1 - during(pose.apart, 0.86, 1));
+    else if (doing === 'strap' && since > 0) bent = worn ? 1.7 * pose.apart : 1.7;
     else if (doing === 'dance' && since > 0) bent = danced(since, lasts - since).bent;
     else if (doing === 'flex' && since > 0) bent = flexed(since).bent;
     else if (doing === 'roll') bent = 1.5;
@@ -4494,16 +4584,18 @@ export function createDan(
       tilt = 0.24 * Math.min(1.4, hard) * Math.sin(since * 6.4) * (1 - part) * facing;
     }
     const up = doing === 'aim' && pose.turn === facing && !hasBow;
+    // The carrot is never in his hands for long.
     const busy =
-      !stand &&
-      !board &&
-      (HANDS_FULL.includes(doing) ||
-        isPlay(doing) ||
-        job !== null ||
-        cake?.held ||
-        world.quiet ||
-        (route !== null && route.kind !== 'jump') ||
-        (slung && ['walk', 'look', 'jump', 'stumble', 'throw'].includes(doing)));
+      straps ||
+      (!stand &&
+        !board &&
+        (HANDS_FULL.includes(doing) ||
+          isPlay(doing) ||
+          job !== null ||
+          cake?.held ||
+          world.quiet ||
+          (route !== null && route.kind !== 'jump') ||
+          (slung && ['walk', 'look', 'jump', 'stumble', 'throw'].includes(doing))));
     // On his shoulder first, and from there onto his back.
     const onBack = (busy || (pose.sling > 0.5 && pose.turn !== facing)) && pose.shoulder > 0.9;
     wonder(seconds);
@@ -4514,7 +4606,9 @@ export function createDan(
       lift: lifted,
       shoulder: Number(up || busy || pose.sling > 0.04),
       sling: Number(onBack),
-      apart: Number(!!board || (stand !== null && !(doing === 'takeup' && turnedToMe()))),
+      apart: Number(
+        (!!board && !worn) || (stand !== null && !(doing === 'takeup' && turnedToMe())),
+      ),
       fold: Number(doing === 'lounge'),
       tilt,
       sit: Number(seated && since > 0),
@@ -4564,10 +4658,19 @@ export function createDan(
     const held = toy.grown > 0 || Math.max(pose.gripA, pose.gripB) > 0.8;
     const wanted = playing && held && since < lasts - 0.25;
     toy.grown += (Number(wanted) - toy.grown) * ease(13, seconds);
-    if (stand && pose.apart > 0.999 && goals.apart === 1) pose.apart = springs.apart.set(1);
-    if (stand) {
-      pose.standX = (stand.x - x) / size;
-      pose.standY = (stand.y - y) / size;
+    if ((stand || straps) && pose.apart > (straps ? 0.992 : 0.999) && goals.apart === 1) {
+      pose.apart = springs.apart.set(1);
+    }
+    if (worn && pose.apart < 0.008 && pose.apart > 0) {
+      pose.apart = springs.apart.set(0);
+      board!.wear();
+    }
+    const other = stand ?? (straps ? board!.at : null);
+    if (other) {
+      pose.standX = (other.x - x) / size;
+      pose.standY = (other.y - y) / size;
+      pose.standLean = other.lean;
+      pose.standPower = other.power;
     }
     holds.forEach((spot, index) => moveHand(index as 0 | 1, spot, seconds));
     moveBrush(seconds);
@@ -4782,10 +4885,14 @@ export function createDan(
     } else if (doing === 'hoist') hoist(floor);
     else if (isPlay(doing)) goOnPlaying(floor);
     else if (doing === 'call' && board) {
-      if (!route || since > lasts) decide(floor);
-      else if (board.ready) getOn(route.to);
-      else if (since > WHISTLE_S) board.come(facing, boarding(), world.view);
-    } else if (doing === 'call') {
+      if (!(route || fetching) || since > lasts) decide(floor);
+      else if (board.ready) {
+        if (route) getOn(route.to);
+        else sling(facing);
+      } else if (since > WHISTLE_S) board.come(facing, boarding(), world.view);
+    } else if (doing === 'unstrap') takeOff();
+    else if (doing === 'strap') putOn(floor);
+    else if (doing === 'call') {
       if (stand && !stand.flight && !isOn(floor) && since > WHISTLE_S) sendBack(stand);
       if (since > lasts || isOn(floor) || !stand) decide(floor);
     } else if (doing === 'slide') return slide(seconds, floor);
@@ -4914,7 +5021,8 @@ export function createDan(
       if (Math.abs(landing - x) > 3) facing = landing < x ? -1 : 1;
       if (pose.turn !== facing) return 0;
       speed = 0;
-      if (calls) begin('call', 7);
+      if (calls && worn) begin('unstrap');
+      else if (calls) begin('call', 7);
       else begin('fly');
     } else if (kind === 'climb') {
       facing = -wall!.side;
@@ -4952,7 +5060,8 @@ export function createDan(
       ['walk', 'look', 'wave', 'lounge', 'aim', 'fetch', 'slide', 'call', 'point'].includes(doing);
     lost = inView(floor) ? 0 : lost + seconds;
     // It takes him too long to get back on foot. Falling is quicker.
-    if (lost > LOST_S && (idle || doing === 'putdown' || doing === 'takeup')) {
+    const handles = ['putdown', 'takeup', 'strap', 'unstrap'].includes(doing);
+    if (lost > LOST_S && (idle || handles)) {
       lost = 0;
       if (hat.state === 'lying') recallHat();
       return tumble();
@@ -5001,7 +5110,8 @@ export function createDan(
   /** What he rides on waits on its shelf, or does what it was told. */
   function stepBoard(seconds: number): void {
     if (!board) return;
-    if (doing !== 'call' && doing !== 'ride') board.leave();
+    const needed = worn || ['call', 'ride', 'strap', 'unstrap'].includes(doing);
+    if (!needed) board.leave();
     const on = world.floors.find(({ shelf }) => shelf !== undefined);
     const spot = on?.shelf ?? 0;
     const home = on && {
@@ -5089,8 +5199,9 @@ export function createDan(
       puff.y += puff.vy * seconds;
       if (!puff.spark && !puff.petal) puff.size += 7 * size * seconds;
     }
-    // Its smoke stays when he takes it.
-    if (!board && (!stand || pose.apart < 1)) [puffs, trail] = [[...puffs, ...trail], []];
+    // Its smoke stays when he takes it, and so do its petals.
+    const his = straps ? pose.apart < 1 : !board && (!stand || pose.apart < 1);
+    if (his) [puffs, trail] = [[...puffs, ...trail], []];
     puffs = puffs.filter((puff) => puff.age < 1.1);
     trail = trail.filter((puff) => puff.age < 1.1);
   }
@@ -5203,7 +5314,8 @@ export function createDan(
       };
     },
     get left() {
-      const one = board ? board.out && board.at : pose.apart === 1 && stand;
+      const his = (straps || !board) && pose.apart < 1;
+      const one = !his && (board ? board.out && board.at : stand);
       return one ? { x: one.x, y: one.y, size: one.size, smokes: trail.length > 0 } : null;
     },
 
@@ -5237,7 +5349,7 @@ export function createDan(
       settled = rush > 30 ? 0 : settled + seconds;
       still = rush > 30 || world.pointer ? 0 : still + seconds;
       stayed += seconds;
-      without = stand ? without + seconds : 0;
+      without = stand || (straps && !worn) ? without + seconds : 0;
       stepPuffs(seconds);
       stepBoard(seconds);
       if (doing === 'away') {

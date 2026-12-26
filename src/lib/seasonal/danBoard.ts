@@ -2,7 +2,8 @@
  * What Dan rides on (see dan.ts): his launcher on the day that he has his bow, as there
  * is no room for it on his back next to the quiver, or a giant carrot at Easter. It waits
  * for him on the title of the page. When he whistles it comes flying, he stands on it like
- * on a surfboard, and when he hops off it goes back up there by itself.
+ * on a surfboard, and when he hops off it goes back up there by itself. The carrot can also
+ * be on his back: he swings it off for a ride, and may sling it onto his back again after it.
  */
 
 import { CARROT } from './danEggs.ts';
@@ -51,6 +52,12 @@ export interface Board {
   come(way: number, him: Point, view: { top: number; bottom: number }): void;
   /** He stands on it with his feet there, and it points up by `pitch` ahead of him. */
   carry(feet: Point, pitch: number, size: number): void;
+  /** He takes it off his back, and holds it next to him, to go that way. */
+  offer(way: number, him: Point & { size: number }): void;
+  /** It stays where it is after the ride, for him to put it on his back. */
+  stay(): void;
+  /** It is on his back now. */
+  wear(): void;
   /** Thanks, that's it. */
   leave(): void;
   /** `him` is where it has to wait for him to get on. */
@@ -77,8 +84,10 @@ export function createBoard(kind: Ride): Board {
   const level = FLAT - tipUp;
   const at = { x: 0, y: 0, size: 1, turn: 1, lean: 0, power: 0, clock: 0 };
   const blows = { x: 0, y: 1 };
-  let state: 'waits' | 'pulls' | 'comes' | 'hovers' | 'carries' | 'leaves' = 'waits';
+  let state: 'waits' | 'pulls' | 'comes' | 'hovers' | 'carries' | 'leaves' | 'worn' = 'waits';
   let out = false;
+  /** How much it goes up and down in the air by now. */
+  let bobs = 0;
   let ground: number | null = null;
   /** For how long it has been in the ground, or has tried to get out of it. */
   let stuck = 9;
@@ -193,14 +202,37 @@ export function createBoard(kind: Ride): Board {
       );
     },
 
+    offer(next, him) {
+      state = 'hovers';
+      way = at.turn = next;
+      at.size = him.size;
+      out = true;
+      ground = null;
+      bobs = 0;
+      place(him, way * level);
+    },
+
+    stay() {
+      state = 'hovers';
+      bobs = 0;
+    },
+
+    wear() {
+      state = 'worn';
+      out = false;
+      ground = null;
+      at.power = 0;
+    },
+
     leave() {
-      if (state === 'waits' || state === 'leaves') return;
+      if (state === 'waits' || state === 'leaves' || state === 'worn') return;
       trip = { from: middle, to: middle, since: 0, time: 1 };
       state = state === 'pulls' ? 'waits' : 'leaves';
     },
 
     step(seconds, home, him, view) {
       at.clock += seconds;
+      if (state === 'worn') return;
       const strength = {
         waits: 0,
         pulls: 0.2,
@@ -244,7 +276,8 @@ export function createBoard(kind: Ride): Board {
       const { size } = him;
       if (state !== 'leaves') at.size += (size - at.size) * ease(4, seconds);
       if (state === 'hovers') {
-        const bob = Math.sin(at.clock * 5) * 1.2 * size;
+        bobs += (1 - bobs) * ease(5, seconds);
+        const bob = Math.sin(at.clock * 5) * 1.2 * bobs * size;
         const lean = turned(at.lean, way * level, ease(12, seconds));
         place({ x: him.x, y: him.y + bob }, lean);
         lift(him);
@@ -258,7 +291,7 @@ export function createBoard(kind: Ride): Board {
         if (trip.since === 0) trip.time = Math.min(2.1, 0.95 + long / 560);
         const part = fly(seconds, him, first, last, false);
         lift(him, during(part, 0.4, 0.62));
-        if (part === 1) state = 'hovers';
+        if (part === 1) [state, bobs] = ['hovers', 0];
         if (ground !== null) ground = home && noseAt() > home.y ? home.y : null;
         return;
       }

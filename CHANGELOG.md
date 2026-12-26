@@ -19,9 +19,10 @@ What changed in each version of AppWatch, newest first. The format follows
   collect it. An egg button in the header counts them, and turns the hunt off and on. Out of the last egg
   comes a chick. The date is worked out for every year.
 - **Dan is the Easter bunny.** He has a hat with long ears, paints eggs, hides them in the grass, gives
-  hints, and catches the ones you find in his basket. When he whistles, a giant carrot pulls itself out of
-  the title of the page, and he rides on it. He also hops around like a bunny, and nibbles on a chocolate
-  one.
+  hints, and catches the ones you find in his basket. On his back he has a giant carrot. He swings it off
+  and rides on it, and slings it back on when he gets there. Now and then he sends it into the title of
+  the page, where it waits with its tip in a letter until he whistles. He also hops around like a bunny,
+  and nibbles on a chocolate one.
 - **Dan paints in MS Paint.** He walks on the colors at the bottom of the page, dips his brush into one
   and paints a small picture on the wall: a cat, a boat, a cactus and many more. Press a color, and he
   paints something with that one.
@@ -30,6 +31,10 @@ What changed in each version of AppWatch, newest first. The format follows
 
 - **Better hats.** All of Dan's hats are drawn anew, with light and shade, and turn along with his head.
   His cap has the logo on it, his knitted hat a pattern, and his top hat a lid and stars.
+- **Dan walks better.** His arms hang at his sides and swing from his shoulders, instead of sticking out
+  behind him with bent elbows. He has hips now, so he stands on two legs next to each other, and stretches
+  them at every step. The arm and the leg on his far side are in the shade, so you can see which is which.
+  When he sits, his hands rest on his thighs.
 - **A better wave.** He waves with an open hand, from his elbow, and looks at you.
 - **Dan grows and shrinks smoothly.** At the bottom of the page he is bigger. He gets there bit by bit on
   his way down, and back again on his way up, instead of all at once.
