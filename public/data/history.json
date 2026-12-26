@@ -4948,6 +4948,12 @@
     ],
     "google:ai.perplexity.app.android": [
       {
+        "version": "2.109.2",
+        "releaseDate": "2026-12-25T00:08:05.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-26T12:59:54.022Z"
+      },
+      {
         "version": null,
         "releaseDate": "2026-12-23T18:38:51.000Z",
         "releaseNotes": null,
