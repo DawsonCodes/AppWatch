@@ -70,6 +70,7 @@
   --dan-says-edge: #4b535e;
   --star: #ffc53d;
   --heart: #ff6b99;
+  --balloon: #f57fd0;
   --spark-1: #ffd466;
   --spark-2: #ff9a3c;
   --focus: #7cb6ff;
@@ -211,6 +212,7 @@
   --dan-says-edge: var(--border-strong);
   --star: #f0a800;
   --heart: #d61f5e;
+  --balloon: #b81a90;
   --spark-1: #ffb800;
   --spark-2: #ff7a1a;
   --focus: #0a63d8;
@@ -279,6 +281,7 @@
   --dan-says-edge: #000000;
   --star: #c08000;
   --heart: #c00000;
+  --balloon: #a000a0;
   --spark-1: #ffff00;
   --spark-2: #ff0000;
   --focus: #000080;

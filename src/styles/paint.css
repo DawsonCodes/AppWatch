@@ -65,6 +65,10 @@
   color: var(--heart);
 }
 
+[data-theme='ms-paint'] .site-header .season-toggle--balloons.is-on {
+  color: var(--balloon);
+}
+
 [data-theme='ms-paint'] .chip.is-on {
   background: #ffffff;
   color: #000080;
@@ -346,13 +350,7 @@
   box-shadow: var(--bevel-raised);
 }
 
-/* The palette strip: the footer's signature in this theme only. */
-
-[data-theme='ms-paint'] .site-footer {
-  border-top: 0;
-  background: #c0c0c0;
-  box-shadow: var(--bevel-raised);
-}
+/* The colors, in this theme only: they lie at the very bottom of the page. */
 
 [data-theme='ms-paint'] .site-footer__inner,
 [data-theme='ms-paint'] .site-footer__copy {
@@ -360,28 +358,48 @@
 }
 
 [data-theme='ms-paint'] .paint-palette {
-  display: grid;
-  grid-template-columns: repeat(12, 18px);
+  display: flex;
   gap: 2px;
-  width: max-content;
-  max-width: 100%;
-  margin: 16px auto 0;
-  padding: 3px;
+  width: min(330px, 100% - 2 * var(--gutter));
+  margin: 0 auto 6px;
+  /* Room for a color to go down when Dan steps on it. */
+  padding: 4px 4px 8px;
   background: #c0c0c0;
   box-shadow: var(--bevel-sunken);
 }
 
 [data-theme='ms-paint'] .paint-palette__chip {
-  display: block;
-  width: 18px;
-  height: 18px;
+  flex: 1;
+  height: 20px;
   box-shadow: var(--bevel-sunken);
 }
 
-@media (max-width: 359px) {
-  [data-theme='ms-paint'] .paint-palette {
-    grid-template-columns: repeat(6, 18px);
-  }
+[data-theme='ms-paint'] .site-footer.is-visited {
+  isolation: isolate;
+}
+
+[data-theme='ms-paint'] .site-footer.is-visited .site-footer__inner {
+  padding-bottom: 32px;
+}
+
+/* Press one, and Dan paints something with it. */
+
+[data-theme='ms-paint'] .site-footer.is-visited .paint-palette__chip {
+  cursor: pointer;
+}
+
+/* His pictures are behind the words, on the free wall around them (see danPaint.ts). */
+
+[data-theme='ms-paint'] .paint-wall {
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: calc(100% + 100px);
+  image-rendering: pixelated;
+  pointer-events: none;
 }
 
 /* The page title takes focus on navigation for screen readers; no ring. */

@@ -413,6 +413,8 @@ export function drawMan(
   outfit: Outfit,
   pose: Pose,
   hat: Point & { angle: number; flop: number; bob: number; worn: boolean },
+  /** The paint under the foot in front, and under the other one. */
+  soles: readonly [string | null, string | null] = [null, null],
 ): void {
   const { turn, walking, shoulder, sling, wave, reach, flail, fold, clock, bow } = pose;
   const drop = dropOf(pose);
@@ -648,6 +650,8 @@ export function drawMan(
     limb(ctx, outfit.pants, 6.5, [pose.hips, hips], knee, ankle);
     if (front) limb(ctx, outfit.shade.shoes, 6.8, heel, toes);
     limb(ctx, outfit.shoes, 5.8, heel, toes);
+    const paint = soles[front ? 0 : 1];
+    if (paint) limb(ctx, paint, 1.7, part(HEEL - 1, -2.3), part(TOES + 1, -2.3));
   }
 
   lean();

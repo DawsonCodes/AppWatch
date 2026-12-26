@@ -5,15 +5,20 @@
  */
 
 import { isGliding } from '../glide.ts';
+import { PAINT_COLORS } from '../paintColors.ts';
+import type { PaintColor } from '../paintColors.ts';
 import type { Tip } from '../tips.ts';
 import { createMemory, URGENT } from '../tips.ts';
-import { createDan, POINTS_FROM, REACH, TALL } from './dan.ts';
-import type { Errand, Floor, Stretch, Wall, World, Yard } from './dan.ts';
+import { createDan, POINTS_FROM, REACH, TALL, wallAt } from './dan.ts';
+import type { Errand, Floor, Stretch, Studio, Wall, World, Yard } from './dan.ts';
 import { OUTFITS } from './danLooks.ts';
 import type { Visit } from './danLooks.ts';
+import { createPaper } from './danPaint.ts';
+import { picturesFor } from './danPictures.ts';
 import type { FireworksScene, Point } from './fireworks.ts';
 import type { Feel, Give, Piece, Row } from './ground.ts';
-import { atRest, createRow, FEELS } from './ground.ts';
+import { atRest, createRow, FEELS, nearestPiece } from './ground.ts';
+import { ageOf } from './season.ts';
 import type { SnowScene } from './snow.ts';
 
 /** What he can walk on. */
@@ -69,6 +74,11 @@ const EDGE_FREE = 22;
 const MIN_WALL = 20;
 /** Ground narrower than this, next to the words of the footer, isn't worth jumping down to. */
 const MIN_GROUND = 150;
+/** Between the ground and the colors of MS Paint, and between his pictures and anything else. */
+const BESIDE_COLORS = 24;
+const AROUND_PICTURES = 9;
+/** Nobody waits for longer than this until he paints with the color that they have picked. */
+const PICK_MS = 25_000;
 /** Only what is this close to the visible part of the page counts. */
 const NEARBY = 500;
 /** A canvas of this size, and where he stands on it. */
@@ -277,6 +287,11 @@ export function createDanScene(
   const gives = new Map<Element, Give>();
   /** How far below the top of a letter's box its shape starts. */
   let shapes = new WeakMap<Element, number>();
+  /** Where he paints in MS Paint, what is on the wall there, and the color that someone has picked. */
+  let studio: Studio | null = null;
+  let wall: HTMLCanvasElement | null = null;
+  let pick: { color: PaintColor; time: number } | null = null;
+  const paper = createPaper();
 
   const dan = createDan(
     (from, to, seconds, size) => findShow()?.shoot(onScreen(from), onScreen(to), seconds, size),
@@ -403,6 +418,7 @@ export function createDanScene(
       right > left && bottom > view.top && top < view.bottom;
     const before = rows;
     rows = [];
+    studio = null;
     const found: (Floor | null)[] = [];
 
     for (const { selector, feel, charm, inside, least } of PLACES) {
@@ -436,10 +452,16 @@ export function createDanScene(
       if (!isNear(boxOf(element))) continue;
       const inFooter = element.matches('.site-footer__brand');
       const floor = wordsOf(element, inFooter ? (size * FOOTER_SIZE) / SIZE : size);
-      if (floor && !inFooter) floor.shelf = shelfOn(floor);
+      if (floor && inFooter) floor.big = true;
+      else if (floor) floor.shelf = shelfOn(floor);
       if (floor) words.push({ floor, element });
       found.push(floor);
-      if (inFooter) found.push(groundOf(element.closest('.site-footer')!, floor, size));
+      if (!inFooter) continue;
+      const footer = element.closest('.site-footer')!;
+      const colors = pixels ? colorsOf(footer, size) : null;
+      const grounds = groundsOf(footer, floor, colors, size);
+      found.push(colors, ...grounds);
+      if (colors) studio = studioOf(footer, colors, floor ? [floor, ...grounds] : grounds);
     }
 
     floors = found.filter((floor) => floor !== null);
@@ -458,29 +480,113 @@ export function createDanScene(
     }
   }
 
-  /** The bottom of the page, next to the words of the footer. */
-  function groundOf(footer: Element, words: Floor | null, size: number): Floor | null {
-    const box = boxOf(footer);
+  /** The part of the footer between the edges of the page, and what is written there. */
+  function insideOf(footer: Element): (Stretch & { written: Box[] }) | null {
     const inner = footer.querySelector('.site-footer__inner');
     if (!inner) return null;
     const { left, right } = boxOf(inner);
     const gap = parseFloat(getComputedStyle(inner).paddingRight) || 0;
-    const links = [...footer.querySelectorAll('.site-footer__links > *')].map(boxOf);
-    const from = Math.max(left + gap, words?.right ?? 0, ...links.map((link) => link.right)) + 40;
-    if (right - gap - from < MIN_GROUND) return null;
-    const flat = { key: footer, left: from, right: right - gap, top: box.bottom - 4 };
-    const row = createRow([{ ...flat, give: atRest() }], FEELS.solid, 1);
-    const big = (size * FOOTER_SIZE) / SIZE;
-    return {
-      left: from,
-      right: right - gap,
-      y: flat.top,
-      size: big,
-      row,
-      walls: [],
-      charm: 1,
-      flat: true,
+    const written = [...footer.querySelectorAll('.letter, .site-footer__links > *')].map(boxOf);
+    return { left: left + gap, right: right - gap, written };
+  }
+
+  /** The bottom of the page, next to the words of the footer, and to the colors if there are any. */
+  function groundsOf(
+    footer: Element,
+    words: Floor | null,
+    colors: Floor | null,
+    size: number,
+  ): Floor[] {
+    const inside = insideOf(footer);
+    const tray = footer.querySelector('.paint-palette');
+    if (!inside) return [];
+    const { bottom } = boxOf(footer);
+    const ends = inside.written.map((box) => box.right);
+    const all = {
+      left: Math.max(inside.left, words?.right ?? 0, ...ends) + 40,
+      right: inside.right,
     };
+    const taken = (colors?.row.pieces ?? []).map((one) => ({
+      left: one.left - BESIDE_COLORS,
+      right: one.right + BESIDE_COLORS,
+    }));
+    const big = (size * FOOTER_SIZE) / SIZE;
+    return without(all, taken)
+      .filter(({ left, right }) => right - left >= MIN_GROUND)
+      .map(({ left, right }) => {
+        // The one on the right is still there in the other themes, which have no colors.
+        const key = right === all.right ? footer : tray;
+        const y = bottom - 4;
+        const row = createRow([{ key, left, right, top: y, give: atRest() }], FEELS.solid, 1);
+        return { left, right, y, size: big, big: true, row, walls: [], charm: 1, flat: true };
+      });
+  }
+
+  /** The colors of MS Paint, which he can walk on. */
+  function colorsOf(footer: Element, size: number): Floor | null {
+    const boxes = [...footer.querySelectorAll('.paint-palette__chip')].map(boxOf);
+    if (boxes.length !== PAINT_COLORS.length) return null;
+    const floor = floorOf(boxes, FEELS.keys, (size * FOOTER_SIZE) / SIZE, 2);
+    return floor && { ...floor, big: true, flat: true, walls: [] };
+  }
+
+  /** What he needs to paint: these colors, and some free wall that he can get at from a floor. */
+  function studioOf(footer: Element, colors: Floor, others: readonly Floor[]): Studio | null {
+    const canvas = footer.querySelector<HTMLCanvasElement>('.paint-wall');
+    const inside = insideOf(footer);
+    if (!canvas || !inside) return null;
+    if (canvas !== wall) paper.clear();
+    wall = canvas;
+    const box = boxOf(canvas);
+    paper.fit(Math.round(box.right - box.left), Math.round(box.bottom - box.top));
+    const main = page!.querySelector('main');
+    // Under the last cards there is some free wall, too.
+    const spare = main ? parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0;
+    const above = main ? boxOf(main).bottom - spare + AROUND_PICTURES : -Infinity;
+    const pieces = colors.row.pieces;
+    const covered = [...inside.written, ...pieces.map((one) => ({ ...one, bottom: Infinity }))];
+    const walls = [colors, ...others].flatMap((floor) => {
+      const { bottom, ...wall } = wallAt(floor);
+      const top = Math.max(above, box.top, wall.top);
+      const taken = covered
+        .filter(({ key }) => !floor.row.pieces.some((one) => one.key === key))
+        .filter((one) => one.top < bottom + AROUND_PICTURES && one.bottom > top - AROUND_PICTURES)
+        .map(({ left, right }) => ({
+          left: left - AROUND_PICTURES,
+          right: right + AROUND_PICTURES,
+        }));
+      return without(inside, taken).map((free) => ({ ...free, top, bottom, floor }));
+    });
+    const middleOf = ({ left, right }: Stretch) => (left + right) / 2;
+    return {
+      colors,
+      colorAt: (x) => PAINT_COLORS[pieces.indexOf(nearestPiece(pieces, x)!)]!,
+      whereIs: (color) => middleOf(pieces[PAINT_COLORS.indexOf(color)]!),
+      ...{ walls, paper, corner: { x: box.left, y: box.top } },
+      pictures: picturesFor(visit, ageOf(new Date())),
+      likes: ({ best }) => best?.includes(visit) ?? false,
+      get pick() {
+        return pick?.color ?? null;
+      },
+      take() {
+        const color = pick?.color ?? null;
+        pick = null;
+        return color;
+      },
+    };
+  }
+
+  /** What he has painted, and the drops that are flying around. */
+  function stepPaper(time: number, seconds: number): void {
+    if (pick && (!studio || time - pick.time > PICK_MS)) pick = null;
+    if (!wall) return;
+    if (!pixels) paper.clear();
+    paper.step(seconds);
+    const { width, height } = paper;
+    if (wall.width !== width || wall.height !== height) Object.assign(wall, { width, height });
+    const target = wall.getContext('2d');
+    if (target) paper.draw(target);
+    if (!pixels) wall = null;
   }
 
   /** Where he can lean on the end of a word, with his feet on what is below it. */
@@ -872,9 +978,8 @@ export function createDanScene(
   ): void {
     const surface = target.canvas;
     if (surface.hidden && !at) return;
-    // MS Paint draws him small and blows him up, which makes hard pixels.
-    const screen = Math.min(window.devicePixelRatio || 1, 2);
-    const ratio = pixels ? ((at?.size ?? 1) > 1.1 ? 0.5 : 1) : screen;
+    // MS Paint has big pixels, on any screen. They stay as they are while he grows.
+    const ratio = pixels ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     const [width, height] = [Math.round(sheet.width * ratio), Math.round(sheet.height * ratio)];
     if (surface.width !== width || surface.height !== height) {
       surface.width = width;
@@ -929,14 +1034,15 @@ export function createDanScene(
       cold: OUTFITS[visit].scarf !== null && visit !== 'fourth-of-july',
       errand: telling?.errand ?? null,
       crown: findCrown(),
-      ...{ scrolling, shuffling },
+      ...{ scrolling, shuffling, studio },
       pointer:
         pointer && time - pointer.time < POINTER_MS
           ? { x: pointer.x - left, y: pointer.y - top }
           : null,
     });
-    // Nobody listens while the number is in the sky.
-    stepTips(time, seconds, show?.spelling ?? false);
+    // Nobody listens while the number is in the sky, and he doesn't talk while he paints.
+    stepTips(time, seconds, show?.spelling || pick !== null || dan.painting);
+    stepPaper(time, seconds);
     movePieces(seconds);
     draw();
     drawBubble();
@@ -953,6 +1059,21 @@ export function createDanScene(
   for (const event of ['pointerdown', 'scroll', 'keydown']) {
     window.addEventListener(event, () => (touchedAt = performance.now()), quietly);
   }
+  /** Someone presses one of the colors: it goes down, and he paints something with it. */
+  const onPick = ({ target }: MouseEvent) => {
+    const chip = target instanceof Element && target.closest('.paint-palette__chip');
+    const { colors } = studio ?? {};
+    const index = colors?.row.pieces.findIndex(({ key }) => key === chip) ?? -1;
+    if (!studio || !colors || index < 0) return;
+    pick = { color: PAINT_COLORS[index]!, time: performance.now() };
+    // What he was about to say can wait. What he has said by now was enough.
+    if (telling && !telling.errand.prompt && dan.telling !== telling.errand) drop();
+    const at = studio.whereIs(pick.color);
+    colors.row.press(at, 40);
+    const { corner } = studio;
+    paper.splash({ x: at - corner.x, y: colors.y - corner.y }, pick.color, 9);
+  };
+  page.addEventListener('click', onPick, quietly);
   const hold = (event: PointerEvent) => {
     if (telling && event.pointerType === 'mouse') {
       telling.errand.held = event.type === 'pointerenter';

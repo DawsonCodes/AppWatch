@@ -470,10 +470,13 @@ describe('Dan', () => {
         if (dan.pose.sit > 0.5) expect(IN_THE_AIR).not.toContain(dan.doing);
       });
     }
-    // Kisses are for Valentine's Day.
-    const plays = (Object.keys(GAMES) as Doing[]).filter((play) => play !== 'kiss');
+    // Kisses are for Valentine's Day, and he only shows off where he is big.
+    const plays = (Object.keys(GAMES) as Doing[]).filter(
+      (play) => play !== 'kiss' && play !== 'flex',
+    );
     expect([...done]).toEqual(expect.arrayContaining([...plays, 'slide', 'fly']));
     expect(done).not.toContain('kiss');
+    expect(done).not.toContain('flex');
     expect(flips).toBeGreaterThan(0);
   });
 

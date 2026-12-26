@@ -3,6 +3,7 @@ import type { ThemeId } from '../lib/theme.ts';
 import { THEMES } from '../lib/theme.ts';
 import { Dropdown } from './Dropdown.tsx';
 import {
+  BalloonIcon,
   FireworkIcon,
   GitHubIcon,
   HeartIcon,
@@ -11,7 +12,12 @@ import {
   SnowflakeIcon,
 } from './Icons.tsx';
 
-const SEASON_ICONS = { snow: SnowflakeIcon, hearts: HeartIcon, fireworks: FireworkIcon };
+const SEASON_ICONS = {
+  snow: SnowflakeIcon,
+  hearts: HeartIcon,
+  balloons: BalloonIcon,
+  fireworks: FireworkIcon,
+};
 
 export interface SeasonToggle {
   icon: keyof typeof SEASON_ICONS;
@@ -27,7 +33,7 @@ interface HeaderProps {
   onShortVersionsChange: (on: boolean) => void;
   /** Whether the logo wears its Santa hat. */
   hat: boolean | 'new';
-  /** The button for the snow, hearts or fireworks, or null when there are none to turn off. */
+  /** The button for what the season brings, or null when there is nothing to turn off. */
   season: SeasonToggle | null;
   /** Whether Dan is around, and what he is up to today. */
   dan: { on: boolean; description: string };

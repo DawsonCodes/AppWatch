@@ -72,10 +72,12 @@ import type { Visit as DanVisit } from './lib/seasonal/danLooks.ts';
 import type { FireworksScene } from './lib/seasonal/fireworks.ts';
 import type { SnowScene } from './lib/seasonal/snow.ts';
 import {
+  BALLOONS_PREF_KEY,
   FIREWORKS_PREF_KEY,
   DAN_PREF_KEY,
   HEARTS_PREF_KEY,
   initialEffect,
+  isBirthday,
   isFourthOfJuly,
   isHatSeason,
   isNewYearsDay,
@@ -88,7 +90,7 @@ import {
 import type { TimelineEvent } from './lib/timeline.ts';
 import { buildTimeline } from './lib/timeline.ts';
 import type { Tip } from './lib/tips.ts';
-import { appTips, listTips, watchTip, yearTips } from './lib/tips.ts';
+import { appTips, listTips, PAINT_TIP, watchTip, yearTips } from './lib/tips.ts';
 import { isNewEvent, isNewSince, useVisit } from './lib/visit.ts';
 import { createWatchlist, WATCHLIST_KEY } from './lib/watchlist.ts';
 import { yearOf, yearsOnRecord, yearToSee } from './lib/year.ts';
@@ -242,17 +244,19 @@ export function App() {
   const hatSeason = useSeason(isHatSeason);
   const valentinesDay = useSeason(isValentinesDay);
   const fourthOfJuly = useSeason(isFourthOfJuly);
+  const birthday = useSeason(isBirthday);
   const show = useRef<FireworksScene>(null);
   const [snow, setSnow] = useState(() => initialEffect(SNOW_PREF_KEY));
   const [hearts, setHearts] = useState(() => initialEffect(HEARTS_PREF_KEY));
   const [fireworks, setFireworks] = useState(() => initialEffect(FIREWORKS_PREF_KEY));
+  const [balloons, setBalloons] = useState(() => initialEffect(BALLOONS_PREF_KEY));
   const snowScene = useRef<SnowScene>(null);
   const [dan, setDan] = useState(() => initialEffect(DAN_PREF_KEY));
   const changeDan = useCallback((on: boolean) => {
     persistEffect(DAN_PREF_KEY, on);
     setDan(on);
   }, []);
-  /** What Dan is here for. Without snow, hearts or fireworks it is an ordinary day. */
+  /** What Dan is here for. Without snow, hearts, fireworks or balloons it is an ordinary day. */
   const visit: DanVisit =
     snowSeason && snow
       ? newYear
@@ -264,7 +268,9 @@ export function App() {
         ? 'valentines'
         : fourthOfJuly && fireworks
           ? 'fourth-of-july'
-          : 'everyday';
+          : birthday && balloons
+            ? 'birthday'
+            : 'everyday';
   /** What he has to say right away. */
   const [danNews, setDanNews] = useState<Tip | null>(null);
   /** In December he puts the hat on the logo, if he is here. */
@@ -281,6 +287,10 @@ export function App() {
   const changeFireworks = useCallback((on: boolean) => {
     persistEffect(FIREWORKS_PREF_KEY, on);
     setFireworks(on);
+  }, []);
+  const changeBalloons = useCallback((on: boolean) => {
+    persistEffect(BALLOONS_PREF_KEY, on);
+    setBalloons(on);
   }, []);
 
   const searchRef = useRef<HTMLInputElement>(null);
@@ -630,7 +640,7 @@ export function App() {
   }, [openName, wantsUpdates, loads, wantHistory]);
 
   // What there is on this page for Dan to point out.
-  const tips = useMemo((): Tip[] => {
+  const pageTips = useMemo((): Tip[] => {
     if (!dan) return [];
     if (route.page === 'app') {
       if (!found) return [];
@@ -665,6 +675,11 @@ export function App() {
     yearChoice,
     seeYear,
   ]);
+  /** And on every page. */
+  const tips = useMemo(
+    () => (dan && theme === 'ms-paint' ? [...pageTips, PAINT_TIP] : pageTips),
+    [pageTips, dan, theme],
+  );
 
   // Older links (#app=apple%3A123) are rewritten to the readable form.
   useEffect(() => {
@@ -968,6 +983,9 @@ export function App() {
         {fourthOfJuly ? (
           <Fireworks occasion="fourth-of-july" on={fireworks} theme={theme} scene={show} />
         ) : null}
+        {birthday ? (
+          <Fireworks occasion="birthday" on={balloons} theme={theme} scene={show} />
+        ) : null}
       </Safe>
       <div class={`layout${dan ? ' is-visited' : ''}`}>
         <a
@@ -1003,7 +1021,14 @@ export function App() {
                       on: fireworks,
                       onChange: changeFireworks,
                     }
-                  : null
+                  : birthday
+                    ? {
+                        icon: 'balloons',
+                        label: 'Balloons',
+                        on: balloons,
+                        onChange: changeBalloons,
+                      }
+                    : null
           }
           dan={{ on: dan, description: DAN_IS[visit] }}
           onDanChange={changeDan}

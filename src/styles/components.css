@@ -33,7 +33,7 @@
   opacity: 1;
 }
 
-/* While they spell a number, the fireworks are in front, so no card covers it. */
+/* While they spell a number, the fireworks or balloons are in front, so no card covers it. */
 .fireworks.is-front {
   z-index: 60;
 }
@@ -227,6 +227,16 @@
 
 .season-toggle--hearts.is-on svg {
   fill: currentColor;
+}
+
+.season-toggle--balloons.is-on,
+.season-toggle--balloons.is-on:hover {
+  color: var(--balloon);
+}
+
+/* The balloon itself, and not its string. */
+.season-toggle--balloons.is-on svg path:first-child {
+  fill: color-mix(in srgb, currentColor 30%, transparent);
 }
 
 @media print {
@@ -2759,7 +2769,8 @@
   gap: 16px;
 }
 
-.paint-palette {
+.paint-palette,
+.paint-wall {
   display: none;
 }
 

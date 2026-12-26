@@ -1,30 +1,15 @@
+import { PAINT_COLORS } from '../lib/paintColors.ts';
 import { Letters } from './Letters.tsx';
 
-const PAINT_SWATCHES = [
-  '#000000',
-  '#808080',
-  '#800000',
-  '#ff0000',
-  '#808000',
-  '#ffff00',
-  '#008000',
-  '#00ff00',
-  '#000080',
-  '#0000ff',
-  '#800080',
-  '#ffffff',
-];
-
-/** `visited` is when Dan walks around on it, who can push each letter down (see Dan.tsx). */
+/**
+ * `visited` is when Dan walks around on it, who can push each letter down (see Dan.tsx). In
+ * the MS Paint theme there are also its colors at the very bottom, and a wall for his pictures.
+ */
 export function Footer({ visited }: { visited: boolean }) {
   const write = (text: string) => (visited ? <Letters text={text} /> : text);
   return (
     <footer class={`site-footer${visited ? ' is-visited' : ''}`}>
-      <div class="paint-palette" aria-hidden="true">
-        {PAINT_SWATCHES.map((color) => (
-          <span class="paint-palette__chip" key={color} style={{ background: color }} />
-        ))}
-      </div>
+      {visited && <canvas class="paint-wall" aria-hidden="true" />}
       <div class="site-footer__inner">
         <p class="site-footer__brand">
           <span class="brand__app">{write('App')}</span>
@@ -49,6 +34,11 @@ export function Footer({ visited }: { visited: boolean }) {
             Report a problem
           </a>
         </p>
+      </div>
+      <div class="paint-palette" aria-hidden="true">
+        {PAINT_COLORS.map((color) => (
+          <span class="paint-palette__chip" key={color} style={{ background: color }} />
+        ))}
       </div>
     </footer>
   );

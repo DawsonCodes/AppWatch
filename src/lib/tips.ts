@@ -145,6 +145,14 @@ export function listTips(source: TipSource): Tip[] {
   return tips;
 }
 
+/** At the bottom of every page in the MS Paint theme. */
+export const PAINT_TIP: Tip = {
+  id: 'hint|paint',
+  text: 'Press a color, and I’ll paint something with it.',
+  at: '.paint-palette',
+  worth: 3,
+};
+
 const monthDay = new Intl.DateTimeFormat(undefined, { month: 'long', day: 'numeric' });
 /** With fewer updates or apps than this, a year has only just begun. */
 const ENOUGH = 5;

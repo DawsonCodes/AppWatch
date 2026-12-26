@@ -6,7 +6,7 @@
 
 import { HAT_Y, INK, SKIN, SKIN_SHADE } from './danLooks.ts';
 import type { Pose } from './danLooks.ts';
-import { circle } from './drawing.ts';
+import { circle, smooth } from './drawing.ts';
 import type { Point } from './fireworks.ts';
 import { fillHeart } from './hearts.ts';
 
@@ -27,13 +27,15 @@ export type Play =
   | 'warm'
   /** Lifting his hat for us. */
   | 'greet'
+  /** Showing off his arms, where he is bigger than usual. */
+  | 'flex'
   /** Blowing us two, on Valentine's Day. */
   | 'kiss';
 
 type Hands = [Point | null, Point | null];
 type Face = Pick<
   Pose,
-  'look' | 'gaze' | 'eyes' | 'wink' | 'brows' | 'frown' | 'open' | 'wide' | 'smile'
+  'look' | 'gaze' | 'eyes' | 'wink' | 'brows' | 'frown' | 'quirk' | 'open' | 'wide' | 'smile'
 >;
 
 interface Game {
@@ -54,7 +56,6 @@ interface Game {
   ): void;
 }
 
-const smooth = (part: number) => part * part * (3 - 2 * part);
 /** From 0 before `from` to 1 after `to`. */
 const rise = (time: number, from: number, to: number) =>
   smooth(Math.min(1, Math.max(0, (time - from) / (to - from))));
@@ -261,6 +262,25 @@ const lifting = (time: number) => rise(time, 0.35, 0.65) - rise(time, 1.3, 1.6);
 export const hatLift = (time: number) => ({ up: 8 * lifting(time), lean: 0.24 * lifting(time) });
 /** How far from the middle of its brim he holds it. */
 const BRIM = 9.5;
+
+/** Both arms up, which he pumps up twice, and then he makes himself as wide as he can. */
+const PUMP_S = 0.8;
+const PUMPED_S = 0.5 + 2 * PUMP_S;
+const FLEX_S = PUMPED_S + 1.5;
+export function flexed(time: number): { hands: [Point, Point]; bent: number; pump: number } {
+  const wide = rise(time, PUMPED_S, PUMPED_S + 0.3);
+  const now = time - 0.5;
+  const pumps = now > 0 && now < 2 * PUMP_S ? Math.sin((now / PUMP_S) * Math.PI) ** 2 : 0;
+  // Shaking with all of that strength.
+  const shakes = wide * Math.sin(time * 41) * 0.5;
+  const hand = (side: number) =>
+    mix(
+      { x: side * (17.5 - 3 * pumps), y: -63 - 2.5 * pumps },
+      { x: side * (9.5 + shakes), y: -33 + shakes },
+      wide,
+    );
+  return { hands: [hand(-1), hand(1)], bent: 0.3 * pumps + 0.75 * wide, pump: pumps };
+}
 
 type Line = readonly (readonly [x: number, y: number])[];
 /** What the newspaper is called, a letter in every square. */
@@ -877,6 +897,43 @@ export const GAMES: Record<Play, Game> = {
       wink: Number(Math.abs(time - 1) < 0.25),
       open: 0.35 * rise(time, 0.3, 0.6),
     }),
+  },
+  flex: {
+    seconds: [FLEX_S, FLEX_S],
+    hands: (time) => flexed(time).hands,
+    face: (time) => {
+      if (time > PUMPED_S) {
+        // Grrr! And a wink at the end.
+        const over = rise(time, FLEX_S - 0.6, FLEX_S - 0.4);
+        return {
+          ...{ look: 0, eyes: 0.75 + 0.25 * over, wink: over, frown: 0.9 - 0.9 * over },
+          ...{ brows: 0.6 * over, open: 0.55 - 0.3 * over, wide: 1.1, smile: 0.5 + 0.7 * over },
+        };
+      }
+      // At one arm, and at the other.
+      const look = time < 0.5 + PUMP_S ? -1 : 1;
+      return { look, gaze: 0.2, eyes: 0.7, brows: 0.6, quirk: 0.6 * look, smile: 1.2 };
+    },
+    draw(ctx, time, _hands, grown) {
+      // Little lines around his muscles.
+      const { pump } = flexed(time);
+      if (pump < 0.1) return;
+      ctx.globalAlpha = grown * pump;
+      ctx.strokeStyle = '#98a3b1';
+      ctx.lineWidth = 1.3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (const side of [-1, 1]) {
+        for (const angle of [0.75, 1.2, 1.65]) {
+          const [dx, dy] = [side * Math.sin(angle), Math.cos(angle)];
+          const from = 5.5 + 2.5 * pump;
+          ctx.moveTo(side * 21 + dx * from, -51 + dy * from);
+          ctx.lineTo(side * 21 + dx * (from + 3.5), -51 + dy * (from + 3.5));
+        }
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    },
   },
   kiss: {
     seconds: [2 * KISS_S + 0.5, 2 * KISS_S + 0.5],

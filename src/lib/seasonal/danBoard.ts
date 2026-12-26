@@ -6,6 +6,7 @@
  */
 
 import { BARREL } from './danLooks.ts';
+import { smooth } from './drawing.ts';
 import type { Point } from './fireworks.ts';
 
 /** From its middle to either end. */
@@ -48,7 +49,6 @@ export interface Board {
 }
 
 const ease = (rate: number, seconds: number) => 1 - Math.exp(-rate * seconds);
-const smooth = (part: number) => part * part * (3 - 2 * part);
 /** This much closer to an angle, the short way around. */
 function turned(from: number, to: number, part: number): number {
   const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));

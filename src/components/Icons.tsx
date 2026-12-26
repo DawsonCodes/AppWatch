@@ -86,6 +86,16 @@ export function HeartIcon({ size, class: c }: IconProps) {
   );
 }
 
+export function BalloonIcon({ size, class: c }: IconProps) {
+  return (
+    <svg {...base(size, c)}>
+      <path d="M12 2.5c-3.7 0-6.4 2.8-6.4 6.5 0 4.2 3.1 7.7 6.4 7.7s6.4-3.5 6.4-7.7c0-3.7-2.7-6.5-6.4-6.5Z" />
+      <path d="m10.5 19.1 1.5-2.4 1.5 2.4ZM12 19.1c0 1.3-1.3 1.3-1.3 2.6" />
+      <path d="M9 8.7c.2-1.5 1.1-2.5 2.4-2.8" />
+    </svg>
+  );
+}
+
 export function FireworkIcon({ size, class: c }: IconProps) {
   return (
     <svg {...base(size, c)}>

@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DanScene } from '../src/lib/seasonal/danStage.ts';
 import { createDanScene, without } from '../src/lib/seasonal/danStage.ts';
+import { PAINT_COLORS } from '../src/lib/paintColors.ts';
 import type { Tip } from '../src/lib/tips.ts';
 import { steadyRandom, TICK } from './danWorld.ts';
 
@@ -40,9 +41,30 @@ const YEAR = pageOf(`
     </section>
   </div>`);
 
+/** The bottom of the page, with the colors of the MS Paint theme. */
+const COLORS = PAINT_COLORS.map(
+  (_, index) => `<i class="paint-palette__chip" data-box="${340 + index * 27} 650 25 20"></i>`,
+);
+const FOOTER = `
+  <div class="layout" data-box="0 0 1000 700">
+    <main data-box="0 0 1000 480"></main>
+    <footer class="site-footer" data-box="0 530 1000 170">
+      <canvas class="paint-wall" data-box="0 430 1000 270"></canvas>
+      <div class="site-footer__inner" data-box="0 530 1000 110">
+        <p class="site-footer__brand" data-box="30 560 300 20"></p>
+        <p class="site-footer__links"><a data-box="30 590 60 20"></a></p>
+      </div>
+      <div class="paint-palette" data-box="336 646 330 32">${COLORS.join('')}</div>
+    </footer>
+    <div class="dan-stage" data-box="0 0 1000 700">
+      <canvas></canvas><canvas></canvas><canvas></canvas>
+      <a class="dan-says"><span data-box="0 0 200 20"></span></a>
+    </div>
+  </div>`;
+
 /** Takes whatever is drawn on it. */
 function paper(this: HTMLCanvasElement): object {
-  const nothing = () => ({ addColorStop: () => undefined });
+  const nothing = () => ({ addColorStop: () => undefined, data: [] });
   return new Proxy<Record<string | symbol, unknown>>(
     { canvas: this },
     { get: (all, name) => all[name] ?? nothing },
@@ -79,6 +101,7 @@ beforeEach(() => {
 afterEach(() => {
   scene?.destroy();
   scene = null;
+  document.documentElement.removeAttribute('data-theme');
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -235,5 +258,79 @@ describe('What Dan stands on', () => {
     // Above his head.
     expect(140 - y!).toBeGreaterThan(80);
     expect(140 - y!).toBeLessThan(110);
+  });
+});
+
+describe('The colors of MS Paint', () => {
+  const chips = () => [...document.querySelectorAll<HTMLElement>('.paint-palette__chip')];
+  const isDown = ({ style }: HTMLElement) => parseFloat(style.translate.split(' ')[1] ?? '0') > 1;
+  /** The big squares on the wall, by their color. */
+  function watchWall(): Map<string, number> {
+    const painted = new Map<string, number>();
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(function (
+      this: HTMLCanvasElement,
+    ) {
+      if (!this.matches('.paint-wall')) return paper.call(this) as never;
+      const target = {
+        fillStyle: '',
+        clearRect: () => painted.clear(),
+        fillRect: (_x: number, _y: number, wide: number) => {
+          if (wide > 3) painted.set(target.fillStyle, (painted.get(target.fillStyle) ?? 0) + 1);
+        },
+      };
+      return target as never;
+    });
+    return painted;
+  }
+
+  it('are something to walk on, and to paint with', () => {
+    document.documentElement.dataset.theme = 'ms-paint';
+    const painted = watchWall();
+    const { run } = onStage([], FOOTER);
+    const pressed = new Set<number>();
+    let most = 0;
+    run(120, () => {
+      chips().forEach((chip, index) => isDown(chip) && pressed.add(index));
+      most = Math.max(most, ...painted.values());
+      return pressed.size > 5 && most > 20;
+    });
+    expect(pressed.size).toBeGreaterThan(5);
+    expect(most).toBeGreaterThan(20);
+    const { width, height } = document.querySelector<HTMLCanvasElement>('.paint-wall')!;
+    expect([width, height]).toEqual([1000, 270]);
+    // Another theme has none of it.
+    document.documentElement.dataset.theme = 'light';
+    scene!.refreshTheme();
+    run(1);
+    expect(painted.size).toBe(0);
+    for (const { style } of chips()) expect(style.translate).toBe('');
+  });
+
+  it('are for him to use when someone presses one', () => {
+    document.documentElement.dataset.theme = 'ms-paint';
+    const painted = watchWall();
+    const { run } = onStage([], FOOTER);
+    run(3);
+    const purple = PAINT_COLORS.indexOf('#800080');
+    chips()[purple]!.click();
+    let wentDown = false;
+    run(0.1, () => (wentDown ||= isDown(chips()[purple]!)));
+    expect(wentDown).toBe(true);
+    run(60, () => (painted.get('#800080') ?? 0) > 10);
+    expect(painted.get('#800080')).toBeGreaterThan(10);
+  });
+
+  it('are nothing special in the other themes', () => {
+    const painted = watchWall();
+    for (const theme of ['gray-dark', 'light']) {
+      document.documentElement.dataset.theme = theme;
+      const { run } = onStage([], FOOTER);
+      chips()[3]!.click();
+      run(90, () => {
+        expect(chips().some(isDown)).toBe(false);
+        return false;
+      });
+      expect(painted.size).toBe(0);
+    }
   });
 });

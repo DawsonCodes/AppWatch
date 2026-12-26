@@ -1,18 +1,21 @@
 /**
- * Fireworks for New Year's Day and the Fourth of July. Rockets first spell a
- * number, in front of the page so nothing covers it: the new year, or how old
- * the United States is. That happens once per visit. After it, single ones go
- * off now and then behind the page, like the snow, for the rest of the day. The
- * year comes from the clock.
+ * What is in the sky on special days. On New Year's Day and the Fourth of July that
+ * is fireworks. Rockets first spell a number, in front of the page so nothing covers
+ * it: the new year, or how old the United States is. That happens once per visit.
+ * After it, single ones go off now and then behind the page, like the snow, for the
+ * rest of the day. The year comes from the clock.
  *
  * On Valentine's Day it is all hearts: a big one that beats, with Cupid's arrow
  * through it, and after that small ones that go off as hearts, too. Dan shoots
- * arrows into the sky then instead of rockets (see hearts.ts).
+ * arrows into the sky then instead of rockets (see hearts.ts). And on AppWatch's
+ * birthday it is balloons and confetti (see party.ts).
  *
  * Every burst also gives off light, which the snow picks up (see snow.ts).
  */
 
 import { steepness } from './aim.ts';
+import { digitsOf } from './digits.ts';
+import type { NumberBox } from './digits.ts';
 import type { Cupid } from './hearts.ts';
 import {
   ARROW,
@@ -23,8 +26,10 @@ import {
   fillPixelHeart,
   heartAt,
 } from './hearts.ts';
+import { createParty, partyBox, seatsIn } from './party.ts';
+import { ageOf } from './season.ts';
 
-type Rgb = readonly [red: number, green: number, blue: number];
+export type Rgb = readonly [red: number, green: number, blue: number];
 
 /** The glow of a burst, for lighting up the snow around it. */
 export interface Light {
@@ -193,10 +198,48 @@ const VALENTINE_COLORS: typeof FOURTH_COLORS = {
   },
 };
 
-export type Occasion = 'new-year' | 'fourth-of-july' | 'valentines';
+/** All the colors that balloons and confetti come in. */
+const PARTY_COLORS: typeof FOURTH_COLORS = {
+  dark: {
+    colors: [
+      [255, 104, 160],
+      [255, 206, 84],
+      [52, 199, 178],
+      [96, 158, 255],
+      [255, 142, 82],
+      [180, 134, 255],
+    ],
+    accent: WHITE,
+  },
+  light: {
+    colors: [
+      [240, 72, 138],
+      [250, 184, 24],
+      [0, 172, 154],
+      [44, 122, 240],
+      [246, 118, 48],
+      [142, 88, 230],
+    ],
+    accent: [250, 184, 24],
+  },
+  paint: {
+    colors: [
+      [255, 0, 255],
+      [255, 255, 0],
+      [0, 255, 255],
+      [0, 0, 255],
+      [255, 0, 0],
+      [0, 255, 0],
+    ],
+    accent: WHITE,
+  },
+};
 
-/** The number to spell: the new year, or the age of the United States. Hearts don't need any. */
+export type Occasion = 'new-year' | 'fourth-of-july' | 'valentines' | 'birthday';
+
+/** The number to spell: the new year, or the age of the United States or AppWatch. Hearts don't need any. */
 export function numberFor(occasion: Occasion, now: Date): number {
+  if (occasion === 'birthday') return ageOf(now);
   return occasion === 'fourth-of-july' ? now.getFullYear() - 1776 : now.getFullYear();
 }
 
@@ -204,6 +247,7 @@ export function styleFor(occasion: Occasion, theme: string | null): FireworksSty
   const look = theme === 'ms-paint' ? 'paint' : theme === 'light' ? 'light' : 'dark';
   if (occasion === 'new-year') return STYLES[look];
   if (occasion === 'fourth-of-july') return { ...STYLES[look], ...FOURTH_COLORS[look] };
+  if (occasion === 'birthday') return { ...STYLES[look], ...PARTY_COLORS[look] };
   return { ...STYLES[look], ...VALENTINE_COLORS[look], hearts: true };
 }
 
@@ -237,35 +281,40 @@ const FADE_OUT_MS = 450;
 
 const ease = (rate: number, seconds: number) => 1 - Math.exp(-rate * seconds);
 
-export interface Fireworks {
-  readonly rockets: readonly Rocket[];
-  readonly sparks: readonly Spark[];
+/** Anything that is in the sky all day, and starts with a number or a big heart. */
+export interface Show {
   readonly lights: readonly Light[];
-  readonly balloons: readonly Balloon[];
-  /** True from the launch of the year, or of the big heart, until its last spark is out. */
+  /** True from the start of that until the last of it is gone. */
   readonly spelling: boolean;
+  /** Whether it is still there to see, or about to be. */
+  readonly holds: boolean;
+  /** Something that was fired by hand is still in front of the page. */
+  readonly isNear: boolean;
   resize(width: number, height: number): void;
   setStyle(style: FireworksStyle): void;
+  /** Fire one from one spot to go off at another, after this many seconds. An arrow has a size. */
+  shoot(from: Point, to: Point, seconds: number, size?: number): void;
+  /** Move everything. Once the number is over, more of it comes now and then. */
+  step(seconds: number): void;
+  draw(ctx: CanvasRenderingContext2D): void;
+  /**
+   * Draw what was just fired by hand, for in front of the page. It flies away
+   * into the distance, behind it.
+   */
+  drawNear(ctx: CanvasRenderingContext2D): void;
+  clear(): void;
+}
+
+export interface Fireworks extends Show {
+  readonly rockets: readonly Rocket[];
+  readonly sparks: readonly Spark[];
+  readonly balloons: readonly Balloon[];
   /** Launch one rocket per shape; their sparks form the shapes and let go together. */
   spell(shapes: readonly (readonly Point[])[]): void;
   /** The same with one that forms a heart, and an arrow that goes right through it. */
   pierce(cupid: Cupid): void;
   launch(): void;
-  /** Fire one from one spot to go off at another, after this many seconds. An arrow has a size. */
-  shoot(from: Point, to: Point, seconds: number, size?: number): void;
   burst(x: number, y: number, kind: BurstKind, color: Rgb): void;
-  /**
-   * Move everything. Once the number is over, it launches ordinary rockets now
-   * and then.
-   */
-  step(seconds: number): void;
-  draw(ctx: CanvasRenderingContext2D): void;
-  /**
-   * Draw the rockets that were just fired by hand, for in front of the page.
-   * They fly away into the distance, behind it.
-   */
-  drawNear(ctx: CanvasRenderingContext2D): void;
-  clear(): void;
 }
 
 export function createFireworks(random: () => number = Math.random): Fireworks {
@@ -480,6 +529,12 @@ export function createFireworks(random: () => number = Math.random): Fireworks {
     },
     get spelling() {
       return spelling;
+    },
+    get holds() {
+      return spelling && (rockets.length > 0 || sparks.some(({ home }) => home));
+    },
+    get isNear() {
+      return rockets.some((rocket) => nearness(rocket) > 0);
     },
 
     resize(nextWidth, nextHeight) {
@@ -815,7 +870,7 @@ function drawRocket(
 }
 
 /** Where the digits go: across the upper part of the page, and not huge on a big screen. */
-export function numberBox(digits: number, width: number, height: number) {
+export function numberBox(digits: number, width: number, height: number): NumberBox {
   // A shorter number isn't any taller than a year.
   const cell = Math.min(width * 0.86, height * 1.05, 760) / Math.max(4, digits);
   return { x: (width - cell * digits) / 2, cell, middle: height * 0.38 };
@@ -823,35 +878,15 @@ export function numberBox(digits: number, width: number, height: number) {
 
 /** The points that make up each digit of a number: its shape, filled with an even grid. */
 function digitShapes(number: number, width: number, height: number, font: string): Point[][] {
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  if (!ctx) return [];
-  const digits = [...String(number)];
-  const box = numberBox(digits.length, width, height);
-  const { cell } = box;
-  const size = cell * 1.5;
-  canvas.width = Math.ceil(cell);
-  canvas.height = Math.ceil(size);
-  const step = Math.max(4.5, cell / 17);
+  const box = numberBox(String(number).length, width, height);
+  const step = Math.max(4.5, box.cell / 17);
   // Not quite on the grid, so they look like sparks and not like a sign.
   const shift = () => (Math.random() - 0.5) * step * 0.7;
-  return digits.map((digit, index) => {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.font = `800 ${size}px ${font}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(digit, cell / 2, size / 2, cell);
-    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  return digitsOf(number, box, font).map((digit) => {
     const points: Point[] = [];
-    for (let y = step / 2; y < canvas.height; y += step) {
-      for (let x = step / 2; x < canvas.width; x += step) {
-        const alpha = data[(Math.floor(y) * canvas.width + Math.floor(x)) * 4 + 3]!;
-        if (alpha > 110) {
-          points.push({
-            x: box.x + index * cell + x + shift(),
-            y: box.middle - size / 2 + y + shift(),
-          });
-        }
+    for (let y = digit.top + step / 2; y < digit.top + digit.height; y += step) {
+      for (let x = digit.left + step / 2; x < digit.left + digit.width; x += step) {
+        if (digit.has(x, y)) points.push({ x: x + shift(), y: y + shift() });
       }
     }
     return points;
@@ -874,10 +909,57 @@ export function isFirstShowing(number: string): boolean {
   return true;
 }
 
+/** What is in the sky on that day, and how it starts there. */
+function showFor(occasion: Occasion): {
+  show: Show;
+  start: (number: number, width: number, height: number, font: string) => void;
+  /** Pop the balloon at that spot, if there is one. */
+  touch?: (x: number, y: number, pops: boolean) => boolean;
+} {
+  if (occasion === 'birthday') {
+    const show = createParty();
+    return {
+      show,
+      start(number, width, height, font) {
+        const box = partyBox(String(number).length, width, height);
+        show.spell(digitsOf(number, box, font).map((one) => seatsIn(one, box.cell, Math.random)));
+      },
+      touch(x, y, pops) {
+        const balloon = show.at(x, y);
+        if (balloon && pops) show.pop(balloon);
+        return balloon !== null;
+      },
+    };
+  }
+  const show = createFireworks();
+  return {
+    show,
+    start(number, width, height, font) {
+      if (occasion !== 'valentines') show.spell(digitShapes(number, width, height, font));
+      else show.pierce(cupidFor(width, height, () => Math.random() - 0.5));
+    },
+  };
+}
+
+/** Pressing one of these is never about a balloon. */
+const CONTROLS =
+  'a, button, input, select, textarea, label, summary, [role=radio], [role=tab], [role=menuitemradio], [tabindex="0"]';
+
+/** Whether what is behind the page can be seen there, and pressing it doesn't do anything else. */
+function isOpen(x: number, y: number, inFront: boolean): boolean {
+  let one = document.elementFromPoint(x, y);
+  if (one?.closest(CONTROLS)) return false;
+  for (; one && !inFront && !one.matches('.layout, body'); one = one.parentElement) {
+    if (!/^(transparent|rgba\(.*, 0\))$/.test(getComputedStyle(one).backgroundColor)) return false;
+  }
+  return true;
+}
+
 export interface FireworksScene {
   readonly lights: readonly Light[];
-  /** Whether it is showing the number. */
+  /** Whether it is showing the number, and whether that is still there to see. */
   readonly spelling: boolean;
+  readonly holds: boolean;
   /** Fire one from one spot on the visible page to another, in this many seconds. An arrow has a size. */
   shoot(from: Point, to: Point, seconds: number, size?: number): void;
   /** Covers the window, in front of the page. Those start there. */
@@ -894,7 +976,7 @@ export function createFireworksScene(
 ): FireworksScene | null {
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  const show = createFireworks();
+  const { show, start, touch } = showFor(occasion);
   let [width, height, ratio] = [0, 0, 1];
   let active = false;
   let frame = 0;
@@ -929,7 +1011,7 @@ export function createFireworksScene(
 
   /** What was fired by hand is in front of the page at first. */
   function drawNear(): void {
-    const needed = show.rockets.some((rocket) => nearness(rocket) > 0);
+    const needed = show.isNear;
     if (!near || (!needed && !nearUsed)) return;
     const { canvas: surface } = near;
     const wide = Math.round(surface.clientWidth * ratio);
@@ -953,9 +1035,7 @@ export function createFireworksScene(
     const seconds = Math.min(MAX_STEP_S, Math.max(0, (time - last) / 1000));
     last = time;
     show.step(seconds);
-    // Until the digits let go: rockets on their way, or sparks in their places.
-    const holding = show.rockets.length > 0 || show.sparks.some(({ home }) => home);
-    dim += (Number(show.spelling && holding) - dim) * ease(3.5, seconds);
+    dim += (Number(show.holds) - dim) * ease(3.5, seconds);
     canvas.classList.toggle('is-front', show.spelling);
     ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx!.clearRect(0, 0, width, canvas.height);
@@ -975,12 +1055,7 @@ export function createFireworksScene(
     resize();
     const number = numberFor(occasion, new Date());
     if (isFirstShowing(`${occasion} ${number}`)) {
-      if (occasion === 'valentines') {
-        show.pierce(cupidFor(width, height, () => Math.random() - 0.5));
-      } else {
-        const font = getComputedStyle(document.body).fontFamily;
-        show.spell(digitShapes(number, width, height, font));
-      }
+      start(number, width, height, getComputedStyle(document.body).fontFamily);
     }
     last = performance.now();
     frame = requestAnimationFrame(tick);
@@ -998,6 +1073,22 @@ export function createFireworksScene(
   };
   document.addEventListener('visibilitychange', onVisibility, { signal: listening.signal });
   window.addEventListener('resize', () => active && resize(), { signal: listening.signal });
+  if (touch) {
+    const root = document.documentElement;
+    const reaches = ({ clientX: x, clientY: y }: PointerEvent, pops: boolean) =>
+      frame !== 0 && touch(x, y, false) && isOpen(x, y, show.spelling) && touch(x, y, pops);
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse')
+        root.toggleAttribute('data-balloon', reaches(event, false));
+    };
+    const onDown = (event: PointerEvent) => {
+      if (event.button === 0 && reaches(event, true)) root.removeAttribute('data-balloon');
+    };
+    const quietly = { passive: true, signal: listening.signal };
+    window.addEventListener('pointermove', onMove, quietly);
+    window.addEventListener('pointerdown', onDown, quietly);
+    listening.signal.addEventListener('abort', () => root.removeAttribute('data-balloon'));
+  }
   refreshTheme();
 
   const scene: FireworksScene = {
@@ -1006,6 +1097,9 @@ export function createFireworksScene(
     },
     get spelling() {
       return show.spelling;
+    },
+    get holds() {
+      return show.holds;
     },
     get near() {
       return near;
