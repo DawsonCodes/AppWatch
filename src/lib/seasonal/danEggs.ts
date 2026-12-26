@@ -4,9 +4,11 @@
  */
 
 import { circle, during, limb } from './drawing.ts';
-import type { EggLook, Shape } from './eggs.ts';
-import { CHICK, CHICK_COLORS, CHICK_EYE, drawEgg, EDGE, trace } from './eggs.ts';
+import type { EggLook } from './eggs.ts';
+import { CHICK, CHICK_COLORS, CHICK_EYE, drawEgg, EDGE } from './eggs.ts';
 import type { Point } from './fireworks.ts';
+import { trace } from './shapes.ts';
+import type { Shape } from './shapes.ts';
 
 type Ctx = CanvasRenderingContext2D;
 /** An egg in his hands, or anything else that is as big as he wants. */

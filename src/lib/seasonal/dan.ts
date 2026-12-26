@@ -53,7 +53,7 @@ import { danced, dyeTime, FLINCHES, flexed, GAMES, hatLift, isPlay } from './dan
 import { jackAt, JIG_S, jigOf } from './danPlays.ts';
 import type { Play } from './danPlays.ts';
 import { footing, liftOf, plant, strideLength } from './danSteps.ts';
-import { drawHat } from './danHats.ts';
+import { drawHat, drawLogoHat } from './danHats.ts';
 import { bake, createFlames, drawCake, STAND } from './danCake.ts';
 import type { Flames } from './danCake.ts';
 import { aboveHeap, drawBasket, drawChick, IN_BASKET } from './danEggs.ts';
@@ -269,8 +269,8 @@ export interface World {
   /** It is snowing. */
   cold?: boolean;
   errand?: Errand | null;
-  /** Where a hat is missing on the logo, and what to do once he has put one there. */
-  crown?: (Point & { size: number; angle: number; put: () => void }) | null;
+  /** Where a hat is missing on the logo, which one, and what to do once he has put it there. */
+  crown?: (Point & { size: number; angle: number; hat: Outfit; put: () => void }) | null;
   /** How fast the page is being scrolled, in px per second. */
   scrolling?: number;
   /** The cards are changing places. The floors stay as they were until that is over. */
@@ -750,7 +750,7 @@ const WHIMS: Partial<Face>[] = [
 export interface Gear {
   /** An arrow starts where the middle of his bow is, and is drawn as big as he is. */
   bow?: boolean;
-  /** What he calls to ride on. Then he has nothing on his back, but for his arrows. */
+  /** What he calls to ride on: his launcher, when there is no room for it on his back, or a carrot. */
   rides?: Ride;
   /** So many are on the cake that he brings. */
   candles?: number;
@@ -846,7 +846,8 @@ export function createDan(
   let slung = false;
   let job: Job | null = null;
   let item:
-    | (Point & { kind: 'hat'; angle: number; size: number; flop?: number })
+    // A Santa hat for a snowman, or the one that the logo gets.
+    | (Point & { kind: 'hat'; angle: number; size: number; flop?: number; logo?: Outfit })
     // Something of a snowman, and how long it is.
     | (Shape & { long: number })
     | null = null;
@@ -2651,8 +2652,9 @@ export function createDan(
     if (!world.crown) return endJob();
     facing = world.crown.x < x ? -1 : 1;
     if (pose.turn !== facing || !handsFree()) return;
-    item = { kind: 'hat', x: x - facing * 9 * size, y: y - 38 * size, angle: 0, size: 0.1 };
-    itemFrom = { x: item.x, y: item.y };
+    const behind = { x: x - facing * 9 * size, y: y - 38 * size };
+    item = { ...behind, kind: 'hat', angle: 0, size: 0.1, logo: world.crown.hat };
+    itemFrom = behind;
     begin('crown', CROWN_S);
   }
 
@@ -2719,7 +2721,7 @@ export function createDan(
     ctx.rotate(crown.angle * part + spin);
     const big = tossed.size + (crown.size - tossed.size) * part;
     ctx.scale(big, big);
-    drawHat(ctx, OUTFITS.december, hat.flop + (1 - hat.flop) * part);
+    drawLogoHat(ctx, crown.hat, hat.flop, part);
     ctx.restore();
   }
 
@@ -5466,8 +5468,9 @@ export function createDan(
       ctx.translate(item.x, item.y);
       ctx.rotate(item.angle);
       ctx.scale(item.size, item.size);
-      // Snowmen and the logo get a Santa hat, whatever he wears.
-      drawHat(ctx, OUTFITS.december, item.flop ?? hat.flop);
+      // Snowmen get a Santa hat, whatever he wears.
+      if (item.logo) drawLogoHat(ctx, item.logo, hat.flop, 0);
+      else drawHat(ctx, OUTFITS.december, item.flop ?? hat.flop);
       ctx.restore();
     },
   };

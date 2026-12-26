@@ -71,6 +71,7 @@ import type { View } from './lib/route.ts';
 import { appHref, parseRoute, VIEW_HREFS, yearHref } from './lib/route.ts';
 import { applyTheme, currentTheme, persistTheme } from './lib/theme.ts';
 import type { ThemeId } from './lib/theme.ts';
+import { DAYS } from './lib/seasonal/danDays.ts';
 import type { Visit as DanVisit } from './lib/seasonal/danLooks.ts';
 import type { DanScene } from './lib/seasonal/danStage.ts';
 import type { FireworksScene } from './lib/seasonal/fireworks.ts';
@@ -82,16 +83,10 @@ import {
   EGGS_PREF_KEY,
   HEARTS_PREF_KEY,
   initialEffect,
-  isBirthday,
-  isEaster,
-  isFourthOfJuly,
-  isHatSeason,
-  isNewYearsDay,
-  isSnowSeason,
-  isValentinesDay,
   persistEffect,
   SNOW_PREF_KEY,
   useSeason,
+  visitOn,
 } from './lib/seasonal/season.ts';
 import type { TimelineEvent } from './lib/timeline.ts';
 import { buildTimeline } from './lib/timeline.ts';
@@ -246,13 +241,13 @@ export function App() {
     setShortVersions(on);
   }, []);
 
-  const snowSeason = useSeason(isSnowSeason);
-  const newYear = useSeason(isNewYearsDay);
-  const hatSeason = useSeason(isHatSeason);
-  const valentinesDay = useSeason(isValentinesDay);
-  const easter = useSeason(isEaster);
-  const fourthOfJuly = useSeason(isFourthOfJuly);
-  const birthday = useSeason(isBirthday);
+  const today = useSeason(visitOn);
+  const { snow: snowSeason, logo: hatOfToday } = DAYS[today];
+  const newYear = today === 'new-year';
+  const valentinesDay = today === 'valentines';
+  const easter = today === 'easter';
+  const fourthOfJuly = today === 'fourth-of-july';
+  const birthday = today === 'birthday';
   const show = useRef<FireworksScene>(null);
   const [snow, setSnow] = useState(() => initialEffect(SNOW_PREF_KEY));
   const [hearts, setHearts] = useState(() => initialEffect(HEARTS_PREF_KEY));
@@ -271,30 +266,21 @@ export function App() {
     setDan(on);
   }, []);
   /** What Dan is here for. Without snow, hearts, eggs, fireworks or balloons it is an ordinary day. */
-  const visit: DanVisit =
-    snowSeason && snow
-      ? newYear
-        ? 'new-year'
-        : hatSeason
-          ? 'december'
-          : 'winter'
-      : valentinesDay && hearts
-        ? 'valentines'
-        : easter && eggs
-          ? 'easter'
-          : fourthOfJuly && fireworks
-            ? 'fourth-of-july'
-            : birthday && balloons
-              ? 'birthday'
-              : 'everyday';
+  const isOn: Record<DanVisit, boolean> = {
+    ...{ 'new-year': snow, december: snow, winter: snow },
+    ...{ valentines: hearts, easter: eggs, 'fourth-of-july': fireworks, birthday: balloons },
+    everyday: true,
+  };
+  const visit = isOn[today] ? today : 'everyday';
   /** What he has to say right away. */
   const [danNews, setDanNews] = useState<Tip | null>(null);
-  /** In December he puts the hat on the logo, if he is here. */
-  const [crowned, setCrowned] = useState(false);
-  const crown = useCallback(() => setCrowned(true), []);
-  const waitsForHat = dan && visit === 'december' && !crowned;
-  let logoHat: LogoHat = birthday ? 'party' : easter ? 'ears' : null;
-  if (hatSeason && !waitsForHat) logoHat = crowned ? 'new santa' : 'santa';
+  /** On which day he has put its hat on the logo. Without him, it is there right away. */
+  const [crownedOn, setCrownedOn] = useState<DanVisit | null>(null);
+  const crown = useCallback(() => setCrownedOn(today), [today]);
+  const crowned = crownedOn === today;
+  const waitsForHat = dan && visit === today && !crowned;
+  const logoHat: LogoHat | null =
+    hatOfToday && !waitsForHat ? { kind: hatOfToday, fresh: crowned } : null;
   const changeSnow = useCallback((on: boolean) => {
     persistEffect(SNOW_PREF_KEY, on);
     setSnow(on);

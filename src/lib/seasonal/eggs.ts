@@ -4,8 +4,9 @@
  * hands are drawn on his canvas. Both are made from the same shapes.
  */
 
-/** Where a shape starts, and then every step of it: a line to a spot, or a curve (6 numbers). */
-export type Shape = readonly (readonly number[])[];
+import { trace } from './shapes.ts';
+import type { Shape } from './shapes.ts';
+
 /** Spots that are connected by straight lines. */
 type Line = readonly (readonly [x: number, y: number])[];
 
@@ -279,27 +280,11 @@ export const CHICK_COLORS = {
 };
 
 const short = (value: number) => Number(value.toFixed(2));
-/** The same shape for an SVG. */
-export const pathOf = (shape: Shape): string =>
-  shape
-    .map((to, i) => `${i === 0 ? 'M' : to.length > 2 ? 'C' : 'L'}${to.map(short).join(' ')}`)
-    .join('');
 /** And lines, closed when they have an inside. */
 export const linesPath = ({ lines, width }: Mark): string =>
   lines
     .map((line) => `M${line.map((at) => at.map(short).join(' ')).join('L')}${width ? '' : 'Z'}`)
     .join('');
-
-/** Go along a shape on a canvas, to fill it or draw its edge. */
-export function trace(ctx: CanvasRenderingContext2D, shape: Shape): void {
-  ctx.beginPath();
-  shape.forEach((to, i) => {
-    const [a, b, c, d, x, y] = to as [number, number, number, number, number, number];
-    if (i === 0) ctx.moveTo(a, b);
-    else if (to.length > 2) ctx.bezierCurveTo(a, b, c, d, x, y);
-    else ctx.lineTo(a, b);
-  });
-}
 
 /** An egg around this spot, `size` times as big as its shape. */
 export function drawEgg(

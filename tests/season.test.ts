@@ -18,6 +18,7 @@ import {
   msUntilMidnight,
   persistEffect,
   SNOW_PREF_KEY,
+  visitOn,
 } from '../src/lib/seasonal/season.ts';
 import { isFirstShowing } from '../src/lib/seasonal/fireworks.ts';
 import {
@@ -188,10 +189,50 @@ describe('snow season', () => {
     const inside = ['America/New_York', 'America/Phoenix', 'America/Los_Angeles', 'US/Eastern'];
     inside.push('America/Anchorage', 'Pacific/Honolulu', 'America/Indiana/Knox', 'Pacific/Guam');
     inside.push('America/North_Dakota/Center', 'America/Louisville', 'America/Puerto_Rico');
+    // Far out in the ocean, and what a computer may call them that has been set up by hand.
+    inside.push('Pacific/Midway', 'Pacific/Wake', 'Pacific/Pago_Pago', 'EST5EDT', 'PST8PDT', 'HST');
     for (const zone of inside) expect(isInUnitedStates(zone), zone).toBe(true);
     const outside = ['America/Vancouver', 'America/Tijuana', 'America/Sao_Paulo', 'Asia/Tokyo'];
     outside.push('America/Argentina/Buenos_Aires', 'Pacific/Auckland', 'America/Havana', '');
     for (const zone of outside) expect(isInUnitedStates(zone), zone).toBe(false);
+  });
+
+  it('is the same calendar for the next hundred years, also where the clocks change at midnight', () => {
+    const zones = ['America/New_York', 'Europe/Berlin', 'Africa/Cairo', 'America/Santiago'];
+    for (const zone of [...zones, 'Asia/Beirut', 'Pacific/Kiritimati']) {
+      process.env.TZ = zone;
+      for (let year = 2027; year <= 2127; year++) {
+        const days = new Map<string, string[]>();
+        for (let i = 0; new Date(year, 0, 1 + i).getFullYear() === year; i++) {
+          // All of a day is the same one.
+          const [start, end] = [
+            new Date(year, 0, 1 + i),
+            new Date(year, 0, 1 + i, 23, 59, 59, 999),
+          ];
+          const visit = visitOn(start);
+          if (visitOn(end) !== visit) throw new Error(`${zone} ${String(start)}`);
+          const date = `${start.getMonth() + 1}/${start.getDate()}`;
+          days.set(visit, [...(days.get(visit) ?? []), date]);
+        }
+        const [first, last] = [days.get('easter')!.at(0)!, days.get('easter')!.at(-1)!];
+        const sunday = easterOf(year);
+        const about = (more: number) => {
+          const day = new Date(year, sunday.getMonth(), sunday.getDate() + more);
+          return `${day.getMonth() + 1}/${day.getDate()}`;
+        };
+        expect([first, last]).toEqual([about(-1), about(1)]);
+        expect(days.get('easter')).toHaveLength(3);
+        expect(days.get('new-year')).toEqual(['1/1']);
+        expect(days.get('winter')).toHaveLength(30);
+        expect(days.get('winter')!.at(-1)).toBe('1/31');
+        expect(days.get('december')).toHaveLength(31);
+        expect(days.get('valentines')).toEqual(['2/14']);
+        expect(days.get('birthday')).toEqual(['7/14']);
+        expect(days.get('fourth-of-july')).toEqual(
+          zone === 'America/New_York' ? ['7/4'] : undefined,
+        );
+      }
+    }
   });
 
   it('counts down to midnight, when seasons can change', () => {

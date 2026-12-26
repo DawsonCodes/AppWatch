@@ -10,6 +10,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { prefersReducedMotion } from '../motion.ts';
 import { readPref, writePref } from '../prefs.ts';
+import type { Visit } from './danLooks.ts';
 
 /** Where the header button's choice is remembered, for each thing that it turns on and off. */
 export const SNOW_PREF_KEY = 'appwatch:snow:v1';
@@ -78,12 +79,14 @@ const US_ZONES = new Set(
     ...['Anchorage', 'Juneau', 'Sitka', 'Metlakatla', 'Yakutat', 'Nome', 'Adak'],
     // Older names, which some browsers still give.
     ...['Indianapolis', 'Fort_Wayne', 'Knox_IN', 'Louisville', 'Shiprock', 'Atka'],
-    ...['Puerto_Rico', 'St_Thomas'],
+    ...['Puerto_Rico', 'St_Thomas', 'Virgin'],
   ].map((city) => `America/${city}`),
 );
-for (const island of ['Honolulu', 'Johnston', 'Guam', 'Saipan', 'Pago_Pago']) {
+for (const island of ['Honolulu', 'Johnston', 'Guam', 'Saipan', 'Pago_Pago', 'Samoa']) {
   US_ZONES.add(`Pacific/${island}`);
 }
+for (const other of ['Pacific/Midway', 'Pacific/Wake', 'Navajo', 'HST', 'MST']) US_ZONES.add(other);
+for (const clock of ['EST5EDT', 'CST6CDT', 'MST7MDT', 'PST8PDT']) US_ZONES.add(clock);
 const US_AREAS = /^(US|America\/(Indiana|Kentucky|North_Dakota))\//;
 
 /**
@@ -108,20 +111,31 @@ export function isBirthday(now: Date): boolean {
   return now.getMonth() === JULY && now.getDate() === 14 && ageOf(now) > 0;
 }
 
+/** What day it is for Dan. No two of them fall on the same date, apart from those with snow. */
+export function visitOn(now: Date): Visit {
+  if (isNewYearsDay(now)) return 'new-year';
+  if (isHatSeason(now)) return 'december';
+  if (isSnowSeason(now)) return 'winter';
+  if (isValentinesDay(now)) return 'valentines';
+  if (isEaster(now)) return 'easter';
+  if (isFourthOfJuly(now)) return 'fourth-of-july';
+  return isBirthday(now) ? 'birthday' : 'everyday';
+}
+
 /** Milliseconds until midnight, in local time: seasons only change then. */
 export function msUntilMidnight(now: Date): number {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime();
 }
 
-/** Whether a season is on right now; flips at midnight on an open page. */
-export function useSeason(isOn: (now: Date) => boolean): boolean {
-  const [on, setOn] = useState(() => isOn(new Date()));
+/** Whether a season is on right now, or which one it is; changes at midnight on an open page. */
+export function useSeason<T extends boolean | string>(find: (now: Date) => T): T {
+  const [season, setSeason] = useState<T>(() => find(new Date()));
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const check = () => {
       clearTimeout(timer);
       const now = new Date();
-      setOn(isOn(now));
+      setSeason(() => find(now));
       timer = setTimeout(check, Math.min(msUntilMidnight(now), MAX_WAIT_MS));
     };
     check();
@@ -131,8 +145,8 @@ export function useSeason(isOn: (now: Date) => boolean): boolean {
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', check);
     };
-  }, [isOn]);
-  return on;
+  }, [find]);
+  return season;
 }
 
 /**

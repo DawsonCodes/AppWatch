@@ -1,6 +1,9 @@
 /** Inline SVG icons. All are decorative; accessible names live on the controls that use them. */
 
 import type { ComponentChild } from 'preact';
+import { EAR_COLORS, LOGO_EARS, ON_LOGO } from '../lib/seasonal/logoHats.ts';
+import type { LogoHatKind } from '../lib/seasonal/logoHats.ts';
+import { pathOf } from '../lib/seasonal/shapes.ts';
 
 interface IconProps {
   size?: number;
@@ -258,55 +261,53 @@ const HAT =
   'M-8.7 0C-8.1-2.4-7.1-9.1-5.3-12.3-3.6-15.5-.6-18.8 1.8-19.6 4.2-20.5 7-19.5 9.1-17.5 11.3-15.4 13.8-9 14.8-7.3L12.2-5.8C10.7-7.7 9.2-9 7.9-9.9L8.7 0Z';
 const TUFTS = { fill: 'none', 'stroke-linecap': 'round', 'stroke-dasharray': '0 1' } as const;
 
-/** The same as Dan has (see danHats.ts), tipped over the logo's top left corner. It wobbles when he has just put it on. */
-function SantaHat({ fresh }: { fresh: boolean }) {
+/** The same as Dan has (see danHats.ts), like all of these. */
+function SantaHat() {
   return (
-    <g class="logo__hat" transform="translate(8.5 3.5) rotate(-20) scale(.91)">
-      <g class={fresh ? 'logo__hat-fresh' : undefined}>
-        <path d={HAT} fill="#a81f2e" />
-        <path d={HAT} fill="#dc3340" transform="translate(-1.4 -.6)" />
-        <path
-          d="M10.2-8.4C8.4-10.3 6.6-11.6 4.6-11.4"
-          fill="none"
-          stroke="#a81f2e"
-          stroke-width="1.4"
-          stroke-linecap="round"
-        />
-        <path
-          d="M-4.4-8.1C-4-9.2-3.1-13.1-1.7-14.7-.3-16.4 2.9-17.6 3.8-18.2"
-          fill="none"
-          stroke="#ee6a70"
-          stroke-width="1.4"
-          stroke-linecap="round"
-        />
-        {(['#c3cfdd', '#ffffff'] as const).map((color, light) => (
-          <g key={color} stroke={color} transform={light ? 'translate(-.3 -.15)' : undefined}>
-            <circle cx="13.5" cy="-6.6" r="2.8" fill={color} />
-            <circle
-              {...TUFTS}
-              cx="13.5"
-              cy="-6.6"
-              r="2.8"
-              pathLength="9"
-              stroke-width={2.7 - 1.2 * light}
-            />
-            <path
-              {...TUFTS}
-              d="M-8.7 0Q0 2.9 8.7 0"
-              pathLength="8"
-              stroke-width={5.6 - 1.2 * light}
-            />
-          </g>
-        ))}
-      </g>
-    </g>
+    <>
+      <path d={HAT} fill="#a81f2e" />
+      <path d={HAT} fill="#dc3340" transform="translate(-1.4 -.6)" />
+      <path
+        d="M10.2-8.4C8.4-10.3 6.6-11.6 4.6-11.4"
+        fill="none"
+        stroke="#a81f2e"
+        stroke-width="1.4"
+        stroke-linecap="round"
+      />
+      <path
+        d="M-4.4-8.1C-4-9.2-3.1-13.1-1.7-14.7-.3-16.4 2.9-17.6 3.8-18.2"
+        fill="none"
+        stroke="#ee6a70"
+        stroke-width="1.4"
+        stroke-linecap="round"
+      />
+      {(['#c3cfdd', '#ffffff'] as const).map((color, light) => (
+        <g key={color} stroke={color} transform={light ? 'translate(-.3 -.15)' : undefined}>
+          <circle cx="13.5" cy="-6.6" r="2.8" fill={color} />
+          <circle
+            {...TUFTS}
+            cx="13.5"
+            cy="-6.6"
+            r="2.8"
+            pathLength="9"
+            stroke-width={2.7 - 1.2 * light}
+          />
+          <path
+            {...TUFTS}
+            d="M-8.7 0Q0 2.9 8.7 0"
+            pathLength="8"
+            stroke-width={5.6 - 1.2 * light}
+          />
+        </g>
+      ))}
+    </>
   );
 }
 
-/** Dan's hat for AppWatch's birthday: a cone of paper with dots all over it, and a tassel. */
+/** For AppWatch's birthday: a cone of paper with dots all over it, and a tassel. */
 function PartyHat() {
   return (
-    <g transform="translate(8.4 3.4) rotate(-20) scale(.84)">
+    <>
       <g fill="none" stroke-width="1.4" stroke-linecap="round">
         <path d="M0-17Q-2.6-20.4-5.2-19.2M0-17Q2.6-20.4 5.2-19.2" stroke="#fff3c4" />
         <path d="M0-17Q-1.2-21.4-3-22M0-17Q1.2-21.4 3-22" stroke="#f2609c" />
@@ -322,36 +323,76 @@ function PartyHat() {
         <circle cx="1" cy="-12.8" r="1" />
       </g>
       <path {...TUFTS} d="M-7.8.1Q0 3.5 7.8.1" pathLength="8" stroke="#fff3c4" stroke-width="2.4" />
-    </g>
+    </>
   );
 }
 
-/** The ears of Dan's hat for Easter: one stands up, the other one hangs over. The logo's ring hides their roots. */
-function BunnyEars() {
+/** For the Fourth of July: a tall one with stripes, and stars on its band. */
+function TopHat() {
   return (
-    <g fill="#ffe2ec" stroke="#dd8fb0" stroke-width=".8">
-      <g transform="translate(10 1.7) rotate(-13) scale(1.12 1)">
-        <path d="M-1.9 0C-2-3.6-3.3-6.4-3.2-10.1-3-14.2-1.7-17 0-17 1.7-17 3-14.2 3.2-10.1 3.3-6.4 2-3.6 1.9 0" />
-        <path
-          d="M-1 0C-1.1-3.8-1.8-6.7-1.7-9.9-1.6-12.6-.9-14.5 0-15 .9-14.5 1.6-12.6 1.7-9.9 1.8-6.7 1.1-3.8 1 0"
-          fill="#ff93ba"
-          stroke="none"
-        />
-      </g>
-      <g transform="translate(20.8 1.7) rotate(9) scale(1.08)">
-        <path d="M-1.9 0C-2-3-2.9-5.6-2.3-8.2-1.4-11.8 1.8-13 5.2-11.9 8.6-10.7 11.2-7.7 10.9-5.6 10.7-3.9 8.2-4.3 6.5-5 4.5-5.8 3.2-6.3 2.6-4.9 2.1-3.4 2-1.6 1.9 0" />
-        <path
-          d="M-1 0C-1-2.8-1.6-5.4-1-7.7-.3-10.3 2-11.1 4.7-10.2 7.2-9.3 9-7.4 9.4-5.7 7.6-5.8 6.1-6.9 4.4-7.3 2.9-7.6 1.8-7 1.4-5.6 1.1-4 1.1-1.8 1 0"
-          fill="#ff93ba"
-          stroke="none"
-        />
+    <>
+      <ellipse rx="13.2" ry="2.72" fill="#182a63" />
+      <ellipse cx="-.9" cy="-.4" rx="12.1" ry="2.2" fill="#27408b" />
+      <path d="M-8.9 0-9.9-16.6H9.9L8.9 0A8.9 2.14 0 0 1-8.9 0Z" fill="#fff" />
+      <path
+        d="M0-14.2 3.4-14.4 3 2 0 2.1ZM6.4-14.8 8.6-15.4 7.7 1.1 5.7 1.6ZM-6.4-14.8-3.4-14.4-3 2-5.7 1.6ZM-9.8-16.2-8.6-15.4-7.7 1.1-8.8.4Z"
+        fill="#d9323f"
+      />
+      <path d="M-9.2-5.4A9.2 2.2 0 0 0 9.2-5.4L8.9 0A8.9 2.14 0 0 1-8.9 0Z" fill="#27408b" />
+      <path
+        d="M0-2.7.45-1.2 1.9-1.2.75-.3 1.2 1.1 0 .25-1.2 1.1-.75-.3-1.9-1.2-.45-1.2ZM6.4-3.2 6.7-1.8 7.7-1.8 6.9-1 7.2.4 6.4-.4 5.6.4 5.9-1 5.1-1.8 6.1-1.8ZM-6.4-3.2-6.1-1.8-5.1-1.8-5.9-1-5.6.4-6.4-.4-7.2.4-6.9-1-7.7-1.8-6.7-1.8Z"
+        fill="#fff"
+      />
+      <path d="M4.7 1.8Q6.2-8.3 5.5-16.6H9.9L8.9 0Q7.4 1.4 4.7 1.8Z" fill="#0d1a40" opacity=".2" />
+      <ellipse cy="-16.6" rx="9.9" ry="2.38" fill="#2b55b4" />
+    </>
+  );
+}
+
+/** For Easter. The logo's ring hides their roots. */
+function BunnyEars({ fresh }: { fresh: boolean }) {
+  const { fur, edge, inside } = EAR_COLORS;
+  return (
+    <>
+      {LOGO_EARS.map((ear) => (
+        <g
+          key={ear.x}
+          transform={`translate(${ear.x}) rotate(${ear.tilt}) scale(${ear.wide} ${ear.high})`}
+        >
+          <g class={fresh ? 'logo__ear-fresh' : undefined}>
+            <path d={pathOf(ear.fur)} fill={fur} stroke={edge} stroke-width=".8" />
+            <path d={pathOf(ear.inside)} fill={inside} />
+          </g>
+        </g>
+      ))}
+    </>
+  );
+}
+
+/** What the logo wears, and whether Dan has just put it on. Then it wobbles. */
+export interface LogoHat {
+  kind: LogoHatKind;
+  fresh: boolean;
+}
+
+function HatOnLogo({ kind, fresh }: LogoHat) {
+  const { x, y, tilt, size } = ON_LOGO[kind];
+  return (
+    <g class="logo__hat" transform={`translate(${x} ${y}) rotate(${tilt}) scale(${size})`}>
+      <g class={fresh && kind !== 'ears' ? 'logo__hat-fresh' : undefined}>
+        {kind === 'santa' ? (
+          <SantaHat />
+        ) : kind === 'party' ? (
+          <PartyHat />
+        ) : kind === 'top' ? (
+          <TopHat />
+        ) : (
+          <BunnyEars fresh={fresh} />
+        )}
       </g>
     </g>
   );
 }
-
-/** What the logo wears: nothing, a Santa hat, that one when Dan has just put it on, a party hat or bunny ears. */
-export type LogoHat = 'santa' | 'new santa' | 'party' | 'ears' | null;
 
 /** The AppWatch mark: a watch/radar ring with a sweep, in the brand blue. */
 export function LogoIcon({
@@ -359,13 +400,13 @@ export function LogoIcon({
   hat = null,
   rider = null,
 }: IconProps & {
-  hat?: LogoHat;
+  hat?: LogoHat | null;
   /** Who sits on top of it. */
   rider?: ComponentChild;
 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden class="logo">
-      {hat === 'ears' && <BunnyEars />}
+      {hat?.kind === 'ears' && <HatOnLogo {...hat} />}
       <rect
         x="1.5"
         y="1.5"
@@ -394,11 +435,7 @@ export function LogoIcon({
         stroke-linecap="round"
       />
       <circle cx="16" cy="16" r="2.6" fill="var(--logo-ring)" />
-      {hat === 'party' ? (
-        <PartyHat />
-      ) : hat && hat !== 'ears' ? (
-        <SantaHat fresh={hat === 'new santa'} />
-      ) : null}
+      {hat && hat.kind !== 'ears' && <HatOnLogo {...hat} />}
       {rider}
     </svg>
   );

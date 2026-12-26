@@ -1,8 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DAYS } from '../src/lib/seasonal/danDays.ts';
+import { OUTFITS } from '../src/lib/seasonal/danLooks.ts';
+import type { Visit } from '../src/lib/seasonal/danLooks.ts';
 import type { DanScene } from '../src/lib/seasonal/danStage.ts';
 import { createDanScene, without } from '../src/lib/seasonal/danStage.ts';
+import { EGG_LOOKS } from '../src/lib/seasonal/eggs.ts';
 import type { FireworksScene } from '../src/lib/seasonal/fireworks.ts';
+import type { SnowScene } from '../src/lib/seasonal/snow.ts';
 import { PAINT_COLORS } from '../src/lib/paintColors.ts';
 import type { Tip } from '../src/lib/tips.ts';
 import { steadyRandom, TICK } from './danWorld.ts';
@@ -216,6 +221,87 @@ describe('What Dan says', () => {
     run(1);
     offer([]);
     expect(run(20).size).toBe(0);
+  });
+});
+
+describe('What is there on another day only', () => {
+  /** Some grass on the section, for an egg that everyone waits for. It doesn't give way with it here. */
+  const GRASS = pageOf(`
+    <section class="section" data-box="100 300 800 300"></section>
+    <span class="nest" data-place="day:grass" data-egg="20 6 10" data-box="400 284 40 20"></span>`);
+  const garden = () => {
+    const hide = vi.fn(() => Object.assign(all, { next: null }));
+    const all: ReturnType<Surroundings['findGarden']> & object = {
+      ...{ next: EGG_LOOKS[0]!, waits: true, basket: [], chicks: 0, hide },
+    };
+    return all;
+  };
+
+  it('is an egg, which he only hides at Easter', () => {
+    const [today, tomorrow] = [garden(), garden()];
+    onStage([], GRASS, { visit: 'easter', findGarden: () => today }).run(60);
+    expect(today.hide).toHaveBeenCalledWith('day:grass');
+    onStage([], GRASS, { visit: 'everyday', findGarden: () => tomorrow }).run(60);
+    expect(tomorrow.hide).not.toHaveBeenCalled();
+    expect(document.querySelector('.is-rustling')).toBeNull();
+  });
+
+  it('is the snow, which he only looks for when it snows, and the sky, when he has something for it', () => {
+    const shoot = vi.fn();
+    const show = { shoot, spelling: false, near: null } as unknown as FireworksScene;
+    for (const visit of ['everyday', 'easter'] as const) {
+      let yards = 0;
+      const snow = {
+        get yard() {
+          yards++;
+          return null;
+        },
+      } as unknown as SnowScene;
+      onStage([], PAGE, { visit, findSnow: () => snow, findShow: () => show }).run(40);
+      expect(yards, visit).toBe(0);
+    }
+    expect(shoot).not.toHaveBeenCalled();
+    onStage([], PAGE, { visit: 'fourth-of-july', findShow: () => show }).run(40);
+    expect(shoot).toHaveBeenCalled();
+  });
+});
+
+describe('The hat on the logo', () => {
+  const HEADER = PAGE.replace(
+    '<main>',
+    '<header class="site-header"><i class="logo" data-box="100 180 32 32"></i></header><main>',
+  );
+  /** When he puts it on that day, in seconds. */
+  const crownedAt = (visit: Visit, show: FireworksScene | null = null) => {
+    let at: number | null = null;
+    const onCrown = () => {
+      at ??= now / 1000;
+      document.querySelector('.logo')!.innerHTML = '<i class="logo__hat"></i>';
+    };
+    onStage([], HEADER, { visit, onCrown, findShow: () => show }).run(40);
+    return at;
+  };
+
+  it('comes from him on the days that have one', () => {
+    for (const visit of Object.keys(DAYS) as Visit[]) {
+      const hat = DAYS[visit].logo;
+      if (hat) expect(crownedAt(visit), visit).not.toBeNull();
+      else expect(crownedAt(visit), visit).toBeNull();
+      // It is the same as he wears.
+      if (hat) expect(OUTFITS[visit].hat).toBe(hat);
+    }
+  });
+
+  it('waits until the number is no longer in the sky', () => {
+    const show = {
+      shoot: vi.fn(),
+      near: null,
+      get spelling() {
+        return now < 15_000;
+      },
+    } as unknown as FireworksScene;
+    expect(crownedAt('fourth-of-july', show)).toBeGreaterThan(15);
+    expect(crownedAt('birthday', show)).toBeGreaterThan(15);
   });
 });
 
