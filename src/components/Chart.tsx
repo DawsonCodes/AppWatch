@@ -27,8 +27,11 @@ export const isByKeyboard = ({ target }: Event): boolean =>
   (target as Element).matches(':focus-visible');
 
 export interface Tip {
+  /** Its middle, and its upper edge. */
   x: number;
   y: number;
+  /** Its upper left corner, if there is enough room to the right of that. */
+  beside?: { x: number; y: number };
   value: ComponentChildren;
   label: ComponentChildren;
 }
@@ -38,22 +41,32 @@ interface TooltipProps {
   width: number;
   /** For something that is read out anyway, like the name of a link. */
   quiet?: boolean;
+  /** On one line, where a title is right above the chart. */
+  flat?: boolean;
 }
 
 /** Readout for the picked mark: value first (strong), label second. Clamped inside the chart. */
-export function Tooltip({ tip, width, quiet = false }: TooltipProps) {
+export function Tooltip({ tip, width, quiet = false, flat = false }: TooltipProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [left, setLeft] = useState(0);
+  const [top, setTop] = useState(0);
   useLayoutEffect(() => {
     if (!tip || !ref.current) return;
     const w = ref.current.offsetWidth;
-    setLeft(Math.min(Math.max(tip.x - w / 2, 0), Math.max(0, width - w)));
+    const { beside } = tip;
+    const fits = beside && beside.x + w <= width;
+    setLeft(fits ? beside.x : Math.min(Math.max(tip.x - w / 2, 0), Math.max(0, width - w)));
+    setTop(fits ? beside.y : tip.y);
   }, [tip, width]);
   // The live region stays on the page, or screen readers would miss the first readout.
   return (
     <div {...(quiet ? { 'aria-hidden': true } : { role: 'status' })}>
       {tip ? (
-        <div class="chart-tip" ref={ref} style={{ left: `${left}px`, top: `${tip.y}px` }}>
+        <div
+          class={`chart-tip${flat ? ' chart-tip--flat' : ''}`}
+          ref={ref}
+          style={{ left: `${left}px`, top: `${top}px` }}
+        >
           <strong class="chart-tip__value">{tip.value}</strong>{' '}
           <span class="chart-tip__label">{tip.label}</span>
         </div>

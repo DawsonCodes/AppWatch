@@ -2,9 +2,10 @@
  * Dan, the sidekick. He is all over the page: when it opens he leans on the word
  * "updates", and after that he makes up his own mind, differently for everyone.
  * He wanders, runs until he trips, jumps between the words, the search box and
- * the cards, climbs up their sides, dances and looks around. Everything gives way
- * under his feet (see ground.ts). When there is something to tell (see tips.ts),
- * he goes there and points at it.
+ * the cards, climbs up their sides, dances and looks around. He goes up on a bar
+ * chart, too, and jumps from column to column. Everything gives way under his feet
+ * (see ground.ts). When there is something to tell (see tips.ts), he goes there and
+ * points at it.
  *
  * On New Year's Day and the Fourth of July he fires real rockets (see
  * fireworks.ts). Now and then a shot knocks his hat off, and he has to go and get
@@ -114,6 +115,12 @@ export interface Wall {
   bottom: number;
 }
 
+/** From here to there. */
+export interface Stretch {
+  left: number;
+  right: number;
+}
+
 /** The snow on a floor. */
 export interface Yard {
   x: number;
@@ -122,6 +129,8 @@ export interface Yard {
   /** How deep it is, on average. */
   depth: number;
   balls: Snowballs;
+  /** Where nothing is right above it, which a snowman would stand behind. */
+  open: readonly Stretch[];
 }
 
 /** Something he can walk on. */
@@ -144,6 +153,8 @@ export interface Floor {
   flat?: true;
   /** It is made of cards that may change places. */
   loose?: true;
+  /** The chart that it belongs to: one of its columns, or what they stand on if it is `flat`. */
+  chart?: unknown;
 }
 
 /** Something to tell. */
@@ -287,14 +298,19 @@ const JUMP_ACROSS = 260;
 const JUMP_DOWN = 400;
 /** Everything this close above or below him is still the same part of the page. */
 const AROUND = 120;
+/** On something as narrow as this he can't go anywhere, or put anything down. */
+const NARROW = 40;
+/** His legs dangle this far down when he sits. */
+const DANGLE = 15;
 /** How fast he climbs, and how far from a wall he is. */
 const CLIMB = 128;
 const GRIP = 10;
 const HOIST_S = 0.72;
 const FALL_GRAVITY = 1150;
 const FASTEST_FALL = 900;
-/** What he stands on may move this far without him falling off. */
+/** What he stands on may move this far without him falling off. Columns only this far without a start. */
 const SHIFT = 60;
+const JOLT = 6;
 /** How tall he is with his hat on. */
 export const TALL = 90;
 /** How far he and what he holds get from his feet: to each side, up and down. */
@@ -363,8 +379,9 @@ const SLIDES_FROM = 126;
 const SLIDE_ROOM = 230;
 /** After this long without anyone moving the mouse or scrolling he may doze off. */
 const DOZES_S = 12;
-/** Snow this deep is enough for a snowman. */
+/** Snow this deep is enough for a snowman, who needs this much room on both sides. */
 const ENOUGH_SNOW = 4;
+const ELBOWS = 30;
 /** How fast he rolls a snowball. */
 const ROLLING = 44;
 /** The page has to have stopped this long before he comes after it. */
@@ -472,7 +489,10 @@ export function createDan(
     x: number;
     wall?: Wall;
   } | null = null;
-  let jump = { from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, peak: 0, up: 0, time: 0, gravity: 0 };
+  let jump = {
+    ...{ from: { x: 0, y: 0 }, to: { x: 0, y: 0 } },
+    ...{ above: 0, peak: 0, up: 0, time: 0, gravity: 0 },
+  };
   let flight = { from: { x: 0, y: 0 }, top: 0, time: 1, vx: 0, vy: 0 };
   /** His launcher when it isn't on him all day, and how he rides on it. */
   const board = hasBow ? createBoard() : null;
@@ -680,12 +700,15 @@ export function createDan(
     let left = random() * list.reduce((sum, one) => sum + weight(one), 0);
     return list.find((one) => (left -= weight(one)) <= 0) ?? list.at(-1);
   };
-  const within = (at: number, { left, right }: Pick<Floor, 'left' | 'right'>) =>
-    Math.min(right, Math.max(left, at));
+  const within = (at: number, { left, right }: Stretch) => Math.min(right, Math.max(left, at));
   const smooth = (part: number) => part * part * (3 - 2 * part);
   const keyAt = (floor: Floor, at: number) => nearestPiece(floor.row.pieces, at)?.key;
   /** The same for a floor whenever the page is looked at. */
   const placeOf = (floor: Floor) => floor.row.pieces[0]?.key;
+  const isNarrow = ({ left, right }: Floor) => right - left < NARROW;
+  /** What the columns of a chart stand on. */
+  const groundOf = ({ chart }: Floor) =>
+    chart === undefined ? undefined : world.floors.find((one) => one.chart === chart && one.flat);
   /** Whether all of him would be in view there. */
   const inView = (floor: Floor) =>
     floor.y - TALL * floor.size >= world.view.top && floor.y <= world.view.bottom - 2;
@@ -718,6 +741,7 @@ export function createDan(
     magnify: between(0.5, 1.5),
     greet: between(0.4, 1.2),
     kiss: 1.2,
+    skip: 18,
   };
   type Idea = keyof typeof likes;
   let lastIdea: Idea = 'wave';
@@ -728,6 +752,8 @@ export function createDan(
   let played: Play[] = [];
   /** How many more hops on the spot. */
   let hops = 0;
+  /** Which way he jumps along the columns of a chart, and how many more of them. */
+  let tour: { way: number; left: number; rested: boolean; cheered: boolean } | null = null;
 
   function begin(next: Doing, seconds = 0): void {
     startled = false;
@@ -759,22 +785,28 @@ export function createDan(
     if (job) return resume(floor);
     if (world.crown && !tossed && toLogo(world.crown, floor)) return;
     if (world.errand) return tell(world.errand, floor);
+    if (tour && skip(floor)) return;
     const { findTarget, floors } = world;
     const { yard } = floor;
     const heads = yard?.balls.heads.filter((head) => !head.kept && head.seconds > 1) ?? [];
+    const dangles = (groundOf(floor)?.y ?? Infinity) - floor.y > DANGLE * size;
     const ideas = (Object.keys(likes) as Idea[]).filter((idea) => {
       if (idea === 'fire') return findTarget !== null && lastIdea !== 'fire';
       if (idea === 'takeup') return stand !== null && lastIdea !== 'putdown';
       if (idea === 'putdown') return !stand && lastIdea !== 'takeup' && mayPutDown(floor);
-      if (idea === 'build') return yard && yard.depth > ENOUGH_SNOW && heads.length < 2;
+      if (idea === 'build') {
+        return yard && yard.depth > ENOUGH_SNOW && heads.length < 2 && roomIn(yard).length > 0;
+      }
       if (idea === 'throw') return yard && yard.depth > 1.5 && lastIdea !== 'throw';
       if (idea === 'mend') return !yard?.balls.loose && heads.some((head) => !head.missing);
       if (idea === 'hat') return heads.some((head) => !head.hat);
       if (idea === 'flip') return handsFree() && lastIdea !== 'flip';
       if (idea === 'slide') return roomToSlide(floor) > 0 && lastIdea !== 'slide';
-      if (idea === 'sit' && floor.flat) return false;
+      if (idea === 'sit' && (floor.flat || !dangles)) return false;
       if (idea === 'warm' && !world.cold) return false;
       if (idea === 'kiss' && !hasBow) return false;
+      if (idea === 'skip') return floor.chart !== undefined && lastIdea !== 'skip';
+      if (isNarrow(floor) && ['walk', 'run', 'jacks'].includes(idea)) return false;
       if (isPlay(idea)) return !played.includes(idea);
       return idea !== lastIdea && (idea !== 'cross' || floors.length > 1);
     });
@@ -822,6 +854,10 @@ export function createDan(
       begin('walk', between(2, 7));
     } else if (idea === 'cross') {
       if (!cross(floor, () => true)) begin('look', between(0.5, 1));
+    } else if (idea === 'skip') {
+      const way = random() < 0.5 ? -1 : 1;
+      tour = { way, left: Math.floor(between(3, 13)), rested: false, cheered: false };
+      if (!skip(floor)) begin('look', 0.5);
     } else if (idea === 'hop') {
       hops = floor.charm > 1 ? Math.floor(between(1, 5)) : Math.floor(between(0, 2));
       hop(floor);
@@ -919,6 +955,12 @@ export function createDan(
   /** Go and get it, or have it come to him. */
   function fetchStand(floor: Floor): void {
     if (!stand) return begin('look', 0.3);
+    if (isNarrow(floor)) {
+      // There is no room for it up here.
+      wanted ??= 'takeup';
+      if (!cross(floor, (one) => !isNarrow(one))) begin('look', 0.5);
+      return;
+    }
     if (isOn(floor)) {
       const side = stand.x < x ? 1 : -1;
       const spot = stand.x + side * BESIDE * size;
@@ -1027,6 +1069,15 @@ export function createDan(
       ...(wall && { wall }),
     });
     const near = { left: Math.max(left, x - 260), right: Math.min(right, x + 260) };
+    const climbing = (wall: Wall) => ({
+      start: within(wall.x + wall.side * GRIP * from.size, from),
+      way: wayTo('climb', wall.x - wall.side * 12 * to.size, wall),
+    });
+    // He mostly pulls himself up on a column of a chart, if he can't reach over it from the ground.
+    const isBase = from.flat && from.chart !== undefined && from.chart === to.chart;
+    if (isBase && up > HANG * from.size && to.walls.length > 0 && random() < 0.8) {
+      return climbing(oneOf(to.walls)!);
+    }
     if (up <= JUMP_UP * from.size) {
       if (left <= right) {
         const start =
@@ -1041,18 +1092,13 @@ export function createDan(
     }
     const walls = to.walls.filter(
       (wall) =>
+        to.chart === undefined &&
         from.y - wall.bottom <= JUMP_UP * from.size &&
         Math.abs(within(wall.x, from) - wall.x) < 30 * from.size,
     );
     const nearest = walls.sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x)).slice(0, 3);
     const mayLeap = left <= right && up <= LEAP_UP * from.size;
-    if (nearest.length > 0 && !(mayLeap && random() < 0.35)) {
-      const wall = oneOf(nearest)!;
-      return {
-        start: within(wall.x + wall.side * GRIP * from.size, from),
-        way: wayTo('climb', wall.x - wall.side * 12 * to.size, wall),
-      };
-    }
+    if (nearest.length > 0 && !(mayLeap && random() < 0.35)) return climbing(oneOf(nearest)!);
     if (!mayLeap) return null;
     const start =
       near.left < near.right ? between(near.left, near.right) : within(x, { left, right });
@@ -1256,22 +1302,97 @@ export function createDan(
     return true;
   }
 
+  /**
+   * On to the next column of a chart, or up on one of them. At the end he turns around, or
+   * goes down to climb up again. Nothing is better than being on the highest one. Gives
+   * false when that was it.
+   */
+  function skip(floor: Floor): boolean {
+    const others = world.floors.filter(
+      (one) => one !== floor && one.chart === floor.chart && !one.flat && inView(one),
+    );
+    if (!tour || floor.chart === undefined || others.length === 0 || tour.left < 1) {
+      tour = null;
+      return false;
+    }
+    if (!floor.flat && !tour.cheered && others.every(({ y: top }) => top > floor.y)) {
+      tour.cheered = true;
+      if (random() < 0.6) {
+        rejoice();
+        return true;
+      }
+    }
+    if (!tour.rested && random() < 0.3) {
+      tour.rested = true;
+      begin('look', between(0.3, 1));
+      return true;
+    }
+    const next = (way: number) =>
+      others
+        .filter(({ left }) => (left - floor.left) * way > 0)
+        .sort((a, b) => (a.left - b.left) * way)[0];
+    // From the ground he likes one that he can climb the most, and then one that is low.
+    const to = floor.flat
+      ? oneOf(others, ({ walls, y: top }) => {
+          const up = (floor.y - top) / size;
+          return up < HANG / 2 ? 1 : up > HANG && walls.length > 0 ? 3 : 0.3;
+        })
+      : (next(tour.way) ?? (random() < 0.6 ? groundOf(floor) : next(-tour.way)));
+    const found = to && routeTo(floor, to);
+    if (!to || !found) {
+      tour = null;
+      return false;
+    }
+    // From there on to where most of them are.
+    const after = others.filter(({ left }) => left > to.left).length;
+    const way = floor.flat ? after * 2 - others.length + 1 || 1 : to.left - floor.left;
+    tour.way = Math.sign(way);
+    tour.left -= 1;
+    tour.rested = false;
+    slung = true;
+    route = found.way;
+    goal = found.start;
+    pace = PACE * between(1, 1.7);
+    begin('walk', 8);
+    return true;
+  }
+
   function hop(floor: Floor): void {
     const to = within(x + between(-30, 30) * size, floor);
     route = { kind: 'jump', to: floor, key: keyAt(floor, to), x: to };
     jumpTo({ x: to, y: floor.y });
   }
 
-  function jumpTo(to: Point, above = JUMP_ABOVE): void {
-    // An arc through both ends that peaks above the higher one. The higher, the faster.
+  /** An arc from where he is that peaks above the higher end. The higher, the faster. */
+  function arcTo(to: Point, above: number): typeof jump {
     const peak = Math.min(y, to.y) - above * size;
     const [rise, sink] = [y - peak, to.y - peak];
     const gravity = JUMP_GRAVITY * size + 2.6 * Math.max(rise, sink);
     const up = Math.sqrt((2 * rise) / gravity);
-    jump = { from: { x, y }, to, peak, up, gravity, time: up + Math.sqrt((2 * sink) / gravity) };
+    const time = up + Math.sqrt((2 * sink) / gravity);
+    return { from: { x, y }, to, above, peak, up, gravity, time };
+  }
+
+  function jumpTo(to: Point, above = JUMP_ABOVE): void {
+    jump = arcTo(to, above);
     if (Math.abs(to.x - x) > 3) facing = to.x < x ? -1 : 1;
     speed = 0;
     begin('jump');
+  }
+
+  /** He is in the air, and what he jumps to is this high by now. */
+  function landAt(top: number): void {
+    const to = { x: jump.to.x, y: top };
+    const time = since - CROUCH_S;
+    const left = jump.up + Math.sqrt((2 * (top - jump.peak)) / jump.gravity) - time;
+    if (left > 0) {
+      const across = (to.x - x) / left;
+      jump = { ...jump, from: { x: x - across * time, y: jump.from.y }, to, time: time + left };
+    } else {
+      // Like this he doesn't get up there any more.
+      jump = arcTo(to, STARTLED_ABOVE);
+      since = CROUCH_S;
+    }
   }
 
   /** What he stands on moves away under his feet: up he goes, until something else is there. */
@@ -1334,12 +1455,17 @@ export function createDan(
     goal = x;
     if (proud) {
       proud = false;
-      whim = { eyes: 0.6, open: 0.6, wide: 1.15, brows: 0.7, smile: 1.2 };
-      whimLeft = 1.8;
-      startPlay('dance', JIG_S);
+      rejoice();
     } else if (hard > 2) begin('look', 0.7);
     else if (random() < WOBBLES) trip();
     else begin('walk', between(2, 5));
+  }
+
+  /** He is pleased with himself. */
+  function rejoice(): void {
+    whim = { eyes: 0.6, open: 0.6, wide: 1.15, brows: 0.7, smile: 1.2 };
+    whimLeft = 1.8;
+    startPlay('dance', JIG_S);
   }
 
   /** His hands get hold of the top edge of something. `side` is set when he hangs beside it. */
@@ -1547,7 +1673,9 @@ export function createDan(
         const wall = to.walls.find((one) => one.side === side && Math.abs(one.x - at) < 30);
         route = wall ? { ...route, to, wall } : null;
       } else if (to && (doing !== 'jump' || Math.abs(within(route.x, to) - route.x) < 20 * size)) {
-        jump.to.y += doing === 'jump' ? to.y - route.to.y : 0;
+        const top = jump.to.y + to.y - route.to.y;
+        if (doing === 'jump' && here) jump.to.y = top;
+        else if (doing === 'jump' && top !== jump.to.y) landAt(top);
         route = { ...route, to };
       } else route = null;
       if (!route) {
@@ -1569,8 +1697,15 @@ export function createDan(
     const floor = again(here, under);
     const at = doing === 'hang' || doing === 'hoist' ? hold.x : x;
     if (!floor || Math.abs(within(at, floor) - at) > 20 * size) return tumble();
+    const isFree = isPlay(doing) || ['walk', 'look', 'wave', 'aim', 'stumble'].includes(doing);
+    if (floor.chart !== undefined && Math.abs(floor.y - here.y) > JOLT && isFree) {
+      // It is another chart by now, and that column isn't as high any more, or higher.
+      startle(floor);
+      here = null;
+      return;
+    }
     if (doing !== 'climb') y += floor.y - here.y;
-    jump.from.y += floor.y - here.y;
+    if (doing === 'jump') jump = arcTo(jump.to, jump.above);
     here = floor;
   }
 
@@ -1999,6 +2134,12 @@ export function createDan(
     y: yard.y + ballY,
   });
 
+  /** Where a snowman has room for his arms. */
+  const roomIn = (yard: Yard): Stretch[] =>
+    yard.open
+      .map(({ left, right }) => ({ left: left + ELBOWS * size, right: right - ELBOWS * size }))
+      .filter(({ left, right }) => right > left);
+
   /** Throw a snowball away from the snowmen. Or right at one, when there are two, or at a stray ball. */
   function startThrow(floor: Floor, yard: Yard, heads: Ball[]): void {
     // Too many balls lying around are in his way.
@@ -2030,20 +2171,26 @@ export function createDan(
       const taken = balls.all.map((ball) => yard.x + ball.x);
       // Not where his launcher stands, either.
       if (stand && isOn(floor)) taken.push(stand.x);
-      const space = { left: yard.x + 30 * size, right: yard.x + yard.width - 30 * size };
+      const room = roomIn(yard);
+      if (room.length === 0) return begin('look', 0.5);
+      const elbows = ELBOWS * size;
+      const space = { left: yard.x + elbows, right: yard.x + yard.width - elbows };
       const far = Math.min(between(100, 190) * size, (space.right - space.left) * 0.6);
       const way = random() < 0.5 ? -1 : 1;
-      const spots = Array.from({ length: 12 }, () => between(space.left, space.right));
+      const spots = Array.from({ length: 12 }, () => {
+        const { left, right } = oneOf(room, (one) => one.right - one.left)!;
+        return between(left, right);
+      });
       const isClear = (other: number, at: number) =>
-        (other - at) * (other - at + way * (far + 30 * size)) > 0 && Math.abs(other - at) > 45;
+        (other - at) * (other - at + way * (far + elbows)) > 0 && Math.abs(other - at) > 45;
       const spot = spots.find((at) => {
-        const start = at - way * (far + 30 * size);
+        const start = at - way * (far + elbows);
         const free = taken.every((other) => isClear(other, at));
         return within(start, space) === start && within(start, floor) === start && free;
       });
       if (spot === undefined) return begin('look', 0.5);
       job = { kind: 'build', way, spot, far, base: null, ball: null };
-      const reach = [spot, spot - way * (far + 30 * size)].map((at) => Math.abs(at - x));
+      const reach = [spot, spot - way * (far + elbows)].map((at) => Math.abs(at - x));
       const near = Math.max(...reach) < 250 * size;
       // His hands are full enough without it.
       if (

@@ -11,9 +11,11 @@ What changed in each version of AppWatch, newest first. The format follows
 - **A year in updates.** A calendar of the whole year shows on which days the most apps got an update.
   Press a day to see which ones. Below it are the apps that shipped the most, the day of the week on
   which most updates come out, the longest streak and the longest wait. Filter it by platform or by the
-  apps you watch. You find it next to the title of the Updates view, and around the end of the year on
-  the home page, too. The page for 2027 starts by itself on January 1. Dan has walked over all of it
-  already and tells you who is ahead.
+  apps you watch. It is a recap: every year from December 1 until the end of January, a button next to
+  the title of the page leads there. Snow piles up on it, and Dan tells you who is ahead.
+- **Dan climbs the chart of a year.** He pulls himself up a tall column, jumps from one to the next, and
+  dances on the tallest. They give way under his feet, and when a filter changes them while he is up
+  there, he jumps up in surprise. He walks along the bars of the ranking, too.
 - **Links for the Updates view.** It is at `#/updates` now, a year at `#/updates/2026` and a single day
   at `#/updates/2026-11-18`. The Back button works between Apps and Updates, and leads from an app back
   to wherever you opened it.
@@ -45,8 +47,16 @@ What changed in each version of AppWatch, newest first. The format follows
   column for each, and it names the likeliest day of the likeliest one. Before, the day it named could
   be next to a taller column.
 
+- New data goes live without testing the code again, which hasn't changed. That is faster, and nothing
+  but bad data can hold it up.
+
 ### Fixed
 
+- A store that hangs no longer holds up the check of all the others. It gets ten minutes, and the apps
+  that are left come first the next time.
+- When a store sends something unusable about one app, only the check of that app fails. Before, none of
+  the updates found in that check were saved.
+- New updates are saved even if the forecast can't learn from them.
 - With the filter for Windows or Mac, most apps lost their icon and only showed a letter. They keep it
   now.
 - Dan is there on all of the page every day. Outside of the seasons he was only visible on the first

@@ -55,7 +55,7 @@ export const isArm = ({ color, points }: Line, { shirt }: Outfit = OUTFITS.decem
 export const armsOf = (lines: Line[], outfit = OUTFITS.december) =>
   lines.filter((line) => isArm(line, outfit)).map(({ points }) => points);
 
-export type Shape = [left: number, right: number, top: number, bottom: number];
+export type Shape = [left: number, right: number, top: number, bottom: number, key?: string];
 
 export function floorOf(
   shapes: Shape[],
@@ -63,9 +63,8 @@ export function floorOf(
   charm: number,
   more: Partial<Floor> = {},
 ): Floor {
-  const boxes: Box[] = shapes.map(([left, right, top, bottom]) => ({
-    ...{ left, right, top, bottom },
-    key: `${left} ${top}`,
+  const boxes: Box[] = shapes.map(([left, right, top, bottom, key = `${left} ${top}`]) => ({
+    ...{ key, left, right, top, bottom },
   }));
   const pieces = boxes.map(({ key, left, right, top }) => ({
     ...{ key, left, right, top },

@@ -4,12 +4,18 @@ import type { AppCount } from '../lib/year.ts';
 import type { Platform } from '../shared/types.ts';
 import { PLATFORMS } from '../shared/types.ts';
 import { AppIcon } from './AppIcon.tsx';
+import type { Tip } from './Chart.tsx';
 import { isByKeyboard, Tooltip } from './Chart.tsx';
 import { Rolling } from './Rolling.tsx';
 import { ON_STORE, storeLabel } from './StoreBadge.tsx';
 import { count } from './YearCalendar.tsx';
 
 const TOP = 10;
+/** Between the number of an app and its readout, and from the top of that to the middle of its first line. */
+const TIP_GAP = 12;
+const TIP_LINE = 18;
+/** How far it may stand out into the edge of the card. */
+const TIP_OUT = 12;
 
 interface RankingProps {
   /** Those with the most updates first. */
@@ -39,20 +45,22 @@ export function Ranking({ apps, all, onShowAll, hrefOf }: RankingProps) {
     had.current = all;
   }, [all]);
 
-  const [active, setActive] = useState<{ key: string; x: number; y: number } | null>(null);
+  const [active, setActive] = useState<{ key: string; at: Pick<Tip, 'x' | 'y' | 'beside'> } | null>(
+    null,
+  );
   const counted = shown.find(({ group }) => group.key === active?.key);
   const point = ({ target }: Event) => {
     const row = (target as Element).closest<HTMLElement>('.rank');
-    const bar = row?.querySelector<HTMLElement>('.rank__bar');
-    setActive(
-      row && bar
-        ? {
-            key: row.dataset.key!,
-            x: bar.offsetLeft + bar.offsetWidth,
-            y: row.offsetTop + row.offsetHeight,
-          }
-        : null,
-    );
+    const number = row?.querySelector<HTMLElement>('.rank__count');
+    if (!row || !number) return setActive(null);
+    // Next to the number it covers nothing, as the bars below are shorter. The longest ones
+    // may leave no room for it there: then it goes below them, as far to the right as it can.
+    const beside = {
+      x: number.offsetLeft + number.offsetWidth + TIP_GAP,
+      y: number.offsetTop + number.offsetHeight / 2 - TIP_LINE,
+    };
+    const below = { x: Infinity, y: row.offsetTop + row.offsetHeight };
+    setActive({ key: row.dataset.key!, at: { ...below, beside } });
   };
 
   return (
@@ -116,13 +124,13 @@ export function Ranking({ apps, all, onShowAll, hrefOf }: RankingProps) {
           tip={
             active && counted && platforms.length > 1
               ? {
-                  ...{ x: active.x, y: active.y },
+                  ...active.at,
                   value: count(counted.updates, 'update'),
                   label: <Split on={counted.on} />,
                 }
               : null
           }
-          width={list.current?.clientWidth ?? 0}
+          width={(list.current?.clientWidth ?? 0) + TIP_OUT}
         />
       </div>
       {apps.length > shown.length ? (

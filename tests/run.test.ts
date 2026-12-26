@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CheckerConfig } from '../scripts/lib/config.ts';
+import type * as Training from '../scripts/lib/forecastTraining.ts';
+import { trainForecastModel } from '../scripts/lib/forecastTraining.ts';
 import { runCheck } from '../scripts/lib/run.ts';
 import type { AppSnapshot, ProviderFetch } from '../scripts/lib/providers/types.ts';
 import type { AppsFile, HistoryFile, Platform, StatusFile } from '../src/shared/types.ts';
@@ -14,6 +16,11 @@ import {
   validateStatusFile,
 } from '../src/shared/validate.ts';
 
+vi.mock('../scripts/lib/forecastTraining.ts', async (original) => {
+  const training = await original<typeof Training>();
+  return { ...training, trainForecastModel: vi.fn(training.trainForecastModel) };
+});
+
 let dataDir: string;
 
 beforeEach(() => {
@@ -22,6 +29,7 @@ beforeEach(() => {
 
 afterEach(() => {
   rmSync(dataDir, { recursive: true, force: true });
+  vi.restoreAllMocks();
 });
 
 const config: CheckerConfig = {
@@ -278,6 +286,82 @@ describe('runCheck', () => {
     const google = apps.apps.find((a) => a.id === 'google:com.example');
     expect(google?.currentVersion).toBe('5.1');
     expect(status.errorCount).toBe(1);
+  });
+
+  it('doesn’t wait forever for a slow store, and begins with the rest of it next time', async () => {
+    const targets = [
+      { platform: 'google', storeId: 'com.a' },
+      { platform: 'google', storeId: 'com.b' },
+      { platform: 'google', storeId: 'com.c' },
+      { platform: 'apple', storeId: '100' },
+    ].map((target) => ({ ...target, country: 'us', language: 'en' })) as CheckerConfig['targets'];
+    const asked: string[] = [];
+    let [clock, takes] = [0, 2_000];
+    vi.spyOn(Date, 'now').mockImplementation(() => clock);
+    const provider: ProviderFetch = async (target) => {
+      asked.push(target.storeId);
+      clock += takes;
+      return { ...snapshotFor(target.platform, '1.0'), storeId: target.storeId };
+    };
+    const check = (hour: number) =>
+      runCheck({
+        config: { targets },
+        providers: { google: provider, apple: providerReturning('1.0') },
+        dataDir,
+        now: () => new Date(Date.UTC(2027, 5, 1, hour)),
+      });
+    await check(0);
+    expect(asked).toEqual(['com.a', 'com.b', 'com.c']);
+
+    // Every request runs into its time limit, a few times over.
+    takes = 6 * 60_000;
+    asked.length = 0;
+    const late = await check(2);
+    expect(asked).toEqual(['com.a', 'com.b']);
+    expect(late.okCount).toBe(3);
+    const waiting = late.apps.apps.find(({ id }) => id === 'google:com.c')!;
+    expect(waiting).toMatchObject({ checkStatus: 'error', currentVersion: '1.0' });
+    expect(waiting.lastCheckedAt).toBe('2027-06-01T00:00:00.000Z');
+
+    asked.length = 0;
+    await check(4);
+    expect(asked).toEqual(['com.c', 'com.a']);
+  });
+
+  it('keeps unusable data of one app from everything else', async () => {
+    const check = (apple: ProviderFetch, google: ProviderFetch) =>
+      runCheck({ config, providers: { apple, google }, dataDir });
+    await check(providerReturning('1.0'), providerReturning('5.0'));
+    const broken: ProviderFetch = async ({ platform }) => ({
+      ...snapshotFor(platform, '1.1'),
+      releaseUrl: 'somewhere',
+    });
+    const result = await check(broken, providerReturning('5.1'));
+
+    expect(result.summaries.map(({ outcome }) => outcome)).toEqual(['failed', 'updated']);
+    const { apps, history } = readData();
+    expect(validateAppsFile(apps)).toEqual([]);
+    expect(validateHistoryFile(history)).toEqual([]);
+    expect(apps.apps.map(({ currentVersion }) => currentVersion)).toEqual(['1.0', '5.1']);
+    expect(history.entries['apple:100']).toHaveLength(1);
+  });
+
+  it('saves the updates when the forecast can’t learn from them', async () => {
+    const providers = { apple: providerReturning('1.0'), google: providerReturning('5.0') };
+    await runCheck({ config, providers, dataDir });
+    const file = join(dataDir, 'forecast-model.json');
+    const before = readFileSync(file, 'utf8');
+
+    vi.mocked(trainForecastModel).mockImplementationOnce(() => {
+      throw new Error('no idea');
+    });
+    const log = vi.fn();
+    const updated = { ...providers, apple: providerReturning('1.1') };
+    const result = await runCheck({ config, providers: updated, dataDir, log });
+    expect(result.changed).toBe(true);
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('no idea'));
+    expect(readData().apps.apps[0]!.currentVersion).toBe('1.1');
+    expect(readFileSync(file, 'utf8')).toBe(before);
   });
 
   it('handles a run where every provider fails without writing garbage', async () => {

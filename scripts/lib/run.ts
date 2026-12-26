@@ -1,7 +1,8 @@
 /**
  * Orchestrates one full checker run: fetch every configured app, merge with
  * stored data, and write the generated files only when something meaningful
- * changed. One app failing never stops the rest of the run.
+ * changed. One app or store failing never stops the rest of the run, so that
+ * it goes on for years without anyone looking after it.
  */
 
 import { join } from 'node:path';
@@ -35,6 +36,14 @@ import type { ProviderFetch } from './providers/types.ts';
 export const FORECAST_MODEL_FILE = 'forecast-model.json';
 /** Forecasts recorded before their release, and how they turned out. */
 export const FORECAST_LOG_FILE = 'forecast-log.json';
+
+/**
+ * How long one source may take before the rest of its apps has to wait for the
+ * next run. That is three minutes at most, but with a store that hangs on every
+ * request it would be hours, and the whole run is stopped after 25 minutes (see
+ * check-updates.yml).
+ */
+const SOURCE_TIME_MS = 10 * 60_000;
 
 export interface RunOptions {
   config: CheckerConfig;
@@ -108,6 +117,15 @@ export async function runCheck(options: RunOptions): Promise<RunResult> {
     log = () => {},
   } = options;
   const nowIso = now().toISOString();
+  const appsFile = (apps: AppRecord[]): AppsFile => ({
+    schemaVersion: SCHEMA_VERSION,
+    generatedAt: nowIso,
+    apps,
+  });
+  const historyFile = (entries: HistoryFile['entries']): HistoryFile => ({
+    schemaVersion: SCHEMA_VERSION,
+    entries,
+  });
 
   const appsPath = join(dataDir, 'apps.json');
   const historyPath = join(dataDir, 'history.json');
@@ -148,50 +166,62 @@ export async function runCheck(options: RunOptions): Promise<RunResult> {
     }
   }
 
+  const recordOf = ({ platform, storeId }: TrackTarget) =>
+    previousById.get(appId(platform, storeId));
+  const historyOf = ({ platform, storeId }: TrackTarget) =>
+    previousHistory?.entries[appId(platform, storeId)] ?? [];
+
+  /** What is known about an app stays as it is. */
+  function fail(target: TrackTarget, message: string): CheckedApp {
+    const { platform, storeId } = target;
+    const id = appId(platform, storeId);
+    log(`✗ ${id}: ${message}`);
+    const [previous, history] = [recordOf(target), historyOf(target)];
+    const url = fallbackStoreUrl(target);
+    const result = mergeFailure(previous, history, platform, storeId, url, message, nowIso);
+    return { id, target, ...result };
+  }
+
   async function check(target: TrackTarget): Promise<CheckedApp> {
     const id = appId(target.platform, target.storeId);
-    const previous = previousById.get(id);
-    const prevHistory = previousHistory?.entries[id] ?? [];
     const provider = providers[target.platform];
     try {
       if (!provider) throw new Error(`No checker is configured for ${target.platform} listings`);
       const snapshot = await provider(target);
-      const result = mergeSnapshot(previous, prevHistory, snapshot, nowIso);
+      const result = mergeSnapshot(recordOf(target), historyOf(target), snapshot, nowIso);
+      // Nothing is written if any of it is invalid, so that must not get any further.
+      const [problem] = [
+        ...validateAppsFile(appsFile([result.record])),
+        ...validateHistoryFile(historyFile({ [id]: result.history })),
+      ];
+      if (problem) throw new Error(`Unusable data from the store: ${problem}`);
       const { name, currentVersion } = result.record;
       log(`✓ ${id}: ${name} ${currentVersion ?? '(no version)'} [${result.outcome}]`);
       return { id, target, ...result };
     } catch (error) {
-      const message = errorMessage(error);
-      log(`✗ ${id}: ${message}`);
-      const storeUrl = fallbackStoreUrl(target);
-      const { platform, storeId } = target;
-      const result = mergeFailure(
-        previous,
-        prevHistory,
-        platform,
-        storeId,
-        storeUrl,
-        message,
-        nowIso,
-      );
-      return { id, target, ...result };
+      return fail(target, errorMessage(error));
     }
   }
 
   // The sources are read side by side, so a slow one doesn't hold up the
-  // rest. Each source still gets one app at a time.
+  // rest. Each source still gets one app at a time, those first that have
+  // waited the longest: they may not have had their turn in the last run.
   const queues = new Map<string, TrackTarget[]>();
   for (const target of config.targets) {
     const source = sourceOf(target);
     queues.set(source, [...(queues.get(source) ?? []), target]);
   }
   const checked = new Map<TrackTarget, CheckedApp>();
+  const checkedAt = (target: TrackTarget) => recordOf(target)?.lastCheckedAt ?? '';
   await Promise.all(
     [...queues].map(async ([source, targets]) => {
       const started = Date.now();
+      targets.sort((a, b) => checkedAt(a).localeCompare(checkedAt(b)));
       for (const [index, target] of targets.entries()) {
         if (index > 0 && delayMs > 0) await sleep(delayMs);
-        checked.set(target, await check(target));
+        const isLate = Date.now() - started > SOURCE_TIME_MS;
+        const result = isLate ? fail(target, 'The store is too slow right now') : check(target);
+        checked.set(target, await result);
       }
       log(`${source}: ${targets.length} checked in ${Math.round((Date.now() - started) / 1000)}s`);
     }),
@@ -220,8 +250,8 @@ export async function runCheck(options: RunOptions): Promise<RunResult> {
   const errorCount = summaries.length - okCount;
   const updatesDetected = summaries.filter((s) => s.outcome === 'updated').length;
 
-  const apps: AppsFile = { schemaVersion: SCHEMA_VERSION, generatedAt: nowIso, apps: records };
-  const history: HistoryFile = { schemaVersion: SCHEMA_VERSION, entries: historyEntries };
+  const apps = appsFile(records);
+  const history = historyFile(historyEntries);
   const status: StatusFile = {
     schemaVersion: SCHEMA_VERSION,
     lastRunAt: nowIso,
@@ -259,44 +289,17 @@ export async function runCheck(options: RunOptions): Promise<RunResult> {
     log('no meaningful app changes — apps.json and history.json left untouched');
   }
 
-  // The release forecast learns from the history: whenever it changes (or
-  // the learned files are missing), score the forecasts whose release has
-  // landed, re-train, and record fresh forecasts to score later.
-  const modelPath = join(dataDir, FORECAST_MODEL_FILE);
-  const forecastLogPath = join(dataDir, FORECAST_LOG_FILE);
-  const modelRaw = readJsonFile(modelPath);
-  const logRaw = readJsonFile(forecastLogPath);
-  const modelMissing = !modelRaw || validateForecastModelFile(modelRaw).length > 0;
-  if (changed || modelMissing) {
-    const previousLog =
-      logRaw && validateForecastLogFile(logRaw).length === 0 ? (logRaw as ForecastLogFile) : null;
-    const scoredLog = scoreForecasts(previousLog, history.entries);
-    const model = trainForecastModel(history.entries, scoredLog, {
-      trainedAt: nowIso,
-      apps: config.apps,
-    });
-    const forecastLog = recordForecasts(scoredLog, history.entries, model, now());
-    for (const [label, value, validate] of [
-      [FORECAST_MODEL_FILE, model, validateForecastModelFile],
-      [FORECAST_LOG_FILE, forecastLog, validateForecastLogFile],
-    ] as const) {
-      const errors = validate(value);
-      if (errors.length > 0) {
-        throw new Error(`Generated ${label} failed validation:\n  ${errors.join('\n  ')}`);
-      }
-    }
-    writeJsonFile(modelPath, model);
-    writeJsonFile(forecastLogPath, forecastLog);
-    const { replay, live } = model;
-    log(
-      `forecast re-trained: ${replay.hits}/${replay.forecasts} replayed releases in the window, ` +
-        `median error ${replay.medianErrorDays} days` +
-        (live ? `; live ${live.hits}/${live.forecasts}` : ''),
-    );
+  // The updates matter more than the forecast: if that ever goes wrong, the
+  // site keeps the one that it has.
+  let trained = false;
+  try {
+    trained = updateForecast(history.entries, changed, options, now());
+  } catch (error) {
+    log(`warning: the forecast could not be re-trained (${errorMessage(error)})`);
   }
 
   return {
-    changed: changed || modelMissing,
+    changed: changed || trained,
     apps,
     history,
     status,
@@ -305,4 +308,50 @@ export async function runCheck(options: RunOptions): Promise<RunResult> {
     errorCount,
     updatesDetected,
   };
+}
+
+/**
+ * The release forecast learns from the history: whenever it changes (or the
+ * learned files are missing), score the forecasts whose release has landed,
+ * re-train, and record fresh forecasts to score later. Says whether it did.
+ */
+function updateForecast(
+  history: HistoryFile['entries'],
+  hasChanged: boolean,
+  { config, dataDir, log = () => {} }: RunOptions,
+  now: Date,
+): boolean {
+  const modelPath = join(dataDir, FORECAST_MODEL_FILE);
+  const forecastLogPath = join(dataDir, FORECAST_LOG_FILE);
+  const modelRaw = readJsonFile(modelPath);
+  const logRaw = readJsonFile(forecastLogPath);
+  const modelMissing = !modelRaw || validateForecastModelFile(modelRaw).length > 0;
+  if (!hasChanged && !modelMissing) return false;
+
+  const previousLog =
+    logRaw && validateForecastLogFile(logRaw).length === 0 ? (logRaw as ForecastLogFile) : null;
+  const scoredLog = scoreForecasts(previousLog, history);
+  const model = trainForecastModel(history, scoredLog, {
+    trainedAt: now.toISOString(),
+    apps: config.apps,
+  });
+  const forecastLog = recordForecasts(scoredLog, history, model, now);
+  for (const [label, value, validate] of [
+    [FORECAST_MODEL_FILE, model, validateForecastModelFile],
+    [FORECAST_LOG_FILE, forecastLog, validateForecastLogFile],
+  ] as const) {
+    const errors = validate(value);
+    if (errors.length > 0) {
+      throw new Error(`Generated ${label} failed validation:\n  ${errors.join('\n  ')}`);
+    }
+  }
+  writeJsonFile(modelPath, model);
+  writeJsonFile(forecastLogPath, forecastLog);
+  const { replay, live } = model;
+  log(
+    `forecast re-trained: ${replay.hits}/${replay.forecasts} replayed releases in the window, ` +
+      `median error ${replay.medianErrorDays} days` +
+      (live ? `; live ${live.hits}/${live.forecasts}` : ''),
+  );
+  return true;
 }

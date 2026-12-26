@@ -142,6 +142,28 @@ long each took. Every source still gets one app at a time: App Store apps are re
 batched lookup per 50 apps, and Google Play pages are fetched at least 1.5 seconds apart (tunable
 with `APPWATCH_DELAY_MS`).
 
+## Left to itself
+
+AppWatch doesn't need anyone to keep going, and nothing in it ends with a year. The seasons, the year in
+updates, the forecast and the © line all go by the date.
+
+- **The schedule stays on.** GitHub turns scheduled workflows off after 60 days without activity in a
+  repository. The checker commits new data several times a day, which counts.
+- **A store that is down** only stops its own apps. They keep their last good data and are tried again
+  at the next check. One that hangs gets ten minutes per check, and what is left comes first next time.
+- **Unusable data** about one app, such as an impossible date, makes the check of that app fail and
+  nothing else.
+- **The forecast** is an extra: if learning from new updates ever fails, they are saved anyway, and the
+  forecast stays as it was.
+- **New data goes live** once it is valid. The tests of the code run when the code changes, not at every
+  check.
+- **There is room.** The history grows by about 5 MB a year, and GitHub takes files of up to 100 MB.
+  Visitors only load the parts that they look at.
+
+What does need someone, sooner or later: a store that changes how its pages or feeds look (its apps then
+show "check failed"), and new versions of the GitHub Actions that the workflows use, for which
+Dependabot opens a pull request. GitHub sends an email when a scheduled run fails.
+
 ## Data files
 
 The checker writes these files into `public/data/` (do not edit by hand):

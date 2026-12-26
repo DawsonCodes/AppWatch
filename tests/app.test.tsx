@@ -420,7 +420,8 @@ describe('a year in updates', () => {
   const nov = (date: number) => `[data-day="${303 + date}"]`;
   const step = (label: string) => $(`.day-apps [aria-label="${label}"]`) as HTMLButtonElement;
 
-  it('opens from the updates, and leads back there', async () => {
+  it('opens from the updates in December, and leads back there', async () => {
+    vi.setSystemTime(new Date(2026, 11, 8));
     await start('#/updates');
     $('.year-link')!.focus();
     await click('2026 in updates');
@@ -549,19 +550,31 @@ describe('a year in updates', () => {
     expect(root.querySelectorAll('.calendar [data-day]')).toHaveLength(365);
   });
 
-  it('has a link on the front page around the end of the year', async () => {
-    const link = async (...date: [year: number, month: number, day: number]) => {
+  it('has a link around the end of every year, and only then', async () => {
+    /** With all apps, and with the updates. */
+    const links = async (...date: [year: number, month: number, day: number]) => {
       vi.setSystemTime(new Date(date[0], date[1] - 1, date[2]));
-      render(null, root);
-      await start();
-      return $('.year-link')?.getAttribute('href') ?? null;
+      const found: (string | null)[] = [];
+      for (const hash of ['', '#/updates']) {
+        render(null, root);
+        await start(hash);
+        found.push($('.year-link')?.getAttribute('href') ?? null);
+      }
+      return found;
     };
-    expect(await link(2026, 11, 30)).toBeNull();
-    expect(await link(2026, 12, 1)).toBe('#/updates/2026');
-    expect(await link(2027, 1, 31)).toBe('#/updates/2026');
-    expect(await link(2027, 2, 1)).toBeNull();
-    await click('Updates');
-    expect($('.year-link')?.getAttribute('href')).toBe('#/updates/2027');
+    const both = (year: number) => [`#/updates/${year}`, `#/updates/${year}`];
+    expect(await links(2026, 11, 30)).toEqual([null, null]);
+    expect(await links(2026, 12, 1)).toEqual(both(2026));
+    expect(await links(2027, 1, 31)).toEqual(both(2026));
+    expect(await links(2027, 2, 1)).toEqual([null, null]);
+    expect(await links(2027, 11, 30)).toEqual([null, null]);
+    expect(await links(2027, 12, 1)).toEqual(both(2027));
+    expect(await links(2029, 1, 1)).toEqual(both(2028));
+    // The page itself is always there, for whoever has the address.
+    vi.setSystemTime(new Date(2027, 6, 1));
+    render(null, root);
+    await start('#/updates/2026');
+    expect(said('.year-total')).toContain('5 updates');
   });
 
   it('says so when the updates cannot be loaded', async () => {

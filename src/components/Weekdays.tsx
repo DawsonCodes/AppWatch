@@ -1,9 +1,11 @@
 import { columnPath, percent, Tooltip, useActive, useWidth } from './Chart.tsx';
 import { count } from './YearCalendar.tsx';
 
-const HEIGHT = 138;
-const TOP = 22;
-const AXIS = 112;
+const HEIGHT = 142;
+const TOP = 26;
+const AXIS = 116;
+/** How high the readout is, with the space below it. */
+const TIP_H = 38;
 /** With fewer updates than this, no day of the week stands for anything. */
 const ENOUGH = 30;
 
@@ -80,14 +82,15 @@ export function Weekdays({ weekdays }: { weekdays: readonly number[] }) {
           <div style={{ height: `${HEIGHT}px` }} />
         )}
         <Tooltip
+          flat
           tip={
             active === null
               ? null
               : {
                   x: slot * (active + 0.5),
-                  y: AXIS - heightOf(weekdays[active]!) - 58,
+                  y: AXIS - heightOf(weekdays[active]!) - TIP_H,
                   value: shareOf(active),
-                  label: `${nameOf(active, long)}s · ${count(weekdays[active]!, 'update')}`,
+                  label: `${count(weekdays[active]!, 'update')} on ${nameOf(active, long)}s`,
                 }
           }
           width={width}

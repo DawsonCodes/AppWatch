@@ -30,7 +30,8 @@ on Windows and 46 on Mac. It checks them several times a day and keeps a record 
   notes, version history and store details.
 - **Next update forecasts** that learn from how often each app really ships.
 - **Updates timeline** of every release, newest first.
-- **A year in updates:** who shipped the most, the busiest day, and what came out on any other.
+- **A year in updates:** a look back every December. Who shipped the most, the busiest day, and what
+  came out on any other.
 - **New since your last visit:** come back and see what got updates meanwhile, watched apps first.
 - **Search, sort and filter**, plus a watchlist. That and your last visit are saved only in your browser.
 - **Three themes:** Gray Dark, Light and MS Paint.

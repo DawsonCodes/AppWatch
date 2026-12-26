@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Stretch } from '../src/lib/seasonal/dan.ts';
 import { createSnowballs } from '../src/lib/seasonal/snowballs.ts';
 import { BITS } from '../src/lib/seasonal/snowman.ts';
 import type { Bit } from '../src/lib/seasonal/snowman.ts';
@@ -6,7 +7,7 @@ import { COLUMN_PX, createSnowPile } from '../src/lib/seasonal/snowPile.ts';
 import { onDuty, search, SIZE, TICK } from './danWorld.ts';
 
 describe('Dan in the snow', () => {
-  function inTheSnow(seed: number) {
+  function inTheSnow(seed: number, open: Stretch[] = [{ left: 238, right: 760 }]) {
     const pile = createSnowPile();
     pile.fit(522, 8);
     for (let x = 0; x < 522; x++) for (let i = 0; i < 12; i++) pile.add(x, 40);
@@ -14,7 +15,7 @@ describe('Dan in the snow', () => {
     const floor = search();
     const { row } = floor;
     const depthAt = (x: number) => pile.heights[Math.round((x - 238) / COLUMN_PX)] ?? 0;
-    floor.yard = { x: 238, y: 190, width: 522, depth: 14, balls };
+    floor.yard = { x: 238, y: 190, width: 522, depth: 14, balls, open };
     floor.row = {
       ...{ pieces: row.pieces, step: row.step, press: row.press },
       heightAt: (x) => row.heightAt(x) - depthAt(x) * 0.5,
@@ -124,6 +125,31 @@ describe('Dan in the snow', () => {
       });
     }
     expect(checked).toBeGreaterThan(200);
+  });
+
+  it('never builds a snowman behind something', () => {
+    const open = [
+      { left: 300, right: 420 },
+      { left: 560, right: 700 },
+      // Too narrow for one.
+      { left: 730, right: 760 },
+    ];
+    const at = new Set<number>();
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const { balls, run } = inTheSnow(seed, open);
+      run(90, () => balls.heads.forEach(({ x }) => at.add(Math.round(x + 238))));
+    }
+    const isIn = ({ left, right }: Stretch) => [...at].filter((x) => x > left && x < right).length;
+    expect(isIn(open[0]!)).toBeGreaterThan(0);
+    expect(isIn(open[1]!)).toBeGreaterThan(0);
+    expect(isIn(open[0]!) + isIn(open[1]!)).toBe(at.size);
+  });
+
+  it('builds none when there is something above all of the snow', () => {
+    for (const seed of [1, 2, 3]) {
+      const { balls, run } = inTheSnow(seed, []);
+      run(90, () => expect(balls.heads).toHaveLength(0));
+    }
   });
 
   it('gives up when someone takes his snowball', () => {

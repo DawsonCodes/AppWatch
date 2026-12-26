@@ -11,7 +11,7 @@ import {
   watchTip,
   yearTips,
 } from '../src/lib/tips.ts';
-import type { TipSource } from '../src/lib/tips.ts';
+import type { Tip, TipSource } from '../src/lib/tips.ts';
 import type { UpdateYear } from '../src/lib/year.ts';
 import type { VersionHistoryEntry } from '../src/shared/types.ts';
 
@@ -138,25 +138,20 @@ describe('what Dan points out', () => {
     expect(watchTip(group('mine', listing('apple:1', 3))).at).toContain('.card[data-key="mine"]');
   });
 
-  it('is the year in updates, first of all when that is about to end', () => {
+  it('is the year in updates before any news, but not before that of a watched app', () => {
     const groups = [group('new', listing('apple:1', 3)), group('mine', listing('apple:2', 3))];
-    const tellsOf = (year: number, now: string) =>
-      from(groups, { year, now: new Date(now), watchedIds: new Set(['apple:2']) }).find(({ id }) =>
-        id.startsWith('year|'),
-      )!;
-    const summer = tellsOf(2027, '2027-07-01T12:00:00');
-    const december = tellsOf(2027, '2027-12-01T12:00:00');
-    const january = tellsOf(2027, '2028-01-31T12:00:00');
-    expect(january).toMatchObject({
+    const watchedIds = new Set(['apple:2']);
+    const isYear = ({ id }: Tip) => id.startsWith('year|');
+    const tellsOf = (year: number | null) => from(groups, { year, watchedIds }).find(isYear);
+    expect(tellsOf(null)).toBeUndefined();
+    expect(tellsOf(2027)).toMatchObject({
       ...{ text: 'Who shipped the most in 2027?', at: '.year-link', href: '#/updates/2027' },
     });
-    // He says it once more at the end of the year, but not again in January.
-    expect(december.id).not.toBe(summer.id);
-    expect(january.id).toBe(december.id);
-    const [news, watched] = updates(groups, { watchedIds: new Set(['apple:2']) });
-    expect(summer.worth).toBeLessThan(news!.worth);
-    expect(december.worth).toBeGreaterThan(news!.worth);
-    expect(december.worth).toBeLessThan(watched!.worth);
+    // Once a year.
+    expect(tellsOf(2028)!.id).not.toBe(tellsOf(2027)!.id);
+    const [news, watched] = updates(groups, { watchedIds });
+    expect(tellsOf(2027)!.worth).toBeGreaterThan(news!.worth);
+    expect(tellsOf(2027)!.worth).toBeLessThan(watched!.worth);
   });
 
   it('is the winner on the page of a year, its busiest day, and what he has read too often', () => {
