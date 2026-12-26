@@ -178,6 +178,56 @@ function drawCap(ctx: Ctx, { shirt, shade, stripes }: Outfit, turn: number): voi
   drawPeak(ctx, shirt, shade.shirt, turn);
 }
 
+const TWEED = { wool: '#a37a52', shade: '#6d4c31', thread: '#c9a479' };
+
+/** A flat one, soft and wide. It lies down in front, on a short peak. */
+function drawFlatCap(ctx: Ctx, turn: number): void {
+  const [out, way] = [Math.abs(turn), turn < 0 ? -1 : 1];
+  // From the back to the front, as seen from the side, or from one ear to the other.
+  const shape = (less: number) => {
+    const [back, front] = [mix(-10.7, -10.9, out) + less, mix(10.7, 12.4, out) - less];
+    const low = mix(0.4, -1.2, out);
+    ctx.moveTo(back * way, 0.6);
+    ctx.bezierCurveTo(
+      (back - mix(3.4, 1.6, out)) * way,
+      -7.2 + less,
+      mix(-7, -8, out) * way,
+      -10 + less,
+      mix(0, -2.4, out) * way,
+      -9.9 + less,
+    );
+    ctx.bezierCurveTo(
+      mix(7, 5.4, out) * way,
+      mix(-10, -9.7, out) + less,
+      (front + mix(3.4, 0.6, out)) * way,
+      mix(-7.2, -5.4, out) + less,
+      front * way,
+      low,
+    );
+    ctx.quadraticCurveTo(mix(0, 3, out) * way, 2 * SAGS, back * way, 0.6);
+  };
+  drawPeak(ctx, TWEED.wool, TWEED.shade, turn * 0.72);
+  solid(ctx, shape, TWEED.wool, TWEED.shade, 2, () => {
+    const { globalAlpha } = ctx;
+    ctx.strokeStyle = TWEED.thread;
+    ctx.lineWidth = 0.6;
+    ctx.globalAlpha = globalAlpha * 0.75;
+    ctx.beginPath();
+    for (let i = -6; i <= 6; i++) {
+      const x = i * 3.4 + 2.2 * turn;
+      ctx.moveTo(x - 5, 3);
+      ctx.lineTo(x + 5, -12);
+      ctx.moveTo(x + 5, 3);
+      ctx.lineTo(x - 5, -12);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = globalAlpha;
+    shine(ctx, -5.8, -7.4, 1.9, 1);
+  });
+  ctx.fillStyle = TWEED.shade;
+  circle(ctx, mix(0, -2.2, out) * way, -9.9, 1.25);
+}
+
 /** It goes across his forehead when he is turned to us, and sticks out from the side. */
 function drawPeak(ctx: Ctx, color: string, shade: string, turn: number): void {
   const [out, way] = [Math.abs(turn), turn < 0 ? -1 : 1];
@@ -562,9 +612,14 @@ function drawEars(ctx: Ctx, flop: number, turn: number, bob: number): void {
 const SANTA_RED = '#dc3340';
 const SANTA_SHADE = '#a81f2e';
 const SANTA_LIGHT = '#ee6a70';
+/** His nightcap: its color, in the shade and in the light, and its stripes. */
+const NIGHTCAP = ['#4f73cf', '#34509a', '#8ba6e8'] as const;
+const STRIPE = '#eaf0ff';
 const PARTS = 40;
 
-function drawSantaHat(ctx: Ctx, flop: number, turn: number): void {
+/** Long and soft: a Santa hat, or his nightcap, which has stripes and no fur. */
+function drawFloppyHat(ctx: Ctx, flop: number, turn: number, night: boolean): void {
+  const [color, shade, light] = night ? NIGHTCAP : [SANTA_RED, SANTA_SHADE, SANTA_LIGHT];
   const angle = flop * 1.95;
   const tip = { x: Math.sin(angle) * 14.5, y: -11 - Math.cos(angle) * 12 };
   const bend = { x: flop * 1.2, y: -27 };
@@ -589,6 +644,16 @@ function drawSantaHat(ctx: Ctx, flop: number, turn: number): void {
     for (let i = 0; i <= 12; i++) ctx.lineTo(...edge(mix(from, to, i / 12), side));
     ctx.stroke();
   };
+  const stripes = () => {
+    ctx.fillStyle = STRIPE;
+    for (let i = 0; i < 4; i++) {
+      const [from, to] = [0.06 + i * 0.25, 0.185 + i * 0.25];
+      ctx.beginPath();
+      for (const part of [from, (from + to) / 2, to]) ctx.lineTo(...edge(part, -1.2));
+      for (const part of [to, (from + to) / 2, from]) ctx.lineTo(...edge(part, 1.2));
+      ctx.fill();
+    }
+  };
   const over = Math.sign(flop) || 1;
   const { globalAlpha } = ctx;
   ctx.save();
@@ -596,20 +661,33 @@ function drawSantaHat(ctx: Ctx, flop: number, turn: number): void {
   ctx.beginPath();
   ctx.rect(-30, -50, 60, 50);
   ctx.clip();
-  solid(ctx, outline, SANTA_RED, SANTA_SHADE, 1.9, () => {
+  solid(ctx, outline, color, shade, 1.9, () => {
+    if (night) stripes();
     ctx.lineCap = 'round';
     // The fold under the part that hangs over.
     ctx.globalAlpha = globalAlpha * Math.min(1, Math.abs(flop) * 1.4);
-    ctx.strokeStyle = SANTA_SHADE;
+    ctx.strokeStyle = shade;
     ctx.lineWidth = 1.3;
     line(0.9, 0.44, over);
-    ctx.strokeStyle = SANTA_LIGHT;
+    ctx.strokeStyle = light;
     ctx.lineWidth = 1.5;
     line(0.16, 0.55, -over * 0.62);
   });
   ctx.restore();
-  drawPompom(ctx, tip.x, tip.y, 4, angle);
-  drawFur(ctx, 8.7, 2.7, turn);
+  drawPompom(ctx, tip.x, tip.y, night ? 3.5 : 4, angle);
+  if (!night) return drawFur(ctx, 8.7, 2.7, turn);
+  // It is turned up at its edge.
+  const cuff = (less: number) => {
+    const [half, up, down] = [10 - less, -2.7 + less, 2 - less];
+    ctx.moveTo(-half, down - 1);
+    ctx.quadraticCurveTo(-half, up, -half + 1.6, up);
+    ctx.quadraticCurveTo(0, up + 1.6 * SAGS, half - 1.6, up);
+    ctx.quadraticCurveTo(half, up, half, down - 1);
+    ctx.quadraticCurveTo(half, down + 0.6, half - 1.6, down + 0.6);
+    ctx.quadraticCurveTo(0, down + 2.6 * SAGS, -half + 1.6, down + 0.6);
+    ctx.quadraticCurveTo(-half, down + 0.6, -half, down - 1);
+  };
+  solid(ctx, cuff, STRIPE, '#b3c0dd', 1.1);
 }
 
 /**
@@ -623,8 +701,10 @@ export function drawHat(ctx: Ctx, outfit: Outfit, flop: number, worn?: number, b
   const gives = GIVES[outfit.hat] * bob;
   ctx.save();
   ctx.scale(1 - 0.45 * gives, 1 + gives);
-  if (outfit.hat === 'santa') drawSantaHat(ctx, flop, turn);
-  else if (outfit.hat === 'cap') drawCap(ctx, outfit, turn);
+  if (outfit.hat === 'santa' || outfit.hat === 'nightcap') {
+    drawFloppyHat(ctx, flop, turn, outfit.hat === 'nightcap');
+  } else if (outfit.hat === 'cap') drawCap(ctx, outfit, turn);
+  else if (outfit.hat === 'flat') drawFlatCap(ctx, turn);
   else if (outfit.hat === 'hearts') drawHearts(ctx, outfit, flop, bob);
   else if (outfit.hat === 'ears') drawEars(ctx, flop, turn, bob);
   else if (outfit.hat === 'knit') drawKnitHat(ctx, outfit, flop, turn, bob);
@@ -692,4 +772,14 @@ export function drawLogoHat(ctx: Ctx, outfit: Outfit, flop: number, part: number
 }
 
 /** How soft each of them is. */
-const GIVES = { santa: 0.42, knit: 0.42, cap: 0.24, party: 0.2, top: 0.14, hearts: 0, ears: 0.36 };
+const GIVES = {
+  santa: 0.42,
+  nightcap: 0.42,
+  knit: 0.42,
+  flat: 0.3,
+  cap: 0.24,
+  party: 0.2,
+  top: 0.14,
+  hearts: 0,
+  ears: 0.36,
+};

@@ -15,6 +15,7 @@
  * resize the scene mid-scroll.
  */
 .snow,
+.leaves,
 .fireworks {
   position: fixed;
   inset: 0;
@@ -29,6 +30,7 @@
 }
 
 .snow.is-on,
+.leaves.is-on,
 .fireworks.is-on {
   opacity: 1;
 }
@@ -38,9 +40,83 @@
   z-index: 60;
 }
 
+.moon + .layout,
 .snow + .layout,
+.leaves + .layout,
 .fireworks + .layout {
   z-index: 1;
+}
+
+/* Next to the heading, where nothing is written. It goes away with that. */
+.moon {
+  position: absolute;
+  top: calc(var(--header-h) + 14px);
+  right: max(var(--gutter), (100% - var(--page-max)) / 2);
+  z-index: 0;
+  width: 130px;
+  overflow: visible;
+  pointer-events: none;
+  animation: moon-rises 5s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+
+.moon--sets {
+  animation: moon-sets 4.5s ease-out forwards;
+}
+
+.moon__dark {
+  fill: var(--moon-dark);
+}
+
+.moon__lit {
+  fill: var(--moon);
+}
+
+.moon__edge {
+  fill: none;
+}
+
+.moon__spot {
+  fill: var(--moon-spot);
+}
+
+.moon g {
+  filter: var(--moon-glow);
+}
+
+.moon g g {
+  filter: none;
+}
+
+.moon__star {
+  fill: var(--star);
+  animation: star-twinkles 5.2s ease-in-out infinite;
+}
+
+@keyframes moon-rises {
+  from {
+    opacity: 0;
+    transform: translateY(44px);
+  }
+}
+
+@keyframes moon-sets {
+  to {
+    opacity: 0;
+    transform: translateY(44px);
+  }
+}
+
+@keyframes star-twinkles {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 640px) {
+  .moon {
+    top: calc(var(--header-h) + 22px);
+    width: 104px;
+  }
 }
 
 /* On AppWatch's birthday the mouse is on a balloon to pop, or on the cake. */
@@ -226,6 +302,15 @@
   color: var(--accent);
 }
 
+.season-toggle--leaves.is-on,
+.season-toggle--leaves.is-on:hover {
+  color: var(--leaf);
+}
+
+.season-toggle--leaves.is-on svg path:first-child {
+  fill: color-mix(in srgb, currentColor 30%, transparent);
+}
+
 .season-toggle--hearts.is-on,
 .season-toggle--hearts.is-on:hover {
   color: var(--heart);
@@ -273,6 +358,7 @@
 
 @media print {
   .snow,
+  .leaves,
   .fireworks,
   .dan-stage {
     display: none;

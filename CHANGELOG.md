@@ -25,6 +25,21 @@ What changed in each version of AppWatch, newest first. The format follows
   and nibbles on a chocolate one.
 - **Dan brings the logo its hat on more days.** He puts bunny ears on it at Easter, a striped top hat on
   the Fourth of July and a party hat on AppWatch's birthday, like the Santa hat in December.
+- **Fall.** From September 22 until it snows, leaves come down behind the page. They swing from side to
+  side, tumble in the wind, and get out of the way of the mouse. Early in the fall many are still green,
+  and late in it most are red or brown. Some come to rest on the search box, on an app's Next update card
+  and on the calendar of a year. A leaf button in the header turns them off and on.
+- **Dan rakes the leaves up and jumps in.** He pulls them together into a pile, leans the rake on his
+  shoulder and has a look at it. Then he takes a run-up and jumps, the leaves fly, and he is gone, until he
+  peeks out with one of them on his cap. Sometimes he steps on his rake first. He also throws leaves into
+  the air, hides behind a big one, and kicks them up when he walks through them. For all that he has a
+  checked shirt, boots and a flat cap.
+- **Night.** From 9 in the evening until 6 in the morning, by your own clock, Dan has a lantern. It sways
+  from his hand and lights him up, he swings it back and forth, and puts it down where he needs his hands.
+  He wears a nightcap, yawns, looks at the stars through his spyglass, and dozes off sooner.
+- **A moon for the lucky ones.** Now and then at night the moon rises across from the title, stays for a
+  minute or two and goes down again. Nobody knows when. It is as full as the real one is that night, and
+  the other way around south of the equator. Dan wants to see it, too.
 - **Dan paints in MS Paint.** He walks on the colors at the bottom of the page, dips his brush into one
   and paints a small picture on the wall: a cat, a boat, a cactus and many more. Press a color, and he
   paints something with that one.

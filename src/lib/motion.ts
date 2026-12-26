@@ -207,10 +207,10 @@ export function starPop(el: Element, watching: boolean): void {
   }
 }
 
-/** The button for the snow, hearts or fireworks does what is on it when it is switched on. */
+/** The button for the snow, leaves, hearts or fireworks does what is on it when it is switched on. */
 export function seasonPop(
   el: Element | null,
-  icon: 'snow' | 'hearts' | 'eggs' | 'balloons' | 'fireworks',
+  icon: 'snow' | 'leaves' | 'hearts' | 'eggs' | 'balloons' | 'fireworks',
 ): void {
   if (!mayAnimate(el)) return;
   const steps = {
@@ -218,6 +218,12 @@ export function seasonPop(
     snow: [
       { rotate: '-60deg', scale: '0.8' },
       { rotate: '8deg', scale: '1.1', offset: 0.6 },
+    ],
+    // Down from one side to the other.
+    leaves: [
+      { translate: '-5px -9px', rotate: '-50deg', opacity: 0 },
+      { translate: '4px -3px', rotate: '26deg', opacity: 1, offset: 0.4 },
+      { translate: '-2px 1px', rotate: '-12deg', offset: 0.72 },
     ],
     hearts: [
       { scale: '0.8' },

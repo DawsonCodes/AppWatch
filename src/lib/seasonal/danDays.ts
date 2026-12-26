@@ -10,6 +10,8 @@ import type { LogoHatKind } from './logoHats.ts';
 export interface Day {
   /** Snow: he builds snowmen, throws snowballs, catches flakes, and his hands are cold. */
   snow?: true;
+  /** Leaves: he rakes them up, jumps into the pile, throws them around, and hides behind one. */
+  leaves?: true;
   /** The hat that the logo wears. He puts it there himself, if he is around. */
   logo?: LogoHatKind;
   /** There is something to shoot into the sky: fireworks, hearts or confetti. */
@@ -32,5 +34,6 @@ export const DAYS: Record<Visit, Day> = {
   easter: { eggs: true, rides: 'carrot', logo: 'ears' },
   'fourth-of-july': { shoots: true, logo: 'top' },
   birthday: { shoots: true, cake: true, logo: 'party' },
+  fall: { leaves: true },
   everyday: {},
 };

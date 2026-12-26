@@ -6,13 +6,15 @@
 
 import { drawPiece } from './danCake.ts';
 import { drawBunny, drawPainted, drawSparkle, paintingTime, strokeAt } from './danEggs.ts';
-import { HAT_Y, INK, SKIN, SKIN_SHADE } from './danLooks.ts';
+import { drawFist, HAT_Y, INK, SKIN, SKIN_SHADE } from './danLooks.ts';
 import type { Pose } from './danLooks.ts';
+import { drawSpyglass, spyglassAt, SWINGING_S, swinging } from './danNight.ts';
 import { drawBrush } from './danPaint.ts';
 import { circle, smooth } from './drawing.ts';
 import type { EggLook } from './eggs.ts';
 import type { Point } from './fireworks.ts';
 import { fillHeart } from './hearts.ts';
+import { drawLeaf } from './leafShapes.ts';
 
 export type Play =
   /** On the edge of something, with his legs over it. He may fall asleep there. */
@@ -39,7 +41,14 @@ export type Play =
   | 'eat'
   /** At Easter: painting the egg that he is about to hide, and a bunny of chocolate. */
   | 'dye'
-  | 'nibble';
+  | 'nibble'
+  /** Behind a big leaf of a maple, in the fall. */
+  | 'peekaboo'
+  /** At night: a big yawn, and a look at the moon and the stars. */
+  | 'yawn'
+  | 'stargaze'
+  /** His lantern, back and forth. */
+  | 'swing';
 
 type Hands = [Point | null, Point | null];
 type Face = Pick<
@@ -656,6 +665,53 @@ const KISSES = [
   [0.24, 7, 0.35],
 ] as const;
 
+/** A leaf that is as big as his face, and how far below its middle he holds it. */
+const BIG_LEAF = 15.5;
+const STEM = 19;
+const PEEKABOO_S = 7;
+
+/** He goes behind it, peeks out from there, and once more. Boo! */
+function peekaboo(time: number): { hides: number; peeks: number; boo: number } {
+  const boo = rise(time, 4.75, 4.9);
+  const peeks =
+    rise(time, 2.75, 2.95) - rise(time, 3.55, 3.7) + rise(time, 4.2, 4.3) - rise(time, 4.42, 4.5);
+  return { hides: rise(time, 1.6, 1.95) * (1 - boo), peeks, boo };
+}
+
+/** Where the middle of it is, and how far he has turned it around on its stem. */
+function leafIn(time: number): Point & { twirl: number } {
+  const { hides, peeks, boo } = peekaboo(time);
+  const spins = rise(time, 0.35, 0.8) * (1 - rise(time, 1.25, 1.6));
+  const swings = boo * Math.sin((time - 4.8) * 9) * Math.exp(-(time - 4.8) * 1.4);
+  const spot = mix({ x: 19, y: -61 }, { x: 0.5, y: -65.5 }, hides);
+  return {
+    x: spot.x + 15 * peeks + 2 * boo + 3 * swings,
+    y: spot.y - 1.5 * boo,
+    twirl: 1 - 2 * spins * Math.sin(Math.max(0, time - 0.35) * 7) ** 2,
+  };
+}
+
+const YAWN_S = 3.9;
+
+/** He stretches, forgets to cover his mouth at first, and rubs one of his eyes. */
+function yawning(time: number) {
+  return {
+    opens: rise(time, 0.3, 0.8) - rise(time, 1.75, 2.1),
+    stretch: rise(time, 0.25, 0.85) - rise(time, 1.8, 2.25),
+    covers: rise(time, 0.85, 1.1) - rise(time, 1.95, 2.25),
+    rubs: rise(time, 2.3, 2.55) - rise(time, 3.35, 3.7),
+  };
+}
+
+const STARGAZE_S = 8;
+
+/** Up with his spyglass, twice, and from one star to another. */
+function gazing(time: number): [raised: number, up: number] {
+  const raised =
+    rise(time, 0.45, 0.95) - rise(time, 3, 3.35) + rise(time, 4.35, 4.75) - rise(time, 6.5, 6.9);
+  return [raised, 0.72 + 0.24 * Math.sin(time * 1.5)];
+}
+
 export const GAMES: Record<Play, Game> = {
   sit: {
     seconds: [3, 6],
@@ -1184,6 +1240,107 @@ export const GAMES: Record<Play, Game> = {
           3.4 * Math.sin(Math.min(1, now / 0.5) * Math.PI) * grown,
         );
       }
+    },
+  },
+  yawn: {
+    seconds: [YAWN_S, YAWN_S],
+    seated: true,
+    hands: (time) => {
+      const { stretch, covers, rubs } = yawning(time);
+      const pats = 1.6 * Math.sin(time * 15) * covers;
+      const mouth = mix({ x: 13, y: -31 }, { x: 5 + pats, y: -57 }, covers);
+      const eye = { x: 6.4 + Math.sin(time * 13), y: -65.5 + Math.cos(time * 13) };
+      return [
+        stretch > 0.02 ? mix({ x: -13, y: -31 }, { x: -17, y: -76 }, stretch) : null,
+        covers > 0.02 || rubs > 0.02 ? mix(mouth, eye, rubs) : null,
+      ];
+    },
+    face: (time) => {
+      const { opens, rubs } = yawning(time);
+      return {
+        look: 0,
+        gaze: 0.35 * opens,
+        eyes: Math.max(0, 0.6 - 0.8 * opens - 0.6 * rubs),
+        brows: 0.1 + 0.8 * opens,
+        open: 0.05 + 0.95 * opens,
+        wide: 0.75,
+        smile: 0.5 - 0.6 * opens,
+      };
+    },
+  },
+  stargaze: {
+    seconds: [STARGAZE_S, STARGAZE_S],
+    seated: true,
+    hands: (time) => [{ x: -11, y: -31 }, spyglassAt(...gazing(time)).hand],
+    face: (time) => {
+      const [raised] = gazing(time);
+      const wow = rise(time, 3.2, 3.5) * (1 - rise(time, 4.2, 4.4)) + rise(time, 6.7, 7);
+      return {
+        look: 0.55,
+        gaze: 0.35 + 0.35 * wow,
+        eyes: 1 + 0.3 * wow,
+        wink: raised > 0.75 ? 1 : 0,
+        brows: 0.4 + 0.6 * wow,
+        open: 0.55 * wow,
+        wide: 0.85,
+        smile: 0.9,
+      };
+    },
+    draw(ctx, time, [, hand], grown) {
+      const { angle } = spyglassAt(...gazing(time));
+      drawSpyglass(ctx, hand, angle, grown);
+      drawFist(ctx, [hand.x, hand.y], { angle: -angle, side: 1, thick: 5.4 }, 0, grown);
+    },
+  },
+  swing: {
+    seconds: [SWINGING_S, SWINGING_S],
+    // The one with his lantern goes along with that.
+    hands: () => [null, null],
+    face: (time) => {
+      const { aside, up } = swinging(time);
+      const wonders = Math.sin(Math.max(0, time - 3.5) * 3.4);
+      return {
+        look: 0.35 + 0.45 * aside + 0.3 * up * wonders,
+        gaze: -0.45 * (1 - up) + 0.25 * up,
+        eyes: 1 + 0.14 * up,
+        brows: 0.25 + 0.5 * up,
+        quirk: 0.5 * up,
+        smile: 1 - 0.4 * up,
+      };
+    },
+  },
+  peekaboo: {
+    seconds: [PEEKABOO_S, PEEKABOO_S],
+    seated: true,
+    hands: (time) => {
+      const { x, y } = leafIn(time);
+      return [null, { x, y: y + STEM }];
+    },
+    face: (time) => {
+      const { hides, peeks, boo } = peekaboo(time);
+      // At the leaf while it spins, and at us from behind it.
+      const spins = 1 - rise(time, 1.5, 1.7);
+      return {
+        look: 0.75 * spins + 0.5 * peeks,
+        gaze: -0.05 * spins,
+        eyes: 1 + 0.12 * peeks - 0.35 * boo,
+        brows: 0.4 + 0.5 * Math.max(peeks, boo),
+        open: 0.15 * peeks + 0.8 * boo,
+        wide: 1 - 0.25 * hides * (1 - boo) + 0.2 * boo,
+        smile: 1 + 0.3 * boo,
+      };
+    },
+    draw(ctx, time, [, hand], grown) {
+      const { twirl } = leafIn(time);
+      ctx.save();
+      ctx.translate(hand.x, hand.y);
+      ctx.scale(grown, grown);
+      ctx.translate(0, -STEM);
+      ctx.rotate(0.09 * Math.sin(time * 2.7));
+      ctx.scale(BIG_LEAF * twirl, BIG_LEAF);
+      // A red one of a maple.
+      drawLeaf(ctx, 0, 3, twirl < 0);
+      ctx.restore();
     },
   },
   nibble: {

@@ -9,6 +9,7 @@ import {
   FireworkIcon,
   GitHubIcon,
   HeartIcon,
+  LeafIcon,
   LogoIcon,
   PaletteIcon,
   SnowflakeIcon,
@@ -18,6 +19,7 @@ import { Rolling } from './Rolling.tsx';
 
 const SEASON_ICONS = {
   snow: SnowflakeIcon,
+  leaves: LeafIcon,
   hearts: HeartIcon,
   eggs: EggIcon,
   balloons: BalloonIcon,

@@ -4,6 +4,7 @@ import type { ThemeId } from '../lib/theme.ts';
 import type { FireworksScene } from '../lib/seasonal/fireworks.ts';
 import type { Visit } from '../lib/seasonal/danLooks.ts';
 import type { DanScene } from '../lib/seasonal/danStage.ts';
+import type { LeafScene } from '../lib/seasonal/leaves.ts';
 import type { SnowScene } from '../lib/seasonal/snow.ts';
 import { useScene } from '../lib/seasonal/useScene.ts';
 import type { Tip } from '../lib/tips.ts';
@@ -14,9 +15,14 @@ const download = () => import('../lib/seasonal/danStage.ts');
 interface DanProps {
   visit: Visit;
   theme: ThemeId;
-  /** The sky he fires into, and the snow he plays in. */
+  /** The sky he fires into, the snow he plays in, and the leaves he rakes up. */
   show: RefObject<FireworksScene>;
   snow: RefObject<SnowScene>;
+  leaves: RefObject<LeafScene>;
+  /** It is dark where the visitor is. */
+  night: boolean;
+  /** Whether the moon is out. */
+  moon: RefObject<boolean>;
   /** What he can point out, and what he has to say right away. */
   tips: readonly Tip[];
   news: Tip | null;
@@ -33,15 +39,16 @@ interface DanProps {
  * screen readers and the keyboard leave him out. Only his speech bubble can be pressed.
  */
 export function Dan(props: DanProps) {
-  const { visit, theme, show, snow, tips, news, garden, scene, onCrown } = props;
+  const { visit, theme, show, snow, leaves, night, moon, tips, news, garden, scene, onCrown } =
+    props;
   const stageRef = useRef<HTMLDivElement>(null);
   const danRef = useRef<HTMLCanvasElement>(null);
   const leftRef = useRef<HTMLCanvasElement>(null);
   const cakeRef = useRef<HTMLCanvasElement>(null);
   const skyRef = useRef<HTMLCanvasElement>(null);
   const bubbleRef = useRef<HTMLAnchorElement>(null);
-  const known = useRef({ tips, garden });
-  known.current = { tips, garden };
+  const known = useRef({ night, tips, garden });
+  known.current = { night, tips, garden };
 
   useScene(
     scene,
@@ -57,13 +64,16 @@ export function Dan(props: DanProps) {
             visit,
             findShow: () => show.current,
             findSnow: () => snow.current,
+            findLeaves: () => leaves.current,
+            findNight: () => known.current.night,
+            findMoon: () => moon.current === true,
             findTips: () => known.current.tips,
             findGarden: () => known.current.garden,
             onCrown,
           },
         );
       },
-      [visit, show, snow, onCrown],
+      [visit, show, snow, leaves, moon, onCrown],
     ),
   );
   useEffect(() => scene.current?.refreshTheme(), [scene, theme]);

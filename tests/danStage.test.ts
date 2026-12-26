@@ -7,6 +7,8 @@ import type { DanScene } from '../src/lib/seasonal/danStage.ts';
 import { createDanScene, without } from '../src/lib/seasonal/danStage.ts';
 import { EGG_LOOKS } from '../src/lib/seasonal/eggs.ts';
 import type { FireworksScene } from '../src/lib/seasonal/fireworks.ts';
+import { createLitter } from '../src/lib/seasonal/leafLitter.ts';
+import type { LeafScene } from '../src/lib/seasonal/leaves.ts';
 import type { SnowScene } from '../src/lib/seasonal/snow.ts';
 import { PAINT_COLORS } from '../src/lib/paintColors.ts';
 import type { Tip } from '../src/lib/tips.ts';
@@ -135,7 +137,7 @@ function onStage(tips: readonly Tip[], page = PAGE, around: Partial<Surroundings
     { stage, canvas: canvas!, left: left!, sky: sky!, cake: cake!, bubble },
     {
       ...{ visit: 'everyday', findShow: nobody, findSnow: nobody, findGarden: nobody },
-      onCrown: nobody,
+      ...{ findLeaves: nobody, findNight: () => false, findMoon: () => false, onCrown: nobody },
       findTips: () => tips,
       ...around,
     },
@@ -263,6 +265,47 @@ describe('What is there on another day only', () => {
     expect(shoot).not.toHaveBeenCalled();
     onStage([], PAGE, { visit: 'fourth-of-july', findShow: () => show }).run(40);
     expect(shoot).toHaveBeenCalled();
+  });
+});
+
+describe('What lies on the box in the fall', () => {
+  const [left, top, width] = [100, 300, 800];
+  /** Leaves on that section, which come along while he is on the stage. */
+  function inTheFall(visit: Visit = 'fall') {
+    const leaves = createLitter(0.5, steadyRandom(8));
+    leaves.fit(width, 12, 200);
+    let looks = 0;
+    const yard = { x: left, y: top, width, leaves, under: 'h1' } as unknown as LeafScene['yard'];
+    const drawFront = vi.fn();
+    const scene = {
+      get yard() {
+        looks++;
+        leaves.step(TICK);
+        return yard;
+      },
+      drawFront,
+    } as unknown as LeafScene;
+    const stage = onStage([], PAGE, { visit, findLeaves: () => scene });
+    return { ...stage, leaves, drawFront, looks: () => looks };
+  }
+
+  it('is raked together by him, and he is drawn with the pile in front of him', () => {
+    const { run, leaves, drawFront } = inTheFall();
+    let piles = 0;
+    for (let i = 0; i < 240; i++) {
+      run(1);
+      if (leaves.pile && leaves.pile.leaves.length > 20) piles++;
+    }
+    expect(piles).toBeGreaterThan(5);
+    expect(drawFront).toHaveBeenCalled();
+  });
+
+  it('is nothing to him on any other day', () => {
+    const { run, leaves, looks } = inTheFall('everyday');
+    const { length } = leaves.lying;
+    run(40);
+    expect(looks()).toBe(0);
+    expect(leaves.lying).toHaveLength(length);
   });
 });
 

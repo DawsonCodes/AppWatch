@@ -32,6 +32,8 @@ import { EggHunt, GardenContext } from './components/Nest.tsx';
 import { Rolling } from './components/Rolling.tsx';
 import { Safe } from './components/Safe.tsx';
 import { Snow } from './components/Snow.tsx';
+import { Moon } from './components/Moon.tsx';
+import { Leaves } from './components/Leaves.tsx';
 import { listingLabel, storeLabel } from './components/StoreBadge.tsx';
 import { Tabs } from './components/Tabs.tsx';
 import { Toast } from './components/Toast.tsx';
@@ -75,6 +77,7 @@ import { DAYS } from './lib/seasonal/danDays.ts';
 import type { Visit as DanVisit } from './lib/seasonal/danLooks.ts';
 import type { DanScene } from './lib/seasonal/danStage.ts';
 import type { FireworksScene } from './lib/seasonal/fireworks.ts';
+import type { LeafScene } from './lib/seasonal/leaves.ts';
 import type { SnowScene } from './lib/seasonal/snow.ts';
 import {
   BALLOONS_PREF_KEY,
@@ -82,7 +85,9 @@ import {
   DAN_PREF_KEY,
   EGGS_PREF_KEY,
   HEARTS_PREF_KEY,
+  LEAVES_PREF_KEY,
   initialEffect,
+  isNight,
   persistEffect,
   SNOW_PREF_KEY,
   useSeason,
@@ -133,6 +138,7 @@ const DAN_IS: Record<DanVisit, string> = {
   december: 'Points out updates, plays in the snow',
   winter: 'Points out updates, plays in the snow',
   easter: 'Hides eggs, and catches the ones you find',
+  fall: 'Rakes up leaves, points out updates',
   everyday: 'Walks around, points out updates',
 };
 
@@ -242,7 +248,9 @@ export function App() {
   }, []);
 
   const today = useSeason(visitOn);
-  const { snow: snowSeason, logo: hatOfToday } = DAYS[today];
+  const night = useSeason(isNight);
+  const moon = useRef(false);
+  const { snow: snowSeason, leaves: leafSeason, logo: hatOfToday } = DAYS[today];
   const newYear = today === 'new-year';
   const valentinesDay = today === 'valentines';
   const easter = today === 'easter';
@@ -250,6 +258,7 @@ export function App() {
   const birthday = today === 'birthday';
   const show = useRef<FireworksScene>(null);
   const [snow, setSnow] = useState(() => initialEffect(SNOW_PREF_KEY));
+  const [leaves, setLeaves] = useState(() => initialEffect(LEAVES_PREF_KEY));
   const [hearts, setHearts] = useState(() => initialEffect(HEARTS_PREF_KEY));
   const [fireworks, setFireworks] = useState(() => initialEffect(FIREWORKS_PREF_KEY));
   const [balloons, setBalloons] = useState(() => initialEffect(BALLOONS_PREF_KEY));
@@ -259,15 +268,16 @@ export function App() {
   const eggsAgain = useRef(false);
   const [garden, setGarden] = useState<Garden | null>(null);
   const snowScene = useRef<SnowScene>(null);
+  const leafScene = useRef<LeafScene>(null);
   const danScene = useRef<DanScene>(null);
   const [dan, setDan] = useState(() => initialEffect(DAN_PREF_KEY));
   const changeDan = useCallback((on: boolean) => {
     persistEffect(DAN_PREF_KEY, on);
     setDan(on);
   }, []);
-  /** What Dan is here for. Without snow, hearts, eggs, fireworks or balloons it is an ordinary day. */
+  /** What Dan is here for. Without snow, leaves, hearts, eggs, fireworks or balloons it is an ordinary day. */
   const isOn: Record<DanVisit, boolean> = {
-    ...{ 'new-year': snow, december: snow, winter: snow },
+    ...{ 'new-year': snow, december: snow, winter: snow, fall: leaves },
     ...{ valentines: hearts, easter: eggs, 'fourth-of-july': fireworks, birthday: balloons },
     everyday: true,
   };
@@ -284,6 +294,10 @@ export function App() {
   const changeSnow = useCallback((on: boolean) => {
     persistEffect(SNOW_PREF_KEY, on);
     setSnow(on);
+  }, []);
+  const changeLeaves = useCallback((on: boolean) => {
+    persistEffect(LEAVES_PREF_KEY, on);
+    setLeaves(on);
   }, []);
   const changeHearts = useCallback((on: boolean) => {
     persistEffect(HEARTS_PREF_KEY, on);
@@ -1008,9 +1022,11 @@ export function App() {
         />
       ) : null}
       <Safe>
+        {dan && night ? <Moon out={moon} /> : null}
         {snowSeason ? (
           <Snow on={snow} theme={theme} fireworks={newYear} show={show} scene={snowScene} />
         ) : null}
+        {leafSeason ? <Leaves on={leaves} theme={theme} scene={leafScene} /> : null}
         {valentinesDay ? (
           <Fireworks occasion="valentines" on={hearts} theme={theme} scene={show} />
         ) : null}
@@ -1048,28 +1064,30 @@ export function App() {
                     on: snow,
                     onChange: changeSnow,
                   }
-                : valentinesDay
-                  ? { icon: 'hearts', label: 'Hearts', on: hearts, onChange: changeHearts }
-                  : easter
-                    ? {
-                        ...{ icon: 'eggs', label: 'Egg hunt', count: garden },
-                        ...{ on: eggs, onChange: changeEggs },
-                      }
-                    : fourthOfJuly
+                : leafSeason
+                  ? { icon: 'leaves', label: 'Leaves', on: leaves, onChange: changeLeaves }
+                  : valentinesDay
+                    ? { icon: 'hearts', label: 'Hearts', on: hearts, onChange: changeHearts }
+                    : easter
                       ? {
-                          icon: 'fireworks',
-                          label: 'Fireworks',
-                          on: fireworks,
-                          onChange: changeFireworks,
+                          ...{ icon: 'eggs', label: 'Egg hunt', count: garden },
+                          ...{ on: eggs, onChange: changeEggs },
                         }
-                      : birthday
+                      : fourthOfJuly
                         ? {
-                            icon: 'balloons',
-                            label: 'Balloons',
-                            on: balloons,
-                            onChange: changeBalloons,
+                            icon: 'fireworks',
+                            label: 'Fireworks',
+                            on: fireworks,
+                            onChange: changeFireworks,
                           }
-                        : null
+                        : birthday
+                          ? {
+                              icon: 'balloons',
+                              label: 'Balloons',
+                              on: balloons,
+                              onChange: changeBalloons,
+                            }
+                          : null
             }
             dan={{ on: dan, description: DAN_IS[visit] }}
             onDanChange={changeDan}
@@ -1338,9 +1356,12 @@ export function App() {
             <Safe>
               <Dan
                 visit={visit}
+                night={night}
+                moon={moon}
                 theme={theme}
                 show={show}
                 snow={snowScene}
+                leaves={leafScene}
                 tips={tips}
                 news={danNews}
                 garden={garden}

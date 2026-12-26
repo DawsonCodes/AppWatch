@@ -1,8 +1,8 @@
 /**
- * Seasonal touches, by the visitor's own clock and time zone: snow through
- * December and January, a Santa hat on the logo in December, hearts on
- * Valentine's Day, hidden eggs at Easter, balloons on AppWatch's birthday, and
- * fireworks on New Year's Day and, in the United States, on the Fourth of July.
+ * Seasonal touches, by the visitor's own clock and time zone: falling leaves from the
+ * first day of the fall, snow through December and January, a Santa hat on the logo in
+ * December, hearts on Valentine's Day, hidden eggs at Easter, balloons on AppWatch's
+ * birthday, and fireworks on New Year's Day and, in the United States, on the Fourth of July.
  * They start and end at midnight; outside its season each doesn't exist at all.
  * Dan is here every day, and joins in.
  */
@@ -14,6 +14,7 @@ import type { Visit } from './danLooks.ts';
 
 /** Where the header button's choice is remembered, for each thing that it turns on and off. */
 export const SNOW_PREF_KEY = 'appwatch:snow:v1';
+export const LEAVES_PREF_KEY = 'appwatch:leaves:v1';
 export const HEARTS_PREF_KEY = 'appwatch:hearts:v1';
 export const EGGS_PREF_KEY = 'appwatch:eggs:v1';
 export const FIREWORKS_PREF_KEY = 'appwatch:fireworks:v1';
@@ -24,7 +25,10 @@ const JANUARY = 0;
 const FEBRUARY = 1;
 const MARCH = 2;
 const JULY = 6;
+const SEPTEMBER = 8;
 const DECEMBER = 11;
+/** The fall starts on this day of September, or a day later in some years. */
+const EQUINOX = 22;
 /** AppWatch was made on July 14 of this year. */
 const MADE_IN = 2026;
 /** Timers are unreliable over long sleeps, so re-check at least this often. */
@@ -36,6 +40,21 @@ export function isSnowSeason(now: Date): boolean {
 
 export function isHatSeason(now: Date): boolean {
   return now.getMonth() === DECEMBER;
+}
+
+/** From the first day of the fall until it snows. */
+export function isFallSeason(now: Date): boolean {
+  const month = now.getMonth();
+  return month > SEPTEMBER ? month < DECEMBER : month === SEPTEMBER && now.getDate() >= EQUINOX;
+}
+
+/** How much of that is over, from 0 to 1. */
+export function partOfFall(now: Date): number {
+  const [from, to] = [
+    new Date(now.getFullYear(), SEPTEMBER, EQUINOX).getTime(),
+    new Date(now.getFullYear(), DECEMBER, 1).getTime(),
+  ];
+  return Math.min(1, Math.max(0, (now.getTime() - from) / (to - from)));
 }
 
 export function isNewYearsDay(now: Date): boolean {
@@ -119,15 +138,26 @@ export function visitOn(now: Date): Visit {
   if (isValentinesDay(now)) return 'valentines';
   if (isEaster(now)) return 'easter';
   if (isFourthOfJuly(now)) return 'fourth-of-july';
+  if (isFallSeason(now)) return 'fall';
   return isBirthday(now) ? 'birthday' : 'everyday';
 }
 
-/** Milliseconds until midnight, in local time: seasons only change then. */
-export function msUntilMidnight(now: Date): number {
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime();
+/** By the clock of whoever is looking, it is dark from 9 in the evening until 6 in the morning. */
+const DAWN = 6;
+const DUSK = 21;
+
+export function isNight(now: Date): boolean {
+  return now.getHours() < DAWN || now.getHours() >= DUSK;
 }
 
-/** Whether a season is on right now, or which one it is; changes at midnight on an open page. */
+/** Milliseconds until something may change, in local time: at midnight, or when the night starts or ends. */
+export function msUntilChange(now: Date): number {
+  const hour = [DAWN, DUSK, 24].find((next) => next > now.getHours())!;
+  const then = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour);
+  return then.getTime() - now.getTime();
+}
+
+/** Whether a season is on right now, or which one it is. It also changes on an open page. */
 export function useSeason<T extends boolean | string>(find: (now: Date) => T): T {
   const [season, setSeason] = useState<T>(() => find(new Date()));
   useEffect(() => {
@@ -136,7 +166,7 @@ export function useSeason<T extends boolean | string>(find: (now: Date) => T): T
       clearTimeout(timer);
       const now = new Date();
       setSeason(() => find(now));
-      timer = setTimeout(check, Math.min(msUntilMidnight(now), MAX_WAIT_MS));
+      timer = setTimeout(check, Math.min(msUntilChange(now), MAX_WAIT_MS));
     };
     check();
     // A laptop waking up on another day shouldn't still show the last one's.
@@ -150,7 +180,7 @@ export function useSeason<T extends boolean | string>(find: (now: Date) => T): T
 }
 
 /**
- * Snow, hearts, balloons, fireworks and Dan are on by default, except for people who ask
+ * Snow, leaves, hearts, balloons, fireworks and Dan are on by default, except for people who ask
  * their system for reduced motion. Either way, a choice made with the button is remembered.
  */
 export function initialEffect(prefKey: string): boolean {

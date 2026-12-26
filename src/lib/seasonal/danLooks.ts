@@ -10,7 +10,7 @@ import { CARROT, drawCarrot } from './danEggs.ts';
 import { drawHat } from './danHats.ts';
 import type { Step } from './danSteps.ts';
 import { armOf, bobOf, HANGING, stepOf } from './danSteps.ts';
-import { circle, limb, mix } from './drawing.ts';
+import { circle, limb, mix, smooth } from './drawing.ts';
 import type { Spot } from './drawing.ts';
 
 /** How he looks right now. All of it changes gradually, so that he never snaps from one to another. */
@@ -97,6 +97,8 @@ export interface Pose {
   bounce: number;
   /** How much lower than the floor his body and each of his feet are, on ground that gives way. */
   sink: number;
+  /** How far down he is in a pile of leaves, feet and all. */
+  buried: number;
   frontFoot: number;
   backFoot: number;
   /** Where he looks: from left (-1) to right, and from down (-1) to up. */
@@ -132,7 +134,9 @@ export interface Outfit {
   tube: string;
   stripes: string;
   rim: string;
-  hat: 'top' | 'santa' | 'knit' | 'cap' | 'hearts' | 'party' | 'ears';
+  hat: 'top' | 'santa' | 'knit' | 'cap' | 'hearts' | 'party' | 'ears' | 'flat' | 'nightcap';
+  /** The lines on his shirt, if it is checked. */
+  checks?: string;
   /** For winter: its colour, and that of its ends. */
   scarf: { wool: string; shade: string } | null;
   strap: string;
@@ -142,9 +146,9 @@ export interface Outfit {
 
 /**
  * What Dan is here for: to fire, to put a hat on the logo and play in the snow,
- * just to play in it, to hide eggs, or on any other day of the year.
+ * just to play in it, to hide eggs, to rake up leaves, or on any other day of the year.
  */
-export type Visit = Occasion | 'birthday' | 'december' | 'winter' | 'easter' | 'everyday';
+export type Visit = Occasion | 'birthday' | 'december' | 'winter' | 'easter' | 'fall' | 'everyday';
 
 const WINTER: Outfit = {
   shirt: '#7a4bd0',
@@ -188,6 +192,19 @@ export const OUTFITS: Record<Visit, Outfit> = {
     strap: '#c98d4e',
     carrot: true,
   },
+  fall: {
+    shirt: '#3f9c66',
+    pants: '#4b4038',
+    shoes: '#b9793f',
+    shade: { shirt: '#2a6f46', pants: '#332a24', shoes: '#7d4d24' },
+    checks: '#2a6f46',
+    tube: '#d9772b',
+    stripes: '#fbe6bd',
+    rim: '#7c3d12',
+    hat: 'flat',
+    scarf: null,
+    strap: '#b98148',
+  },
   'fourth-of-july': {
     shirt: '#3f74e6',
     pants: '#22336b',
@@ -225,6 +242,15 @@ export const OUTFITS: Record<Visit, Outfit> = {
     strap: '#b26b3d',
   },
 };
+
+const AT_NIGHT: Partial<Record<Visit, Outfit>> = {
+  everyday: { ...OUTFITS.everyday, hat: 'nightcap' },
+  fall: { ...OUTFITS.fall, hat: 'nightcap' },
+};
+
+/** At night he has his nightcap on, unless it is a special day or too cold for that. */
+export const dressedFor = (visit: Visit, night: boolean): Outfit =>
+  (night && AT_NIGHT[visit]) || OUTFITS[visit];
 
 export const SKIN = '#e5b083';
 export const SKIN_SHADE = '#b47d55';
@@ -307,9 +333,10 @@ export function carrotAt(pose: Pose): Point & { lean: number; long: number } {
 }
 
 /** How much lower than standing straight his body is. */
-export function dropOf({ crouch, stride, walking, clock, sink, sit, hop }: Pose): number {
+export function dropOf(pose: Pose): number {
+  const { crouch, stride, walking, clock, sink, sit, hop, buried } = pose;
   const bob = bobOf(stride, walking) + Math.sin(clock * 2.4) * 0.4;
-  return crouch * 7 - bob + sink + sit * SEAT - hop;
+  return crouch * 7 - bob + sink + sit * SEAT - hop + buried;
 }
 
 /** How far a bow in that hand may point up without its lower end touching the ground. */
@@ -372,6 +399,7 @@ export function footOf(pose: Pose, front: boolean): { x: number; raised: number;
     raised:
       mix(step.raised + lift + tuck * (front ? 11 : 5), 3 + 11 * climbs, perch) +
       pose.hop -
+      pose.buried -
       sit * (DANGLE + dangle * 1.5),
     // His toes point down when he pushes off, and hang when he pulls his legs up.
     pitch: mix(
@@ -484,13 +512,21 @@ export function drawMan(
   hat: Point & { angle: number; flop: number; bob: number; worn: boolean },
   {
     soles = [null, null],
+    behind: beyondHim,
     carries,
+    hangs: hanging,
+    grips = [null, null],
     rider,
   }: {
     /** The paint under the foot in front, and under the other one. */
     soles?: readonly [string | null, string | null];
-    /** Draws what he has in both of his hands, in front of him, and who sits on his hat. */
+    /** Draws what he has over his shoulder, what is in his hands, and who sits on his hat. */
+    behind?: () => void;
     carries?: () => void;
+    /** Draws what hangs from his other hand, in front of that arm. */
+    hangs?: () => void;
+    /** What his far hand and the other one are around. */
+    grips?: readonly [Grip | null, Grip | null];
     rider?: () => void;
   } = {},
 ): void {
@@ -700,6 +736,7 @@ export function drawMan(
     ctx.translate(0, -MIDDLE);
   }
 
+  beyondHim?.();
   const alone = apart > 0.002;
   /** The strap of the carrot is around him until he takes that off. */
   const tight = pack ? Math.max(0, 1 - apart / 0.4) : 1;
@@ -845,6 +882,7 @@ export function drawMan(
   // His neck, in the shade of his chin.
   limb(ctx, SKIN_SHADE, 6.4, [0, -48], [0, -58]);
   limb(ctx, outfit.shirt, 15, [0, -33], [0, -45]);
+  if (outfit.checks) drawChecks(ctx, outfit.checks, turn);
   if (!behind && !pack) launcher();
   if (pack || !alone || bow) strapOn(true);
   // Seen from the front, his scarf hangs down behind his arms.
@@ -875,6 +913,11 @@ export function drawMan(
     fold * (1 - pose.gripB),
   );
   drawArm(ctx, outfit, nearArm, bent, trigger);
+  if (hanging) {
+    ctx.restore();
+    hanging();
+    lean();
+  }
   if (bow && !bow.behind) arrow();
   if (stowed && !stowed.hung) drawIt();
   // From the side it is in front of them, and never in between.
@@ -924,12 +967,18 @@ export function drawMan(
     circle(ctx, ...hand, 4);
     ctx.restore();
   }
+  const [farGrip, nearGrip] = grips;
+  const closes = (part: number, { firm = 1 }: Grip) =>
+    firm * smooth(Math.min(1, Math.max(0, (part - 0.68) / 0.28)));
   ctx.fillStyle = SKIN;
   circle(ctx, ...trigger, 3.4);
+  if (nearGrip) drawFist(ctx, trigger, nearGrip, leaning(pose), closes(pose.gripB, nearGrip));
   if (!bow?.behind && beyond < 1) {
     ctx.save();
     ctx.globalAlpha *= 1 - beyond;
+    ctx.fillStyle = SKIN;
     circle(ctx, ...hand, 3.3);
+    if (farGrip) drawFist(ctx, hand, farGrip, leaning(pose), closes(pose.gripA, farGrip));
     ctx.restore();
   }
   if (raising > 0.3) {
@@ -937,6 +986,52 @@ export function drawMan(
   }
   if (pose.finger > 0.05) limb(ctx, SKIN, 2.3, hand, tip);
   ctx.restore();
+  ctx.restore();
+}
+
+/** What one of his hands is around, like the handle of something. */
+export interface Grip {
+  /** Which way that goes. */
+  angle: number;
+  /** To which side of it the back of his hand is: to the left of that way (1), or to the right. */
+  side: number;
+  /** How thick it is, and how much of it is there already. */
+  thick?: number;
+  firm?: number;
+}
+
+/** His fingers are around it, next to each other, with his thumb ahead of them. */
+export function drawFist(
+  ctx: CanvasRenderingContext2D,
+  at: Spot,
+  { angle, side, thick = 3 }: Grip,
+  lean: number,
+  closed: number,
+): void {
+  if (closed === 0) return;
+  ctx.save();
+  ctx.translate(...(at as [number, number]));
+  ctx.rotate(angle - lean);
+  ctx.scale(1, side);
+  // The back of his hand, his fingers over what he holds, and his thumb.
+  const over = mix(-1, thick / 2 + 1.1, closed);
+  const fingers = [-2.9, -1, 0.9, 2.8].map((along): Spot[] => [
+    [along, -1.7],
+    [along + 0.25, over],
+  ]);
+  const thumb: Spot[] = [
+    [2.4, -2.2],
+    [mix(3.4, 4.5, closed), mix(-2, -0.7, closed)],
+  ];
+  limb(ctx, SKIN_SHADE, 5.4, [-1.6, -1.6], [1.6, -1.6]);
+  for (const spots of fingers) limb(ctx, SKIN_SHADE, 3.1, ...spots);
+  limb(ctx, SKIN_SHADE, 3.1, ...thumb);
+  limb(ctx, SKIN, 4.4, [-1.6, -1.6], [1.6, -1.6]);
+  for (const spots of fingers) {
+    limb(ctx, SKIN_SHADE, 2.5, ...spots);
+    limb(ctx, SKIN, 1.8, ...spots);
+  }
+  limb(ctx, SKIN, 2.1, ...thumb);
   ctx.restore();
 }
 
@@ -957,10 +1052,56 @@ function drawOpenHand(ctx: CanvasRenderingContext2D, at: Spot, angle: number, op
   ctx.restore();
 }
 
+/** The lines across the front of his shirt. They turn along with him. */
+function drawChecks(ctx: CanvasRenderingContext2D, color: string, turn: number): void {
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(-7.5, -52.5, 15, 27, 7.5);
+  ctx.clip();
+  ctx.globalAlpha *= 0.6;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.7;
+  ctx.beginPath();
+  for (const y of [-47.5, -41, -34.5, -28]) {
+    ctx.moveTo(-8, y);
+    ctx.lineTo(8, y);
+  }
+  // As if they went around him.
+  for (let i = 0; i < 8; i++) {
+    const around = (i / 8) * Math.PI * 2 + 0.4 + 1.2 * turn;
+    if (Math.cos(around) < 0.1) continue;
+    const x = Math.sin(around) * 7.6;
+    ctx.moveTo(x, -53);
+    ctx.lineTo(x, -25);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** The lines around a sleeve. */
+function drawCuffs(ctx: CanvasRenderingContext2D, color: string, from: Spot, to: Spot): void {
+  const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+  const long = Math.hypot(dx, dy) || 1;
+  const [acrossX, acrossY] = [(-dy / long) * 2.6, (dx / long) * 2.6];
+  ctx.save();
+  ctx.globalAlpha *= 0.6;
+  ctx.strokeStyle = color;
+  ctx.lineCap = 'butt';
+  ctx.lineWidth = 1.5;
+  for (const part of [0.3, 0.72]) {
+    const [x, y] = [from[0] + dx * part, from[1] + dy * part];
+    ctx.beginPath();
+    ctx.moveTo(x - acrossX, y - acrossY);
+    ctx.lineTo(x + acrossX, y + acrossY);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /** A sleeve. The shade along it starts below his shoulder, where it comes out of his shirt. */
 function drawArm(
   ctx: CanvasRenderingContext2D,
-  { shirt, shade }: Outfit,
+  { shirt, shade, checks }: Outfit,
   shoulder: [number, number],
   elbow: [number, number],
   hand: [number, number],
@@ -968,6 +1109,9 @@ function drawArm(
   const from = (axis: 0 | 1) => mix(shoulder[axis], elbow[axis], 0.45);
   limb(ctx, shade.shirt, 7, [from(0), from(1)], elbow, hand);
   limb(ctx, shirt, 5.5, shoulder, elbow, hand);
+  if (!checks) return;
+  drawCuffs(ctx, checks, shoulder, elbow);
+  drawCuffs(ctx, checks, elbow, hand);
 }
 
 /** It never goes all the way up or into his chest, however hard it is blown there. */
