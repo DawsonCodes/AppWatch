@@ -39,7 +39,7 @@ export const FORECAST_LOG_FILE = 'forecast-log.json';
 
 /**
  * How long one source may take before the rest of its apps has to wait for the
- * next run. That is three minutes at most, but with a store that hangs on every
+ * next run. A few minutes are normal, but with a store that hangs on every
  * request it would be hours, and the whole run is stopped after 25 minutes (see
  * check-updates.yml).
  */

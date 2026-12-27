@@ -546,6 +546,232 @@
           "name": "Strava",
           "appStore": "https://apps.apple.com/us/app/strava/id426826309",
           "googlePlay": "https://play.google.com/store/apps/details?id=com.strava"
+        },
+        {
+          "name": "Starlink",
+          "appStore": "https://apps.apple.com/us/app/starlink/id1537177988",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.starlink.mobile"
+        }
+      ]
+    },
+    {
+      "id": "cars",
+      "label": "Cars",
+      "apps": [
+        {
+          "name": "Tesla",
+          "appStore": "https://apps.apple.com/us/app/tesla/id582007913",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.teslamotors.tesla"
+        },
+        {
+          "name": "Ford",
+          "appStore": "https://apps.apple.com/us/app/ford/id1095418609",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.ford.fordpass"
+        },
+        {
+          "name": "Lincoln",
+          "appStore": "https://apps.apple.com/us/app/lincoln/id1141482401",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.lincoln.lincolnway"
+        },
+        {
+          "name": "myChevrolet",
+          "appStore": "https://apps.apple.com/us/app/mychevrolet/id398596699",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.gm.chevrolet.nomad.ownership"
+        },
+        {
+          "name": "myGMC",
+          "appStore": "https://apps.apple.com/us/app/mygmc/id399408958",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.gm.gmc.nomad.ownership"
+        },
+        {
+          "name": "myCadillac",
+          "appStore": "https://apps.apple.com/us/app/mycadillac/id398605251",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.gm.cadillac.nomad.ownership"
+        },
+        {
+          "name": "myBuick",
+          "appStore": "https://apps.apple.com/us/app/mybuick/id399409835",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.gm.buick.nomad.ownership"
+        },
+        {
+          "name": "Jeep",
+          "appStore": "https://apps.apple.com/us/app/jeep/id1515949178",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.fca.myconnect.nafta"
+        },
+        {
+          "name": "Ram",
+          "appStore": "https://apps.apple.com/us/app/ram/id1565972415",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.fca.myconnect.ram.nafta"
+        },
+        {
+          "name": "Dodge",
+          "appStore": "https://apps.apple.com/us/app/dodge/id1585390737",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.fca.myconnect.dodge.nafta"
+        },
+        {
+          "name": "Chrysler",
+          "appStore": "https://apps.apple.com/us/app/chrysler/id1585391336",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.fca.myconnect.chrysler.nafta"
+        },
+        {
+          "name": "Rivian",
+          "appStore": "https://apps.apple.com/us/app/rivian/id1570215232",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.rivian.android.consumer"
+        },
+        {
+          "name": "Lucid Motors",
+          "appStore": "https://apps.apple.com/us/app/lucid-motors/id1579793272",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.lucidmotors.mobile.prod"
+        },
+        {
+          "name": "Toyota",
+          "appStore": "https://apps.apple.com/us/app/toyota/id1455685357",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.toyota.oneapp"
+        },
+        {
+          "name": "Lexus",
+          "appStore": "https://apps.apple.com/us/app/lexus/id1468484450",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.lexus.oneapp"
+        },
+        {
+          "name": "HondaLink",
+          "appStore": "https://apps.apple.com/us/app/hondalink/id750465030",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.honda.hondalink.connect"
+        },
+        {
+          "name": "AcuraLink",
+          "appStore": "https://apps.apple.com/us/app/acuralink/id610964308",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.acura.acuralink.connect"
+        },
+        {
+          "name": "MyNissan",
+          "appStore": "https://apps.apple.com/us/app/mynissan/id1436634482",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.nissan.mynissan"
+        },
+        {
+          "name": "MyInfiniti",
+          "appStore": "https://apps.apple.com/us/app/myinfiniti-app/id1529917696",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.infiniti.myinfiniti"
+        },
+        {
+          "name": "MyMazda",
+          "appStore": "https://apps.apple.com/us/app/mymazda/id451886367",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.interrait.mymazda"
+        },
+        {
+          "name": "MySubaru",
+          "appStore": "https://apps.apple.com/us/app/mysubaru/id1005186680",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.subaru.telematics.app.remote"
+        },
+        {
+          "name": "My Mitsubishi Connect",
+          "appStore": "https://apps.apple.com/us/app/my-mitsubishi-connect/id1289985735",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.mitsubishimotors.mymitsubishiconnect"
+        },
+        {
+          "name": "MyHyundai",
+          "appStore": "https://apps.apple.com/us/app/myhyundai-with-bluelink/id893514610",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.stationdm.bluelink"
+        },
+        {
+          "name": "Genesis",
+          "appStore": "https://apps.apple.com/us/app/genesis-intelligent-assistant/id867941329",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.stationdm.genesis"
+        },
+        {
+          "name": "Kia Access",
+          "appStore": "https://apps.apple.com/us/app/kia-access/id1280548773",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.myuvo.link"
+        },
+        {
+          "name": "VinFast",
+          "appStore": "https://apps.apple.com/us/app/vinfast/id6444273385",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.vinfast.us"
+        },
+        {
+          "name": "My BMW",
+          "appStore": "https://apps.apple.com/us/app/my-bmw/id1519457734",
+          "googlePlay": "https://play.google.com/store/apps/details?id=de.bmw.connected.mobile20.na"
+        },
+        {
+          "name": "MINI",
+          "appStore": "https://apps.apple.com/us/app/mini/id1519458349",
+          "googlePlay": "https://play.google.com/store/apps/details?id=de.mini.connected.mobile20.na"
+        },
+        {
+          "name": "Mercedes-Benz",
+          "appStore": "https://apps.apple.com/us/app/mercedes-benz-usa-ca/id1397873833",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.mbusa.mmusa.android"
+        },
+        {
+          "name": "myAudi",
+          "appStore": "https://apps.apple.com/us/app/myaudi/id440464115",
+          "googlePlay": "https://play.google.com/store/apps/details?id=de.myaudi.mobile.assistant"
+        },
+        {
+          "name": "myVW",
+          "appStore": "https://apps.apple.com/us/app/myvw/id1481486650",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.vw.carnet.release"
+        },
+        {
+          "name": "My Porsche",
+          "appStore": "https://apps.apple.com/us/app/my-porsche/id1542743354",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.porsche.one"
+        },
+        {
+          "name": "Volvo Cars",
+          "appStore": "https://apps.apple.com/us/app/volvo-cars/id439635293",
+          "googlePlay": "https://play.google.com/store/apps/details?id=se.volvo.vcc"
+        },
+        {
+          "name": "Polestar",
+          "appStore": "https://apps.apple.com/us/app/polestar/id1451196635",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.polestar.explore"
+        },
+        {
+          "name": "Land Rover Remote",
+          "appStore": "https://apps.apple.com/us/app/land-rover-remote/id1345446880",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.jlr.landrover.incontrolremote.appstore"
+        },
+        {
+          "name": "Jaguar Remote",
+          "appStore": "https://apps.apple.com/us/app/jaguar-remote/id1345448119",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.jlr.jaguar.incontrolremote.appstore"
+        },
+        {
+          "name": "Fiat",
+          "appStore": "https://apps.apple.com/us/app/fiat/id1585192066",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.fca.myconnect.fiat.nafta"
+        },
+        {
+          "name": "Alfa Romeo",
+          "appStore": "https://apps.apple.com/us/app/alfa-romeo/id1515949623",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.fca.myconnect.alfaromeo.nafta"
+        },
+        {
+          "name": "Maserati Connect",
+          "appStore": "https://apps.apple.com/us/app/maserati-connect-north-america/id1527554053",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.fca.myconnect.maseraticonnect.nafta"
+        },
+        {
+          "name": "MyFerrari",
+          "appStore": "https://apps.apple.com/us/app/myferrari-for-owners-only/id1452271470",
+          "googlePlay": "https://play.google.com/store/apps/details?id=ferrari.ccp.mobile"
+        },
+        {
+          "name": "Lamborghini Unica",
+          "appStore": "https://apps.apple.com/us/app/lamborghini-unica/id1350848373",
+          "googlePlay": "https://play.google.com/store/apps/details?id=lamborghini.connectedcar"
+        },
+        {
+          "name": "My Bentley",
+          "appStore": "https://apps.apple.com/us/app/my-bentley/id1008052243",
+          "googlePlay": "https://play.google.com/store/apps/details?id=uk.co.bentley.mybentley"
+        },
+        {
+          "name": "Aston Martin",
+          "appStore": "https://apps.apple.com/us/app/aston-martin/id1631854675",
+          "googlePlay": "https://play.google.com/store/apps/details?id=com.aml.connectedcustomerapp"
         }
       ]
     },
