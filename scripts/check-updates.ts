@@ -13,7 +13,6 @@
  *                      App Store apps are resolved with a few batched lookups.
  *   GITHUB_TOKEN       optional; raises the GitHub API limit used to read the
  *                      winget and Homebrew catalogs (set automatically in Actions).
- *   GITHUB_REPOSITORY  set by Actions; where to look up how long the checks have taken.
  *
  * Exit codes: 0 = success (even with some per-app failures),
  *             1 = configuration error or every single check failed.
@@ -22,7 +21,6 @@
 import { appendFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { addChecks } from './lib/checkTime.ts';
 import { parseConfig, ConfigError } from './lib/config.ts';
 import { readJsonFile } from './lib/io.ts';
 import { createAppleProvider } from './lib/providers/apple.ts';
@@ -117,12 +115,8 @@ async function main(): Promise<void> {
     'steam-client': steam,
     qgroundcontrol: createQGroundControlProvider({ github }),
   };
-  const repository = process.env.GITHUB_REPOSITORY;
   const result = await runCheck({
     config,
-    countChecks: repository
-      ? (before) => addChecks(before, github, `/repos/${repository}/actions`)
-      : undefined,
     providers: {
       apple: createAppleProvider({ log }),
       google: createGooglePlayProvider({ log, minIntervalMs: playIntervalMs }),

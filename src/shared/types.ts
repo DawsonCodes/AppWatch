@@ -144,16 +144,6 @@ export interface StatusFile {
   errorCount: number;
   /** Number of version changes detected in the last committed run. */
   updatesDetected: number;
-  /** All checks up to now. Missing in files from before it was counted. */
-  checks?: ChecksSoFar;
-}
-
-/** How often the stores have been checked, and how long that took. */
-export interface ChecksSoFar {
-  runs: number;
-  seconds: number;
-  /** When the last one that is counted was started. */
-  until: string;
 }
 
 /** How forecasts turned out: how many updates came in the expected window. */

@@ -1,5 +1,4 @@
 import { PAINT_COLORS } from '../lib/paintColors.ts';
-import type { ChecksSoFar } from '../shared/types.ts';
 import { Letters } from './Letters.tsx';
 import { Nest } from './Nest.tsx';
 
@@ -7,7 +6,7 @@ import { Nest } from './Nest.tsx';
  * `visited` is when Dan walks around on it, who can push each letter down (see Dan.tsx). In
  * the MS Paint theme there are also its colors at the very bottom, and a wall for his pictures.
  */
-export function Footer({ visited, checks }: { visited: boolean; checks: ChecksSoFar | null }) {
+export function Footer({ visited }: { visited: boolean }) {
   const write = (text: string) => (visited ? <Letters text={text} /> : text);
   return (
     <footer class={`site-footer${visited ? ' is-visited' : ''}`}>
@@ -35,12 +34,6 @@ export function Footer({ visited, checks }: { visited: boolean; checks: ChecksSo
           >
             Report a problem
           </a>
-          {checks && (
-            <span class="site-footer__time">
-              {Math.floor(checks.seconds / 3600).toLocaleString()} hours spent on{' '}
-              {checks.runs.toLocaleString()} store checks so far
-            </span>
-          )}
         </p>
       </div>
       <Nest at="footer" />

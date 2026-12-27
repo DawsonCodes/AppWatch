@@ -103,7 +103,6 @@ import { appTips, listTips, PAINT_TIP, watchTip, yearTips } from './lib/tips.ts'
 import { isNewEvent, isNewSince, useVisit } from './lib/visit.ts';
 import { createWatchlist, WATCHLIST_KEY } from './lib/watchlist.ts';
 import { yearOf, yearsOnRecord, yearToSee } from './lib/year.ts';
-import { FIRST_CHECKS } from './shared/checks.ts';
 import { appHistoryFile, UPDATES_FILE } from './shared/historyFiles.ts';
 import { parseStoreInput, storeUrlFor } from './shared/storeRefs.ts';
 import type { AppRecord, Platform, StatusFile, StorePlatform } from './shared/types.ts';
@@ -1157,8 +1156,7 @@ export function App() {
 
                 {ready && isDataStale(status) ? (
                   <p class="notice notice--warn" role="status">
-                    The last check was more than {STALE_AFTER_HOURS} hours ago, so this may be out
-                    of date.
+                    The last check was more than {STALE_AFTER_HOURS} hours ago. That’s a long time!
                   </p>
                 ) : null}
                 {ready && !watchlist.persistent && (watchedIds.size > 0 || localApps.length > 0) ? (
@@ -1388,10 +1386,7 @@ export function App() {
             )}
           </main>
 
-          <Footer
-            visited={dan}
-            checks={load.phase === 'ready' ? (load.status?.checks ?? FIRST_CHECKS) : null}
-          />
+          <Footer visited={dan} />
           {dan ? (
             <Safe>
               <Dan

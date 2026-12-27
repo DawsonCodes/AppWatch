@@ -135,8 +135,7 @@ public repositories, and checking more often wouldn't make forecasts better anyw
 release dates, which every source reports, not from when AppWatch happened to notice. Splitting
 stores into separate runs would only repeat the setup work. Lint, type checks and tests are run
 before a change is merged (`npm run verify`), not on GitHub: a run only validates the data it
-produces. The bottom of the page says how long all runs have taken together: each one adds the times
-that GitHub has for the ones before it.
+produces.
 
 A single run checks every app. The sources (App Store, Google Play, winget, Homebrew, Steam and so
 on) are read side by side, so the run takes about as long as the slowest one, and the log says how

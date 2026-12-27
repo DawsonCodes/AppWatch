@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { FIRST_CHECKS } from '../src/shared/checks.ts';
 import { DEFAULT_MODEL } from '../src/shared/forecast.ts';
 import type { AppRecord } from '../src/shared/types.ts';
 import {
@@ -173,24 +172,6 @@ describe('validateStatusFile', () => {
         updatesDetected: 0,
       }),
     ).toEqual([]);
-  });
-
-  it('knows what the count of all checks looks like', () => {
-    const status = {
-      schemaVersion: 1,
-      lastRunAt: null,
-      lastSuccessAt: null,
-      totalApps: 0,
-      okCount: 0,
-      errorCount: 0,
-      updatesDetected: 0,
-    };
-    expect(validateStatusFile({ ...status, checks: FIRST_CHECKS })).toEqual([]);
-    expect(validateStatusFile({ ...status, checks: null })).not.toEqual([]);
-    expect(validateStatusFile({ ...status, checks: { runs: 5 } })).not.toEqual([]);
-    expect(
-      validateStatusFile({ ...status, checks: { ...FIRST_CHECKS, seconds: -1 } }),
-    ).toHaveLength(1);
   });
 
   it('rejects negative or non-integer counters', () => {

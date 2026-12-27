@@ -15,8 +15,6 @@ on:
 
 permissions:
   contents: write
-  # To add up how long the checks have taken.
-  actions: read
 
 # Never run two checkers at once (overlapping pushes would conflict).
 concurrency:

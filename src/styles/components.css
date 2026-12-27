@@ -2950,15 +2950,7 @@
 .site-footer__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
-}
-
-/* Above the links, which leaves the corner next to them to Dan, the pumpkins and the eggs. */
-@media (max-width: 767px) {
-  .site-footer__time {
-    flex-basis: 100%;
-    order: -1;
-  }
+  gap: 16px;
 }
 
 .paint-palette,
