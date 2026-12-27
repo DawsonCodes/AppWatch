@@ -10,6 +10,7 @@ import { drawFist, HAT_Y, INK, SKIN, SKIN_SHADE } from './danLooks.ts';
 import type { Pose } from './danLooks.ts';
 import { drawSpyglass, spyglassAt, SWINGING_S, swinging } from './danNight.ts';
 import { drawBrush } from './danPaint.ts';
+import { FEASTS } from './danFeasts.ts';
 import { SPOOKS } from './danSpooks.ts';
 import { circle, smooth } from './drawing.ts';
 import type { EggLook } from './eggs.ts';
@@ -54,10 +55,14 @@ export type Play =
   | 'haunt'
   | 'treat'
   | 'spider'
-  | 'disguise';
+  | 'disguise'
+  /** On Thanksgiving (see danFeasts.ts): pie, a football, and playing turkey. */
+  | 'pie'
+  | 'football'
+  | 'gobble';
 
 export type Hands = [Point | null, Point | null];
-type Face = Pick<
+export type Face = Pick<
   Pose,
   | 'look'
   | 'gaze'
@@ -722,6 +727,7 @@ function gazing(time: number): [raised: number, up: number] {
 
 export const GAMES: Record<Play, Game> = {
   ...SPOOKS,
+  ...FEASTS,
   sit: {
     seconds: [3, 6],
     seated: true,

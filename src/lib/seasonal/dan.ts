@@ -99,9 +99,11 @@ import {
   wiggles,
 } from './danRake.ts';
 import type { RakeAt } from './danRake.ts';
+import type { Bird } from './turkey.ts';
 import type { Ball, Snowballs } from './snowballs.ts';
 import { BITS, drawShape, hatFlop, shapeOf } from './snowman.ts';
 import type { Bit, Shape } from './snowman.ts';
+import { feastingPose, GOBBLED_AT } from './danFeasts.ts';
 import { danced, dyeTime, FLINCHES, flexed, GAMES, hatLift, isPlay } from './danPlays.ts';
 import { jackAt, JIG_S, jigOf } from './danPlays.ts';
 import type { Play } from './danPlays.ts';
@@ -117,6 +119,56 @@ import {
   LIT_AT,
   spookedPose,
 } from './danSpooks.ts';
+import {
+  BAG_FLIES_AT,
+  bagAt,
+  CORN_AT,
+  drawBagFront,
+  drawBagInside,
+  drawHandful,
+  FEED_S,
+  feedingHands,
+  feedingLean,
+  feedingLook,
+  HANDFULS_AT,
+  HANDFULS_TO,
+  hasHandful,
+} from './cornBag.ts';
+import {
+  CHASED_S,
+  CHASES_S,
+  CHASING,
+  chasingHands,
+  drawMouthful,
+  FLEEING,
+  FLOPS_AT,
+  HOLDS_AT,
+  JUMPS_AT,
+  heldAt,
+  HUG_S,
+  hugBends,
+  huggingHands,
+  MISSES_AT,
+  MOST_POUNCES,
+  MOUTH,
+  MOUTHFUL,
+  NEXT_CHASE_S,
+  PANT_S,
+  pantingAt,
+  pantingHands,
+  PARDONS_AT,
+  POUNCE_AGAIN_S,
+  POUNCE_ROOM,
+  POUNCE_S,
+  pounceAt,
+  POUNCES_AT,
+  pouncingFace,
+  pouncingHands,
+  SNEAKING,
+  sneakingHands,
+  SPITS_AT,
+  WAITS_FOR_IT_S,
+} from './danChase.ts';
 import { footing, liftOf, plant, strideLength } from './danSteps.ts';
 import { drawHat, drawLogoHat } from './danHats.ts';
 import { bake, createFlames, drawCake, STAND } from './danCake.ts';
@@ -126,12 +178,14 @@ import type { Landing, Perch } from './eggFlight.ts';
 import type { EggLook } from './eggs.ts';
 import { CHICK_HIGH, drawEgg, EGG_LOOKS, EGG_MIDDLE, EGG_PX, PETALS } from './eggs.ts';
 import { circle, during, mix, smooth, traceSparkle } from './drawing.ts';
+import { createSpring, ease } from './springs.ts';
 import { BRUSH, brushAt, drawBrush, drawPalette, STARTS_S, strokesFor } from './danPaint.ts';
 import type { Painted, Paper, Strokes } from './danPaint.ts';
 import { colorsFor, suits, TALLEST } from './danPictures.ts';
 import type { Picture } from './danPictures.ts';
 import type { PaintColor } from '../paintColors.ts';
 import {
+  drawFist,
   ARM,
   COSTUMES,
   HIPS,
@@ -221,6 +275,15 @@ export type Doing =
   | 'toss'
   /** Lighting a pumpkin with a match. */
   | 'kindle'
+  /** After the turkey, down on his belly without it, away from it, and out of breath. */
+  | 'chase'
+  | 'pounce'
+  | 'flee'
+  | 'pant'
+  /** Throwing corn, sneaking up on it, and having it in his arms. */
+  | 'feed'
+  | 'sneak'
+  | 'hug'
   | Play;
 
 /** The side of something he can climb: -1 is its left side. */
@@ -393,6 +456,8 @@ export interface World {
   garden?: Meadow | null;
   /** Halloween: the pumpkins that he can get at, and what lights one. */
   patch?: { pumpkins: readonly Gourd[]; light(id: string): void } | null;
+  /** Thanksgiving: the turkey, once it is there. */
+  turkey?: Bird | null;
 }
 
 /** Where a cake can stand. */
@@ -466,6 +531,9 @@ type Job =
   | { kind: 'hide'; from: number; way: number; place: string }
   /** `done` once it is on. */
   | { kind: 'kindle'; from: number; way: number; id: string; done: boolean }
+  /** There is room for some corn, or the turkey is there for him to pick it up. */
+  | { kind: 'corn'; from: number; way: number }
+  | { kind: 'cuddle'; from: number; way: number }
   /**
    * The leaves on both sides of a spot get there, first the ones to that side. Before that, he
    * parks his launcher where it isn't in his way.
@@ -550,6 +618,8 @@ export interface Dan {
   readonly x: number;
   readonly y: number;
   readonly size: number;
+  /** What he stands on. */
+  readonly floor: Floor | null;
   readonly doing: Doing;
   /** Which way he faces: 1 is right. */
   readonly facing: number;
@@ -731,12 +801,17 @@ const DOZES_AT_NIGHT_S = 4;
 const WITH_LAMP: Doing[] = ['walk', 'look', 'jump', 'stumble', 'swing'];
 /** For these he puts it down next to him, like for whatever he plays. */
 const LAMP_WAITS: Doing[] = ['lounge', 'wave', 'point', 'call', 'takeup', 'aim', 'crown'];
-/** What takes too much of him late in the evening. */
 /** What he only does on Halloween, and how long it is from one pumpkin to the next. */
 const ONLY_SPOOKS: string[] = ['haunt', 'treat', 'spider', 'disguise', 'kindle'];
 const NEXT_PUMPKIN_S = 14;
 const GLAD: Partial<Face> = { look: 0, eyes: 0.5, open: 0.6, wide: 1.15, brows: 0.7, smile: 1.2 };
+/** What takes too much of him late in the evening. */
 const LIVELY: string[] = ['run', 'flip', 'jacks', 'slide', 'skip', 'dance', 'flex'];
+/** What he does with the turkey. */
+const HUNTING: string[] = ['chase', 'corn', 'cuddle', 'flee'];
+/** The rest of what he only does on Thanksgiving. */
+const ONLY_FEASTS: string[] = ['pie', 'football', 'gobble'];
+const FEEDS_AGAIN_S = 14;
 const YAWNS: Partial<Face> = { eyes: 0.06, open: 0.95, wide: 0.72, brows: 0.7, smile: 0, look: 0 };
 /** Snow this deep is enough for a snowman, who needs this much room on both sides. */
 const ENOUGH_SNOW = 4;
@@ -840,30 +915,6 @@ export const wallAt = (floor: Pick<Floor, 'size' | 'y'>) => ({
 const HAND_OVER = 26;
 const HAND_JUMP = 5;
 
-const ease = (rate: number, seconds: number) => 1 - Math.exp(-rate * seconds);
-
-/** Something that gets where it has to be with a smooth start and stop. */
-function createSpring(rest: number, stiffness: number) {
-  let speed = 0;
-  return {
-    at: rest,
-    /** Be there at once, or where it was at first, and stay there. */
-    set(at = rest): number {
-      speed = 0;
-      this.at = at;
-      return at;
-    },
-    step(target: number, seconds: number): number {
-      const off = this.at - target;
-      const change = (speed + stiffness * off) * seconds;
-      const left = Math.exp(-stiffness * seconds);
-      speed = (speed - stiffness * change) * left;
-      this.at = target + (off + change) * left;
-      return this.at;
-    },
-  };
-}
-
 type Face = Pick<
   Pose,
   | 'look'
@@ -919,13 +970,15 @@ export interface Gear {
   candles?: number;
   /** He is dressed up, and up to no good (see danSpooks.ts). */
   spooks?: boolean;
+  /** He is after the turkey (see danChase.ts). */
+  feast?: boolean;
 }
 
 /** `fire` sends something from one spot to another in that many seconds. */
 export function createDan(
   fire: (from: Point, to: Point, seconds: number, size: number) => void,
   random: () => number = Math.random,
-  { bow: hasBow = false, rides, candles = 0, spooks = false }: Gear = {},
+  { bow: hasBow = false, rides, candles = 0, spooks = false, feast = false }: Gear = {},
 ): Dan {
   let x = 0;
   let y = 0;
@@ -1012,6 +1065,26 @@ export function createDan(
   /** What he is dressed up as (see COSTUMES), and how long ago he has lit a pumpkin. */
   let costume = spooks ? Math.floor(random() * COSTUMES.length) : 0;
   let sinceLit = NEXT_PUMPKIN_S - 4;
+  /**
+   * The turkey: whether it knows that he is after it, for how much longer he is, how often he has
+   * jumped at it this time, how often he has missed it, for how much longer he runs away, and whether
+   * he has given it some corn yet.
+   * And how long all of that is ago.
+   */
+  const hunt = {
+    ...{
+      begun: false,
+      on: false,
+      left: 0,
+      pounces: 0,
+      misses: 0,
+      scared: 0,
+      beside: 0,
+      pardoned: false,
+      fed: false,
+    },
+    ...{ sinceChase: NEXT_CHASE_S - 2, sincePounce: 9, sinceFed: 9 },
+  };
   /** Whether he has the launcher on his back while he wanders around. */
   let slung = false;
   let job: Job | null = null;
@@ -1167,6 +1240,7 @@ export function createDan(
     spread: 0,
     hop: 0,
     flip: 0,
+    flat: 0,
     jet: 0,
     lean: 0,
     flail: 0,
@@ -1221,6 +1295,7 @@ export function createDan(
     astride: createSpring(0, 17),
     spread: createSpring(0, 24),
     hop: createSpring(0, 45),
+    flat: createSpring(0, 38),
     jet: createSpring(0, 13),
     recoil: createSpring(0, 45),
     wave: createSpring(0, 11),
@@ -1331,9 +1406,16 @@ export function createDan(
     swing: 4.5,
     haunt: 9,
     treat: 6,
+    pie: 9,
+    football: 9,
+    gobble: 6,
     spider: 6.5,
     disguise: 7,
     kindle: 26,
+    chase: 24,
+    corn: 14,
+    cuddle: 5,
+    flee: 0,
   };
   type Idea = keyof typeof likes;
   let lastIdea: Idea = 'wave';
@@ -1379,6 +1461,15 @@ export function createDan(
     if (cake?.held) return serve(floor);
     if (job) return resume(floor);
     if (world.crown && !tossed && toLogo(world.crown, floor)) return;
+    // It is still after him, or he is after it. Nothing else is as urgent.
+    if (wanted === 'flee' && hunt.scared > 0) {
+      wanted = null;
+      return begin('flee');
+    }
+    if ((!hunt.begun || wanted === 'chase') && mayHunt('chase', floor)) {
+      wanted = null;
+      return startChase(floor);
+    }
     const { errand } = world;
     if (errand?.prompt) return tell(errand, floor);
     if (blowOut(floor)) return;
@@ -1418,6 +1509,8 @@ export function createDan(
       if ((idea === 'yawn' || idea === 'stargaze') && !world.night) return false;
       if (idea === 'swing' && lamp.out < 1) return false;
       if (!spooks && ONLY_SPOOKS.includes(idea)) return false;
+      if (!feast && ONLY_FEASTS.includes(idea)) return false;
+      if (HUNTING.includes(idea)) return mayHunt(idea, floor);
       if (idea === 'kindle') return mayKindle() && sinceLit > NEXT_PUMPKIN_S;
       if (idea === 'bunny') return !!world.garden && lastIdea !== 'bunny' && roomToHop(floor);
       if (idea === 'rake') return mayRake(floor);
@@ -1438,6 +1531,8 @@ export function createDan(
         const first = paintedBefore.length === 0 ? 5 : 1;
         return likes.paint * first * Math.min(1, inspired / INSPIRED_S) ** 3;
       }
+      // Running doesn't get him anywhere, so he can't wait to try the corn.
+      if (one === 'corn' && !hunt.fed) return likes.corn * 12;
       const twice = (one === 'hop' && floor.charm > 1) || (one === 'throw' && world.quiet);
       // He would rather have his bow in his hands than anything else.
       const less = hasBow && isPlay(one) && one !== 'kiss';
@@ -1451,6 +1546,7 @@ export function createDan(
     if (wanted === 'hide' && !mayHide()) wanted = null;
     // Someone has found everything else, and waits for him.
     if (!wanted && world.garden?.waits && mayHide() && sinceHid > 2) wanted = 'hide';
+    if (HUNTING.includes(wanted ?? '') && !world.turkey?.floor) wanted = null;
     if (wanted) [idea, wanted] = [wanted, null];
     lastIdea = idea;
     pace = PACE * between(0.65, 1);
@@ -1513,6 +1609,10 @@ export function createDan(
     } else if (idea === 'cake') serve(floor);
     else if (idea === 'hide') hideEgg(floor);
     else if (idea === 'kindle') lightPumpkin(floor);
+    else if (idea === 'chase') startChase(floor);
+    else if (idea === 'flee') begin('flee');
+    else if (idea === 'corn') scatterCorn(floor);
+    else if (idea === 'cuddle') cuddle(floor);
     else if (idea === 'bunny') playBunny(floor);
     else if (idea === 'rake') startRaking(floor);
     else if (idea === 'dive') startDive(floor);
@@ -1564,11 +1664,23 @@ export function createDan(
     if (!seated) return doing === 'jacks' ? begin('look', 0.8) : decide(floor);
     // As long as he sits there anyway...
     const next = (
-      ['nap', 'drink', 'photo', 'read', 'nibble', 'peekaboo', 'yawn', 'stargaze', 'treat'] as const
+      [
+        'nap',
+        'drink',
+        'photo',
+        'read',
+        'nibble',
+        'peekaboo',
+        'yawn',
+        'stargaze',
+        'treat',
+        'pie',
+      ] as const
     ).filter(
       (one) =>
         !played.includes(one) &&
         (one !== 'treat' || spooks) &&
+        (one !== 'pie' || feast) &&
         (one !== 'nap' || (world.quiet && still > (world.night ? DOZES_AT_NIGHT_S : DOZES_S))) &&
         (one !== 'nibble' || world.garden) &&
         (one !== 'peekaboo' || hasLeaves()) &&
@@ -3942,6 +4054,295 @@ export function createDan(
     return [onPage(far, 1 - down), onPage(near, 1)];
   }
 
+  // ---------------------------------------------------------------- The turkey, on Thanksgiving
+
+  const onSameFloor = (bird: Bird, floor: Floor) =>
+    bird.floor !== null && isSame(bird.floor, floor);
+  const roomAhead = (floor: Floor, way: number) =>
+    (way > 0 ? floor.right - x : x - floor.left) / size;
+  /** As fast as that, but not off the end. He turns around first. */
+  function runs(way: number, times: number, floor: Floor): number {
+    facing = way;
+    const turned = Math.max(0, pose.turn * way);
+    const stops = Math.sqrt(2 * SLOW_DOWN * size * Math.max(0, roomAhead(floor, way) * size));
+    return way * Math.min(times * PACE * size * turned, stops);
+  }
+
+  function mayHunt(idea: string, floor: Floor): boolean {
+    const { turkey: bird } = world;
+    if (!feast || !bird?.floor || idea === 'flee' || !inView(bird.floor)) return false;
+    // Once he has missed it, he knows that it takes something else.
+    const knows = bird.tame || hunt.misses > 0;
+    if (idea === 'chase') {
+      return hunt.sinceChase > NEXT_CHASE_S && lastIdea !== 'corn' && (hunt.fed || !knows);
+    }
+    if (idea === 'corn') {
+      return knows && bird.corn === 0 && hunt.sinceFed > FEEDS_AGAIN_S && cornSpot(floor) !== null;
+    }
+    const near = onSameFloor(bird, floor) && Math.abs(bird.x - x) < 90 * size;
+    return bird.tame && near && lastIdea !== 'cuddle';
+  }
+
+  /** After it, wherever it is. */
+  function startChase(floor: Floor): void {
+    const { turkey: bird } = world;
+    slung = hunt.begun = true;
+    if (!bird?.floor) return begin('look', 0.5);
+    if (hunt.left <= 0) Object.assign(hunt, { left: between(...CHASES_S), pounces: 0 });
+    if (onSameFloor(bird, floor)) return begin('chase');
+    const there = bird.floor;
+    if (cross(floor, (one) => isSame(one, there), { hurry: true })) wanted = 'chase';
+    else giveUpChase({ frown: 0.8, brows: -0.6, eyes: 0.8, smile: -0.7, wide: 0.7 });
+  }
+
+  function giveUpChase(look: Partial<Face>): void {
+    Object.assign(hunt, { left: 0, sinceChase: 0 });
+    whim = look;
+    whimLeft = 1.2;
+    begin('look', 1.3);
+  }
+
+  /** Gives how fast he runs. When he is close, he jumps at it. */
+  function chase(seconds: number, floor: Floor): number {
+    const { turkey: bird } = world;
+    if (!bird?.floor || hat.state !== 'on') {
+      hunt.left = 0;
+      decide(floor);
+      return 0;
+    }
+    if (hunt.left <= 0) {
+      hunt.sinceChase = 0;
+      begin('pant', PANT_S);
+      return 0;
+    }
+    if (!onSameFloor(bird, floor)) {
+      if (since > 0.2) startChase(floor);
+      return speed * Math.exp(-4 * seconds);
+    }
+    const [off, flies] = [(bird.x - x) / size, bird.doing === 'flap'];
+    const way = Math.abs(off) < 6 ? facing : Math.sign(off);
+    const far = Math.abs(off);
+    const [least, most] = POUNCES_AT;
+    if (
+      !flies &&
+      far > least &&
+      far < most &&
+      pose.turn === way &&
+      hunt.pounces < MOST_POUNCES &&
+      hunt.sincePounce > POUNCE_AGAIN_S &&
+      roomAhead(floor, way) > POUNCE_ROOM &&
+      random() < 7 * seconds
+    ) {
+      hunt.pounces++;
+      begin('pounce', POUNCE_S);
+      return speed;
+    }
+    return far < 16 ? 0 : runs(way, CHASING, floor);
+  }
+
+  /** Got it! Or not. Gives how fast he slides along. */
+  function pounce(seconds: number, floor: Floor): number {
+    const { turkey: bird } = world;
+    const isNow = (at: number) => since >= at && since - seconds < at;
+    hunt.sincePounce = 0;
+    if (isNow(MISSES_AT)) bird?.dodge();
+    if (isNow(FLOPS_AT)) {
+      floor.row.press(x + facing * 18 * size, 13);
+      if (hat.state === 'on') hatMoves = { ...hatMoves, vy: -70, lean: 0.15 * facing };
+      for (let i = 0; i < 9; i++) {
+        const ahead = between(-34, 40) * facing;
+        puffs.push({
+          ...{ x: x + ahead * size, y: y - 2 * size, vx: ahead * between(0.6, 2.2) * size },
+          ...{ vy: -between(4, 24) * size, size: between(1.4, 2.8) * size, age: 0.3 },
+        });
+      }
+    }
+    if (isNow(SPITS_AT)) {
+      const from = onHim([MOUTH.x + 6, MOUTH.y]);
+      const flown = { vx: facing * 95 * size, vy: -26 * size };
+      puffs.push({ ...from, ...flown, size: 3.4 * size, age: 0, petal: MOUTHFUL });
+    }
+    if (since > lasts) {
+      hunt.misses++;
+      // It has had enough of that.
+      if (bird?.floor && !bird.tame && random() < 0.72) {
+        hunt.scared = between(...CHASED_S);
+        hunt.left = 0;
+        bird.attack(hunt.scared);
+        begin('flee');
+      } else if (hunt.left > 2 && bird?.floor) startChase(floor);
+      else {
+        Object.assign(hunt, { left: 0, sinceChase: 0 });
+        begin('pant', PANT_S);
+      }
+      return 0;
+    }
+    const room = Math.max(0, roomAhead(floor, facing) - 48) * size;
+    const fast = pounceAt(since).speed * size;
+    // That is how fast he goes, whatever he did before.
+    speed = facing * Math.min(fast, Math.sqrt(2 * SLOW_DOWN * size * room));
+    return speed;
+  }
+
+  /** Now it is after him. */
+  function flee(floor: Floor): number {
+    const { turkey: bird } = world;
+    if (hunt.scared <= 0 || !bird?.floor || hat.state !== 'on') {
+      Object.assign(hunt, { scared: 0, sinceChase: 0 });
+      begin('pant', PANT_S);
+      return 0;
+    }
+    const near = onSameFloor(bird, floor);
+    const way = Math.sign(x - bird.x) || facing;
+    if (bird.bites && near && Math.abs(bird.x - x) < 44 * size) {
+      wanted = 'flee';
+      startle(floor);
+      return 0;
+    }
+    if (!near || since < 0.45) {
+      // Is it coming over here?
+      facing = -way;
+      return 0;
+    }
+    if (roomAhead(floor, way) < 30) {
+      const to = bird.x - way * between(80, 125) * size;
+      const over = within(to, floor) === to && Math.abs(bird.x - x) < 95 * size;
+      if (over && random() < 0.6) {
+        route = { kind: 'jump', to: floor, key: keyAt(floor, to), x: to };
+        jumpTo({ x: to, y: floor.y }, 46);
+        wanted = 'flee';
+      } else if (cross(floor, () => true, { hurry: true })) wanted = 'flee';
+    }
+    return runs(way, FLEEING, floor);
+  }
+
+  /** Where he can throw some corn from, and to which side of him. */
+  function cornSpot(floor: Floor): { from: number; way: number } | null {
+    const room = (CORN_AT + 26) * floor.size;
+    if (floor.right - floor.left < room) return null;
+    const way = roomAhead(floor, facing) * size > room ? facing : -facing;
+    const from = way > 0 ? Math.min(x, floor.right - room) : Math.max(x, floor.left + room);
+    return { from, way };
+  }
+
+  function scatterCorn(floor: Floor): void {
+    slung = true;
+    job = { kind: 'corn', ...cornSpot(floor)! };
+    resume(floor);
+  }
+
+  function feed(seconds: number, floor: Floor): void {
+    const { turkey: bird } = world;
+    const isNow = (at: number) => since >= at && since - seconds < at;
+    HANDFULS_AT.forEach((at, i) => {
+      if (isNow(at)) bird?.feed(onHim([22, -57]), x + facing * HANDFULS_TO[i]! * size, floor);
+    });
+    if (isNow(BAG_FLIES_AT)) {
+      bird?.catchBag(onHim([25, -52]), x + facing * CORN_AT * size, floor);
+      Object.assign(hunt, { sinceFed: 0, fed: true });
+    }
+    if (since > lasts) begin('sneak', WAITS_FOR_IT_S);
+  }
+
+  /** He waits for it, and then he tiptoes up to it, as long as it doesn't look. */
+  function sneak(floor: Floor): number {
+    const { turkey: bird } = world;
+    const comes = bird?.floor && onSameFloor(bird, floor) && bird.doing !== 'flap';
+    const far = bird ? Math.abs(bird.x - x) / size : Infinity;
+    if (!bird || since > lasts || (bird.corn === 0 && far > 60)) {
+      job = null;
+      if (comes) return startWatching();
+      giveUpChase({ quirk: 0.6, brows: 0.5, smile: -0.2, look: 0 });
+      return 0;
+    }
+    if (!comes || far > 1.4 * CORN_AT) return 0;
+    facing = bird.x < x ? -1 : 1;
+    if (bird.tame) return bird.corn === 0 ? startWatching() : 0;
+    // Now or never.
+    if (far <= HOLDS_AT + 2 && pose.turn === facing) {
+      begin('hug', HUG_S);
+      return 0;
+    }
+    lasts = Math.max(lasts, since + 2);
+    return facing * SNEAKING * size * (bird.corn === 0 ? 3 : 1);
+  }
+
+  /** It likes that. */
+  function startWatching(): number {
+    whim = { eyes: 0.6, brows: 0.6, open: 0.2, wide: 1.1, smile: 1.25, gaze: -0.5 };
+    whimLeft = 1.6;
+    begin('look', 1.6);
+    return 0;
+  }
+
+  function cuddle(floor: Floor): void {
+    const bird = world.turkey!;
+    const way = bird.x < x ? -1 : 1;
+    slung = true;
+    job = { kind: 'cuddle', way, from: within(bird.x - way * HOLDS_AT * size, floor) };
+    resume(floor);
+  }
+
+  /** It is right in front of him, if it is still there. */
+  function pickUpBird(floor: Floor): void {
+    const { turkey: bird } = world;
+    const far = bird && onSameFloor(bird, floor) ? Math.abs(bird.x - x) / size : Infinity;
+    if (!bird || far > HOLDS_AT + 14 || bird.doing === 'flap') {
+      job = null;
+      return begin('look', 0.6);
+    }
+    facing = bird.x < x ? -1 : 1;
+    if (pose.turn === facing) begin('hug', HUG_S);
+  }
+
+  /** In his arms it calms down. The first time, it gets a ribbon from him. */
+  function hug(seconds: number): void {
+    const { turkey: bird } = world;
+    job = null;
+    if (!bird) return begin('look', 0.5);
+    const { x: ahead, y: up } = heldAt(since, lasts);
+    const at = {
+      x: x + pose.turn * ahead * size,
+      y: y + (up + dropOf(pose) * (up < -8 ? 1 : 0)) * size,
+    };
+    bird.hold({ ...at, size, facing });
+    if (since >= PARDONS_AT && since - seconds < PARDONS_AT && !bird.tame) {
+      hunt.pardoned = true;
+      bird.pardon();
+    }
+    if (since < lasts) return;
+    bird.hold(null);
+    lastIdea = 'cuddle';
+    hunt.sinceChase = 0;
+    if (!hunt.pardoned) return void startWatching();
+    hunt.pardoned = false;
+    bird.cheer();
+    rejoice();
+  }
+
+  /** What it knows about him, and what it does to his hat. */
+  function mindTurkey(seconds: number): void {
+    const { turkey: bird } = world;
+    if (!bird) return;
+    const on = doing === 'chase' || doing === 'pounce' || wanted === 'chase';
+    if (on !== hunt.on) bird.chase(on);
+    hunt.on = on;
+    // Getting to where it is takes a while, too.
+    if (on) hunt.left -= seconds * (doing === 'chase' ? 1 : 0.25);
+    if (doing === 'flee' || wanted === 'flee') hunt.scared -= seconds;
+    for (const name of ['sinceChase', 'sincePounce', 'sinceFed'] as const) hunt[name] += seconds;
+    if (bird.doing === 'held' && doing !== 'hug') bird.hold(null);
+    // It knows that one!
+    if (doing === 'gobble' && since >= GOBBLED_AT && since - seconds < GOBBLED_AT) bird.cheer();
+    // Right over his head!
+    const beside = Math.sign(bird.x - x);
+    const over = bird.doing === 'flap' && beside !== hunt.beside && hunt.beside !== 0;
+    const up = (y - bird.y) / size;
+    hunt.beside = beside;
+    if (!over || !here || hat.state !== 'on' || up < TALL - 8 || up > TALL + 42) return;
+    if (['chase', 'flee', 'walk', 'look'].includes(doing) && random() < 0.4) loseHat(here);
+  }
+
   // ---------------------------------------------------------------- Something to tell
 
   /** Go to what it is about. Or say it from here, when that is out of view. */
@@ -4728,6 +5129,12 @@ export function createDan(
     if (job?.kind === 'hide') return startHiding(job.way);
     if (job?.kind === 'kindle') return startKindling(job.way);
     if (job?.kind === 'rake') return takeUpRake(job, floor);
+    if (job?.kind === 'cuddle') return pickUpBird(floor);
+    if (job?.kind === 'corn') {
+      facing = job.way;
+      if (pose.turn === facing && handsFree()) begin('feed', FEED_S);
+      return;
+    }
     if (job?.kind === 'dive') {
       // Without his launcher, if there is some room for that behind him.
       const parks = !job.ready && mayPark(floor, -job.way);
@@ -5071,6 +5478,35 @@ export function createDan(
       const tongue = { open: 0.12, wide: 0.55, smile: 0.7 };
       return { ...calm, look: facing, gaze: -0.75 * holdsMatch(since), eyes: 0.85, ...tongue };
     }
+    if (doing === 'chase') {
+      const eager = { eyes: 0.9, brows: -0.35, frown: 0.6, open: 0.5, wide: 1.2, smile: 1.1 };
+      return { ...calm, look: facing, gaze: -0.4, ...eager };
+    }
+    if (doing === 'pounce') return { ...calm, ...pouncingFace(since, facing) };
+    if (doing === 'flee') {
+      // He looks back at it all the time.
+      return { ...calm, ...shocked, look: since < 0.45 ? facing : -facing, open: 1, gaze: -0.2 };
+    }
+    if (doing === 'pant') {
+      const tired = { eyes: 0.55, brows: 0.4, frown: -0.5, wide: 0.75, smile: -0.1 };
+      return { ...calm, look: 0.3 * facing, gaze: -0.5, ...tired, open: pantingAt(since, 1).open };
+    }
+    if (doing === 'feed') {
+      // Look what I have for you!
+      return { ...calm, look: facing, eyes: 0.95, wide: 0.9, smile: 1.15, ...feedingLook(since) };
+    }
+    if (doing === 'sneak') {
+      const fond = { eyes: 0.8, brows: 0.6, open: 0.1, smile: 1.25 };
+      const sneaks = { eyes: 1.1, brows: 0.3, frown: 0.35, wide: 0.75, smile: 1 };
+      return { ...calm, look: facing, gaze: -0.5, ...(world.turkey?.tame ? fond : sneaks) };
+    }
+    if (doing === 'hug') {
+      // Whoa, those wings! And then it isn't that bad at all.
+      const flaps = during(since, 0.4, 0.6) - during(since, 1.1, 1.4);
+      const holds = { eyes: 0.2, frown: 0.5, brows: -0.3, open: 0.45, wide: 0.9, smile: 0.2 };
+      const fond = { eyes: 0.5, brows: 0.6, open: 0.2, wide: 1.1, smile: 1.3 };
+      return { ...calm, look: facing, gaze: -0.3, ...(flaps > 0.5 ? holds : fond) };
+    }
     if (doing === 'hush') {
       // Don't tell anyone!
       const knows = during(since, 0.7, 0.85) - during(since, 1.2, 1.35);
@@ -5324,6 +5760,33 @@ export function createDan(
     if (doing === 'wish') return [onHim([8.6, -45.6]), onHim([6.4, -45])];
     if (hushes()) return [onHim([0.7, -52.3]), null];
     if (doing === 'kindle') return kindling();
+    const both = (spots: readonly [Point, Point]): [Point, Point] => [
+      onHim([spots[0].x, spots[0].y]),
+      onHim([spots[1].x, spots[1].y]),
+    ];
+    if (doing === 'chase' && since > 0.12) return both(chasingHands(since));
+    if (doing === 'pounce') {
+      const spots = pouncingHands(since);
+      return spots ? both(spots) : [null, null];
+    }
+    if (doing === 'pant' && since < lasts - 0.35) {
+      const knee = ({ x: ahead, y: up }: Point) =>
+        onPage({ x: ahead * pose.turn, y: up + 0.45 * dropOf(pose) });
+      return [knee(pantingHands[0]), knee(pantingHands[1])];
+    }
+    if (doing === 'feed') {
+      const [far, near] = feedingHands(since) ?? [null, null];
+      return [far && onHim([far.x, far.y]), near && onHim([near.x, near.y])];
+    }
+    if (doing === 'sneak' && !world.turkey?.tame) return both(sneakingHands(since));
+    if (doing === 'hug') {
+      const [far, near] = huggingHands(since, lasts, world.turkey?.tame === true && !hunt.pardoned);
+      const drop = dropOf(pose);
+      return [
+        onPage({ x: far.x * pose.turn, y: far.y + drop }),
+        onPage({ x: near.x * pose.turn, y: near.y + drop }),
+      ];
+    }
     // Like paws.
     if (along !== 0) return [onHim([10.6, -46.8]), onHim([7.4, -45.2])];
     if (doing === 'catch') {
@@ -5569,7 +6032,12 @@ export function createDan(
     else if (doing === 'blow') bent = 0.35;
     else if (doing === 'hide') bent = 2.25 * stoops();
     else if (doing === 'kindle') bent = 1.9 * bowsToLight(since);
+    else if (doing === 'pounce') ({ bent, fling } = pounceAt(since));
+    else if (doing === 'pant') ({ bent } = pantingAt(since, lasts - since));
+    else if (doing === 'sneak') bent = world.turkey?.tame ? 0.2 : 0.75;
+    else if (doing === 'hug') bent = hugBends(since, lasts);
     else if (spooks && isPlay(doing)) ({ bent } = spookedPose(doing, since));
+    else if (feast && isPlay(doing)) ({ bent } = feastingPose(doing, since));
     else if (doing === 'catch') bent = 0.2 + 0.1 * Math.max(0, basket.dip);
     // On tiptoe, more or less.
     else if (egg) bent = 0.4;
@@ -5624,7 +6092,15 @@ export function createDan(
       // Back from it, when it goes on.
       const starts = during(since, LIT_AT + 0.06, LIT_AT + 0.2) - during(since, 1.95, KINDLE_S);
       lean = 0.5 * bowsToLight(since) - 0.22 * starts;
-    } else if (egg) lean = 0.05;
+    } else if (doing === 'pounce') lean = 0;
+    else if (doing === 'chase') lean = Math.max(lean, 0.2);
+    // Back from what is after him.
+    else if (doing === 'flee') lean = since < 0.45 ? -0.2 : lean;
+    else if (doing === 'pant') ({ lean } = pantingAt(since, lasts - since));
+    else if (doing === 'feed') lean = feedingLean(since);
+    else if (doing === 'sneak') lean = world.turkey?.tame ? 0.1 : 0.2;
+    else if (doing === 'hug') lean = 0.42 * (hugBends(since, lasts) / 1.5) - 0.06;
+    else if (egg) lean = 0.05;
     else if (doing === 'marvel') lean = 0.08;
     else if (doing === 'paint') {
       lean = 0.04 + 0.32 * Math.min(1, Math.max(0, (brush.x * facing - 24) / 26));
@@ -5662,7 +6138,7 @@ export function createDan(
     const holds = hands();
     const waves = waving();
     const goals = {
-      walking: Math.min(1.45, going),
+      walking: doing === 'pounce' && since > JUMPS_AT ? 0 : Math.min(1.45, going),
       lift: lifted,
       shoulder: Number(up || busy || pose.sling > 0.04),
       sling: Number(onBack),
@@ -5679,7 +6155,17 @@ export function createDan(
           : doing === 'ride' && !here && !sits
             ? 0.85
             : Number(doing === 'slide') * 0.6,
-      hop: doing === 'jacks' ? jackAt(since).hop : spooks ? spookedPose(doing, since).hop : 0,
+      hop:
+        doing === 'jacks'
+          ? jackAt(since).hop
+          : doing === 'pounce'
+            ? pounceAt(since).hop
+            : spooks
+              ? spookedPose(doing, since).hop
+              : feast
+                ? feastingPose(doing, since).hop
+                : 0,
+      flat: doing === 'pounce' ? pounceAt(since).flat : 0,
       jet: doing === 'fly' ? (here ? 0.45 : flight.vy < 0 ? 1 : 0.65) : 0,
       gripA: Number(holds[0] !== null),
       gripB: Number(holds[1] !== null),
@@ -5701,7 +6187,12 @@ export function createDan(
       lean,
       ...sway(),
       fling,
-      flail: Number(falling || startled || (doing === 'stumble' && since < lasts * 0.75)),
+      flail: Number(
+        falling ||
+          startled ||
+          (doing === 'stumble' && since < lasts * 0.75) ||
+          (doing === 'flee' && since > 0.3),
+      ),
       ...face(),
     };
     for (const name of Object.keys(goals) as (keyof typeof goals)[]) {
@@ -5897,7 +6388,9 @@ export function createDan(
     const crouching = row && doing === 'jump' && since < CROUCH_S;
     const grounded = onFeet || crouching;
     const stands =
-      grounded && doing !== 'slide' && Math.max(pose.sit, pose.perch, pose.hop, pose.tuck) < 0.1;
+      grounded &&
+      doing !== 'slide' &&
+      Math.max(pose.sit, pose.perch, pose.hop, pose.tuck, pose.flat) < 0.1;
     const still = pose.walking < 0.06;
     // From there he starts with a whole step.
     if (still && speed === 0) pose.stride = Math.round(pose.stride / Math.PI) * Math.PI;
@@ -6034,6 +6527,12 @@ export function createDan(
     else if (doing === 'serve') putCake(floor);
     else if (doing === 'hide') putEgg(floor);
     else if (doing === 'kindle') kindle();
+    else if (doing === 'chase') return chase(seconds, floor);
+    else if (doing === 'pounce') return pounce(seconds, floor);
+    else if (doing === 'flee') return flee(floor);
+    else if (doing === 'feed') feed(seconds, floor);
+    else if (doing === 'sneak') return sneak(floor);
+    else if (doing === 'hug') hug(seconds);
     else if (doing === 'catch') holdBasket(floor);
     else if (doing === 'marvel') lookAtChick(floor);
     else if (doing === 'blow') blowCandles(floor);
@@ -6153,7 +6652,8 @@ export function createDan(
       ['walk', 'look', 'wave', 'lounge', 'aim', 'fetch', 'slide', 'call', 'point'].includes(
         doing,
       ) ||
-      ['rake', 'admire', 'clonk', 'ready', 'toss', 'shake'].includes(doing);
+      ['rake', 'admire', 'clonk', 'ready', 'toss', 'shake'].includes(doing) ||
+      ['chase', 'flee', 'pant', 'feed', 'sneak'].includes(doing);
     lost = inView(floor) ? 0 : lost + seconds;
     // It takes him too long to get back on foot. Falling is quicker.
     const handles = ['putdown', 'takeup', 'strap', 'unstrap'].includes(doing);
@@ -6181,7 +6681,8 @@ export function createDan(
       pointer.y < y + 6 &&
       pointer.y > y - TALL * size;
     poked = on ? poked + seconds : Math.min(0, poked + seconds);
-    if (poked < 0.3 || job || doing === 'lounge' || hat.state !== 'on') return;
+    if (poked < 0.3 || job || ['lounge', 'chase', 'flee'].includes(doing) || hat.state !== 'on')
+      return;
     // Someone wants to see what he is in front of.
     poked = -2.5;
     const room = pointer!.x < x ? floor.right - x : x - floor.left;
@@ -6346,6 +6847,9 @@ export function createDan(
     get size() {
       return size;
     },
+    get floor() {
+      return here;
+    },
     get doing() {
       return doing;
     },
@@ -6386,7 +6890,8 @@ export function createDan(
       const inLeaves = dives || pit !== null || leafy || doing === 'toss';
       // A spider comes down from up there, and the smoke is all around him.
       const spooky = doing === 'spider' || doing === 'disguise';
-      return flies || between || inLeaves || doing === 'wish' || spooky;
+      const lies = doing === 'pounce' || pose.flat > 0.01;
+      return flies || between || inLeaves || doing === 'wish' || spooky || lies;
     },
     get holdsOn() {
       if (doing === 'away') return null;
@@ -6507,6 +7012,7 @@ export function createDan(
       stepLamp(seconds);
       const going = act(seconds, here);
       tidyUp();
+      mindTurkey(seconds);
       // It may have changed since.
       const now = doing as Doing;
       const off = ['jump', 'climb', 'hang', 'hoist', 'fall', 'fly', 'ride', 'away'].includes(now);
@@ -6546,13 +7052,42 @@ export function createDan(
         ctx.translate(-at.x, -at.y);
         if (cake?.held) paintCake(ctx, cake);
         else if (egg) paintEgg(ctx, egg);
+        else if (hugs) world.turkey!.draw(ctx);
         else paintBasket(ctx);
         ctx.restore();
       };
+      const sack = doing === 'feed' ? bagAt(since) : null;
+      const sackHidden = since < 0.13;
+      /** One of his hands goes into it, between its inside and its front. */
+      const drawSack = (part: 'inside' | 'front' | 'all') => {
+        const { x: ahead, y: up, angle: turned, grown } = sack!;
+        const spot = onHim([ahead, up]);
+        const near = [pose.holdBX, pose.holdBY] as const;
+        if (part === 'front' && hasHandful(since)) {
+          drawHandful(ctx, { x: near[0], y: near[1] });
+          ctx.fillStyle = SKIN;
+          circle(ctx, ...near, 3.2);
+        }
+        ctx.save();
+        ctx.translate((spot.x - at.x) / size, (spot.y - at.y) / size);
+        ctx.rotate((turned + pose.lean) * pose.turn + pose.bend);
+        ctx.scale(facing * grown, grown);
+        if (part !== 'front') drawBagInside(ctx, 1);
+        if (part !== 'inside') drawBagFront(ctx);
+        ctx.restore();
+        if (part !== 'front') return;
+        const rim = { angle: (turned + pose.lean) * pose.turn, side: 1 };
+        ctx.fillStyle = SKIN;
+        circle(ctx, pose.holdAX, pose.holdAY, 2.8);
+        drawFist(ctx, [pose.holdAX, pose.holdAY], rim, 0, smooth(during(since, 0.2, 0.45)));
+        if (since > 2.75) circle(ctx, ...near, 3.4);
+      };
+      if (sack && sackHidden) drawSack('all');
       const chicks = Math.min(MOST_CHICKS, world.garden?.chicks ?? 0);
-      const has = one !== null || basket.out > 0;
+      const hugs = doing === 'hug' && world.turkey?.doing === 'held';
+      const has = one !== null || basket.out > 0 || hugs;
       // He takes it out from behind his back.
-      const hidden = one ? one.age < 0.22 : basket.out < 0.42;
+      const hidden = one ? one.age < 0.22 : !hugs && basket.out < 0.42;
       if (has && hidden) drawIt();
       const carries = has && !hidden;
       const holdsRake = rake.out > 0.02;
@@ -6589,6 +7124,7 @@ export function createDan(
         {
           soles: [front ?? null, back ?? null],
           ...(carries && { carries: drawIt }),
+          ...(sack && !sackHidden && { carries: () => drawSack('inside') }),
           ...(holdsRake && {
             // Over his shoulder it is behind him, and in front of him once all of it is.
             [rake.works > 0.55 ? 'carries' : 'behind']: () => {
@@ -6600,6 +7136,9 @@ export function createDan(
           ...(pose.astride > 0.02 && { between: broom, grips: gripsOnBroom() }),
           ...(lit && lamp.down <= 0.6 && { hangs: putLamp }),
           ...(lit && lamp.down < 1 && { grips: [null, gripOnLamp()] as const }),
+          ...(doing === 'pounce' && {
+            mouth: () => drawMouthful(ctx, since, facing),
+          }),
           ...(leaf && {
             rider: () => {
               ctx.translate(3.5, -8.6 - 3 * bob);
@@ -6621,6 +7160,7 @@ export function createDan(
         },
       );
       circling(true);
+      if (sack && !sackHidden) drawSack('front');
       const { draw } = GAMES[toy.play];
       if (draw && toy.grown > 0.03) {
         const drop = dropOf(pose);

@@ -157,7 +157,8 @@
 
 /* On AppWatch's birthday the mouse is on a balloon to pop, or on the cake. */
 [data-balloon],
-[data-cake] {
+[data-cake],
+[data-turkey] {
   cursor: pointer;
 }
 
@@ -354,6 +355,11 @@
 
 .season-toggle--pumpkins.is-on svg path:first-child {
   fill: color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.season-toggle--turkey.is-on,
+.season-toggle--turkey.is-on:hover {
+  color: var(--turkey);
 }
 
 .season-toggle--hearts.is-on,

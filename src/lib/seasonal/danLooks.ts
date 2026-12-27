@@ -70,6 +70,8 @@ export interface Pose {
   /** How far he is off the ground, and turned head over heels, in radians. */
   hop: number;
   flip: number;
+  /** He lies flat on his belly. */
+  flat: number;
   /** How hard the launcher on his back pushes him up. */
   jet: number;
   /** Leaning forward (or back, below 0), in radians, and his arm waving about to keep his balance. */
@@ -145,7 +147,7 @@ export interface Outfit {
   tube: string;
   stripes: string;
   rim: string;
-  hat: EverydayHat | HalloweenHat;
+  hat: EverydayHat | HalloweenHat | 'turkey';
   /** The lines on his shirt, if it is checked. */
   checks?: string;
   /** For winter: its colour, and that of its ends. */
@@ -171,11 +173,19 @@ export type Mount = 'carrot' | 'broom';
 
 /**
  * What Dan is here for: to fire, to put a hat on the logo and play in the snow,
- * just to play in it, to hide eggs, to rake up leaves, to play a ghost, or on any other day of
- * the year.
+ * just to play in it, to hide eggs, to rake up leaves, to play a ghost, to catch a turkey, or on
+ * any other day of the year.
  */
 export type Visit =
-  Occasion | 'birthday' | 'december' | 'winter' | 'easter' | 'fall' | 'halloween' | 'everyday';
+  | Occasion
+  | 'birthday'
+  | 'december'
+  | 'winter'
+  | 'easter'
+  | 'fall'
+  | 'halloween'
+  | 'thanksgiving'
+  | 'everyday';
 
 const WINTER: Outfit = {
   shirt: '#7a4bd0',
@@ -265,6 +275,19 @@ export const OUTFITS: Record<Visit, Outfit> = {
     stripes: '#fbe6bd',
     rim: '#7c3d12',
     hat: 'flat',
+    scarf: null,
+    strap: '#b98148',
+  },
+  thanksgiving: {
+    shirt: '#d98a2b',
+    pants: '#3f4d3a',
+    shoes: '#8f5a34',
+    shade: { shirt: '#a3611a', pants: '#29342a', shoes: '#5f3820' },
+    checks: '#a3611a',
+    tube: '#b8472f',
+    stripes: '#fbe6bd',
+    rim: '#6f2416',
+    hat: 'turkey',
     scarf: null,
     strap: '#b98148',
   },
@@ -434,6 +457,9 @@ const SADDLE = 24.4;
 const TRAILS = { down: 16.5, front: -4, back: -8.5 };
 /** What he turns around in a flip. */
 const MIDDLE = -40;
+/** Lying on his belly, that is so much lower, and he has turned that far. */
+const LIES_LOWER = 32;
+const LIES_TURNED = 1.5;
 
 /** The angle of his upper body, as it is seen. */
 export const leaning = ({ lean, turn, bend }: Pose): number => lean * turn + bend;
@@ -601,6 +627,7 @@ export function drawMan(
     hangs: hanging,
     grips = [null, null],
     rider,
+    mouth,
   }: {
     /** The paint under the foot in front, and under the other one. */
     soles?: readonly [string | null, string | null];
@@ -614,6 +641,8 @@ export function drawMan(
     /** What his far hand and the other one are around. */
     grips?: readonly [Grip | null, Grip | null];
     rider?: () => void;
+    /** Draws what he has in his mouth. */
+    mouth?: () => void;
   } = {},
 ): void {
   const { turn, walking, shoulder, sling, wave, reach, flail, fold, clock, bow } = pose;
@@ -816,9 +845,9 @@ export function drawMan(
   ctx.translate(0, pivot);
   ctx.rotate(pose.tilt);
   ctx.translate(0, -pivot);
-  if (pose.flip !== 0) {
-    ctx.translate(0, MIDDLE);
-    ctx.rotate(pose.flip);
+  if (pose.flip !== 0 || pose.flat > 0) {
+    ctx.translate(0, MIDDLE + LIES_LOWER * pose.flat);
+    ctx.rotate(pose.flip + LIES_TURNED * pose.flat * turn);
     ctx.translate(0, -MIDDLE);
   }
 
@@ -994,6 +1023,7 @@ export function drawMan(
   }
 
   drawFace(ctx, pose, outfit);
+  mouth?.();
   if (outfit.cape) drawClasp(ctx, outfit.cape, turn);
   if (outfit.scarf) {
     limb(ctx, outfit.scarf.shade, 6, [-6, -52.9], [6, -52.9]);

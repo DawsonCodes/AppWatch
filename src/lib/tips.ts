@@ -153,6 +153,14 @@ export const birthdayTip = (age: number): Tip => ({
   worth: URGENT,
 });
 
+/** On Thanksgiving, once he has dived for his turkey and missed it. Pressing it makes it fly up. */
+export const turkeyTip = (year: number): Tip => ({
+  id: `turkey|${year}`,
+  text: 'Happy Thanksgiving! Can you catch my turkey?',
+  at: '.dan',
+  worth: URGENT,
+});
+
 /** At the bottom of every page in the MS Paint theme. */
 export const PAINT_TIP: Tip = {
   id: 'hint|paint',

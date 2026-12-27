@@ -2,7 +2,7 @@
 
 import type { Shape } from './shapes.ts';
 
-export type LogoHatKind = 'santa' | 'ears' | 'top' | 'party' | 'witch';
+export type LogoHatKind = 'santa' | 'ears' | 'top' | 'party' | 'witch' | 'turkey';
 
 /** Where the middle of its brim is on the logo, which is 32 wide, how far it is tipped, and how big it is. */
 export const ON_LOGO: Record<LogoHatKind, { x: number; y: number; tilt: number; size: number }> = {
@@ -10,6 +10,7 @@ export const ON_LOGO: Record<LogoHatKind, { x: number; y: number; tilt: number; 
   party: { x: 8.4, y: 3.4, tilt: -20, size: 0.84 },
   top: { x: 8.7, y: 3.6, tilt: -20, size: 0.8 },
   witch: { x: 8.9, y: 4.1, tilt: -18, size: 0.74 },
+  turkey: { x: 8.9, y: 4, tilt: -18, size: 0.8 },
   // Behind its ring, which hides their roots.
   ears: { x: 15.4, y: 1.7, tilt: 0, size: 1 },
 };

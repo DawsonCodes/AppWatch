@@ -141,9 +141,14 @@ export function drawLight(
   // It goes less far to where there is no room for all of it.
   const [left, right] = [Math.min(reach, room + x), Math.min(reach, room - x)];
   const under = Math.min(reach, below - y);
-  const wide = Math.min(left + right, reach + under) / 2;
+  // Nor is there any light to see when he has run off and it is out of reach.
+  const wide = Math.max(0, Math.min(left + right, reach + under) / 2);
   const [aside, up] = [Math.max(wide - left, 0) - Math.max(wide - right, 0), under - wide];
-  ctx.fillStyle = filled(ctx.createRadialGradient(0, 0, 2, aside, up, wide), GLOW, much);
+  ctx.fillStyle = filled(
+    ctx.createRadialGradient(0, 0, Math.min(2, wide), aside, up, wide),
+    GLOW,
+    much,
+  );
   circle(ctx, aside, up, wide);
   ctx.globalCompositeOperation = 'destination-over';
   const middle = 0.2 * reach;

@@ -20,6 +20,7 @@ const STAGE = `
     <canvas class="dan-sky"></canvas>
     <canvas class="dan dan--launcher" hidden></canvas>
     <canvas class="dan dan--cake" hidden></canvas>
+    <canvas class="dan dan--turkey" hidden></canvas>
     <canvas class="dan" hidden></canvas>
     <a class="dan-says"><span data-box="0 0 200 20"></span></a>
   </div>`;
@@ -129,12 +130,12 @@ function onStage(tips: readonly Tip[], page = PAGE, around: Partial<Surroundings
   now = 0;
   document.body.innerHTML = page;
   const stage = document.querySelector<HTMLElement>('.dan-stage')!;
-  const [sky, left, cake, canvas] = stage.querySelectorAll('canvas');
+  const [sky, left, cake, bird, canvas] = stage.querySelectorAll('canvas');
   const bubble = stage.querySelector('a')!;
   Object.defineProperty(stage, 'clientWidth', { value: 1000 });
   const nobody = () => null;
   scene = createDanScene(
-    { stage, canvas: canvas!, left: left!, sky: sky!, cake: cake!, bubble },
+    { stage, canvas: canvas!, left: left!, sky: sky!, cake: cake!, bird: bird!, bubble },
     {
       ...{ visit: 'everyday', findShow: nobody, findSnow: nobody, findGarden: nobody },
       ...{ findBats: nobody, findPumpkins: nobody },
@@ -307,6 +308,42 @@ describe('What lies on the box in the fall', () => {
     run(40);
     expect(looks()).toBe(0);
     expect(leaves.lying).toHaveLength(length);
+  });
+});
+
+describe('The turkey on the page', () => {
+  it('is only there on Thanksgiving, and nothing of it is left behind', async () => {
+    const { run } = onStage([], PAGE, { visit: 'thanksgiving' });
+    // It comes with a file of its own.
+    await vi.dynamicImportSettled();
+    const [sky, bird] = ['.dan-sky', '.dan--turkey'].map((one) =>
+      document.querySelector<HTMLCanvasElement>(one)!,
+    );
+    let seen = false;
+    for (let i = 0; i < 30 && !seen; i++) {
+      run(1);
+      seen = !bird!.hidden;
+    }
+    expect(seen).toBe(true);
+    sky!.width = 1000;
+    scene!.destroy();
+    scene = null;
+    expect(bird!.hidden).toBe(true);
+    // That wipes it.
+    expect(sky!.width).toBe(0);
+    const fall = onStage([], PAGE, { visit: 'fall' });
+    await vi.dynamicImportSettled();
+    fall.run(30);
+    expect(document.querySelector<HTMLCanvasElement>('.dan--turkey')!.hidden).toBe(true);
+  });
+
+  it('is something to talk about, once he has missed it', async () => {
+    const { run } = onStage([], PAGE, { visit: 'thanksgiving' });
+    await vi.dynamicImportSettled();
+    const said = run(120);
+    expect([...said.keys()]).toEqual(['Happy Thanksgiving! Can you catch my turkey?']);
+    // Long enough to read it.
+    expect([...said.values()][0]).toBeGreaterThan(3);
   });
 });
 

@@ -210,7 +210,7 @@ export function starPop(el: Element, watching: boolean): void {
 /** The button for the season does what is on it when it is switched on. */
 export function seasonPop(
   el: Element | null,
-  icon: 'snow' | 'leaves' | 'pumpkins' | 'hearts' | 'eggs' | 'balloons' | 'fireworks',
+  icon: 'snow' | 'leaves' | 'pumpkins' | 'turkey' | 'hearts' | 'eggs' | 'balloons' | 'fireworks',
 ): void {
   if (!mayAnimate(el)) return;
   const steps = {
@@ -230,6 +230,13 @@ export function seasonPop(
       { scale: '1.2 0.7', translate: '0 3px' },
       { scale: '0.95 1.12', translate: '0 -6px', rotate: '-12deg', offset: 0.35 },
       { scale: '1.12 0.86', translate: '0 1px', rotate: '6deg', offset: 0.65 },
+    ],
+    // It struts, from one foot to the other.
+    turkey: [
+      { scale: '0.7 0.8', rotate: '-20deg' },
+      { scale: '1.22 1.12', rotate: '14deg', translate: '2px -3px', offset: 0.3 },
+      { scale: '1.12', rotate: '-12deg', translate: '-2px -1px', offset: 0.55 },
+      { scale: '1.04', rotate: '7deg', translate: '1px -1px', offset: 0.78 },
     ],
     hearts: [
       { scale: '0.8' },

@@ -69,6 +69,10 @@
   color: var(--pumpkin);
 }
 
+[data-theme='ms-paint'] .site-header .season-toggle--turkey.is-on {
+  color: var(--turkey);
+}
+
 [data-theme='ms-paint'] .site-header .season-toggle--hearts.is-on {
   color: var(--heart);
 }

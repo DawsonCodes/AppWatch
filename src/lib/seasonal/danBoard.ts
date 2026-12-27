@@ -12,6 +12,7 @@ import { CARROT } from './danEggs.ts';
 import { BARREL } from './danLooks.ts';
 import { during, smooth } from './drawing.ts';
 import type { Point } from './fireworks.ts';
+import { ease } from './springs.ts';
 
 /**
  * From its middle to either end, and up to where he stands or sits on it. A carrot is thinner
@@ -71,7 +72,6 @@ export interface Board {
   ): void;
 }
 
-const ease = (rate: number, seconds: number) => 1 - Math.exp(-rate * seconds);
 /** This much closer to an angle, the short way around. */
 function turned(from: number, to: number, part: number): number {
   const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
