@@ -9,7 +9,7 @@ import { createBatPainter } from './batShapes.ts';
 import type { BatPainter, BatTint } from './batShapes.ts';
 import { digitsOf, isFirstShowing } from './digits.ts';
 import type { Digit } from './digits.ts';
-import { during, mix } from './drawing.ts';
+import { during, mix, wipe } from './drawing.ts';
 import type { Point } from './fireworks.ts';
 
 /** One bat per this many square pixels behind the page. */
@@ -387,8 +387,7 @@ export function createBatScene(
     if (needed && (front.width !== wide || front.height !== high)) {
       Object.assign(front, { width: wide, height: high });
     }
-    over!.setTransform(1, 0, 0, 1, 0, 0);
-    over!.clearRect(0, 0, front.width, front.height);
+    wipe(over!);
     over!.setTransform(fine, 0, 0, fine, 0, 0);
     over!.imageSmoothingEnabled = !pixels;
     if (dim > 0.01) {
@@ -431,8 +430,8 @@ export function createBatScene(
 
   function draw(): void {
     const fine = Math.min(ratio, QUICK);
+    wipe(ctx!);
     ctx!.setTransform(fine, 0, 0, fine, 0, 0);
-    ctx!.clearRect(0, 0, width, canvas.height);
     ctx!.imageSmoothingEnabled = !pixels;
     for (const bat of roamers) {
       ctx!.globalAlpha = pixels ? 1 : mix(0.55, 1, (bat.size - 15) / 15);
@@ -475,8 +474,7 @@ export function createBatScene(
   function clear(): void {
     [word, nears, leader, dim] = [null, [], null, 0];
     drawFront();
-    ctx!.setTransform(1, 0, 0, 1, 0, 0);
-    ctx!.clearRect(0, 0, canvas.width, canvas.height);
+    wipe(ctx!);
   }
 
   function refreshTheme(): void {

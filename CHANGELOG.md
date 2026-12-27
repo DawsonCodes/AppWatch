@@ -81,6 +81,10 @@ What changed in each version of AppWatch, newest first. The format follows
   first. He did that next to the snow, and where it had been swept off.
 - Short version numbers could look the same before and after an update, most of all for Vivaldi, Edge,
   Opera and ChatGPT on Mac. Where that is so, the cards show the full number now, like the Updates view.
+- Zooming in the browser broke the page: snow and leaves left trails behind, the dark background of the
+  fireworks covered only a part of the window, and Dan fell off next to the page. Everything fits again at
+  any zoom now, and Dan moves along with what he stands on.
+- Zoomed out, or on a very tall screen, the footer was far below everything else. It stays close now.
 
 ## 2.8.0 - 2026-12-26
 

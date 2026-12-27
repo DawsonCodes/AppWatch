@@ -559,6 +559,10 @@ export interface Dan {
   readonly telling: Errand | null;
   /** He has something to do that can't wait: a picture to paint, or a cake to take care of. */
   readonly busy: boolean;
+  /** What he stands on or is on his way to, or null while he falls or isn't around. */
+  readonly holdsOn: { key: unknown; x: number } | null;
+  /** Out of view he goes. He comes back when he can. */
+  leave(): void;
   /** The cake, when he doesn't have it in his hands: its foot, what that stands on, and how big it is. */
   readonly cake: Readonly<Point & Tray> | null;
   drawCake(ctx: CanvasRenderingContext2D): void;
@@ -6383,6 +6387,15 @@ export function createDan(
       // A spider comes down from up there, and the smoke is all around him.
       const spooky = doing === 'spider' || doing === 'disguise';
       return flies || between || inLeaves || doing === 'wish' || spooky;
+    },
+    get holdsOn() {
+      if (doing === 'away') return null;
+      if (route && !here) return { key: route.key, x: route.wall?.x ?? route.x };
+      if (here) return { key: under, x };
+      return plan && { key: plan.key, x };
+    },
+    leave() {
+      if (doing !== 'away') leave();
     },
     catchEgg(from) {
       const { garden } = world;

@@ -173,13 +173,17 @@ kbd {
 
 /* --------------------------------- Layout -------------------------------- */
 
-/* Dan's stage is as large as this, so without a position it would end with the first screen. */
+/*
+ * Dan's stage is as large as this, so without a position it would end with the first screen.
+ * The footer is at the bottom of the window, but not far away from everything else on a very
+ * tall one, or when someone zooms out.
+ */
 .layout {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: min(100vh, 1400px);
+  min-height: min(100dvh, 1400px);
 }
 
 .main {

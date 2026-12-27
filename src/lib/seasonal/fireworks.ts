@@ -16,6 +16,7 @@
 import { steepness } from './aim.ts';
 import { digitsOf, isFirstShowing } from './digits.ts';
 import type { NumberBox } from './digits.ts';
+import { wipe } from './drawing.ts';
 import type { Cupid } from './hearts.ts';
 import {
   ARROW,
@@ -975,11 +976,6 @@ export function createFireworksScene(
     backdrop = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   }
 
-  function wipe(target: CanvasRenderingContext2D): void {
-    target.setTransform(1, 0, 0, 1, 0, 0);
-    target.clearRect(0, 0, target.canvas.width, target.canvas.height);
-  }
-
   /** What was fired by hand is in front of the page at first. */
   function drawNear(): void {
     const needed = show.isNear;
@@ -1008,14 +1004,14 @@ export function createFireworksScene(
     show.step(seconds);
     dim += (Number(show.holds) - dim) * ease(3.5, seconds);
     canvas.classList.toggle('is-front', show.spelling);
-    ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx!.clearRect(0, 0, width, canvas.height);
+    wipe(ctx!);
     if (show.spelling) {
       ctx!.globalAlpha = dim * 0.72;
       ctx!.fillStyle = backdrop;
-      ctx!.fillRect(0, 0, width, canvas.height);
+      ctx!.fillRect(0, 0, canvas.width, canvas.height);
       ctx!.globalAlpha = 1;
     }
+    ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
     show.draw(ctx!);
     drawNear();
     frame = requestAnimationFrame(tick);
@@ -1090,7 +1086,7 @@ export function createFireworksScene(
         clear();
         dim = 0;
         canvas.classList.remove('is-front');
-        ctx.clearRect(0, 0, width, canvas.height);
+        wipe(ctx);
       }, FADE_OUT_MS);
     },
     refreshTheme,
