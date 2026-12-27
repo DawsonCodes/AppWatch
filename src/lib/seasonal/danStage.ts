@@ -29,6 +29,7 @@ import { dressedFor, OUTFITS } from './danLooks.ts';
 import type { Outfit, Visit } from './danLooks.ts';
 import { createPaper } from './danPaint.ts';
 import { picturesFor } from './danPictures.ts';
+import { wipe } from './drawing.ts';
 import type { Landing, Perch } from './eggFlight.ts';
 import type { FireworksScene, Point } from './fireworks.ts';
 import type { Feel, Give, Piece, Row } from './ground.ts';
@@ -276,7 +277,6 @@ interface Surroundings {
   findBats: () => BatScene | null;
   /** Whether it is dark where the visitor is. */
   findNight: () => boolean;
-  findMoon: () => boolean;
   findTips: () => readonly Tip[];
   /** What there is to do for him in the egg hunt, while there is one. */
   findGarden: () => Omit<Meadow, 'nests'> | null;
@@ -311,7 +311,6 @@ export function createDanScene(
     findLeaves,
     findBats,
     findNight,
-    findMoon,
     findTips,
     findGarden,
     findPumpkins,
@@ -333,7 +332,12 @@ export function createDanScene(
   let rows: { row: Row; feel: Feel; tall?: number }[] = [];
   let lookedAt = -Infinity;
   let changedAt = -Infinity;
+  /** Where the zero of everything about him is on the screen, and where that is on the stage. */
   let origin = { x: 0, y: 0 };
+  let shift = { x: 0, y: 0 };
+  /** How big the window was the last time, and until when the page may still move because of that. */
+  let fits = '';
+  let settlesAt = -Infinity;
   let scrolling = 0;
   let pointer: (Point & { time: number }) | null = null;
   const memory = createMemory();
@@ -483,6 +487,47 @@ export function createDanScene(
     const spot = first.left + (last.right - first.left) * SHELF_AT;
     const middles = letters.map(({ left, right }) => (left + right) / 2);
     return middles.sort((a, b) => Math.abs(a - spot) - Math.abs(b - spot))[0] ?? spot;
+  }
+
+  /** The window has another size, or someone has zoomed. Everything on the page may be elsewhere. */
+  function isResized(time: number): boolean {
+    const { innerWidth, innerHeight, devicePixelRatio } = window;
+    const size = [innerWidth, innerHeight, devicePixelRatio].join(' ');
+    if (size !== fits) settlesAt = fits ? time + CHANGING_MS : -Infinity;
+    fits = size;
+    return time < settlesAt;
+  }
+
+  /** The same place on something that has moved, and may be wider or narrower now. */
+  function carried(x: number, from: Stretch, to: Stretch): number {
+    if (x <= from.left) return to.left + x - from.left;
+    if (x >= from.right) return to.right + x - from.right;
+    return to.left + ((x - from.left) / (from.right - from.left)) * (to.right - to.left);
+  }
+
+  /** What he stands on has moved with the page, so he and all that he is doing move with it. */
+  function keepUp(): void {
+    if (dan.doing === 'away') return look();
+    const holds = dan.holdsOn;
+    const [x, y] = [holds?.x ?? dan.x, dan.y];
+    const pieces = () => floors.flatMap(({ row }) => row.pieces);
+    const awayFrom = ({ left, right, top }: Piece) =>
+      Math.hypot(Math.max(left - x, 0, x - right), top - y);
+    // While he falls, that is whatever is closest.
+    const before = holds
+      ? pieces().find(({ key }) => key === holds.key)
+      : pieces().sort((a, b) => awayFrom(a) - awayFrom(b))[0];
+    look();
+    if (!before) return;
+    const after = pieces().find(({ key }) => key === before.key);
+    // It is out of view, or not there any more.
+    if (!after) return dan.leave();
+    const [dx, dy] = [carried(x, before, after) - x, after.top - before.top].map(Math.round);
+    if (!dx && !dy) return;
+    shift = { x: shift.x + dx!, y: shift.y + dy! };
+    origin = { x: origin.x + dx!, y: origin.y + dy! };
+    scrolling = 0;
+    look();
   }
 
   /** Find out where everything is. */
@@ -950,7 +995,7 @@ export function createDanScene(
     const bubble = hat - BUBBLE_GAP;
     if (!covers(bubble - BUBBLE.height, bubble)) return covers(hat, y) ? end + BESIDE * size : null;
     const right = end + BUBBLE_GAP + BUBBLE.width;
-    return right < stage.clientWidth - EDGE ? right - BUBBLE.width / 2 : null;
+    return right < stage.clientWidth - shift.x - EDGE ? right - BUBBLE.width / 2 : null;
   }
 
   /** On a phone the name of an app is right above its bar in the ranking, so he stands next to it. */
@@ -1064,12 +1109,12 @@ export function createDanScene(
   /** Where his bubble goes, above his head or next to it. */
   function bubbleAt(side: Side, { width, height }: Size, closer = 0): Point {
     const { size } = dan;
-    const wide = stage.clientWidth;
+    const [left, right] = [EDGE - shift.x, stage.clientWidth - shift.x - EDGE];
     const aside = BUBBLE_GAP + 20 * size;
     const x =
       side === 'top' ? dan.x - width / 2 : side === 'right' ? dan.x + aside : dan.x - aside - width;
     return {
-      x: Math.max(EDGE, Math.min(wide - EDGE - width, x)),
+      x: Math.max(left, Math.min(right - width, x)),
       y:
         side === 'top'
           ? dan.y - hatted * size - BUBBLE_GAP - height + closer
@@ -1096,13 +1141,14 @@ export function createDanScene(
       mouse !== null &&
       Math.abs(mouse.x - x - size.width / 2) < size.width / 2 + 12 &&
       Math.abs(mouse.y - y - size.height / 2) < size.height / 2 + 12;
-    const beside = dan.x < stage.clientWidth / 2 ? 'right' : 'left';
+    const [at, wide] = [dan.x + shift.x, stage.clientWidth];
+    const beside = at < wide / 2 ? 'right' : 'left';
     if (y < -origin.y + 6 || inTheWay) return { side: beside, closer: 0 };
     if (!isUnderHeader({ x, y }, size)) return { side: 'top', closer: 0 };
     const closer = isUnderHeader({ x, y: y + CLOSER }, size) ? 0 : CLOSER;
     const aside = BUBBLE_GAP + 20 * dan.size + size.width + EDGE;
-    const fits = (beside === 'left' ? dan.x : stage.clientWidth - dan.x) >= aside;
-    return { side: fits && !closer ? beside : 'top', closer };
+    const hasRoom = (beside === 'left' ? at : wide - at) >= aside;
+    return { side: hasRoom && !closer ? beside : 'top', closer };
   }
 
   function placeBubble({ side, closer, ...size }: NonNullable<typeof shown>): void {
@@ -1110,7 +1156,8 @@ export function createDanScene(
     const tail = Math.max(18, Math.min(size.width - 18, dan.x - x));
     bubble.dataset.side = side;
     bubble.style.setProperty('--tail', `${tail.toFixed(0)}px`);
-    bubble.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    const [left, top] = [Math.round(x + shift.x), Math.round(y + shift.y)];
+    bubble.style.transform = `translate(${left}px, ${top}px)`;
   }
 
   /** Make it as wide as its longest line. By itself it stays as wide as it can be when the text wraps. */
@@ -1202,12 +1249,11 @@ export function createDanScene(
       surface.style.width = `${sheet.width}px`;
       surface.style.height = `${sheet.height}px`;
     }
-    target.setTransform(1, 0, 0, 1, 0, 0);
-    target.clearRect(0, 0, width, height);
+    wipe(target);
     surface.hidden = !at;
     if (!at) return;
     const [left, top] = [Math.round(at.x - sheet.x), Math.round(at.y - sheet.y)];
-    surface.style.transform = `translate(${left}px, ${top}px)`;
+    surface.style.transform = `translate(${left + shift.x}px, ${top + shift.y}px)`;
     target.setTransform(ratio, 0, 0, ratio, -left * ratio, -top * ratio);
     drawIt();
     if (pixels) harden(target);
@@ -1238,6 +1284,13 @@ export function createDanScene(
     return show.spelling || time - skyAt < NUMBER_MS;
   }
 
+  /** The part of the page that is visible. On a tall screen the page can end before that does. */
+  function viewed(): World['view'] {
+    const top = -origin.y;
+    const ends = stage.clientHeight ? stage.clientHeight - shift.y : Infinity;
+    return { top, bottom: Math.min(top + window.innerHeight, ends) };
+  }
+
   function tick(time: number): void {
     frame = requestAnimationFrame(tick);
     const dozing = dan.doing === 'away' || (dan.doing === 'nap' && dan.pose.eyes < 0.05);
@@ -1245,14 +1298,18 @@ export function createDanScene(
     const passed = Math.max(0, (time - last) / 1000);
     const seconds = Math.min(MAX_STEP_S, passed);
     last = time;
-    const { left, top } = stage.getBoundingClientRect();
+    const corner = stage.getBoundingClientRect();
+    const [left, top] = [corner.left + shift.x, corner.top + shift.y];
     if (passed > 0) scrolling = Math.abs(top - origin.y) < 1 ? 0 : (top - origin.y) / passed;
     origin = { x: left, y: top };
+    const resized = isResized(time);
     const interval = time - changedAt < CHANGING_MS ? 0 : LOOK_MS;
     // Cards that glide to another place aren't something to walk on until they are there.
     const shuffling = isGliding();
-    if (!shuffling && (time - lookedAt >= interval || scrolling !== 0)) {
-      look();
+    if (shuffling && resized) settlesAt = time + CHANGING_MS;
+    else if (!shuffling && (resized || time - lookedAt >= interval || scrolling !== 0)) {
+      if (resized) keepUp();
+      else look();
       lookedAt = time;
     }
     const show = findShow();
@@ -1264,11 +1321,10 @@ export function createDanScene(
     const before = dan.x;
     dan.step(seconds, {
       floors,
-      view: { top: -top, bottom: -top + window.innerHeight },
+      view: viewed(),
       findTarget: day.shoots && show && !show.spelling ? findTarget : null,
       quiet: !day.shoots,
       night: findNight(),
-      moon: findMoon(),
       cold: day.snow === true,
       errand: telling?.errand ?? null,
       // Nobody would see it while the page is dark for the number.
@@ -1285,7 +1341,7 @@ export function createDanScene(
       }),
       pointer:
         pointer && time - pointer.time < POINTER_MS
-          ? { x: pointer.x - left, y: pointer.y - top }
+          ? { x: pointer.x - origin.x, y: pointer.y - origin.y }
           : null,
     });
     // Some bats fly along with him on his broom.
@@ -1392,7 +1448,7 @@ export function createDanScene(
   /** The upper left corner of the stage in the page. */
   const corner = (): Point => {
     const { left, top } = stage.getBoundingClientRect();
-    return { x: left + window.scrollX, y: top + window.scrollY };
+    return { x: left + shift.x + window.scrollX, y: top + shift.y + window.scrollY };
   };
   const inPage = <T extends Point>(spot: T | null, { x, y } = corner()): T | null =>
     spot && { ...spot, x: spot.x + x, y: spot.y + y };

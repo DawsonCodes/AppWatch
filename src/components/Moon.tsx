@@ -1,4 +1,3 @@
-import type { RefObject } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { litShape, moonAt, seesItFromTheSouth } from '../lib/seasonal/moon.ts';
 
@@ -28,44 +27,37 @@ const starShape = (x: number, y: number, r: number) =>
 
 const FULL = { lit: 1, grows: true };
 
-type Stage = 'away' | 'out' | 'sets';
-const NEXT: Record<Stage, Stage> = { away: 'out', out: 'sets', sets: 'away' };
-const between = (least: number, most: number, part: number) => least + (most - least) * part;
-/** Nobody knows when it comes out. It may be right away, but it mostly takes some minutes. */
-const LASTS_MS: Record<Stage, () => number> = {
-  away: () => between(5_000, 9 * 60_000, Math.random() ** 2),
-  out: () => between(75_000, 150_000, Math.random()),
-  // As long as its animation takes.
-  sets: () => 4_500,
-};
+/** As long as its animation takes. */
+const SETS_MS = 4_500;
+
+interface MoonProps {
+  /** Whether it is night. */
+  up: boolean;
+  haunted: boolean;
+  /** Where it has to go to make way for the buttons in its corner. */
+  aside: 'left' | 'higher' | null;
+}
 
 /**
- * Tonight's moon. It is up in the corner now and then while Dan is out with his lantern, for
- * whoever happens to be there. `out` tells him about it. On Halloween (`haunted`) it is full, and
- * up all night. Purely decorative.
+ * Tonight's moon, as full as the real one is, while Dan is out with his lantern. That is worked out
+ * from the date. On Halloween (`haunted`) it is always full. Purely decorative.
  */
-export function Moon({ out, haunted = false }: { out: RefObject<boolean>; haunted?: boolean }) {
-  const [stage, setStage] = useState<Stage>('away');
+export function Moon({ up, haunted, aside }: MoonProps) {
+  const [shows, setShows] = useState(up);
   useEffect(() => {
-    out.current = stage === 'out';
-    // On Halloween it comes out right away, and stays.
-    const lasts = !haunted ? LASTS_MS[stage]() : stage === 'out' ? null : 1500;
-    const timer = lasts === null ? undefined : setTimeout(() => setStage(NEXT[stage]), lasts);
-    return () => {
-      clearTimeout(timer);
-      out.current = false;
-    };
-  }, [stage, out, haunted]);
-  const away = stage === 'away';
-  const shape = useMemo(
-    () => (away ? '' : litShape(haunted ? FULL : moonAt(new Date()), 27)),
-    [away, haunted],
-  );
-  if (away) return null;
+    if (up) return setShows(true);
+    const timer = setTimeout(() => setShows(false), SETS_MS);
+    return () => clearTimeout(timer);
+  }, [up]);
+  // Again every night, for a page that stays open.
+  const shape = useMemo(() => litShape(haunted ? FULL : moonAt(new Date()), 27), [shows, haunted]);
+  if (!shows) return null;
   const turned = seesItFromTheSouth() ? 160 : -20;
   return (
     <svg
-      class={`moon moon--${stage}${haunted ? ' moon--haunted' : ''}`}
+      class={['moon', !up && 'moon--sets', haunted && 'moon--haunted', aside && `moon--${aside}`]
+        .filter(Boolean)
+        .join(' ')}
       viewBox="0 0 130 100"
       aria-hidden="true"
     >
@@ -82,11 +74,13 @@ export function Moon({ out, haunted = false }: { out: RefObject<boolean>; haunte
         <clipPath id="moon-lit">
           <path d={shape} />
         </clipPath>
-        <g clip-path="url(#moon-lit)">
-          <circle class="moon__lit" r="27.5" />
-          {SPOTS.map(([x, y, r]) => (
-            <circle key={x} class="moon__spot" cx={x} cy={y} r={r} />
-          ))}
+        <g class="moon__light">
+          <g clip-path="url(#moon-lit)">
+            <circle class="moon__lit" r="27.5" />
+            {SPOTS.map(([x, y, r]) => (
+              <circle key={x} class="moon__spot" cx={x} cy={y} r={r} />
+            ))}
+          </g>
         </g>
         <circle class="moon__edge" r="27" />
       </g>

@@ -370,8 +370,6 @@ export interface World {
   quiet?: boolean;
   /** It is dark out there. */
   night?: boolean;
-  /** The moon is out, which doesn't happen often. */
-  moon?: boolean;
   /** It is snowing. */
   cold?: boolean;
   errand?: Errand | null;
@@ -561,6 +559,10 @@ export interface Dan {
   readonly telling: Errand | null;
   /** He has something to do that can't wait: a picture to paint, or a cake to take care of. */
   readonly busy: boolean;
+  /** What he stands on or is on his way to, or null while he falls or isn't around. */
+  readonly holdsOn: { key: unknown; x: number } | null;
+  /** Out of view he goes. He comes back when he can. */
+  leave(): void;
   /** The cake, when he doesn't have it in his hands: its foot, what that stands on, and how big it is. */
   readonly cake: Readonly<Point & Tray> | null;
   drawCake(ctx: CanvasRenderingContext2D): void;
@@ -1007,8 +1009,6 @@ export function createDan(
   let fetching = false;
   let without = 0;
   let wanted: Idea | null = null;
-  /** Whether he has had a look at the moon since it came out. */
-  let marveled = false;
   /** What he is dressed up as (see COSTUMES), and how long ago he has lit a pumpkin. */
   let costume = spooks ? Math.floor(random() * COSTUMES.length) : 0;
   let sinceLit = NEXT_PUMPKIN_S - 4;
@@ -1432,7 +1432,6 @@ export function createDan(
     const liking = (one: Idea) => {
       // The longer he has been somewhere, the more he wants to see something else.
       if (one === 'takeup') return likes.takeup * (0.4 + without / 16);
-      if (one === 'stargaze' && world.moon) return likes.stargaze * 2;
       if (one === 'cross') return likes.cross * (0.9 + stayed / 9 + (stayed / 12) ** 2);
       if (one === 'paint') {
         // Once he has found out that he can, he has to try it.
@@ -1452,8 +1451,6 @@ export function createDan(
     if (wanted === 'hide' && !mayHide()) wanted = null;
     // Someone has found everything else, and waits for him.
     if (!wanted && world.garden?.waits && mayHide() && sinceHid > 2) wanted = 'hide';
-    // He has to see that!
-    if (!wanted && world.moon && !marveled) wanted = 'stargaze';
     if (wanted) [idea, wanted] = [wanted, null];
     lastIdea = idea;
     pace = PACE * between(0.65, 1);
@@ -1543,7 +1540,6 @@ export function createDan(
       wanted = 'hide';
     }
     played = [...played.slice(-3), play];
-    if (play === 'stargaze' && world.moon) marveled = true;
     begin(play, seconds);
   }
 
@@ -6392,6 +6388,15 @@ export function createDan(
       const spooky = doing === 'spider' || doing === 'disguise';
       return flies || between || inLeaves || doing === 'wish' || spooky;
     },
+    get holdsOn() {
+      if (doing === 'away') return null;
+      if (route && !here) return { key: route.key, x: route.wall?.x ?? route.x };
+      if (here) return { key: under, x };
+      return plan && { key: plan.key, x };
+    },
+    leave() {
+      if (doing !== 'away') leave();
+    },
     catchEgg(from) {
       const { garden } = world;
       if (!garden || !here || (doing !== 'catch' && !isFree())) return null;
@@ -6461,7 +6466,6 @@ export function createDan(
       world = next;
       since += seconds;
       if (world.findTarget) sinceShot += seconds;
-      if (!world.moon) marveled = false;
       const rush = Math.abs(world.scrolling ?? 0);
       settled = rush > 30 ? 0 : settled + seconds;
       still = rush > 30 || world.pointer ? 0 : still + seconds;

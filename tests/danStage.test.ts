@@ -138,7 +138,7 @@ function onStage(tips: readonly Tip[], page = PAGE, around: Partial<Surroundings
     {
       ...{ visit: 'everyday', findShow: nobody, findSnow: nobody, findGarden: nobody },
       ...{ findBats: nobody, findPumpkins: nobody },
-      ...{ findLeaves: nobody, findNight: () => false, findMoon: () => false, onCrown: nobody },
+      ...{ findLeaves: nobody, findNight: () => false, onCrown: nobody },
       findTips: () => tips,
       ...around,
     },
@@ -584,5 +584,57 @@ describe('The cake on AppWatch’s birthday', () => {
       expect(cake().hidden).toBe(true);
       return false;
     });
+  });
+});
+
+describe('A page that gets another size', () => {
+  const dan = () =>
+    document.querySelector<HTMLCanvasElement>('.dan-stage > .dan:not([class*="--"])')!;
+  /** The middle of him on the page, and how far down his feet are. */
+  const whereIsHe = () => {
+    const [x = NaN, y = NaN] = (dan().style.transform.match(/-?[\d.]+/g) ?? []).map(Number);
+    return { x: x + parseFloat(dan().style.width) / 2, y };
+  };
+
+  afterEach(() => {
+    Object.assign(window, { innerWidth: 1024, innerHeight: 768, devicePixelRatio: 1 });
+  });
+
+  /** The page is this much further to the right and down, like when someone zooms out. */
+  function resize(right: number, down: number, ratio: number): void {
+    for (const element of document.querySelectorAll<HTMLElement>('main [data-box]')) {
+      const [x, y, ...size] = element.dataset.box!.split(' ').map(Number);
+      element.dataset.box = [x! + right, y! + down, ...size].join(' ');
+    }
+    for (const element of document.querySelectorAll<HTMLElement>('.layout, .dan-stage')) {
+      element.dataset.box = `0 0 ${1000 / ratio} ${700 / ratio}`;
+    }
+    Object.assign(window, { innerWidth: 1000 / ratio, innerHeight: 700 / ratio });
+    Object.assign(window, { devicePixelRatio: ratio });
+    window.dispatchEvent(new Event('resize'));
+  }
+
+  it('takes him along', () => {
+    const { run } = onStage([]);
+    run(12);
+    for (const [right, down, ratio] of [
+      [1500, 0, 0.25],
+      [-1000, 90, 0.5],
+      [-500, -90, 1],
+    ] as const) {
+      run(TICK);
+      const before = whereIsHe();
+      resize(right, down, ratio);
+      run(TICK);
+      expect(Math.abs(whereIsHe().x - before.x - right), `at ${ratio * 100} %`).toBeLessThan(8);
+      expect(Math.abs(whereIsHe().y - before.y - down), `at ${ratio * 100} %`).toBeLessThan(8);
+      // And he goes on there, instead of falling.
+      run(3, () => {
+        const [left] = document.querySelector<HTMLElement>('.section')!.dataset.box!.split(' ');
+        expect(whereIsHe().x).toBeGreaterThan(Number(left) - 30);
+        expect(whereIsHe().x).toBeLessThan(Number(left) + 830);
+        return false;
+      });
+    }
   });
 });

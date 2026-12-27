@@ -7,6 +7,7 @@
  */
 
 import { BREEZE_PAUSE_MS, breezeAt, calmAir, gustAt, stillAir, stirAir, windAt } from './air.ts';
+import { wipe } from './drawing.ts';
 import type { Ledge } from './ledges.ts';
 import { createLitter, flutter, makeLeaf, sweep } from './leafLitter.ts';
 import type { Leaf, Litter } from './leafLitter.ts';
@@ -92,8 +93,8 @@ export function createLeafScene(
   const inOrder = (all: Leaf[]) => all.sort((a, b) => a.depth - b.depth);
 
   function draw(): void {
+    wipe(ctx!);
     ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx!.clearRect(0, 0, width, height);
     painter.draw(ctx!, leaves, pixels);
     if (!ledge) return;
     const { lying, air: thrown, pile, bunch, held } = litterOn(ledge);
@@ -128,7 +129,9 @@ export function createLeafScene(
     if (nextWidth === 0 || nextHeight === 0) return;
     ratio = Math.min(window.devicePixelRatio || 1, 2);
     const [pxWidth, pxHeight] = [Math.round(nextWidth * ratio), Math.round(nextHeight * ratio)];
-    if (canvas.width === pxWidth && canvas.height === pxHeight && leaves.length > 0) return;
+    // Zooming changes the size of the page, but not how many pixels the screen has.
+    const same = width === nextWidth && height === nextHeight;
+    if (same && canvas.width === pxWidth && canvas.height === pxHeight) return;
     // They stay where they are, relative to the new size.
     if (width > 0 && height > 0) {
       for (const leaf of leaves) {
@@ -266,8 +269,7 @@ export function createLeafScene(
       stopTimer = setTimeout(() => {
         halt();
         clear();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        wipe(ctx);
       }, FADE_OUT_MS);
     },
     refreshTheme,

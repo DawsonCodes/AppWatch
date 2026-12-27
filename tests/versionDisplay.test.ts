@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { displayPair, shortVersion } from '../src/lib/versionDisplay.ts';
+import { displayVersion, shortVersion } from '../src/lib/versionDisplay.ts';
 
 describe('shortVersion', () => {
   it('trims tags, build numbers and trailing zeros', () => {
@@ -43,13 +43,21 @@ describe('shortVersion', () => {
   });
 });
 
-describe('displayPair', () => {
-  it('shortens an update only when the short forms still differ', () => {
-    expect(displayPair('26.18.0', '26.19.0', true)).toEqual({ from: '26.18', to: '26.19' });
-    expect(displayPair('156.0.8078.70', '156.0.8078.74', true)).toEqual({
-      from: '156.0.8078.70',
-      to: '156.0.8078.74',
-    });
-    expect(displayPair('1.0.0', '1.1.0', false)).toEqual({ from: '1.0.0', to: '1.1.0' });
+describe('displayVersion', () => {
+  it('shortens a version only when that tells it apart from the other one', () => {
+    expect(displayVersion('26.19.0', '26.18.0', true)).toBe('26.19');
+    expect(displayVersion('159.0.8154.113', '158.0.8127.86', true)).toBe('159');
+    expect(displayVersion('159.0.8154.113', '159.0.8154.108', true)).toBe('159.0.8154.113');
+    expect(displayVersion('159.0.8154.108', '159.0.8154.113', true)).toBe('159.0.8154.108');
+    expect(displayVersion('26.1218.51550', '26.1218.42203', true)).toBe('26.1218.51550');
+  });
+
+  it('shortens a version with nothing to compare it with', () => {
+    expect(displayVersion('26.19.0', null, true)).toBe('26.19');
+    expect(displayVersion('26.19.0', '26.19.0', true)).toBe('26.19');
+  });
+
+  it('leaves versions alone when they are not to be short', () => {
+    expect(displayVersion('1.1.0', '1.0.0', false)).toBe('1.1.0');
   });
 });

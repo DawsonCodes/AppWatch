@@ -48,10 +48,9 @@ What changed in each version of AppWatch, newest first. The format follows
 - **Night.** From 9 in the evening until 6 in the morning, by your own clock, Dan has a lantern. It sways
   from his hand and lights him up, he swings it back and forth, and puts it down where he needs his hands.
   He wears a nightcap, yawns, looks at the stars through his spyglass, and dozes off sooner.
-- **A moon for the lucky ones.** Now and then at night the moon rises across from the title, stays for a
-  minute or two and goes down again. Nobody knows when. It is as full as the real one is that night, and
-  the other way around south of the equator. Dan wants to see it, too. Only on Halloween it is up all
-  night, and full.
+- **The real moon.** Every night the moon rises across from the title, and it is as full as the real one is
+  that night: a thin crescent, half of it, or all of it. South of the equator it is the other way around.
+  On Halloween it is always full.
 - **Dan paints in MS Paint.** He walks on the colors at the bottom of the page, dips his brush into one
   and paints a small picture on the wall: a cat, a boat, a cactus and many more. Press a color, and he
   paints something with that one.
@@ -80,6 +79,12 @@ What changed in each version of AppWatch, newest first. The format follows
   next to him.
 - Dan made snowballs out of nothing. He takes the snow only from where some lies now, and walks over to it
   first. He did that next to the snow, and where it had been swept off.
+- Short version numbers could look the same before and after an update, most of all for Vivaldi, Edge,
+  Opera and ChatGPT on Mac. Where that is so, the cards show the full number now, like the Updates view.
+- Zooming in the browser broke the page: snow and leaves left trails behind, the dark background of the
+  fireworks covered only a part of the window, and Dan fell off next to the page. Everything fits again at
+  any zoom now, and Dan moves along with what he stands on.
+- Zoomed out, or on a very tall screen, the footer was far below everything else. It stays close now.
 
 ## 2.8.0 - 2026-12-26
 

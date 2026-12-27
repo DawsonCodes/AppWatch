@@ -11,6 +11,7 @@
 
 import { BREEZE_PAUSE_MS, breezeAt, calmAir, gustAt, stillAir, stirAir, windAt } from './air.ts';
 import type { Air } from './air.ts';
+import { wipe } from './drawing.ts';
 import type { Light } from './fireworks.ts';
 import type { Ledge } from './ledges.ts';
 import { CONTROLS } from './onScreen.ts';
@@ -50,6 +51,8 @@ const MARGIN = 16;
 /** After a pause (hidden tab, slow frame) the snow continues, not jumps. */
 const MAX_STEP_S = 0.05;
 const FADE_OUT_MS = 450;
+/** They get smaller when someone zooms out, but only down to this, or nobody could see them. */
+const LEAST_ZOOM = 0.75;
 /** How far away a firework still lights up the snow. */
 const LIGHT_REACH = 460;
 
@@ -207,21 +210,22 @@ export function createSnowScene(
   }
 
   function draw(): void {
+    wipe(ctx!);
     ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx!.clearRect(0, 0, width, height);
     ctx!.fillStyle = flakeColor;
+    const larger = Math.max(1, LEAST_ZOOM / ratio);
     flakes.forEach((flake, index) => {
       const { x, y, depth, phase } = flake;
       // Bright enough to see, faint enough to read text over.
       ctx!.globalAlpha = 0.45 + depth * 0.5;
       if (pixels) {
-        const size = 1 + Math.round(depth * 2);
+        const size = (1 + Math.round(depth * 2)) * larger;
         ctx!.fillRect(Math.round(x), Math.round(y), size, size);
         return;
       }
       const speck = specks[index % SPECK_SHAPES];
       if (!speck) return;
-      const size = flakeSize(flake) / SPECK_FILL;
+      const size = (flakeSize(flake) * larger) / SPECK_FILL;
       const cos = Math.cos(phase) * ratio;
       const sin = Math.sin(phase) * ratio;
       ctx!.setTransform(cos, sin, -sin, cos, x * ratio, y * ratio);
@@ -270,7 +274,9 @@ export function createSnowScene(
     ratio = Math.min(window.devicePixelRatio || 1, 2);
     const pxWidth = Math.round(nextWidth * ratio);
     const pxHeight = Math.round(nextHeight * ratio);
-    if (canvas.width === pxWidth && canvas.height === pxHeight && flakes.length > 0) return;
+    // Zooming changes the size of the page, but not how many pixels the screen has.
+    const same = width === nextWidth && height === nextHeight;
+    if (same && canvas.width === pxWidth && canvas.height === pxHeight) return;
     // Keep the flakes where they are, relative to the new size.
     if (width > 0 && height > 0) {
       for (const flake of flakes) {
@@ -454,7 +460,7 @@ export function createSnowScene(
       stopTimer = setTimeout(() => {
         halt();
         clearSnow();
-        ctx.clearRect(0, 0, width, height);
+        wipe(ctx);
       }, FADE_OUT_MS);
     },
     refreshTheme,

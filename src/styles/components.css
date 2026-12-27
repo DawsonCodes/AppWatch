@@ -71,6 +71,15 @@
   animation: moon-rises 5s cubic-bezier(0.2, 0.6, 0.3, 1);
 }
 
+/* To the left of the button for the year in updates, and above those on the page of a year. */
+.moon--left {
+  margin-right: 172px;
+}
+
+.moon--higher {
+  margin-top: -34px;
+}
+
 .moon--sets {
   animation: moon-sets 4.5s ease-out forwards;
 }
@@ -91,12 +100,8 @@
   fill: var(--moon-spot);
 }
 
-.moon g {
+.moon__light {
   filter: var(--moon-glow);
-}
-
-.moon g g {
-  filter: none;
 }
 
 /* Orange, on Halloween. */
@@ -137,10 +142,14 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 639px) {
   .moon {
     top: calc(var(--header-h) + 22px);
     width: 104px;
+  }
+  /* No room next to it, but above it. */
+  .moon--left {
+    margin: -34px 0 0;
   }
 }
 
@@ -1348,6 +1357,23 @@
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* What is new in it is at its end, which must not be cut off. */
+.store-row__version.is-long {
+  font-size: 12px;
+}
+
+@media (max-width: 359px) {
+  .store-row {
+    gap: 6px;
+  }
+  .store-row__version.is-long {
+    font-size: 11px;
+  }
+  .store-row .store-row__when {
+    min-width: 0;
+  }
 }
 
 .store-row__update {

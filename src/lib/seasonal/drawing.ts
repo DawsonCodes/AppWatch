@@ -9,6 +9,15 @@ export const smooth = (part: number) => part * part * (3 - 2 * part);
 export const during = (time: number, from: number, to: number) =>
   smooth(Math.min(1, Math.max(0, (time - from) / (to - from))));
 
+/**
+ * Take everything off a canvas, however many of its pixels there are to one of the page. That is
+ * less than one when someone zooms out.
+ */
+export function wipe(ctx: CanvasRenderingContext2D): void {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+}
+
 export function circle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);

@@ -42,23 +42,20 @@ export function shortVersion(raw: string): string {
 /** Whether lists show short version numbers (a display preference). */
 export const ShortVersionsContext = createContext(true);
 
-/** The version to show in lists, honoring the preference. */
-export function useDisplayVersion(): (raw: string) => string {
-  const short = useContext(ShortVersionsContext);
-  return short ? shortVersion : (raw) => raw;
+/**
+ * The version to show in a list. It is only short if that tells it apart from `other`, the version
+ * before it (or after it), so an update always looks like one: "159.0.8154.113" after
+ * "159.0.8154.108", not "159" once more.
+ */
+export function displayVersion(version: string, other: string | null, short: boolean): string {
+  if (!short) return version;
+  const trimmed = shortVersion(version);
+  const isAlike = other !== null && other !== version && shortVersion(other) === trimmed;
+  return isAlike ? version : trimmed;
 }
 
-/**
- * A "from → to" pair for the updates timeline. Short forms are used only
- * when they still differ, so an update never reads "156 → 156".
- */
-export function displayPair(
-  from: string,
-  to: string,
-  short: boolean,
-): { from: string; to: string } {
-  if (!short) return { from, to };
-  const a = shortVersion(from);
-  const b = shortVersion(to);
-  return a === b ? { from, to } : { from: a, to: b };
+/** The same, honoring the preference. */
+export function useDisplayVersion(): (version: string, other: string | null) => string {
+  const short = useContext(ShortVersionsContext);
+  return (version, other) => displayVersion(version, other, short);
 }
