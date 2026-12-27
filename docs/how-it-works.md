@@ -120,8 +120,8 @@ What AppWatch does instead:
 
 ## Check schedule
 
-The checker runs **every two hours** (`17 */2 * * *`, UTC) and on demand via **Actions → Check app
-updates → Run workflow**.
+The checker runs **every two hours** (`17 */2 * * *`, UTC), whenever `apps.config.json` changes on
+`main`, and on demand via **Actions → Check app updates → Run workflow**.
 
 GitHub runs scheduled workflows on a best-effort basis: runs routinely start minutes to hours after
 their cron time, and the top of the hour is the most congested (hence `:17`). The workflow therefore

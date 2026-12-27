@@ -7,6 +7,10 @@ on:
     # hour is the most congested), so the check must never depend on starting
     # at an exact clock time — whenever a run starts, it checks every app.
     - cron: '17 */2 * * *'
+  # New apps have nothing to show until they have been checked. Other changes don't need a check.
+  push:
+    branches: [main]
+    paths: [apps.config.json]
   workflow_dispatch:
 
 permissions:

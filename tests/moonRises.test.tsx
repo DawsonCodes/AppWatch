@@ -11,8 +11,9 @@ const moon = () => document.querySelector('.moon');
 const lit = () => document.querySelector('#moon-lit path')!.getAttribute('d');
 const real = () => litShape(moonAt(new Date()), 27);
 const wait = (seconds: number) => act(() => void vi.advanceTimersByTime(seconds * 1000));
-const show = (up: boolean, haunted = false) =>
-  act(() => render(<Moon up={up} haunted={haunted} aside={null} />, root));
+type Aside = Parameters<typeof Moon>[0]['aside'];
+const show = (up: boolean, haunted = false, ready = true, aside: Aside = null) =>
+  act(() => render(<Moon {...{ up, ready, haunted, aside }} />, root));
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date(2027, 5, 18, 23) });
@@ -53,6 +54,24 @@ describe('The moon on the page', () => {
     expect(moon()!.classList).not.toContain('moon--sets');
     expect(lit()).not.toBe(before);
     expect(lit()).toBe(real());
+  });
+
+  it('rises where it belongs, once the page has loaded, and moves from there', () => {
+    show(true, false, false);
+    expect(moon()).toBeNull();
+    show(true, false, true, 'left');
+    const risen = moon()!;
+    expect(risen.classList).toContain('moon--left');
+    for (const aside of ['higher', null, 'left'] as const) {
+      show(true, false, true, aside);
+      // Another one would come up there, instead of this one that glides over.
+      expect(moon()).toBe(risen);
+      expect([...risen.classList]).toEqual(['moon', ...(aside ? [`moon--${aside}`] : [])]);
+    }
+    // When the page loads again after an error, it stays up.
+    show(true, false, false);
+    expect(moon()).toBe(risen);
+    expect(risen.classList).not.toContain('moon--sets');
   });
 
   it('is not there by day', () => {

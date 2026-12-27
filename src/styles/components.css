@@ -69,15 +69,17 @@
   overflow: visible;
   pointer-events: none;
   animation: moon-rises 5s cubic-bezier(0.2, 0.6, 0.3, 1);
+  /* It glides over when another page needs its corner. */
+  transition: translate 1.8s cubic-bezier(0.45, 0, 0.2, 1);
 }
 
 /* To the left of the button for the year in updates, and above those on the page of a year. */
 .moon--left {
-  margin-right: 172px;
+  translate: -172px 0;
 }
 
 .moon--higher {
-  margin-top: -34px;
+  translate: 0 -34px;
 }
 
 .moon--sets {
@@ -149,7 +151,7 @@
   }
   /* No room next to it, but above it. */
   .moon--left {
-    margin: -34px 0 0;
+    translate: 0 -34px;
   }
 }
 

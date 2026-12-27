@@ -1044,6 +1044,7 @@ export function App() {
         {dan ? (
           <Moon
             up={night}
+            ready={load.phase !== 'loading'}
             haunted={visit === 'halloween'}
             aside={appPage ? null : yearPage ? 'higher' : seeYear !== null ? 'left' : null}
           />

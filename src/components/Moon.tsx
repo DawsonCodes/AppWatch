@@ -33,8 +33,10 @@ const SETS_MS = 4_500;
 interface MoonProps {
   /** Whether it is night. */
   up: boolean;
+  /** Whether the page has loaded, and it is known what is in its corner. It rises only then. */
+  ready: boolean;
   haunted: boolean;
-  /** Where it has to go to make way for the buttons in its corner. */
+  /** Where it has to go to make way for the buttons in its corner. It glides there. */
   aside: 'left' | 'higher' | null;
 }
 
@@ -42,13 +44,13 @@ interface MoonProps {
  * Tonight's moon, as full as the real one is, while Dan is out with his lantern. That is worked out
  * from the date. On Halloween (`haunted`) it is always full. Purely decorative.
  */
-export function Moon({ up, haunted, aside }: MoonProps) {
-  const [shows, setShows] = useState(up);
+export function Moon({ up, ready, haunted, aside }: MoonProps) {
+  const [shows, setShows] = useState(up && ready);
   useEffect(() => {
-    if (up) return setShows(true);
+    if (up) return ready ? setShows(true) : undefined;
     const timer = setTimeout(() => setShows(false), SETS_MS);
     return () => clearTimeout(timer);
-  }, [up]);
+  }, [up, ready]);
   // Again every night, for a page that stays open.
   const shape = useMemo(() => litShape(haunted ? FULL : moonAt(new Date()), 27), [shows, haunted]);
   if (!shows) return null;
