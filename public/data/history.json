@@ -4380,6 +4380,12 @@
     ],
     "google:ai.x.grok": [
       {
+        "version": "1.2.67-release.02",
+        "releaseDate": "2026-12-27T01:04:57.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      },
+      {
         "version": "1.2.67-release.01",
         "releaseDate": "2026-12-22T20:09:52.000Z",
         "releaseNotes": null,
@@ -52629,6 +52635,710 @@
         "releaseDate": "2026-09-21T18:46:18.000Z",
         "releaseNotes": "Hi there. We fixed a couple bugs and made some performance improvements, so the app should now be almost as speedy as you. Have fun out there!",
         "detectedAt": "2026-09-24T23:12:54.522Z"
+      }
+    ],
+    "apple:1537177988": [
+      {
+        "version": "2026.32.0",
+        "releaseDate": "2026-12-20T16:51:49.000Z",
+        "releaseNotes": "Bug fixes and improvements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.starlink.mobile": [
+      {
+        "version": "2026.32.0",
+        "releaseDate": "2026-12-19T01:40:04.000Z",
+        "releaseNotes": "Bug fixes and improvements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:582007913": [
+      {
+        "version": "4.64.1",
+        "releaseDate": "2026-12-22T07:46:09.000Z",
+        "releaseNotes": "Tesla Arcade Gamepad Controller\nTesla 2026 Passport and Recharged\nLog in, search and play select streaming media sources\nCybercab support",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.teslamotors.tesla": [
+      {
+        "version": "4.64.1-5029",
+        "releaseDate": "2026-12-22T07:09:34.000Z",
+        "releaseNotes": "Tesla Arcade Gamepad Controller\nTesla 2026 Passport and Recharged\nLog in, search and play select streaming media sources\nCybercab support",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1095418609": [
+      {
+        "version": "6.27.0",
+        "releaseDate": "2026-12-02T16:13:41.000Z",
+        "releaseNotes": "- Preview the Ford AI Companion. Ask vehicle-specific questions drawing from the Owner’s Manual and Ford knowledge bases\n- Remote Start is now a single tap — no more sliding to start your vehicle\n- The Service tab offers a cleaner layout for your vehicle's vitals. Open it to find out how Vehicle Health Alerts explain what needs attention and what to do next*\n- Climate controls are always available, even before you start your car**\n*US only\n**Available on vehicles with mobile app climate control",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.ford.fordpass": [
+      {
+        "version": null,
+        "releaseDate": "2026-11-25T17:40:36.000Z",
+        "releaseNotes": "- Preview the Ford AI Companion. Ask vehicle-specific questions drawing from the Owner’s Manual and Ford knowledge bases\n- Remote Start is now a single tap — no more sliding to start your vehicle\n- The Service tab offers a cleaner layout for your vehicle's vitals. Open it to find out how Vehicle Health Alerts explain what needs attention and what to do next*\n- Climate controls are always available, even before you start your car**\n*US only\n**Available on vehicles with mobile app climate control",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1141482401": [
+      {
+        "version": "6.27.0",
+        "releaseDate": "2026-12-02T16:15:04.000Z",
+        "releaseNotes": "- Preview the Ford AI Companion. Ask vehicle-specific questions drawing from the Owner’s Manual and Ford knowledge bases\n- Remote Start is now a single tap — no more sliding to start your vehicle\n- The Service tab offers a cleaner layout for your vehicle's vitals. Open it to find out how Vehicle Health Alerts explain what needs attention and what to do next*\n- Climate controls are always available, even before you start your car**\n*US only\n**Available on vehicles with mobile app climate control",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.lincoln.lincolnway": [
+      {
+        "version": "6.27.0",
+        "releaseDate": "2026-11-25T17:08:01.000Z",
+        "releaseNotes": "- Preview the Ford AI Companion. Ask vehicle-specific questions drawing from the Owner’s Manual and Ford knowledge bases\n- The Service tab offers a cleaner layout for your vehicle's vitals. Open it to find out how Vehicle Health Alerts explain what needs attention and what to do next*\n- Remote Start is now a single tap — no more sliding to start your vehicle\n- Climate controls are always available, even before you start your car**\n*US only\n**Available on vehicles with mobile app climate control",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:398596699": [
+      {
+        "version": "8.24.0",
+        "releaseDate": "2026-12-10T16:35:29.000Z",
+        "releaseNotes": "See how we’re helping you stay connected to your vehicle to get more from your ownership experience through the updates below.\n\n- Minor fixes and improvements",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.gm.chevrolet.nomad.ownership": [
+      {
+        "version": "8.24.0",
+        "releaseDate": "2026-12-09T15:23:08.000Z",
+        "releaseNotes": "See how we’re helping you stay connected to your vehicle to get more from your ownership experience through the updates below.\n\n- Minor fixes and improvements",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:399408958": [
+      {
+        "version": "8.24.0",
+        "releaseDate": "2026-12-10T16:37:04.000Z",
+        "releaseNotes": "See how we’re helping you stay connected to your vehicle to get more from your ownership experience through the updates below.\n\n- Minor fixes and improvements",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.gm.gmc.nomad.ownership": [
+      {
+        "version": "8.24.0",
+        "releaseDate": "2026-12-09T15:17:56.000Z",
+        "releaseNotes": "See how we’re helping you stay connected to your vehicle to get more from your ownership experience through the updates below.\n\n- Minor fixes and improvements",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:398605251": [
+      {
+        "version": "8.24.0",
+        "releaseDate": "2026-12-10T16:37:48.000Z",
+        "releaseNotes": "See how we’re helping you stay connected to your vehicle to get more from your ownership experience through the updates below.\n\n- Minor fixes and improvements",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.gm.cadillac.nomad.ownership": [
+      {
+        "version": "8.24.0",
+        "releaseDate": "2026-12-09T15:16:09.000Z",
+        "releaseNotes": "See how we’re helping you stay connected to your vehicle to get more from your ownership experience through the updates below.\n\n- Minor fixes and improvements",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:399409835": [
+      {
+        "version": "8.24.0",
+        "releaseDate": "2026-12-10T16:38:31.000Z",
+        "releaseNotes": "See how we’re helping you stay connected to your vehicle to get more from your ownership experience through the updates below.\n\n- Minor fixes and improvements",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.gm.buick.nomad.ownership": [
+      {
+        "version": "8.24.0",
+        "releaseDate": "2026-12-09T15:19:22.000Z",
+        "releaseNotes": "See how we’re helping you stay connected to your vehicle to get more from your ownership experience through the updates below.\n\n- Minor fixes and improvements",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1515949178": [
+      {
+        "version": "1.99.708",
+        "releaseDate": "2026-12-07T15:08:01.000Z",
+        "releaseNotes": "Performance improvements and tweaks",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.fca.myconnect.nafta": [
+      {
+        "version": "1.99.708",
+        "releaseDate": "2026-12-07T14:31:03.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1565972415": [
+      {
+        "version": "1.99.708",
+        "releaseDate": "2026-12-07T15:09:46.000Z",
+        "releaseNotes": "Performance improvements and tweaks",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.fca.myconnect.ram.nafta": [
+      {
+        "version": "1.99.708",
+        "releaseDate": "2026-12-07T14:28:14.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1585390737": [
+      {
+        "version": "1.99.708",
+        "releaseDate": "2026-12-07T15:13:15.000Z",
+        "releaseNotes": "Performance improvements and tweaks",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.fca.myconnect.dodge.nafta": [
+      {
+        "version": "1.99.708",
+        "releaseDate": "2026-12-07T14:26:55.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1585391336": [
+      {
+        "version": "1.99.708",
+        "releaseDate": "2026-12-07T15:12:32.000Z",
+        "releaseNotes": "Performance improvements and tweaks",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.fca.myconnect.chrysler.nafta": [
+      {
+        "version": "1.99.708",
+        "releaseDate": "2026-12-07T14:31:09.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1570215232": [
+      {
+        "version": "3.19.0",
+        "releaseDate": "2026-12-14T20:48:43.000Z",
+        "releaseNotes": "Holiday mode is here, along with new charging and trip planning tools.\n\n• Enjoy festive themes and an all-dressed-up Gear Guard (requires 2026.46).\n• Set an arrival range before charging stops and see your estimated arrival range (including negative battery level).\n• Instantly find out why charging is slower than usual with detailed status updates.\n• Watch how-to videos made for R2.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.rivian.android.consumer": [
+      {
+        "version": "3.19.0",
+        "releaseDate": "2026-12-11T17:47:43.000Z",
+        "releaseNotes": "Holiday mode is here, along with new charging and trip planning tools.\n\n• Enjoy festive themes and an all-dressed-up Gear Guard (requires 2026.46).\n• Enjoy new layouts for foldables and tablets\n• Set an arrival range before charging stops and see your estimated arrival range (including negative battery level).\n• Instantly find out why charging is slower than usual with detailed status updates.\n• Watch how-to videos made for R2.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1579793272": [
+      {
+        "version": "2.20.0",
+        "releaseDate": "2026-12-18T01:11:13.000Z",
+        "releaseNotes": "• Explore the festive themes and share a holiday card\n• Other Improvements & Enhancements",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.lucidmotors.mobile.prod": [
+      {
+        "version": "2.20.1",
+        "releaseDate": "2026-12-19T00:14:01.000Z",
+        "releaseNotes": "• Bug fixes and improvements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1455685357": [
+      {
+        "version": "3.6.1",
+        "releaseDate": "2026-11-18T00:09:53.000Z",
+        "releaseNotes": "At Toyota, we are constantly striving to make our App more user-friendly so you can easily stay connected to your vehicle.\n\n*Features may vary by region, vehicle, and select markets.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.toyota.oneapp": [
+      {
+        "version": null,
+        "releaseDate": "2026-11-12T20:47:36.000Z",
+        "releaseNotes": "At Toyota, we constantly strive to make our app more user-friendly so you can easily stay connected to your vehicle.\n\n*Features may vary by region, vehicle, and select markets.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1468484450": [
+      {
+        "version": "3.6.1",
+        "releaseDate": "2026-11-18T00:10:42.000Z",
+        "releaseNotes": "At Lexus, we constantly strive to make our app more user-friendly so you can easily stay connected to your vehicle.\n\n*Features may vary by region, vehicle, and select markets.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.lexus.oneapp": [
+      {
+        "version": null,
+        "releaseDate": "2026-11-12T20:46:59.000Z",
+        "releaseNotes": "At Lexus, we constantly strive to make our app more user-friendly so you can easily stay connected to your vehicle.\n\n*Features may vary by region, vehicle, and select markets.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:750465030": [
+      {
+        "version": "5.5.7",
+        "releaseDate": "2026-12-21T17:56:07.000Z",
+        "releaseNotes": "•\tMinor bug fixes and usability enhancements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.honda.hondalink.connect": [
+      {
+        "version": "5.5.7",
+        "releaseDate": "2026-12-19T02:34:05.000Z",
+        "releaseNotes": "Minor bug fixes and usability enhancements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:610964308": [
+      {
+        "version": "5.5.7",
+        "releaseDate": "2026-12-21T17:55:31.000Z",
+        "releaseNotes": "•\tMinor bug fixes and usability enhancements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.acura.acuralink.connect": [
+      {
+        "version": "5.5.7",
+        "releaseDate": "2026-12-19T02:36:07.000Z",
+        "releaseNotes": "Minor bug fixes and usability enhancements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1436634482": [
+      {
+        "version": "7.2.80",
+        "releaseDate": "2026-12-08T17:56:40.000Z",
+        "releaseNotes": "We're continuously improving your ownership experience.\n\n• Added quick access to climate control settings during remote engine start, making it easier to warm your vehicle before you hit the road this winter.\n\n• Performance improvements and bug fixes for a better app experience.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.nissan.mynissan": [
+      {
+        "version": "7.2.80",
+        "releaseDate": "2026-12-05T15:29:45.000Z",
+        "releaseNotes": "We're continuously improving your ownership experience.\n\n• New Android widgets provide quick access to vehicle information and remote actions right from your home screen.\n\n• Added quick access to climate control settings during remote engine start, making it easier to warm your vehicle before you hit the road this winter.\n\n• Performance improvements and bug fixes for a better app experience.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1529917696": [
+      {
+        "version": "4.2.80",
+        "releaseDate": "2026-12-08T17:57:21.000Z",
+        "releaseNotes": "We're continuously improving your ownership experience.\n\n• Added quick access to climate control settings during remote engine start, making it easier to warm your vehicle before you hit the road this winter.\n\n• Performance improvements and bug fixes for a better app experience.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.infiniti.myinfiniti": [
+      {
+        "version": "4.2.80",
+        "releaseDate": "2026-12-05T15:42:53.000Z",
+        "releaseNotes": "We're continuously improving your ownership experience.\n\n• New Android widgets provide quick access to vehicle information and remote actions right from your home screen.\n\n• Added quick access to climate control settings during remote engine start, making it easier to warm your vehicle before you hit the road this winter.\n\n• Performance improvements and bug fixes for a better app experience.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:451886367": [
+      {
+        "version": "10.1.0",
+        "releaseDate": "2026-12-02T01:24:54.000Z",
+        "releaseNotes": "This latest version of the MyMazda app includes improvements to enhance the convenience and reliability of Mazda Connected Services, including:\n- Minor bug fixes",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.interrait.mymazda": [
+      {
+        "version": "10.1.0",
+        "releaseDate": "2026-11-30T08:37:58.000Z",
+        "releaseNotes": "This latest version of the MyMazda app includes improvements to enhance the convenience and reliability of Mazda Connected Services, including:\n- Minor bug fixes",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1005186680": [
+      {
+        "version": "3.9.2",
+        "releaseDate": "2026-12-10T17:48:58.000Z",
+        "releaseNotes": "Bug fixes and general product improvements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.subaru.telematics.app.remote": [
+      {
+        "version": "3.9.2",
+        "releaseDate": "2026-12-07T17:46:37.000Z",
+        "releaseNotes": "Bug fixes and general product improvements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1289985735": [
+      {
+        "version": "2.95.1",
+        "releaseDate": "2026-12-08T23:20:33.000Z",
+        "releaseNotes": "Important security and connectivity improvements. Please update to continue using the app smoothly.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.mitsubishimotors.mymitsubishiconnect": [
+      {
+        "version": "v2.95.20",
+        "releaseDate": "2026-12-07T00:19:03.000Z",
+        "releaseNotes": "Important security and connectivity improvements. Please update to continue using the app smoothly.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:893514610": [
+      {
+        "version": "5.4.7",
+        "releaseDate": "2026-12-11T02:04:26.000Z",
+        "releaseNotes": "• Enhanced the Climate Start experience with accessory status visibility on Cool-down and Warm-up mode tiles\n• Added the ability to rename Cool-down and Warm-up modes\n• Brought back the option to start the engine without activating climate settings\n• Fixed an issue affecting Start/Stop Charging in Charge Management\n• Added head unit and map software version details to My Vehicle page\n• Additional bug fixes and performance improvements",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.stationdm.bluelink": [
+      {
+        "version": "5.4.7",
+        "releaseDate": "2026-12-07T04:52:05.000Z",
+        "releaseNotes": "• Enhanced the Climate Start experience with accessory status visibility on Cool-down and Warm-up mode tiles\n• Added the ability to rename Cool-down and Warm-up modes\n• Brought back the option to start the engine without activating climate settings\n• Fixed an issue affecting Start/Stop Charging in Charge Management\n• Added head unit and map software version details to My Vehicle page\n• Additional bug fixes and performance improvements",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:867941329": [
+      {
+        "version": "3.3.5",
+        "releaseDate": "2026-12-11T02:05:06.000Z",
+        "releaseNotes": "• Enhanced the Climate Start experience with accessory status visibility on Cool-down and Warm-up mode tiles\n• Added the ability to rename Cool-down and Warm-up modes\n• Brought back the option to start the engine without activating climate settings\n• Fixed an issue affecting Start/Stop Charging in Charge Management\n• Added head unit and map software version details to My Vehicle page\n• Additional bug fixes and performance improvements",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.stationdm.genesis": [
+      {
+        "version": "3.3.5",
+        "releaseDate": "2026-12-07T04:49:02.000Z",
+        "releaseNotes": "• Enhanced the Climate Start experience with accessory status visibility on Cool-down and Warm-up mode tiles\n• Added the ability to rename Cool-down and Warm-up modes\n• Brought back the option to start the engine without activating climate settings\n• Fixed an issue affecting Start/Stop Charging in Charge Management\n• Added head unit and map software version details to My Vehicle page\n• Additional bug fixes and performance improvements",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1280548773": [
+      {
+        "version": "8.2.1",
+        "releaseDate": "2026-12-18T05:27:37.000Z",
+        "releaseNotes": "Fixed Login Screen Issue",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.myuvo.link": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-17T00:36:56.000Z",
+        "releaseNotes": "Fixed a login screen issue",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:6444273385": [
+      {
+        "version": "1.11.3",
+        "releaseDate": "2026-04-01T06:59:42.000Z",
+        "releaseNotes": "We released the latest version of VinFast App with a number of updates to help boost system performance and improve user experience.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.vinfast.us": [
+      {
+        "version": "1.11.3",
+        "releaseDate": "2026-03-31T02:11:30.000Z",
+        "releaseNotes": "We released the latest version of VinFast App with a number of updates to help boost system performance and improve user experience.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1519457734": [
+      {
+        "version": "6.11.4",
+        "releaseDate": "2026-12-07T08:08:09.000Z",
+        "releaseNotes": "We are continuously improving the user experience. This app-update includes bugfixes.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:de.bmw.connected.mobile20.na": [
+      {
+        "version": "6.11.4",
+        "releaseDate": "2026-12-04T17:03:15.000Z",
+        "releaseNotes": "We are continuously improving the user experience. This app-update includes bugfixes.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1519458349": [
+      {
+        "version": "6.11.4",
+        "releaseDate": "2026-12-07T08:08:13.000Z",
+        "releaseNotes": "We are continuously improving the user experience. This app-update includes bugfixes.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:de.mini.connected.mobile20.na": [
+      {
+        "version": "6.11.4",
+        "releaseDate": "2026-12-04T17:03:07.000Z",
+        "releaseNotes": "We are continuously improving the user experience. This app-update includes bugfixes.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1397873833": [
+      {
+        "version": "3.74.0",
+        "releaseDate": "2026-12-16T16:36:30.000Z",
+        "releaseNotes": "This release adds a new entry point to Linked Accounts under the Features tab for Smart Home setup. It also includes user management enhancements in the profile section, performance improvements, and minor bug fixes.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.mbusa.mmusa.android": [
+      {
+        "version": "3.74.0",
+        "releaseDate": "2026-12-16T14:14:31.000Z",
+        "releaseNotes": "This release adds a new entry point to Linked Accounts under the Features tab for Smart Home setup. It also includes user management enhancements in the profile section, performance improvements, and minor bug fixes.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:440464115": [
+      {
+        "version": "5.10.0",
+        "releaseDate": "2026-11-16T15:35:16.000Z",
+        "releaseNotes": "- Ensure speed and reliability with the myAudi app: Our latest update keeps you fully up to date.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:de.myaudi.mobile.assistant": [
+      {
+        "version": "5.10.1",
+        "releaseDate": "2026-11-16T23:59:41.000Z",
+        "releaseNotes": "Always up to speed on technology with our app update: Benefit from the latest optimizations and bug fixes.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1481486650": [
+      {
+        "version": "2026.12.16",
+        "releaseDate": "2026-12-17T16:11:12.000Z",
+        "releaseNotes": "We continuously work to improve app performance and customer experience. This version contains bug fixes and performance improvements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.vw.carnet.release": [
+      {
+        "version": "2026.12.9-10111",
+        "releaseDate": "2026-12-09T19:19:07.000Z",
+        "releaseNotes": "We continuously work to improve app performance and customer experience. This version contains bug fixes and performance improvements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1542743354": [
+      {
+        "version": "21.2.0",
+        "releaseDate": "2026-11-30T06:57:32.000Z",
+        "releaseNotes": "This release contains minor fixes and improvements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.porsche.one": [
+      {
+        "version": "22.26.51-pcna+200612",
+        "releaseDate": "2026-12-15T15:41:58.000Z",
+        "releaseNotes": "• New service widget: appointments, service intervals and recalls at a glance\n• Expansion of the Porsche Turbo Charging Planner: select charging stops by amenities such as restaurant, café or restroom and prioritize them when planning your route\n• New \"Disconnect communication\" feature to protect the 12V battery during extended periods of inactivity\n\nThis update also includes bug fixes and improvements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:439635293": [
+      {
+        "version": "7.7.2",
+        "releaseDate": "2026-12-16T21:25:33.000Z",
+        "releaseNotes": "This update includes general improvements and bug fixes to enhance the overall performance and reliability of your experience.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:se.volvo.vcc": [
+      {
+        "version": "7.7.0",
+        "releaseDate": "2026-12-07T14:36:23.000Z",
+        "releaseNotes": "This update includes general improvements and bug fixes to enhance the overall performance and reliability of your experience.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1451196635": [
+      {
+        "version": "5.16.0",
+        "releaseDate": "2026-12-03T12:04:14.000Z",
+        "releaseNotes": "For Polestar 3 vehicles running software later than version 3.2.12, you can now manually start battery preconditioning from the Polestar app, preparing the battery for fast charging shortly after departure.\nAs always, this version also contains several subtle enhancements and bug fixes for a better overall experience.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.polestar.explore": [
+      {
+        "version": "5.16.0",
+        "releaseDate": "2026-11-27T14:38:01.000Z",
+        "releaseNotes": "For Polestar 3 vehicles running software later than version 3.2.12, you can now manually start battery preconditioning from the Polestar app, preparing the battery for fast charging shortly after departure.\nAs always, this version also contains several subtle enhancements and bug fixes for a better overall experience.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1345446880": [
+      {
+        "version": "4.3.6",
+        "releaseDate": "2026-12-15T11:50:55.000Z",
+        "releaseNotes": "We have enriched and refined your app experience with bug fixes and exciting new features. \n\nFinally, we have implemented several stability improvements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.jlr.landrover.incontrolremote.appstore": [
+      {
+        "version": "4.2.3",
+        "releaseDate": "2026-12-10T12:18:05.000Z",
+        "releaseNotes": "We've completely redesigned the home screen to improve your user experience. With this update, key remote features and vehicle information are now even easier to access.\n\nWe hope you enjoy the new design and enhanced features",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1345448119": [
+      {
+        "version": "4.3.6",
+        "releaseDate": "2026-12-15T11:51:48.000Z",
+        "releaseNotes": "We have enriched and refined your app experience with bug fixes and exciting new features. \n\nFinally, we have implemented several stability improvements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.jlr.jaguar.incontrolremote.appstore": [
+      {
+        "version": "4.2.3",
+        "releaseDate": "2026-12-11T10:24:27.000Z",
+        "releaseNotes": "We've completely redesigned the home screen to improve your user experience. With this update, key remote features and vehicle information are now even easier to access.\n\nWe hope you enjoy the new design and enhanced features",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1585192066": [
+      {
+        "version": "1.99.708",
+        "releaseDate": "2026-12-17T06:45:22.000Z",
+        "releaseNotes": "Bug fixes and performance improvements",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.fca.myconnect.fiat.nafta": [
+      {
+        "version": "1.99.708",
+        "releaseDate": "2026-12-07T14:31:14.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1515949623": [
+      {
+        "version": "1.99.708",
+        "releaseDate": "2026-12-07T15:12:01.000Z",
+        "releaseNotes": "Performance improvements and tweaks",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.fca.myconnect.alfaromeo.nafta": [
+      {
+        "version": "1.99.708",
+        "releaseDate": "2026-12-07T14:30:53.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1527554053": [
+      {
+        "version": "1.99.707",
+        "releaseDate": "2026-12-10T08:20:37.000Z",
+        "releaseNotes": "This release contains minor updates and fixes",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.fca.myconnect.maseraticonnect.nafta": [
+      {
+        "version": null,
+        "releaseDate": "2026-12-10T08:33:25.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1452271470": [
+      {
+        "version": "4.5.6",
+        "releaseDate": "2026-12-17T08:57:51.000Z",
+        "releaseNotes": "In this version, we have optimised the App by making improvements and solving minor bugs.\n\nFor any report or suggestion, you can contact us at customerservice@owners.ferrari.com",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:ferrari.ccp.mobile": [
+      {
+        "version": "4.5.6",
+        "releaseDate": "2026-12-16T11:08:52.000Z",
+        "releaseNotes": "In this version, we have optimised the App by making improvements and solving minor bugs.\n\nFor any report or suggestion, you can contact us at customerservice@owners.ferrari.com",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1350848373": [
+      {
+        "version": "3.0.6",
+        "releaseDate": "2026-11-30T13:28:44.000Z",
+        "releaseNotes": "WHAT'S NEW:\nUNICA CARPLAY NOW ON REVUELTO AND TEMERARIO\nDiscover Lamborghini UNICA on Apple CarPlay, now optimized for the vertical display of your Revuelto and Temerario.\n\nYOUR TRIPS, NOW ON THE DASHBOARD\nAccess all the journeys recorded by your Lamborghini directly from the Dashboard, in just one tap.\n\nLAMBORGHINI UNICA, NOW OPTIMIZED FOR IPHONE DUO\nDiscover an experience designed for the first foldable iPhone, making the most of its larger display.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:lamborghini.connectedcar": [
+      {
+        "version": "5.2.1",
+        "releaseDate": "2026-12-16T11:30:54.000Z",
+        "releaseNotes": "WHAT'S NEW:\nYOUR TRIPS, NOW ON THE DASHBOARD\nAccess all the journeys recorded by your Lamborghini directly from the Dashboard, in just one tap.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1008052243": [
+      {
+        "version": "5.21",
+        "releaseDate": "2026-12-10T19:35:12.000Z",
+        "releaseNotes": "Welcome to the My Bentley app.\nWith this update we've made a number of improvements to the code and bug fixes, in addition to some usability and performance improvements.\nThank you and enjoy.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:uk.co.bentley.mybentley": [
+      {
+        "version": "5.21.0",
+        "releaseDate": "2026-12-09T12:43:43.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "apple:1631854675": [
+      {
+        "version": "2.1",
+        "releaseDate": "2026-11-19T10:04:02.000Z",
+        "releaseNotes": "This update provides the following:\n\n•\tDownloadable, hand crafted digital wallpapers.\n•\tThe app is now available in additional markets.\n•\tRemoval of iOS17 support.\n•\tThe app now uses native Apple maps for the default map view.\n•\tBug fixes, general maintenance and enhancements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
+      }
+    ],
+    "google:com.aml.connectedcustomerapp": [
+      {
+        "version": "2.1",
+        "releaseDate": "2026-11-18T14:08:42.000Z",
+        "releaseNotes": "This update provides the following:\n\nDownloadable, handcrafted digital wallpapers.\nThe app is now available in additional markets.\nBug fixes, general maintenance, and enhancements.",
+        "detectedAt": "2026-12-27T05:43:05.279Z"
       }
     ],
     "apple:659101775": [

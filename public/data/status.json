@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "lastRunAt": "2026-12-26T23:39:58.431Z",
-  "lastSuccessAt": "2026-12-26T23:39:58.431Z",
-  "totalApps": 261,
-  "okCount": 261,
+  "lastRunAt": "2026-12-27T05:43:05.279Z",
+  "lastSuccessAt": "2026-12-27T05:43:05.279Z",
+  "totalApps": 349,
+  "okCount": 349,
   "errorCount": 0,
-  "updatesDetected": 3
+  "updatesDetected": 1
 }
