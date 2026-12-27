@@ -6,7 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app.tsx';
 import { CATALOG } from '../src/lib/catalogData.ts';
 import { historiesByApp, updatesOf } from '../src/shared/historyFiles.ts';
-import type { AppRecord, HistoryFile, VersionHistoryEntry } from '../src/shared/types.ts';
+import type {
+  AppRecord,
+  HistoryFile,
+  StatusFile,
+  VersionHistoryEntry,
+} from '../src/shared/types.ts';
 
 const CHATGPT = 'apple:6448311069';
 const GROK = 'google:ai.x.grok';
@@ -195,6 +200,7 @@ describe('the version history, in parts', () => {
     expect(root.querySelectorAll('.card')).toHaveLength(2);
     await over('.intro');
     expect(requested).toEqual(['apps.json', 'status.json']);
+    expect($('.site-footer')!.textContent).toContain('24 hours spent on 478 store checks so far');
     await over('.card .watch');
     expect(loaded('chatgpt.json')).toBe(1);
     expect(loaded('grok.json')).toBe(0);
@@ -225,6 +231,17 @@ describe('the version history, in parts', () => {
     await settle();
     expect($('.forecast--waiting')).toBeNull();
     expect($('.forecast__title')).not.toBeNull();
+  });
+
+  it('says how long all checks have taken, with those of a newer one', async () => {
+    await start();
+    checkedAt = day(21);
+    const status = usual['status.json']!() as StatusFile;
+    const checks = { runs: 1480, seconds: 3600 * 1100 - 1, until: day(21) };
+    files['status.json'] = () => ({ ...status, checks });
+    await refresh();
+    const said = `${(1099).toLocaleString()} hours spent on ${(1480).toLocaleString()} store checks`;
+    expect($('.site-footer')!.textContent).toContain(said);
   });
 
   it('stays on the page while a newer check comes in', async () => {

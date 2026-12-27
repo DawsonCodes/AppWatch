@@ -56,6 +56,8 @@ What changed in each version of AppWatch, newest first. The format follows
   paints something with that one.
 - **Cars**, a new category with the apps of 43 car makers: Tesla, Ford, Chevrolet, Toyota, Honda, BMW,
   Ferrari and many more. Starlink is new under Travel. That makes 146 apps and games, and 349 listings.
+- **24 hours of checking.** The bottom of the page says how long AppWatch has spent on checking the
+  stores since the first day, and how many checks that were. It keeps counting.
 
 ### Changed
 
@@ -71,6 +73,7 @@ What changed in each version of AppWatch, newest first. The format follows
 - The MS Paint theme fills the whole page: the bar at its lower end is gone, and the colors have moved
   down.
 - New apps are on the site a few minutes after they are added, instead of after the next scheduled check.
+- Tests don't run on GitHub anymore. `npm run verify` runs them all before something is merged.
 
 ### Fixed
 

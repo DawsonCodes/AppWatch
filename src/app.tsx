@@ -103,6 +103,7 @@ import { appTips, listTips, PAINT_TIP, watchTip, yearTips } from './lib/tips.ts'
 import { isNewEvent, isNewSince, useVisit } from './lib/visit.ts';
 import { createWatchlist, WATCHLIST_KEY } from './lib/watchlist.ts';
 import { yearOf, yearsOnRecord, yearToSee } from './lib/year.ts';
+import { FIRST_CHECKS } from './shared/checks.ts';
 import { appHistoryFile, UPDATES_FILE } from './shared/historyFiles.ts';
 import { parseStoreInput, storeUrlFor } from './shared/storeRefs.ts';
 import type { AppRecord, Platform, StatusFile, StorePlatform } from './shared/types.ts';
@@ -1387,7 +1388,10 @@ export function App() {
             )}
           </main>
 
-          <Footer visited={dan} />
+          <Footer
+            visited={dan}
+            checks={load.phase === 'ready' ? (load.status?.checks ?? FIRST_CHECKS) : null}
+          />
           {dan ? (
             <Safe>
               <Dan

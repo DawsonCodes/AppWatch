@@ -221,6 +221,13 @@ export function validateStatusFile(value: unknown): string[] {
       errors.push(`${key}: expected non-negative integer`);
     }
   }
+  if (value.checks !== undefined) {
+    const { runs, seconds, until } = isRecord(value.checks) ? value.checks : {};
+    if (!isFiniteNumber(runs) || !isFiniteNumber(seconds)) {
+      errors.push('checks: expected a number of runs and seconds');
+    }
+    if (!isIsoDate(until)) errors.push('checks.until: expected ISO date');
+  }
   return errors;
 }
 

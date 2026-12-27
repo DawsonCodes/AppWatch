@@ -9,12 +9,14 @@ import { join } from 'node:path';
 import type {
   AppRecord,
   AppsFile,
+  ChecksSoFar,
   ForecastLogFile,
   HistoryFile,
   Platform,
   StatusFile,
   VersionHistoryEntry,
 } from '../../src/shared/types.ts';
+import { FIRST_CHECKS } from '../../src/shared/checks.ts';
 import { desktopSourceFor } from '../../src/shared/desktop.ts';
 import { appId, PLATFORMS, SCHEMA_VERSION } from '../../src/shared/types.ts';
 import {
@@ -56,6 +58,8 @@ export interface RunOptions {
    * own store requests, so this defaults to 0.
    */
   delayMs?: number;
+  /** Adds the checks that ended since then. Without it, nothing is added. */
+  countChecks?: (before: ChecksSoFar) => Promise<ChecksSoFar>;
   now?: () => Date;
   log?: (message: string) => void;
 }
@@ -250,19 +254,25 @@ export async function runCheck(options: RunOptions): Promise<RunResult> {
   const errorCount = summaries.length - okCount;
   const updatesDetected = summaries.filter((s) => s.outcome === 'updated').length;
 
+  const previousStatus = readJsonFile(statusPath) as StatusFile | null;
+  let checks = previousStatus?.checks ?? FIRST_CHECKS;
+  try {
+    checks = (await options.countChecks?.(checks)) ?? checks;
+  } catch (error) {
+    log(`warning: the earlier checks could not be counted (${errorMessage(error)})`);
+  }
+
   const apps = appsFile(records);
   const history = historyFile(historyEntries);
   const status: StatusFile = {
     schemaVersion: SCHEMA_VERSION,
     lastRunAt: nowIso,
-    lastSuccessAt:
-      okCount > 0
-        ? nowIso
-        : ((readJsonFile(statusPath) as StatusFile | null)?.lastSuccessAt ?? null),
+    lastSuccessAt: okCount > 0 ? nowIso : (previousStatus?.lastSuccessAt ?? null),
     totalApps: records.length,
     okCount,
     errorCount,
     updatesDetected,
+    checks,
   };
 
   const changed = hasMeaningfulChange(previousApps, apps, previousHistory, history);

@@ -6,7 +6,9 @@ import type { CheckerConfig } from '../scripts/lib/config.ts';
 import type * as Training from '../scripts/lib/forecastTraining.ts';
 import { trainForecastModel } from '../scripts/lib/forecastTraining.ts';
 import { runCheck } from '../scripts/lib/run.ts';
+import type { RunOptions } from '../scripts/lib/run.ts';
 import type { AppSnapshot, ProviderFetch } from '../scripts/lib/providers/types.ts';
+import { FIRST_CHECKS } from '../src/shared/checks.ts';
 import type { AppsFile, HistoryFile, Platform, StatusFile } from '../src/shared/types.ts';
 import {
   validateAppsFile,
@@ -174,6 +176,22 @@ describe('runCheck', () => {
     expect(status.lastRunAt).toBe('2026-09-24T10:00:00.000Z');
     expect(status.lastSuccessAt).toBe('2026-09-24T10:00:00.000Z');
     expect(validateStatusFile(status)).toEqual([]);
+  });
+
+  it('counts on from the checks before it, and keeps the count when that fails', async () => {
+    const providers = { apple: providerReturning('1.0'), google: providerReturning('5.0') };
+    const run = async (countChecks?: RunOptions['countChecks']) => {
+      await runCheck({ config, providers, dataDir, countChecks });
+      const { status } = readData();
+      expect(validateStatusFile(status)).toEqual([]);
+      return status.checks;
+    };
+    expect(await run()).toEqual(FIRST_CHECKS);
+    const later = { runs: 480, seconds: 90_000, until: '2026-12-28T00:00:00Z' };
+    const count = vi.fn(async () => later);
+    expect(await run(count)).toEqual(later);
+    expect(count).toHaveBeenCalledWith(FIRST_CHECKS);
+    expect(await run(() => Promise.reject(new Error('GitHub is down')))).toEqual(later);
   });
 
   it('lets providers warm up in bulk before per-app checks', async () => {

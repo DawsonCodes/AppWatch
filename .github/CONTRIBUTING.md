@@ -26,12 +26,12 @@ Node.js 20 or newer is required (the project is developed on Node 22, see `.nvmr
 | `npm run format`        | Format everything with Prettier                           |
 | `npm run check:updates` | Run the store checker locally (hits live store endpoints) |
 | `npm run validate:data` | Validate the generated JSON in `public/data/`             |
-| `npm run verify`        | Everything CI runs, in one go                             |
+| `npm run verify`        | Every check there is, in one go                           |
 | `npm run build`         | Production build into `dist/`                             |
 
 ## Before opening a pull request
 
-1. Run `npm run verify` — it must pass.
+1. Run `npm run verify` — it must pass. Nothing runs it on GitHub.
 2. Add or update tests for behavior changes. Store-provider tests must use mocked responses; the
    test suite must never call live store endpoints.
 3. Keep the checker polite: no reduced delays, no extra endpoints, no aggressive retry policies.
