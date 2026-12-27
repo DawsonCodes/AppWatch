@@ -37,6 +37,5 @@ automatically:
 - The older flat format — a top-level `"apps"` array of store URLs or `{ "platform", "id" }` objects
   — still works; those apps land in an "Other" tab.
 
-Removing an entry removes the app (and its stored history) from the dashboard on the next check.
-After changing the config you can wait for the next scheduled run or trigger **Actions → Check app
-updates → Run workflow**. Newly added apps appear once that run has resolved them.
+Once the change is on `main`, the apps are checked right away, and new ones appear on the site a few
+minutes later. Removing an entry removes the app (and its stored history) from the dashboard.

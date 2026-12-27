@@ -58,24 +58,7 @@ jobs:
         if: ${{ !inputs.data-artifact }}
         run: npm run keep-latest-check
 
-      # The code is checked whenever it changes. The checker only brings new data,
-      # with the same code as before, and nothing but bad data should hold that up.
-      - name: Check formatting
-        if: ${{ !inputs.data-artifact }}
-        run: npm run format:check
-
-      - name: Lint
-        if: ${{ !inputs.data-artifact }}
-        run: npm run lint
-
-      - name: Type check
-        if: ${{ !inputs.data-artifact }}
-        run: npm run typecheck
-
-      - name: Test
-        if: ${{ !inputs.data-artifact }}
-        run: npm test
-
+      # The code is checked before it is merged (npm run verify), not here.
       - name: Validate data files
         run: npm run validate:data
 

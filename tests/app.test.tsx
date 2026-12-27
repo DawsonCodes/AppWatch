@@ -227,6 +227,18 @@ describe('the version history, in parts', () => {
     expect($('.forecast__title')).not.toBeNull();
   });
 
+  it('says when the last check was a long time ago, until a newer one comes in', async () => {
+    const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
+    checkedAt = hoursAgo(25);
+    await start();
+    expect($('.notice--warn')!.textContent).toBe(
+      'The last check was more than 24 hours ago. That’s a long time!',
+    );
+    checkedAt = hoursAgo(23);
+    await refresh();
+    expect($('.notice--warn')).toBeNull();
+  });
+
   it('stays on the page while a newer check comes in', async () => {
     await start();
     await click('Updates');

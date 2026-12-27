@@ -10,22 +10,23 @@ The site deploys automatically; one-time repository setup:
 
 Workflows:
 
-- **`deploy.yml`** — tests, validates, builds and deploys on every push to `main` (also manually via
-  _Run workflow_). The Vite `base` is `/AppWatch/`, so the site works correctly at
-  `https://dawsoncodes.github.io/AppWatch/`. Merging a change doesn't check any app again, and the
-  site keeps the time of its latest check.
-- **`check-updates.yml`** — runs on a [schedule](how-it-works.md#check-schedule) and on demand;
-  commits `chore(data): update tracked app metadata` only when app data actually changed, then
-  deploys the site after every successful run (handing the freshly generated data, including
-  `status.json`, to the deploy job as an artifact). That only validates the data, as the code is the
-  same as before. Commits made with `GITHUB_TOKEN` cannot re-trigger workflows, so the checker →
-  deploy chain is loop-safe by construction.
+- **`deploy.yml`** — validates the data, builds and deploys on every push to `main` (also manually
+  via _Run workflow_). Tests don't run on GitHub: run `npm run verify` before merging. The Vite
+  `base` is `/AppWatch/`, so the site works correctly at `https://dawsoncodes.github.io/AppWatch/`.
+  Merging a change doesn't check any app again, unless it changes `apps.config.json`, and the site
+  keeps the time of its latest check.
+- **`check-updates.yml`** — runs on a [schedule](how-it-works.md#check-schedule), when
+  `apps.config.json` changes on `main`, and on demand. It commits
+  `chore(data): update tracked app metadata` only when app data actually changed, then deploys the
+  site after every successful run (handing the freshly generated data, including `status.json`, to
+  the deploy job as an artifact). Commits made with `GITHUB_TOKEN` cannot re-trigger workflows, so
+  the checker → deploy chain is loop-safe by construction.
 
 ## Troubleshooting
 
 | Symptom                                        | Likely cause / fix                                                                                                                         |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Newly added apps don't appear yet              | They show up after the next check — run **Actions → Check app updates** to populate them now.                                              |
+| Newly added apps don't appear yet              | They show up a few minutes after the change is on `main` — see how **Actions → Check app updates** is doing.                               |
 | An app is listed under "Couldn't resolve"      | The configured ID or package doesn't resolve (typo, or the listing was removed from the US store). Fix or remove it in `apps.config.json`. |
 | Site loads but shows "No app data yet"         | The checker hasn't run since setup — run **Actions → Check app updates** manually.                                                         |
 | Checker fails with "Every check failed"        | Runner couldn't reach the stores (outage or rate limiting) — rerun later; nothing was overwritten.                                         |

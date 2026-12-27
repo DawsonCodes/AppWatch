@@ -50,7 +50,7 @@ What changed in each version of AppWatch, newest first. The format follows
   He wears a nightcap, yawns, looks at the stars through his spyglass, and dozes off sooner.
 - **The real moon.** Every night the moon rises across from the title, and it is as full as the real one is
   that night: a thin crescent, half of it, or all of it. South of the equator it is the other way around.
-  On Halloween it is always full.
+  On Halloween it is always full. When another page needs its corner, it glides over.
 - **Dan paints in MS Paint.** He walks on the colors at the bottom of the page, dips his brush into one
   and paints a small picture on the wall: a cat, a boat, a cactus and many more. Press a color, and he
   paints something with that one.
@@ -70,6 +70,9 @@ What changed in each version of AppWatch, newest first. The format follows
   his way down, and back again on his way up, instead of all at once.
 - The MS Paint theme fills the whole page: the bar at its lower end is gone, and the colors have moved
   down.
+- New apps are on the site a few minutes after they are added, instead of after the next scheduled check.
+- Tests don't run on GitHub anymore. `npm run verify` runs them all before something is merged.
+- When the last check was more than 24 hours ago, the page also says that this is a long time.
 
 ### Fixed
 

@@ -77,8 +77,9 @@ npm ci
 npm run dev
 ```
 
-`npm run verify` runs every check that CI runs. The site is built with [Vite](https://vite.dev),
-[Preact](https://preactjs.com) and TypeScript, and tested with [Vitest](https://vitest.dev).
+`npm run verify` runs every check there is, before something is merged. The site is built with
+[Vite](https://vite.dev), [Preact](https://preactjs.com) and TypeScript, and tested with
+[Vitest](https://vitest.dev).
 
 ```
 src/                the site, and code it shares with the checker

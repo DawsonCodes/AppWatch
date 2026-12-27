@@ -120,8 +120,8 @@ What AppWatch does instead:
 
 ## Check schedule
 
-The checker runs **every two hours** (`17 */2 * * *`, UTC) and on demand via **Actions → Check app
-updates → Run workflow**.
+The checker runs **every two hours** (`17 */2 * * *`, UTC), whenever `apps.config.json` changes on
+`main`, and on demand via **Actions → Check app updates → Run workflow**.
 
 GitHub runs scheduled workflows on a best-effort basis: runs routinely start minutes to hours after
 their cron time, and the top of the hour is the most congested (hence `:17`). The workflow therefore
@@ -133,8 +133,9 @@ several times a day", and only warns that data may be out of date after a full d
 That's fine: a run takes a few minutes (including the redeploy), Actions minutes are free for
 public repositories, and checking more often wouldn't make forecasts better anyway — they learn from
 release dates, which every source reports, not from when AppWatch happened to notice. Splitting
-stores into separate runs would only repeat the setup work. Lint, type checks and tests run in CI on
-every pull request, so the scheduled check skips them and only validates the data it produces.
+stores into separate runs would only repeat the setup work. Lint, type checks and tests are run
+before a change is merged (`npm run verify`), not on GitHub: a run only validates the data it
+produces.
 
 A single run checks every app. The sources (App Store, Google Play, winget, Homebrew, Steam and so
 on) are read side by side, so the run takes about as long as the slowest one, and the log says how

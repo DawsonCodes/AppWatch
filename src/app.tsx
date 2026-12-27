@@ -1044,6 +1044,7 @@ export function App() {
         {dan ? (
           <Moon
             up={night}
+            ready={load.phase !== 'loading'}
             haunted={visit === 'halloween'}
             aside={appPage ? null : yearPage ? 'higher' : seeYear !== null ? 'left' : null}
           />
@@ -1155,8 +1156,7 @@ export function App() {
 
                 {ready && isDataStale(status) ? (
                   <p class="notice notice--warn" role="status">
-                    The last check was more than {STALE_AFTER_HOURS} hours ago, so this may be out
-                    of date.
+                    The last check was more than {STALE_AFTER_HOURS} hours ago. That’s a long time!
                   </p>
                 ) : null}
                 {ready && !watchlist.persistent && (watchedIds.size > 0 || localApps.length > 0) ? (

@@ -7,7 +7,7 @@
 - [ ] Bug fix
 - [ ] New feature
 - [ ] Documentation
-- [ ] Tooling / CI
+- [ ] Tooling
 - [ ] Tracked-app configuration change
 
 ## Checklist
