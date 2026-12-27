@@ -58,6 +58,25 @@ describe('The moon as a surprise', () => {
     expect(soon).toBeLessThan(0.45);
   });
 
+  it('is full on Halloween, comes out right away, and stays', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.9);
+    // Two weeks after a full moon there is next to nothing of it to be seen.
+    vi.setSystemTime(new Date(2027, 9, 31, 23));
+    act(() => render(<Moon out={out} haunted />, root));
+    wait(2);
+    expect(moon()!.classList).toContain('moon--haunted');
+    const lit = () => document.querySelector('#moon-lit path')!.getAttribute('d');
+    const full = lit();
+    wait(3600);
+    expect(out.current).toBe(true);
+    expect(lit()).toBe(full);
+    render(null, root);
+    open();
+    wait(9 * 60 + 1);
+    expect(moon()).not.toBeNull();
+    expect(lit()).not.toBe(full);
+  });
+
   it('lets Dan know while it is there', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     open();

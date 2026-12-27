@@ -10,6 +10,7 @@ import {
   isBirthday,
   isEaster,
   isFallSeason,
+  isHalloween,
   isFourthOfJuly,
   isInUnitedStates,
   isHatSeason,
@@ -23,7 +24,7 @@ import {
   SNOW_PREF_KEY,
   visitOn,
 } from '../src/lib/seasonal/season.ts';
-import { isFirstShowing } from '../src/lib/seasonal/fireworks.ts';
+import { isFirstShowing } from '../src/lib/seasonal/digits.ts';
 import { calmAir, gustAt, stillAir, stirAir, windAt } from '../src/lib/seasonal/air.ts';
 import { flakeCount, makeFlake, stepFlake } from '../src/lib/seasonal/snow.ts';
 
@@ -78,6 +79,23 @@ describe('snow season', () => {
         expect(partOfFall(first)).toBe(0);
         expect(partOfFall(new Date(year, 9, 27))).toBeCloseTo(0.5, 2);
         expect(partOfFall(last)).toBeCloseTo(1, 3);
+      }
+    }
+  });
+
+  it('has bats and pumpkins on Halloween only, every year and everywhere', () => {
+    for (const zone of ['America/Los_Angeles', 'Europe/London', 'Pacific/Auckland']) {
+      process.env.TZ = zone;
+      for (const year of [2026, 2027, 2100]) {
+        const [first, last] = [new Date(year, 9, 31), new Date(year, 9, 31, 23, 59, 59)];
+        for (const now of [first, last]) {
+          expect([isHalloween(now), visitOn(now)]).toEqual([true, 'halloween']);
+          // The leaves go on falling.
+          expect(isFallSeason(now)).toBe(true);
+        }
+        for (const now of [new Date(year, 9, 30, 23, 59, 59), new Date(year, 10, 1)]) {
+          expect([isHalloween(now), visitOn(now)]).toEqual([false, 'fall']);
+        }
       }
     }
   });
@@ -264,7 +282,8 @@ describe('snow season', () => {
         expect(days.get('december')).toHaveLength(31);
         expect(days.get('valentines')).toEqual(['2/14']);
         expect(days.get('birthday')).toEqual(['7/14']);
-        expect(days.get('fall')).toHaveLength(70);
+        expect(days.get('halloween')).toEqual(['10/31']);
+        expect(days.get('fall')).toHaveLength(69);
         expect([days.get('fall')!.at(0), days.get('fall')!.at(-1)]).toEqual(['9/22', '11/30']);
         expect(days.get('fourth-of-july')).toEqual(
           zone === 'America/New_York' ? ['7/4'] : undefined,

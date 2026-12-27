@@ -3,7 +3,7 @@
  * eggs that are found, and the chick on his hat once it has hatched.
  */
 
-import { circle, during, limb } from './drawing.ts';
+import { circle, during, limb, traceSparkle } from './drawing.ts';
 import type { EggLook } from './eggs.ts';
 import { CHICK, CHICK_COLORS, CHICK_EYE, drawEgg, EDGE } from './eggs.ts';
 import type { Point } from './fireworks.ts';
@@ -280,12 +280,7 @@ export function drawSparkle(ctx: Ctx, x: number, y: number, size: number): void 
   ctx.strokeStyle = '#b77900';
   ctx.lineWidth = 0.6;
   ctx.lineJoin = 'round';
-  ctx.beginPath();
-  for (let i = 0; i < 8; i++) {
-    const far = i % 2 ? size * 0.32 : size;
-    ctx.lineTo(x + Math.sin((i * Math.PI) / 4) * far, y - Math.cos((i * Math.PI) / 4) * far);
-  }
-  ctx.closePath();
+  traceSparkle(ctx, x, y, size);
   ctx.stroke();
   ctx.fill();
 }

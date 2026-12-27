@@ -26,7 +26,8 @@
 import type { Point } from './fireworks.ts';
 import { angleOfFire, steepness } from './aim.ts';
 import type { Board, Ride } from './danBoard.ts';
-import { createBoard, HOVERS } from './danBoard.ts';
+import { createBoard } from './danBoard.ts';
+import { BROOM } from './danBroom.ts';
 import {
   arrowAt,
   CARRIED,
@@ -104,6 +105,18 @@ import type { Bit, Shape } from './snowman.ts';
 import { danced, dyeTime, FLINCHES, flexed, GAMES, hatLift, isPlay } from './danPlays.ts';
 import { jackAt, JIG_S, jigOf } from './danPlays.ts';
 import type { Play } from './danPlays.ts';
+import {
+  bowsToLight,
+  CHANGED_AT,
+  drawHatOnSheet,
+  drawMatch,
+  hatJumps,
+  holdsMatch,
+  KINDLE_S,
+  kindlingHands,
+  LIT_AT,
+  spookedPose,
+} from './danSpooks.ts';
 import { footing, liftOf, plant, strideLength } from './danSteps.ts';
 import { drawHat, drawLogoHat } from './danHats.ts';
 import { bake, createFlames, drawCake, STAND } from './danCake.ts';
@@ -112,7 +125,7 @@ import { aboveHeap, drawBasket, drawChick, IN_BASKET } from './danEggs.ts';
 import type { Landing, Perch } from './eggFlight.ts';
 import type { EggLook } from './eggs.ts';
 import { CHICK_HIGH, drawEgg, EGG_LOOKS, EGG_MIDDLE, EGG_PX, PETALS } from './eggs.ts';
-import { circle, during, mix, smooth } from './drawing.ts';
+import { circle, during, mix, smooth, traceSparkle } from './drawing.ts';
 import { BRUSH, brushAt, drawBrush, drawPalette, STARTS_S, strokesFor } from './danPaint.ts';
 import type { Painted, Paper, Strokes } from './danPaint.ts';
 import { colorsFor, suits, TALLEST } from './danPictures.ts';
@@ -120,7 +133,7 @@ import type { Picture } from './danPictures.ts';
 import type { PaintColor } from '../paintColors.ts';
 import {
   ARM,
-  carrotAt,
+  COSTUMES,
   HIPS,
   drawLeft,
   drawMan,
@@ -130,6 +143,7 @@ import {
   HAT_Y,
   headTop,
   launcherAt,
+  mountAt,
   OUTFITS,
   SHRUG,
   SKIN,
@@ -205,6 +219,8 @@ export type Doing =
   | 'shake'
   /** Throwing up an armful of them. */
   | 'toss'
+  /** Lighting a pumpkin with a match. */
+  | 'kindle'
   | Play;
 
 /** The side of something he can climb: -1 is its left side. */
@@ -320,6 +336,16 @@ export interface Nest {
   angle: number;
 }
 
+/** One of the pumpkins that stand around on Halloween. */
+export interface Gourd {
+  id: string;
+  lit: boolean;
+  /** What it stands on, where its middle is on that, and how many px one of its units has. */
+  floor: Floor;
+  x: number;
+  size: number;
+}
+
 /** What there is to do for him in the egg hunt (see eggHunt.ts). */
 export interface Meadow {
   /** The next egg that he has to hide, if there is one, and whether it is the only one left. */
@@ -367,6 +393,8 @@ export interface World {
   waits?: boolean;
   /** Easter: an egg hunt is on. */
   garden?: Meadow | null;
+  /** Halloween: the pumpkins that he can get at, and what lights one. */
+  patch?: { pumpkins: readonly Gourd[]; light(id: string): void } | null;
 }
 
 /** Where a cake can stand. */
@@ -381,6 +409,8 @@ interface Puff extends Point {
   spark?: true;
   /** One of a flower, in this color. */
   petal?: string;
+  /** It twinkles, in this color. */
+  star?: string;
   vx: number;
   vy: number;
   size: number;
@@ -436,6 +466,8 @@ type Job =
   | { kind: 'blow'; from: number; way: number }
   /** There is some grass for an egg. */
   | { kind: 'hide'; from: number; way: number; place: string }
+  /** `done` once it is on. */
+  | { kind: 'kindle'; from: number; way: number; id: string; done: boolean }
   /**
    * The leaves on both sides of a spot get there, first the ones to that side. Before that, he
    * parks his launcher where it isn't in his way.
@@ -544,6 +576,8 @@ export interface Dan {
    * there is nothing there any more. Gives where it can sit on his head, if he is around.
    */
   watch(at: Point | null): Perch | null;
+  /** What he is dressed up as on Halloween: one of COSTUMES. */
+  readonly costume: number;
   /** Something of his is flying around, further away from him than `REACH`. */
   readonly scattered: boolean;
   /** Where his launcher is when he doesn't have it on him, and whether its smoke is far from it. */
@@ -678,6 +712,11 @@ const PITCHES = [-0.42, 0.62] as const;
 const AHEAD = 27;
 /** How far he is turned away from us on it, in radians. */
 const RIDES_TURNED = 0.62;
+/** The same on the broom, and how far ahead of him he holds on to its handle. */
+const SITS_TURNED = 0.4;
+const HOLDS_BROOM = [20, 14.5];
+/** What it leaves behind. */
+const STARDUST = ['#ff9a2e', '#a878ff', '#ffc933', '#8fce4a'] as const;
 /** How far from what he flies over he stays. */
 const CLEAR = 65;
 /** Sliding: how fast he has to run for it, and how much room he needs. */
@@ -691,6 +730,10 @@ const WITH_LAMP: Doing[] = ['walk', 'look', 'jump', 'stumble', 'swing'];
 /** For these he puts it down next to him, like for whatever he plays. */
 const LAMP_WAITS: Doing[] = ['lounge', 'wave', 'point', 'call', 'takeup', 'aim', 'crown'];
 /** What takes too much of him late in the evening. */
+/** What he only does on Halloween, and how long it is from one pumpkin to the next. */
+const ONLY_SPOOKS: string[] = ['haunt', 'treat', 'spider', 'disguise', 'kindle'];
+const NEXT_PUMPKIN_S = 14;
+const GLAD: Partial<Face> = { look: 0, eyes: 0.5, open: 0.6, wide: 1.15, brows: 0.7, smile: 1.2 };
 const LIVELY: string[] = ['run', 'flip', 'jacks', 'slide', 'skip', 'dance', 'flex'];
 const YAWNS: Partial<Face> = { eyes: 0.06, open: 0.95, wide: 0.72, brows: 0.7, smile: 0, look: 0 };
 /** Snow this deep is enough for a snowman, who needs this much room on both sides. */
@@ -868,17 +911,19 @@ const WHIMS: Partial<Face>[] = [
 export interface Gear {
   /** An arrow starts where the middle of his bow is, and is drawn as big as he is. */
   bow?: boolean;
-  /** What he calls to ride on: his launcher, when there is no room for it on his back, or a carrot. */
+  /** What he calls to ride on: his launcher, when there is no room for it on his back, a carrot or a broom. */
   rides?: Ride;
   /** So many are on the cake that he brings. */
   candles?: number;
+  /** He is dressed up, and up to no good (see danSpooks.ts). */
+  spooks?: boolean;
 }
 
 /** `fire` sends something from one spot to another in that many seconds. */
 export function createDan(
   fire: (from: Point, to: Point, seconds: number, size: number) => void,
   random: () => number = Math.random,
-  { bow: hasBow = false, rides, candles = 0 }: Gear = {},
+  { bow: hasBow = false, rides, candles = 0, spooks = false }: Gear = {},
 ): Dan {
   let x = 0;
   let y = 0;
@@ -925,8 +970,10 @@ export function createDan(
   let flight = { from: { x: 0, y: 0 }, top: 0, time: 1, vx: 0, vy: 0, floats: false };
   /** What he rides on, and how he does that. */
   const board = rides ? createBoard(rides) : null;
-  /** The carrot has a strap: it can be on his back, and at first it is. */
-  const straps = rides === 'carrot';
+  /** The carrot and the broom have a strap: they can be on his back, and at first they are. */
+  const straps = rides === 'carrot' || rides === 'broom';
+  /** He sits on that one. */
+  const sits = rides === 'broom';
   let worn = straps;
   /** The side of him that it is on when he picks it up. */
   let berth = 1;
@@ -962,6 +1009,9 @@ export function createDan(
   let wanted: Idea | null = null;
   /** Whether he has had a look at the moon since it came out. */
   let marveled = false;
+  /** What he is dressed up as (see COSTUMES), and how long ago he has lit a pumpkin. */
+  let costume = spooks ? Math.floor(random() * COSTUMES.length) : 0;
+  let sinceLit = NEXT_PUMPKIN_S - 4;
   /** Whether he has the launcher on his back while he wanders around. */
   let slung = false;
   let job: Job | null = null;
@@ -1113,6 +1163,7 @@ export function createDan(
     crouch: 0,
     tuck: 0,
     sit: 0,
+    astride: 0,
     spread: 0,
     hop: 0,
     flip: 0,
@@ -1167,6 +1218,7 @@ export function createDan(
     perch: createSpring(0, 18),
     tuck: createSpring(0, 22),
     sit: createSpring(0, 11),
+    astride: createSpring(0, 17),
     spread: createSpring(0, 24),
     hop: createSpring(0, 45),
     jet: createSpring(0, 13),
@@ -1277,6 +1329,11 @@ export function createDan(
     yawn: 7,
     stargaze: 5,
     swing: 4.5,
+    haunt: 9,
+    treat: 6,
+    spider: 6.5,
+    disguise: 7,
+    kindle: 26,
   };
   type Idea = keyof typeof likes;
   let lastIdea: Idea = 'wave';
@@ -1360,6 +1417,8 @@ export function createDan(
       if (idea === 'peekaboo' && !hasLeaves()) return false;
       if ((idea === 'yawn' || idea === 'stargaze') && !world.night) return false;
       if (idea === 'swing' && lamp.out < 1) return false;
+      if (!spooks && ONLY_SPOOKS.includes(idea)) return false;
+      if (idea === 'kindle') return mayKindle() && sinceLit > NEXT_PUMPKIN_S;
       if (idea === 'bunny') return !!world.garden && lastIdea !== 'bunny' && roomToHop(floor);
       if (idea === 'rake') return mayRake(floor);
       if (idea === 'dive') return mayDive(floor) && lastIdea !== 'dive';
@@ -1456,6 +1515,7 @@ export function createDan(
       if (!goOnPainting(floor)) begin('look', 0.5);
     } else if (idea === 'cake') serve(floor);
     else if (idea === 'hide') hideEgg(floor);
+    else if (idea === 'kindle') lightPumpkin(floor);
     else if (idea === 'bunny') playBunny(floor);
     else if (idea === 'rake') startRaking(floor);
     else if (idea === 'dive') startDive(floor);
@@ -1508,10 +1568,11 @@ export function createDan(
     if (!seated) return doing === 'jacks' ? begin('look', 0.8) : decide(floor);
     // As long as he sits there anyway...
     const next = (
-      ['nap', 'drink', 'photo', 'read', 'nibble', 'peekaboo', 'yawn', 'stargaze'] as const
+      ['nap', 'drink', 'photo', 'read', 'nibble', 'peekaboo', 'yawn', 'stargaze', 'treat'] as const
     ).filter(
       (one) =>
         !played.includes(one) &&
+        (one !== 'treat' || spooks) &&
         (one !== 'nap' || (world.quiet && still > (world.night ? DOZES_AT_NIGHT_S : DOZES_S))) &&
         (one !== 'nibble' || world.garden) &&
         (one !== 'peekaboo' || hasLeaves()) &&
@@ -1579,6 +1640,9 @@ export function createDan(
     const inTheWay = yard?.balls.all.some((ball) => Math.abs(yard.x + ball.x - at) < ball.r + 14);
     return !inTheWay && within(at, floor) === at && floor.right - floor.left > 170 * floor.size;
   }
+
+  /** The same for a while, to have his hands free. What he rides on stays on his back for that. */
+  const mayPark = (floor: Floor, way = facing) => !stand && !board && mayPutDown(floor, way);
 
   /** Go and get it, or have it come to him. */
   function fetchStand(floor: Floor): void {
@@ -1819,7 +1883,7 @@ export function createDan(
   const boarding = () => {
     const from = doing === 'ride' ? voyage.from : { x, y };
     const side = doing === 'strap' || worn ? berth : facing;
-    return { x: from.x + side * AHEAD * size, y: from.y - HOVERS * size, size };
+    return { x: from.x + side * AHEAD * size, y: from.y - (board?.hovers ?? 0) * size, size };
   };
 
   /** Off his back it swings, and then he rides on it, or it goes into its letter. */
@@ -1869,7 +1933,7 @@ export function createDan(
     const landing = { x: within(route.x, to), y: to.y };
     const end = {
       x: landing.x - facing * AHEAD * to.size,
-      y: to.y - (HOVERS + board.thick) * to.size,
+      y: to.y - (board.hovers + board.thick) * to.size,
     };
     const hop = (a: Point, b: Point, part: number, high: number) => {
       x = a.x + (b.x - a.x) * part;
@@ -1912,6 +1976,20 @@ export function createDan(
     const steep = Math.atan2(-flight.vy, Math.max(70, Math.abs(flight.vx))) * 0.8;
     voyage.pitch += (Math.max(down, Math.min(up, steep)) - voyage.pitch) * ease(6, seconds);
     board.carry({ x, y }, voyage.pitch, size);
+  }
+
+  /** Whether he sits on his broom, or is about to. */
+  const isAstride = () =>
+    sits &&
+    doing === 'ride' &&
+    since > CROUCH_S &&
+    since < CROUCH_S + HOP_S + voyage.time + HOP_S * 0.2;
+
+  /** A spot on its handle, that far ahead of its middle. */
+  function onBroom(ahead: number): Point {
+    const { x: atX, y: atY, lean, size: big } = board!.at;
+    const along = (BROOM / 2 + ahead) * big;
+    return { x: atX + Math.sin(lean) * along, y: atY - Math.cos(lean) * along };
   }
 
   /** It is here: get ready to hop onto it. */
@@ -3795,6 +3873,79 @@ export function createDan(
     begin('marvel', GASPS_S);
   }
 
+  // ---------------------------------------------------------------- Pumpkins, on Halloween
+
+  /** Whether there is a dark one for him. */
+  const mayKindle = () => !!world.patch?.pumpkins.some(({ lit, floor }) => !lit && inView(floor));
+
+  /** Go to one that is dark, or to where there is one. */
+  function lightPumpkin(floor: Floor): void {
+    slung = true;
+    const dark = world.patch!.pumpkins.filter((one) => !one.lit);
+    const spots = dark
+      .filter((one) => isSame(one.floor, floor))
+      .flatMap((one) =>
+        [-1, 1].map((way) => ({ one, way, from: one.x - way * (12 * one.size + 14 * size) })),
+      )
+      .filter(({ from }) => within(from, floor) === from);
+    const spot = oneOf(spots, ({ from }) => 1 / (1 + Math.abs(from - x) / (120 * size)));
+    if (spot) {
+      const { one, way, from } = spot;
+      job = { kind: 'kindle', from, way, id: one.id, done: false };
+      return resume(floor);
+    }
+    if (cross(floor, (to) => dark.some((one) => isSame(one.floor, to)))) wanted = 'kindle';
+    else begin('look', 0.8);
+  }
+
+  const jobsPumpkin = () => {
+    const { id } = job?.kind === 'kindle' ? job : { id: null };
+    return world.patch?.pumpkins.find((one) => one.id === id) ?? null;
+  };
+
+  /** He is next to it with his match. */
+  function startKindling(way: number): void {
+    facing = way;
+    if (pose.turn === facing && handsFree()) begin('kindle', KINDLE_S);
+  }
+
+  /** It goes on, and what lives in it comes out. */
+  function kindle(): void {
+    const one = jobsPumpkin();
+    if (job?.kind !== 'kindle' || !one || (one.lit && !job.done)) {
+      // Someone was faster than he is. That's fine with him.
+      endJob();
+      whim = GLAD;
+      whimLeft = 0.9;
+      return begin('look', 1);
+    }
+    if (since >= LIT_AT && !job.done) {
+      job.done = true;
+      sinceLit = 0;
+      world.patch!.light(job.id);
+      if (hat.state === 'on') hatMoves = { ...hatMoves, vy: -90, lean: -0.2 * facing };
+    }
+    if (since < lasts) return;
+    job = null;
+    whim = GLAD;
+    whimLeft = 1.2;
+    begin('look', 1.3);
+  }
+
+  /** The match goes in through its face, on his side of it. */
+  function kindling(): [Point | null, Point | null] {
+    const one = jobsPumpkin();
+    if (!one) return [null, null];
+    const ahead = ((one.x - x) * facing - 4.5 * one.size) / size;
+    const up = (one.floor.row.heightAt(one.x) - y - 7.5 * one.size) / size;
+    const drop = dropOf(pose);
+    const down = holdsMatch(since);
+    const onPage = (spot: Point | null, falls: number) =>
+      spot && { x: x + facing * spot.x * size, y: y + (spot.y + drop * falls) * size };
+    const [far, near] = kindlingHands(since, ahead, up);
+    return [onPage(far, 1 - down), onPage(near, 1)];
+  }
+
   // ---------------------------------------------------------------- Something to tell
 
   /** Go to what it is about. Or say it from here, when that is out of view. */
@@ -3866,8 +4017,8 @@ export function createDan(
   function besideHim({ left, right }: Floor): number | null {
     const isFree = (at: number) =>
       Math.min(at - left, right - at) > 10 * size && !(stand && Math.abs(stand.x - at) < 22 * size);
-    // Not under his hand while he points at something.
-    const side = doing === 'point' ? -facing : facing;
+    // Not under his hand while he points at something, nor behind his bucket.
+    const side = doing === 'point' ? -facing : doing === 'treat' ? 1 : facing;
     const both = [side, -side].map((way) => x + way * LAMP_BESIDE * size);
     return both.find(isFree) ?? null;
   }
@@ -4052,7 +4203,8 @@ export function createDan(
       .map(({ at }) => at)
       .sort((a, b) => Math.abs(a - x) - Math.abs(b - x));
     slung = true;
-    job = { kind: 'rake', ...sides[0]!, spot, sides, park: (!stand && parks[0]) || null };
+    const park = (!stand && !board && parks[0]) || null;
+    job = { kind: 'rake', ...sides[0]!, spot, sides, park };
     resume(floor);
   }
 
@@ -4062,7 +4214,7 @@ export function createDan(
       facing = x < at.spot ? -1 : 1;
       if (pose.turn !== facing) return;
       at.park = null;
-      if (!mayPutDown(floor)) return resume(floor);
+      if (!mayPark(floor)) return resume(floor);
       slung = false;
       return begin('putdown', PUT_DOWN_S);
     }
@@ -4339,6 +4491,13 @@ export function createDan(
     return [far === 'rake' ? grip : null, near === 'rake' ? grip : null];
   }
 
+  /** The same on his broom. */
+  function gripsOnBroom(): [Grip, Grip] {
+    const { lean, turn } = board!.at;
+    const grip = { angle: lean - Math.PI / 2, side: turn < 0 ? -1 : 1, firm: pose.astride };
+    return [grip, grip];
+  }
+
   /** Where it is, from his feet and in his units. */
   function rakeNow(): RakeAt & { turn: number } {
     const { turn } = pose;
@@ -4462,7 +4621,7 @@ export function createDan(
         near &&
         !stand &&
         random() < 0.7 &&
-        mayPutDown(floor) &&
+        mayPark(floor) &&
         isClear(x + facing * BESIDE * size, spot)
       ) {
         slung = false;
@@ -4571,10 +4730,11 @@ export function createDan(
     if (job?.kind === 'dip' || job?.kind === 'paint') return startPainting(job.way);
     if (job?.kind === 'serve' || job?.kind === 'blow') return startWithCake(job);
     if (job?.kind === 'hide') return startHiding(job.way);
+    if (job?.kind === 'kindle') return startKindling(job.way);
     if (job?.kind === 'rake') return takeUpRake(job, floor);
     if (job?.kind === 'dive') {
       // Without his launcher, if there is some room for that behind him.
-      const parks = !job.ready && !stand && mayPutDown(floor, -job.way);
+      const parks = !job.ready && mayPark(floor, -job.way);
       facing = parks ? -job.way : job.way;
       if (pose.turn !== facing) return;
       job.ready = true;
@@ -4905,6 +5065,16 @@ export function createDan(
       const lips = { open: 0.12, wide: 0.6, smile: 0.7 };
       return { ...calm, look: facing, gaze: -0.9 * down, eyes: 0.9, brows: 0.4, ...lips };
     }
+    if (doing === 'kindle') {
+      // Careful, careful... Whoa! Bats!
+      const starts = during(since, LIT_AT + 0.06, LIT_AT + 0.16) - during(since, 1.95, 2.15);
+      if (since > LIT_AT + 0.06) {
+        const glad = { eyes: 0.9, brows: 0.8, open: 0.55, wide: 1.15, smile: 1.25 };
+        return { ...calm, ...(starts > 0.5 ? STARTLED : glad), look: facing, gaze: 0.5 };
+      }
+      const tongue = { open: 0.12, wide: 0.55, smile: 0.7 };
+      return { ...calm, look: facing, gaze: -0.75 * holdsMatch(since), eyes: 0.85, ...tongue };
+    }
     if (doing === 'hush') {
       // Don't tell anyone!
       const knows = during(since, 0.7, 0.85) - during(since, 1.2, 1.35);
@@ -5157,6 +5327,7 @@ export function createDan(
     if (egg) return eggHands(egg);
     if (doing === 'wish') return [onHim([8.6, -45.6]), onHim([6.4, -45])];
     if (hushes()) return [onHim([0.7, -52.3]), null];
+    if (doing === 'kindle') return kindling();
     // Like paws.
     if (along !== 0) return [onHim([10.6, -46.8]), onHim([7.4, -45.2])];
     if (doing === 'catch') {
@@ -5193,8 +5364,9 @@ export function createDan(
     if (tip) return [brushHand(tip), doing === 'paint' ? onHim(PALETTE_AT) : null];
     const shot = shotNow();
     if (shot) return [onHim(shot.hand), onHim(shot.bow)];
+    if (isAstride()) return HOLDS_BROOM.map(onBroom) as [Point, Point];
     // Both out to keep his balance.
-    if (doing === 'ride' && !here) {
+    if (doing === 'ride' && !here && !sits) {
       const sway = 3.5 * Math.sin(since * 3.1);
       const out = (ahead: number, up: number) => ({
         x: x + facing * ahead * size,
@@ -5250,7 +5422,7 @@ export function createDan(
       const lets = doing === 'unstrap' ? pose.apart > 0.86 : worn && pose.apart < 0.06;
       if (lets) return [null, null];
       const along = doing === 'strap' && berth !== facing ? BY_TIP : BY_LEAVES;
-      const { x: atX, y: atY, lean, long } = carrotAt(pose);
+      const { x: atX, y: atY, lean, long } = mountAt(pose, sits ? 'broom' : 'carrot');
       const at = { x: atX + Math.sin(lean) * along * long, y: atY - Math.cos(lean) * along * long };
       return [{ x: x + at.x * size, y: y + at.y * size }, null];
     }
@@ -5312,7 +5484,8 @@ export function createDan(
       (doing === 'buried' && since > 0.4) ||
       (dives && since > CROUCH_S) ||
       ((doing === 'hang' || doing === 'hoist') && !hold.side);
-    const aside = inFront ? 0.25 : doing === 'ride' && since > CROUCH_S ? RIDES_TURNED : 0;
+    const riding = sits ? SITS_TURNED : RIDES_TURNED;
+    const aside = inFront ? 0.25 : doing === 'ride' && since > CROUCH_S ? riding : 0;
     const side = aside > 0 ? Math.PI / 2 - aside * facing : facing > 0 ? 0 : Math.PI;
     // The launcher has to come off his shoulder before he can turn around with it.
     if (pose.shoulder < 0.05 || pose.sling > 0.95 || pose.apart > 0.95) {
@@ -5329,6 +5502,7 @@ export function createDan(
     const flinches =
       doing === 'nibble' && FLINCHES.some((at) => since >= at && since - seconds < at);
     if (flinches) tip.bobs -= 6;
+    if (isPlay(doing) && spooks) startsAt(doing, seconds);
     pose.flash *= Math.exp(-9 * seconds);
     shout *= Math.exp(-3.5 * seconds);
     const falling = doing === 'fall';
@@ -5390,14 +5564,16 @@ export function createDan(
       // Down for the jump, and in the knees while he is on it.
       const on = CROUCH_S + HOP_S;
       const off = since - on - voyage.time;
-      bent = since < CROUCH_S ? 1.3 : since < on || off > 0 ? 0 : 0.95;
+      bent = since < CROUCH_S ? 1.3 : since < on || off > 0 || sits ? 0 : 0.95;
       const hop = off > 0 ? off : since - CROUCH_S;
-      if (bent === 0) tuck = 0.8 * Math.sin(Math.min(1, hop / HOP_S) * Math.PI);
+      if (bent === 0) tuck = (sits ? 0.3 : 0.8) * Math.sin(Math.min(1, hop / HOP_S) * Math.PI);
     } else if (doing === 'point') bent = 0.25;
     else if (doing === 'dip') bent = 1.7 * Math.sin(Math.min(1, since / DIP_S) * Math.PI);
     else if (doing === 'serve') bent = (2.2 + 0.03 * bulk) * bows();
     else if (doing === 'blow') bent = 0.35;
     else if (doing === 'hide') bent = 2.25 * stoops();
+    else if (doing === 'kindle') bent = 1.9 * bowsToLight(since);
+    else if (spooks && isPlay(doing)) ({ bent } = spookedPose(doing, since));
     else if (doing === 'catch') bent = 0.2 + 0.1 * Math.max(0, basket.dip);
     // On tiptoe, more or less.
     else if (egg) bent = 0.4;
@@ -5448,14 +5624,19 @@ export function createDan(
     // Back a little, against the weight of the cake.
     else if (cake?.held && doing !== 'fly') lean -= 0.07;
     else if (doing === 'hide') lean = 0.5 * stoops();
-    else if (egg) lean = 0.05;
+    else if (doing === 'kindle') {
+      // Back from it, when it goes on.
+      const starts = during(since, LIT_AT + 0.06, LIT_AT + 0.2) - during(since, 1.95, KINDLE_S);
+      lean = 0.5 * bowsToLight(since) - 0.22 * starts;
+    } else if (egg) lean = 0.05;
     else if (doing === 'marvel') lean = 0.08;
     else if (doing === 'paint') {
       lean = 0.04 + 0.32 * Math.min(1, Math.max(0, (brush.x * facing - 24) / 26));
     } else if (doing === 'nap') lean = 0.7 + 0.12 * Math.sin(since * 1.9);
     else if (doing === 'fly') {
       lean = Math.min(0.4, Math.max(-0.2, (flight.vx * facing) / size / 420));
-    } else if (doing === 'ride' && !here) lean = 0.14 + 0.25 * voyage.pitch;
+    } else if (isAstride()) lean = 0.5 - 0.42 * voyage.pitch;
+    else if (doing === 'ride' && !here && !sits) lean = 0.14 + 0.25 * voyage.pitch;
     else if (doing === 'aim' && hasBow) {
       // Back, to shoot up. In between he straightens up again.
       lean = shots === 0 || since > NOCKS_S - 0.12 ? leanFor(firing) : 0;
@@ -5495,13 +5676,14 @@ export function createDan(
       fold: Number(doing === 'lounge'),
       tilt,
       sit: Number(seated && since > 0),
+      astride: Number(isAstride()),
       spread:
         doing === 'jacks'
           ? jackAt(since).out
-          : doing === 'ride' && !here
+          : doing === 'ride' && !here && !sits
             ? 0.85
             : Number(doing === 'slide') * 0.6,
-      hop: doing === 'jacks' ? jackAt(since).hop : 0,
+      hop: doing === 'jacks' ? jackAt(since).hop : spooks ? spookedPose(doing, since).hop : 0,
       jet: doing === 'fly' ? (here ? 0.45 : flight.vy < 0 ? 1 : 0.65) : 0,
       gripA: Number(holds[0] !== null),
       gripB: Number(holds[1] !== null),
@@ -5538,7 +5720,8 @@ export function createDan(
     if (playing && toy.play !== doing) Object.assign(toy, { play: doing, grown: 0 });
     if (playing) toy.time = since;
     // It is there once his hand is.
-    const held = toy.grown > 0 || Math.max(pose.gripA, pose.gripB) > 0.8;
+    const around = GAMES[toy.play].around === true;
+    const held = around || toy.grown > 0 || Math.max(pose.gripA, pose.gripB) > 0.8;
     const wanted = playing && held && since < lasts - 0.25;
     toy.grown += (Number(wanted) - toy.grown) * ease(13, seconds);
     if ((stand || straps) && pose.apart > (straps ? 0.992 : 0.999) && goals.apart === 1) {
@@ -5559,6 +5742,15 @@ export function createDan(
     moveBrush(seconds);
     stepBasket(seconds);
     stepBow(seconds);
+  }
+
+  /** His hat jumps, or he has another costume on when the smoke is gone. */
+  function startsAt(play: Play, seconds: number): void {
+    const isNow = (at: number) => since >= at && since - seconds < at;
+    const { at, hard: up } = hatJumps(play);
+    if (at.some(isNow) && hat.state === 'on') hatMoves = { ...hatMoves, vy: -up, lean: 0 };
+    if (play !== 'disguise' || !isNow(CHANGED_AT)) return;
+    costume = (costume + 1 + Math.floor(random() * (COSTUMES.length - 1))) % COSTUMES.length;
   }
 
   /** He needs both of his hands for this, so his bow goes onto his back. */
@@ -5637,7 +5829,8 @@ export function createDan(
     const airborne =
       doing === 'jump' && since > CROUCH_S ? (since - CROUCH_S) / jump.time - 0.35 : 0;
     const falling = doing === 'fall' ? drop / size / 260 : 0;
-    const [flownX, flownY] = doing === 'fly' && !here ? [flight.vx, flight.vy] : [0, 0];
+    const flies = !here && (doing === 'fly' || (sits && doing === 'ride'));
+    const [flownX, flownY] = flies ? [flight.vx, flight.vy] : [0, 0];
     // So does the page when it is scrolled.
     const draught = Math.min(1.5, Math.abs(world.scrolling ?? 0) / 1400);
     const wind =
@@ -5727,7 +5920,7 @@ export function createDan(
     const [front, back] = [footOf(pose, true), footOf(pose, false)];
     markSteps([front, back], !!grounded);
     // On his launcher, one is higher when its nose is up.
-    const slope = doing === 'ride' && !here ? -Math.tan(voyage.pitch) * facing : 0;
+    const slope = doing === 'ride' && !here && !sits ? -Math.tan(voyage.pitch) * facing : 0;
     const lower = (foot: { x: number }) =>
       grounded ? (row.heightAt(x + foot.x * size) - y) / size : slope * foot.x;
     const [frontAt, backAt] = [lower(front), lower(back)];
@@ -5844,6 +6037,7 @@ export function createDan(
     else if (doing === 'paint') paint(floor);
     else if (doing === 'serve') putCake(floor);
     else if (doing === 'hide') putEgg(floor);
+    else if (doing === 'kindle') kindle();
     else if (doing === 'catch') holdBasket(floor);
     else if (doing === 'marvel') lookAtChick(floor);
     else if (doing === 'blow') blowCandles(floor);
@@ -6026,13 +6220,13 @@ export function createDan(
     };
     board.step(seconds, home ?? null, boarding(), world.view);
     const { power } = board.at;
-    if (rides === 'carrot') shed(board, seconds);
+    if (straps) shed(board, seconds);
     else if (power > 0) blow(trail, board.at, seconds, power, 0, board.blows);
   }
 
-  /** A carrot has no flames. It leaves petals behind. */
+  /** A carrot has no flames. It leaves petals behind, and a broom stars. */
   function shed({ at, blows }: Board, seconds: number): void {
-    for (let left = 30 * at.power * seconds; left > random(); left--) {
+    for (let left = (sits ? 42 : 30) * at.power * seconds; left > random(); left--) {
       const [fast, aside] = [between(15, 90) * at.size, between(-26, 26) * at.size];
       trail.push({
         x: at.x + between(-6, 6) * at.size,
@@ -6041,7 +6235,7 @@ export function createDan(
         vy: blows.y * fast + blows.x * aside,
         size: between(1.9, 3) * at.size,
         age: 0,
-        petal: oneOf(PETALS)!,
+        ...(sits ? { star: oneOf(STARDUST)! } : { petal: oneOf(PETALS)! }),
       });
     }
   }
@@ -6100,10 +6294,11 @@ export function createDan(
       puff.age += seconds;
       puff.vx *= Math.exp(-3 * seconds);
       // Smoke goes up, and petals come down.
-      puff.vy = puff.vy * Math.exp(-3 * seconds) + (puff.petal ? 95 : -12) * seconds;
+      const falls = puff.petal ? 95 : puff.star ? 48 : -12;
+      puff.vy = puff.vy * Math.exp(-3 * seconds) + falls * seconds;
       puff.x += puff.vx * seconds;
       puff.y += puff.vy * seconds;
-      if (!puff.spark && !puff.petal) puff.size += 7 * size * seconds;
+      if (!puff.spark && !puff.petal && !puff.star) puff.size += 7 * size * seconds;
     }
     // Its smoke stays when he takes it, and so do its petals.
     const his = straps ? pose.apart < 1 : !board && (!stand || pose.apart < 1);
@@ -6126,6 +6321,15 @@ export function createDan(
         ctx.beginPath();
         const thin = puff.size * (0.3 + 0.4 * Math.abs(Math.sin(turned * 1.3)));
         ctx.ellipse(puff.x, puff.y, puff.size, thin, turned, 0, Math.PI * 2);
+        ctx.fill();
+        continue;
+      }
+      if (puff.star) {
+        // One twinkles faster than another.
+        const twinkles = 0.72 + 0.4 * Math.sin(puff.age * (15 + puff.size * 3) + puff.size * 20);
+        ctx.globalAlpha = near * Math.min(1, (1.1 - puff.age) * 3);
+        ctx.fillStyle = puff.star;
+        traceSparkle(ctx, puff.x, puff.y, puff.size * 1.75 * twinkles);
         ctx.fill();
         continue;
       }
@@ -6176,12 +6380,17 @@ export function createDan(
       cake.blown = Math.min(cake.blown, RELIGHTS_S.length - 1);
       if (cake.flames.burning === 0) relight(cake);
     },
+    get costume() {
+      return costume;
+    },
     get scattered() {
       const between = pose.apart > 0 && pose.apart < 1;
       const flies = hat.state !== 'on' || !!item || !!tossed || puffs.length > 0;
       // The cloud with his wish is high above him.
       const inLeaves = dives || pit !== null || leafy || doing === 'toss';
-      return flies || between || inLeaves || doing === 'wish';
+      // A spider comes down from up there, and the smoke is all around him.
+      const spooky = doing === 'spider' || doing === 'disguise';
+      return flies || between || inLeaves || doing === 'wish' || spooky;
     },
     catchEgg(from) {
       const { garden } = world;
@@ -6238,7 +6447,7 @@ export function createDan(
       }
       ctx.translate(one.x, one.y);
       ctx.scale(one.size, one.size);
-      drawLeft(ctx, outfit, { clock: pose.clock, ...one });
+      drawLeft(ctx, outfit, { ...one, clock: pose.clock });
       ctx.restore();
     },
 
@@ -6257,6 +6466,7 @@ export function createDan(
       settled = rush > 30 ? 0 : settled + seconds;
       still = rush > 30 || world.pointer ? 0 : still + seconds;
       stayed += seconds;
+      sinceLit += seconds;
       without = stand || (straps && !worn) ? without + seconds : 0;
       stepPuffs(seconds);
       stepBoard(seconds);
@@ -6343,9 +6553,19 @@ export function createDan(
       const carries = has && !hidden;
       const holdsRake = rake.out > 0.02;
       const lit = lamp.out > 0.02;
-      const putLamp = () => drawLantern(ctx, lampNow(), pose.clock, smooth(lamp.out));
+      const putLamp = () => drawLantern(ctx, lampNow(), pose.clock, smooth(lamp.out), spooks);
       if (lit && sprays) sprayLight(ctx, lampNow(), smooth(lamp.out));
       if (lit && lamp.down > 0.6) putLamp();
+      /** It is on the canvas behind him, too, but one of his legs is on its other side. */
+      const broom = () => {
+        const one = board!.at;
+        ctx.save();
+        ctx.scale(1 / size, 1 / size);
+        ctx.translate(one.x - at.x, one.y - at.y);
+        ctx.scale(one.size, one.size);
+        drawLeft(ctx, outfit, { ...one, clock: pose.clock });
+        ctx.restore();
+      };
       const leaf = onHat;
       const stars = thrown ? starsAt(sinceStep()) : 0;
       const circling = (front: boolean) => {
@@ -6373,6 +6593,7 @@ export function createDan(
             },
             grips: gripsOnRake(),
           }),
+          ...(pose.astride > 0.02 && { between: broom, grips: gripsOnBroom() }),
           ...(lit && lamp.down <= 0.6 && { hangs: putLamp }),
           ...(lit && lamp.down < 1 && { grips: [null, gripOnLamp()] as const }),
           ...(leaf && {
@@ -6407,8 +6628,24 @@ export function createDan(
         ] as const;
         draw(ctx, toy.time, held, toy.grown, { winter: outfit.scarf !== null, egg: dyes });
         ctx.restore();
+        if (toy.play === 'haunt') {
+          ctx.save();
+          ctx.translate(0, drop);
+          drawHatOnSheet(ctx, toy.time, () => {
+            ctx.translate(where.x, where.y - drop);
+            ctx.rotate(angle);
+            drawHat(ctx, outfit, flop, pose.turn, bob);
+          });
+          ctx.restore();
+        }
       }
       drawTools(ctx);
+      if (doing === 'kindle' && pose.gripA > 0.6 && since < LIT_AT + 0.1) {
+        const hand = { x: pose.holdAX, y: pose.holdAY };
+        drawMatch(ctx, hand, facing, since);
+        ctx.fillStyle = SKIN;
+        circle(ctx, hand.x, hand.y, 3.2);
+      }
       if (lit && !sprays) {
         const around = { room: REACH.side - 1, below: REACH.down - 1, ground: lamp.floor };
         drawLight(ctx, lampNow(), pose.clock, smooth(lamp.out), around);

@@ -44,6 +44,7 @@ export function linesOf(draw: (ctx: CanvasRenderingContext2D) => void): Line[] {
     quadraticCurveTo: (...at: number[]) => points.push(at),
     bezierCurveTo: (...at: number[]) => points.push(at),
     createRadialGradient: () => ({ addColorStop: () => undefined }),
+    createLinearGradient: () => ({ addColorStop: () => undefined }),
     stroke: () =>
       lines.push({ color: ctx.strokeStyle as string, solid: ctx.globalAlpha as number, points }),
   };

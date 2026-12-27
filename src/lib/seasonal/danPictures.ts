@@ -215,6 +215,7 @@ export const PICTURES: readonly Picture[] = [
   {
     name: 'ghost',
     suits: 'w',
+    best: ['halloween'],
     rows: [
       '...XXXXX...',
       '..XXXXXXX..',
@@ -439,6 +440,43 @@ export const PICTURES: readonly Picture[] = [
     ],
   },
   {
+    name: 'pumpkin',
+    suits: 'yro',
+    on: ['halloween'],
+    best: ['halloween'],
+    rows: [
+      '.....nn....',
+      '.....n.....',
+      '..XXXnXXX..',
+      '.XXXXXXXXX.',
+      'XXkXXXXXkXX',
+      'XkkkXXXkkkX',
+      'XXXXXkXXXXX',
+      'XkXXXXXXXkX',
+      'XkkXkkkXkkX',
+      '.XkkkXkkkX.',
+      '..XXXXXXX..',
+    ],
+  },
+  {
+    name: 'bat',
+    suits: 'kvm',
+    on: ['halloween'],
+    best: ['halloween'],
+    rows: [
+      '....X.X....',
+      '.X..XXX..X.',
+      'XXX.XXX.XXX',
+      'XXXXyXyXXXX',
+      'XXXXXXXXXXX',
+      'XXXXXXXXXXX',
+      'X.XXXXXXX.X',
+      '...XXXXX...',
+      '....XXX....',
+      '.....X.....',
+    ],
+  },
+  {
     name: 'bunny',
     suits: 'wg',
     on: ['easter'],
@@ -511,7 +549,7 @@ export function cakePicture(candles: number): Picture {
 const LEAF: Picture = {
   name: 'leaf',
   suits: 'royg',
-  on: ['fall'],
+  on: ['fall', 'halloween'],
   best: ['fall'],
   rows: [
     '.....X.....',

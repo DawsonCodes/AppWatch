@@ -26,6 +26,8 @@ const STARS = [
 const starShape = (x: number, y: number, r: number) =>
   `M${x} ${y - 2 * r}Q${x} ${y} ${x + 2 * r} ${y}Q${x} ${y} ${x} ${y + 2 * r}Q${x} ${y} ${x - 2 * r} ${y}Q${x} ${y} ${x} ${y - 2 * r}Z`;
 
+const FULL = { lit: 1, grows: true };
+
 type Stage = 'away' | 'out' | 'sets';
 const NEXT: Record<Stage, Stage> = { away: 'out', out: 'sets', sets: 'away' };
 const between = (least: number, most: number, part: number) => least + (most - least) * part;
@@ -39,24 +41,34 @@ const LASTS_MS: Record<Stage, () => number> = {
 
 /**
  * Tonight's moon. It is up in the corner now and then while Dan is out with his lantern, for
- * whoever happens to be there. `out` tells him about it. Purely decorative.
+ * whoever happens to be there. `out` tells him about it. On Halloween (`haunted`) it is full, and
+ * up all night. Purely decorative.
  */
-export function Moon({ out }: { out: RefObject<boolean> }) {
+export function Moon({ out, haunted = false }: { out: RefObject<boolean>; haunted?: boolean }) {
   const [stage, setStage] = useState<Stage>('away');
   useEffect(() => {
     out.current = stage === 'out';
-    const timer = setTimeout(() => setStage(NEXT[stage]), LASTS_MS[stage]());
+    // On Halloween it comes out right away, and stays.
+    const lasts = !haunted ? LASTS_MS[stage]() : stage === 'out' ? null : 1500;
+    const timer = lasts === null ? undefined : setTimeout(() => setStage(NEXT[stage]), lasts);
     return () => {
       clearTimeout(timer);
       out.current = false;
     };
-  }, [stage, out]);
+  }, [stage, out, haunted]);
   const away = stage === 'away';
-  const shape = useMemo(() => (away ? '' : litShape(moonAt(new Date()), 27)), [away]);
+  const shape = useMemo(
+    () => (away ? '' : litShape(haunted ? FULL : moonAt(new Date()), 27)),
+    [away, haunted],
+  );
   if (away) return null;
   const turned = seesItFromTheSouth() ? 160 : -20;
   return (
-    <svg class={`moon moon--${stage}`} viewBox="0 0 130 100" aria-hidden="true">
+    <svg
+      class={`moon moon--${stage}${haunted ? ' moon--haunted' : ''}`}
+      viewBox="0 0 130 100"
+      aria-hidden="true"
+    >
       {STARS.map(([x, y, r], i) => (
         <path
           key={x}

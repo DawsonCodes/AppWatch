@@ -1,5 +1,6 @@
 /** What Dan has at night: a lantern, and a spyglass to look at the moon. In his own units. */
 
+import { drawJackLantern } from './danSpooks.ts';
 import { circle, during, limb, mix } from './drawing.ts';
 import type { Point } from './fireworks.ts';
 
@@ -167,8 +168,14 @@ export function drawLight(
 const METAL = { color: '#64708c', shade: '#363d50', light: '#9aa7c4' };
 const WOOD = { color: '#b9793f', shade: '#6e4220' };
 
-/** It hangs from his hand, or stands somewhere. */
-export function drawLantern(ctx: Ctx, lamp: Lamp, clock: number, grown: number): void {
+/** It hangs from his hand, or stands somewhere. On Halloween it is a pumpkin. */
+export function drawLantern(
+  ctx: Ctx,
+  lamp: Lamp,
+  clock: number,
+  grown: number,
+  jack = false,
+): void {
   const { x, y, swing, tilt, lies } = lamp;
   const top = inside(lamp, 0);
   ctx.save();
@@ -198,6 +205,11 @@ export function drawLantern(ctx: Ctx, lamp: Lamp, clock: number, grown: number):
   limb(ctx, WOOD.color, 1.8, up(-2.5, HANDLE), up(2.5, HANDLE));
 
   ctx.rotate(tilt);
+  if (jack) {
+    drawJackLantern(ctx, flickers(clock * 1.4));
+    ctx.restore();
+    return;
+  }
   const shape = (color: string, path: () => void) => {
     ctx.fillStyle = color;
     ctx.beginPath();

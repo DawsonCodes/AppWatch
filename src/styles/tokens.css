@@ -70,6 +70,7 @@
   --dan-says-edge: #4b535e;
   --star: #ffc53d;
   --leaf: #ff9a4d;
+  --pumpkin: #ff9d3a;
   --moon: #f3ead0;
   --moon-spot: #ddd0ac;
   --moon-dark: #1d2126;
@@ -219,6 +220,7 @@
   --dan-says-edge: var(--border-strong);
   --star: #f0a800;
   --leaf: #b84a00;
+  --pumpkin: #b85000;
   --moon: #f7dc93;
   --moon-spot: #e9c670;
   --moon-dark: #dde3ec;
@@ -295,6 +297,7 @@
   --dan-says-edge: #000000;
   --star: #c08000;
   --leaf: #a03c00;
+  --pumpkin: #a04000;
   --moon: #ffffc0;
   --moon-spot: #e0d060;
   --moon-dark: #a0a0a0;

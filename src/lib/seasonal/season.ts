@@ -1,8 +1,9 @@
 /**
  * Seasonal touches, by the visitor's own clock and time zone: falling leaves from the
- * first day of the fall, snow through December and January, a Santa hat on the logo in
- * December, hearts on Valentine's Day, hidden eggs at Easter, balloons on AppWatch's
- * birthday, and fireworks on New Year's Day and, in the United States, on the Fourth of July.
+ * first day of the fall, bats and pumpkins on Halloween, snow through December and January,
+ * a Santa hat on the logo in December, hearts on Valentine's Day, hidden eggs at Easter,
+ * balloons on AppWatch's birthday, and fireworks on New Year's Day and, in the United States,
+ * on the Fourth of July.
  * They start and end at midnight; outside its season each doesn't exist at all.
  * Dan is here every day, and joins in.
  */
@@ -15,6 +16,7 @@ import type { Visit } from './danLooks.ts';
 /** Where the header button's choice is remembered, for each thing that it turns on and off. */
 export const SNOW_PREF_KEY = 'appwatch:snow:v1';
 export const LEAVES_PREF_KEY = 'appwatch:leaves:v1';
+export const HALLOWEEN_PREF_KEY = 'appwatch:halloween:v1';
 export const HEARTS_PREF_KEY = 'appwatch:hearts:v1';
 export const EGGS_PREF_KEY = 'appwatch:eggs:v1';
 export const FIREWORKS_PREF_KEY = 'appwatch:fireworks:v1';
@@ -26,6 +28,7 @@ const FEBRUARY = 1;
 const MARCH = 2;
 const JULY = 6;
 const SEPTEMBER = 8;
+const OCTOBER = 9;
 const DECEMBER = 11;
 /** The fall starts on this day of September, or a day later in some years. */
 const EQUINOX = 22;
@@ -55,6 +58,11 @@ export function partOfFall(now: Date): number {
     new Date(now.getFullYear(), DECEMBER, 1).getTime(),
   ];
   return Math.min(1, Math.max(0, (now.getTime() - from) / (to - from)));
+}
+
+/** The last day of October, in the middle of the fall. */
+export function isHalloween(now: Date): boolean {
+  return now.getMonth() === OCTOBER && now.getDate() === 31;
 }
 
 export function isNewYearsDay(now: Date): boolean {
@@ -130,7 +138,7 @@ export function isBirthday(now: Date): boolean {
   return now.getMonth() === JULY && now.getDate() === 14 && ageOf(now) > 0;
 }
 
-/** What day it is for Dan. No two of them fall on the same date, apart from those with snow. */
+/** What day it is for Dan. No two of them fall on the same date, apart from those with snow or leaves. */
 export function visitOn(now: Date): Visit {
   if (isNewYearsDay(now)) return 'new-year';
   if (isHatSeason(now)) return 'december';
@@ -138,6 +146,7 @@ export function visitOn(now: Date): Visit {
   if (isValentinesDay(now)) return 'valentines';
   if (isEaster(now)) return 'easter';
   if (isFourthOfJuly(now)) return 'fourth-of-july';
+  if (isHalloween(now)) return 'halloween';
   if (isFallSeason(now)) return 'fall';
   return isBirthday(now) ? 'birthday' : 'everyday';
 }
@@ -180,8 +189,8 @@ export function useSeason<T extends boolean | string>(find: (now: Date) => T): T
 }
 
 /**
- * Snow, leaves, hearts, balloons, fireworks and Dan are on by default, except for people who ask
- * their system for reduced motion. Either way, a choice made with the button is remembered.
+ * Snow, leaves, bats, hearts, balloons, fireworks and Dan are on by default, except for people who
+ * ask their system for reduced motion. Either way, a choice made with the button is remembered.
  */
 export function initialEffect(prefKey: string): boolean {
   const saved = readPref(prefKey);

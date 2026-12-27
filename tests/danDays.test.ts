@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Doing, Floor, Meadow, Nest, World } from '../src/lib/seasonal/dan.ts';
+import type { Doing, Floor, Gourd, Meadow, Nest, World } from '../src/lib/seasonal/dan.ts';
 import { DAYS } from '../src/lib/seasonal/danDays.ts';
 import { dressedFor, OUTFITS } from '../src/lib/seasonal/danLooks.ts';
 import type { Visit } from '../src/lib/seasonal/danLooks.ts';
@@ -12,6 +12,7 @@ import { cards, onDuty, search, steadyRandom, TICK, title } from './danWorld.ts'
 
 const VISITS = Object.keys(DAYS) as Visit[];
 const SNOW: Visit[] = ['new-year', 'december', 'winter'];
+const FALL: Visit[] = ['fall', 'halloween'];
 
 /** What he only does on some days. He does everything else on every day. */
 const ONLY_ON: Partial<Record<Doing, Visit[]>> = {
@@ -20,19 +21,23 @@ const ONLY_ON: Partial<Record<Doing, Visit[]>> = {
   /** Blowing on his cold hands. */
   warm: SNOW,
   /** The hat on the logo. */
-  crown: ['december', 'easter', 'fourth-of-july', 'birthday'],
+  crown: ['december', 'easter', 'fourth-of-july', 'birthday', 'halloween'],
   aim: ['new-year', 'valentines', 'fourth-of-july', 'birthday'],
   kiss: ['valentines'],
   // The cake.
   ...{ serve: ['birthday'], wish: ['birthday'], blow: ['birthday'], eat: ['birthday'] },
-  // The eggs, his carrot and the chocolate bunny.
+  // The eggs and the chocolate bunny.
   ...{ dye: ['easter'], hide: ['easter'], hush: ['easter'], nibble: ['easter'] },
-  ...{ unstrap: ['easter'], strap: ['easter'] },
+  // Lighting pumpkins, and what goes with a costume.
+  ...{ kindle: ['halloween'], haunt: ['halloween'], treat: ['halloween'] },
+  ...{ spider: ['halloween'], disguise: ['halloween'] },
+  // His carrot, and his broom.
+  ...{ unstrap: ['easter', 'halloween'], strap: ['easter', 'halloween'] },
   // When he can carry it, he doesn't have to stand on it.
-  ride: ['valentines', 'easter'],
+  ride: ['valentines', 'easter', 'halloween'],
   // The leaves: he rakes them up, may step on the rake, jumps into the pile, and throws some.
-  ...{ rake: ['fall'], admire: ['fall'], clonk: ['fall'], ready: ['fall'], dash: ['fall'] },
-  ...{ buried: ['fall'], shake: ['fall'], toss: ['fall'], peekaboo: ['fall'] },
+  ...{ rake: FALL, admire: FALL, clonk: FALL, ready: FALL, dash: FALL },
+  ...{ buried: FALL, shake: FALL, toss: FALL, peekaboo: FALL },
 };
 /** And only at night, on any of them. */
 const AT_NIGHT: Doing[] = ['yawn', 'stargaze', 'swing'];
@@ -93,6 +98,13 @@ function onDay(visit: Visit, seed: number, night = false) {
     };
     world.garden = garden;
   }
+  if (day.spooks) {
+    const pumpkins = [300, 700, 1100].map((x, i): Gourd => {
+      return { id: `${i}`, lit: false, floor: floors[2]!, x, size: 1 };
+    });
+    const light = (id: string) => void (pumpkins[Number(id)]!.lit = true);
+    world.patch = { pumpkins, light };
+  }
   const run = (seconds: number, each: () => void) =>
     guy.run(seconds, () => {
       for (const step of steps) step();
@@ -146,17 +158,18 @@ describe('What Dan does on which day', () => {
 
   it('is dressed for it, and paints what suits it', () => {
     for (const visit of VISITS) {
-      const [{ snow, eggs, cake, bow, leaves }, { scarf, hat, carrot }] = [
+      const [{ snow, eggs, cake, bow, leaves, spooks, rides }, { scarf, hat, mount }] = [
         DAYS[visit],
         OUTFITS[visit],
       ];
       expect(scarf !== null, visit).toBe(snow === true);
       expect(['santa', 'knit'].includes(hat), visit).toBe(snow === true);
       expect(hat === 'ears', visit).toBe(eggs === true);
-      expect(carrot, visit).toBe(eggs);
+      expect(mount, visit).toBe(rides === 'launcher' ? undefined : rides);
       expect(hat === 'party', visit).toBe(cake === true);
       expect(hat === 'hearts', visit).toBe(bow === true);
-      expect(hat === 'flat', visit).toBe(leaves === true);
+      expect(hat === 'flat', visit).toBe(leaves === true && !spooks);
+      expect(hat === 'witch', visit).toBe(spooks === true);
       const names = picturesFor(visit, 1).map(({ name }) => name);
       expect(names.includes('snowman'), visit).toBe(snow === true);
       expect(names.includes('pine'), visit).toBe(visit === 'december');
@@ -164,6 +177,9 @@ describe('What Dan does on which day', () => {
         expect(names.includes(name), `${name}, ${visit}`).toBe(eggs === true);
       }
       expect(names.includes('cake'), visit).toBe(cake === true);
+      for (const name of ['pumpkin', 'bat']) {
+        expect(names.includes(name), `${name}, ${visit}`).toBe(spooks === true);
+      }
       expect(names.includes('leaf'), visit).toBe(leaves === true);
     }
     expect(PICTURES.filter(({ on }) => !on).length).toBeGreaterThan(15);

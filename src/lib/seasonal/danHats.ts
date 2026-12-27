@@ -6,83 +6,15 @@
  * what is on a hat comes around with him when he turns.
  */
 
+import { drawPirateHat, drawPumpkinHat, drawVampireHat, drawWitchHat } from './danCostumes.ts';
 import type { Outfit } from './danLooks.ts';
 import { circle, during, mix } from './drawing.ts';
 import type { Spot } from './drawing.ts';
+import type { Ctx } from './hatParts.ts';
+import { around, disc, SAGS, shine, solid, spaced, TURNS, WHOLE } from './hatParts.ts';
 import { fillHeart } from './hearts.ts';
 import { EAR_COLORS, LOGO_EARS } from './logoHats.ts';
 import { trace } from './shapes.ts';
-
-type Ctx = CanvasRenderingContext2D;
-const WHOLE = Math.PI * 2;
-
-/** How far around him the front of a hat is when he is turned all the way. We still see all of his face. */
-const TURNS = 1.05;
-/** How much lower than at his ears a hat is in front. */
-const SAGS = 1.2;
-
-/** Something on a hat, that far around from its front: how far to our right it is, and how close to us. */
-function around(angle: number, turn: number): { side: number; near: number } {
-  const at = angle + TURNS * turn;
-  return { side: Math.sin(at), near: Math.cos(at) };
-}
-
-/** What is on it in so many places, with the same distance between them. Only what we see. */
-function* spaced(count: number, turn: number, from = 0): Generator<{ side: number; near: number }> {
-  for (let i = 0; i < count; i++) {
-    const spot = around(((i + from) / count) * WHOLE, turn);
-    if (spot.near > 0) yield spot;
-  }
-}
-
-/**
- * Something round: in its shade first, and on that in its color, a bit closer to the light.
- * That can be drawn a little smaller (`less`), for an edge all around. Whatever is `on` it
- * doesn't go over its edge.
- */
-function solid(
-  ctx: Ctx,
-  outline: (less: number) => void,
-  color: string,
-  shade: string,
-  depth: number,
-  on: () => void = () => undefined,
-): void {
-  ctx.save();
-  ctx.beginPath();
-  outline(0);
-  ctx.fillStyle = shade;
-  ctx.fill();
-  ctx.clip();
-  ctx.save();
-  ctx.translate(-depth, -depth * 0.45);
-  ctx.beginPath();
-  outline(EDGE);
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.restore();
-  on();
-  ctx.restore();
-}
-
-const EDGE = 0.65;
-
-/** One of several circles that become one shape. */
-function disc(ctx: Ctx, x: number, y: number, r: number): void {
-  ctx.moveTo(x + r, y);
-  ctx.arc(x, y, r, 0, WHOLE);
-}
-
-/** Where the light falls on it. */
-function shine(ctx: Ctx, x: number, y: number, long: number, lean: number): void {
-  const { globalAlpha } = ctx;
-  ctx.globalAlpha = globalAlpha * 0.24;
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.ellipse(x, y, long * 0.4, long, lean, 0, WHOLE);
-  ctx.fill();
-  ctx.globalAlpha = globalAlpha;
-}
 
 // ---------------------------------------------------------------- Fur
 
@@ -709,6 +641,10 @@ export function drawHat(ctx: Ctx, outfit: Outfit, flop: number, worn?: number, b
   else if (outfit.hat === 'ears') drawEars(ctx, flop, turn, bob);
   else if (outfit.hat === 'knit') drawKnitHat(ctx, outfit, flop, turn, bob);
   else if (outfit.hat === 'party') drawPartyHat(ctx, outfit, flop, turn, worn ?? 0, bob);
+  else if (outfit.hat === 'witch') drawWitchHat(ctx, flop, turn);
+  else if (outfit.hat === 'vampire') drawVampireHat(ctx, turn);
+  else if (outfit.hat === 'pumpkin') drawPumpkinHat(ctx, flop, turn, bob);
+  else if (outfit.hat === 'pirate') drawPirateHat(ctx, flop, turn);
   else drawTopHat(ctx, outfit, turn);
   ctx.restore();
 }
@@ -766,9 +702,12 @@ function drawLogoEars(ctx: Ctx, flop: number, part: number): void {
 /** The one that he puts on the logo. `part` goes from 0 in his hands to 1, where it looks like it does on the page. */
 export function drawLogoHat(ctx: Ctx, outfit: Outfit, flop: number, part: number): void {
   if (outfit.hat === 'ears') return drawLogoEars(ctx, flop, part);
-  // The tip of a Santa hat hangs over to the right there.
-  const hangs = outfit.hat === 'santa' ? 1 : 0;
-  drawHat(ctx, outfit, mix(flop, hangs, part));
+  // The tip of a Santa hat hangs over to the right there, and that of a wizard, too.
+  const [santa, witch] = [outfit.hat === 'santa', outfit.hat === 'witch'];
+  const leans = mix(flop, santa || witch ? 1 : 0, part);
+  // The buckle of that one ends up in the middle.
+  const turn = witch ? Math.max(-1, Math.min(1, -1.6 * leans)) * (1 - part) : undefined;
+  drawHat(ctx, outfit, leans, turn);
 }
 
 /** How soft each of them is. */
@@ -782,4 +721,8 @@ const GIVES = {
   top: 0.14,
   hearts: 0,
   ears: 0.36,
+  witch: 0.26,
+  vampire: 0.14,
+  pumpkin: 0.16,
+  pirate: 0.18,
 };

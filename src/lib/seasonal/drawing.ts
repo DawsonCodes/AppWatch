@@ -30,3 +30,18 @@ export function limb(
   points.forEach(([x, y], index) => (index === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
   ctx.stroke();
 }
+
+/** The outline of a star with four rays. */
+export function traceSparkle(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+): void {
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const far = i % 2 ? size * 0.32 : size;
+    ctx.lineTo(x + Math.sin((i * Math.PI) / 4) * far, y - Math.cos((i * Math.PI) / 4) * far);
+  }
+  ctx.closePath();
+}

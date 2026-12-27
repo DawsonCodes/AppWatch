@@ -18,6 +18,7 @@ import {
 } from './components/EmptyStates.tsx';
 import { ExpectedSoon } from './components/ExpectedSoon.tsx';
 import type { ExpectedItem } from './components/ExpectedSoon.tsx';
+import { Bats } from './components/Bats.tsx';
 import { Fireworks } from './components/Fireworks.tsx';
 import { Footer } from './components/Footer.tsx';
 import { Header } from './components/Header.tsx';
@@ -27,8 +28,8 @@ import { SearchBar } from './components/SearchBar.tsx';
 import { SinceVisit } from './components/SinceVisit.tsx';
 import { Dan } from './components/Dan.tsx';
 import { Letters } from './components/Letters.tsx';
-import type { Garden } from './components/Nest.tsx';
-import { EggHunt, GardenContext } from './components/Nest.tsx';
+import type { Garden, PumpkinPatch } from './components/Nest.tsx';
+import { EggHunt, GardenContext, Pumpkins } from './components/Nest.tsx';
 import { Rolling } from './components/Rolling.tsx';
 import { Safe } from './components/Safe.tsx';
 import { Snow } from './components/Snow.tsx';
@@ -73,6 +74,7 @@ import type { View } from './lib/route.ts';
 import { appHref, parseRoute, VIEW_HREFS, yearHref } from './lib/route.ts';
 import { applyTheme, currentTheme, persistTheme } from './lib/theme.ts';
 import type { ThemeId } from './lib/theme.ts';
+import type { BatScene } from './lib/seasonal/bats.ts';
 import { DAYS } from './lib/seasonal/danDays.ts';
 import type { Visit as DanVisit } from './lib/seasonal/danLooks.ts';
 import type { DanScene } from './lib/seasonal/danStage.ts';
@@ -84,6 +86,7 @@ import {
   FIREWORKS_PREF_KEY,
   DAN_PREF_KEY,
   EGGS_PREF_KEY,
+  HALLOWEEN_PREF_KEY,
   HEARTS_PREF_KEY,
   LEAVES_PREF_KEY,
   initialEffect,
@@ -139,6 +142,7 @@ const DAN_IS: Record<DanVisit, string> = {
   winter: 'Points out updates, plays in the snow',
   easter: 'Hides eggs, and catches the ones you find',
   fall: 'Rakes up leaves, points out updates',
+  halloween: 'Dresses up, and flies on a broom',
   everyday: 'Walks around, points out updates',
 };
 
@@ -256,9 +260,11 @@ export function App() {
   const easter = today === 'easter';
   const fourthOfJuly = today === 'fourth-of-july';
   const birthday = today === 'birthday';
+  const halloweenDay = today === 'halloween';
   const show = useRef<FireworksScene>(null);
   const [snow, setSnow] = useState(() => initialEffect(SNOW_PREF_KEY));
   const [leaves, setLeaves] = useState(() => initialEffect(LEAVES_PREF_KEY));
+  const [halloween, setHalloween] = useState(() => initialEffect(HALLOWEEN_PREF_KEY));
   const [hearts, setHearts] = useState(() => initialEffect(HEARTS_PREF_KEY));
   const [fireworks, setFireworks] = useState(() => initialEffect(FIREWORKS_PREF_KEY));
   const [balloons, setBalloons] = useState(() => initialEffect(BALLOONS_PREF_KEY));
@@ -267,17 +273,19 @@ export function App() {
   /** Whether they have been turned on just now, instead of having been on all the time. */
   const eggsAgain = useRef(false);
   const [garden, setGarden] = useState<Garden | null>(null);
+  const [pumpkins, setPumpkins] = useState<PumpkinPatch | null>(null);
   const snowScene = useRef<SnowScene>(null);
   const leafScene = useRef<LeafScene>(null);
+  const batScene = useRef<BatScene>(null);
   const danScene = useRef<DanScene>(null);
   const [dan, setDan] = useState(() => initialEffect(DAN_PREF_KEY));
   const changeDan = useCallback((on: boolean) => {
     persistEffect(DAN_PREF_KEY, on);
     setDan(on);
   }, []);
-  /** What Dan is here for. Without snow, leaves, hearts, eggs, fireworks or balloons it is an ordinary day. */
+  /** What Dan is here for. When that is turned off, it is an ordinary day. */
   const isOn: Record<DanVisit, boolean> = {
-    ...{ 'new-year': snow, december: snow, winter: snow, fall: leaves },
+    ...{ 'new-year': snow, december: snow, winter: snow, fall: leaves, halloween },
     ...{ valentines: hearts, easter: eggs, 'fourth-of-july': fireworks, birthday: balloons },
     everyday: true,
   };
@@ -298,6 +306,10 @@ export function App() {
   const changeLeaves = useCallback((on: boolean) => {
     persistEffect(LEAVES_PREF_KEY, on);
     setLeaves(on);
+  }, []);
+  const changeHalloween = useCallback((on: boolean) => {
+    persistEffect(HALLOWEEN_PREF_KEY, on);
+    setHalloween(on);
   }, []);
   const changeHearts = useCallback((on: boolean) => {
     persistEffect(HEARTS_PREF_KEY, on);
@@ -568,15 +580,18 @@ export function App() {
   }, [dismissNew]);
 
   // Eggs are hidden on the cards of these, by where they are on the page without any filter.
+  // On Halloween there are pumpkins on some of them.
   const huntOn = easter && eggs && load.phase === 'ready';
-  const huntKeys = useMemo(
+  const pumpkinsOn = halloweenDay && halloween && load.phase === 'ready';
+  const nestsOn = huntOn || pumpkinsOn;
+  const nestKeys = useMemo(
     () =>
-      huntOn
+      nestsOn
         ? filterGroups(groups, DEFAULT_GROUP_FILTERS, watchedIds, collectionOrder)
             .filter(({ source }) => source === 'tracked')
             .map(({ key }) => key)
         : [],
-    [huntOn, groups],
+    [nestsOn, groups],
   );
 
   const filteredGroups = useMemo(
@@ -715,9 +730,13 @@ export function App() {
   const tips = useMemo(
     () =>
       dan
-        ? [...pageTips, ...(garden?.tips ?? []), ...(theme === 'ms-paint' ? [PAINT_TIP] : [])]
+        ? [
+            ...pageTips,
+            ...((garden ?? pumpkins)?.tips ?? []),
+            ...(theme === 'ms-paint' ? [PAINT_TIP] : []),
+          ]
         : pageTips,
-    [pageTips, garden, dan, theme],
+    [pageTips, garden, pumpkins, dan, theme],
   );
 
   // Older links (#app=apple%3A123) are rewritten to the readable form.
@@ -1014,19 +1033,23 @@ export function App() {
     <ShortVersionsContext.Provider value={shortVersions}>
       {huntOn ? (
         <EggHunt
-          apps={huntKeys}
+          apps={nestKeys}
           dan={dan}
           scene={danScene}
           again={eggsAgain.current}
           onChange={setGarden}
         />
       ) : null}
+      {pumpkinsOn ? <Pumpkins apps={nestKeys} bats={batScene} onChange={setPumpkins} /> : null}
       <Safe>
-        {dan && night ? <Moon out={moon} /> : null}
+        {dan && night ? <Moon out={moon} haunted={visit === 'halloween'} /> : null}
         {snowSeason ? (
           <Snow on={snow} theme={theme} fireworks={newYear} show={show} scene={snowScene} />
         ) : null}
-        {leafSeason ? <Leaves on={leaves} theme={theme} scene={leafScene} /> : null}
+        {leafSeason ? (
+          <Leaves on={leaves && (halloween || !halloweenDay)} theme={theme} scene={leafScene} />
+        ) : null}
+        {halloweenDay ? <Bats on={halloween} theme={theme} scene={batScene} /> : null}
         {valentinesDay ? (
           <Fireworks occasion="valentines" on={hearts} theme={theme} scene={show} />
         ) : null}
@@ -1037,7 +1060,7 @@ export function App() {
           <Fireworks occasion="birthday" on={balloons} theme={theme} scene={show} />
         ) : null}
       </Safe>
-      <GardenContext.Provider value={garden}>
+      <GardenContext.Provider value={garden ?? pumpkins}>
         <div class={`layout${dan ? ' is-visited' : ''}`}>
           <a
             class="skip-link"
@@ -1064,30 +1087,37 @@ export function App() {
                     on: snow,
                     onChange: changeSnow,
                   }
-                : leafSeason
-                  ? { icon: 'leaves', label: 'Leaves', on: leaves, onChange: changeLeaves }
-                  : valentinesDay
-                    ? { icon: 'hearts', label: 'Hearts', on: hearts, onChange: changeHearts }
-                    : easter
-                      ? {
-                          ...{ icon: 'eggs', label: 'Egg hunt', count: garden },
-                          ...{ on: eggs, onChange: changeEggs },
-                        }
-                      : fourthOfJuly
+                : halloweenDay
+                  ? {
+                      icon: 'pumpkins',
+                      label: 'Halloween',
+                      on: halloween,
+                      onChange: changeHalloween,
+                    }
+                  : leafSeason
+                    ? { icon: 'leaves', label: 'Leaves', on: leaves, onChange: changeLeaves }
+                    : valentinesDay
+                      ? { icon: 'hearts', label: 'Hearts', on: hearts, onChange: changeHearts }
+                      : easter
                         ? {
-                            icon: 'fireworks',
-                            label: 'Fireworks',
-                            on: fireworks,
-                            onChange: changeFireworks,
+                            ...{ icon: 'eggs', label: 'Egg hunt', count: garden },
+                            ...{ on: eggs, onChange: changeEggs },
                           }
-                        : birthday
+                        : fourthOfJuly
                           ? {
-                              icon: 'balloons',
-                              label: 'Balloons',
-                              on: balloons,
-                              onChange: changeBalloons,
+                              icon: 'fireworks',
+                              label: 'Fireworks',
+                              on: fireworks,
+                              onChange: changeFireworks,
                             }
-                          : null
+                          : birthday
+                            ? {
+                                icon: 'balloons',
+                                label: 'Balloons',
+                                on: balloons,
+                                onChange: changeBalloons,
+                              }
+                            : null
             }
             dan={{ on: dan, description: DAN_IS[visit] }}
             onDanChange={changeDan}
@@ -1362,9 +1392,11 @@ export function App() {
                 show={show}
                 snow={snowScene}
                 leaves={leafScene}
+                bats={batScene}
                 tips={tips}
                 news={danNews}
                 garden={garden}
+                pumpkins={pumpkins}
                 scene={danScene}
                 onCrown={crown}
               />

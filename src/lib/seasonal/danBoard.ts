@@ -1,26 +1,27 @@
 /**
  * What Dan rides on (see dan.ts): his launcher on the day that he has his bow, as there
- * is no room for it on his back next to the quiver, or a giant carrot at Easter. It waits
- * for him on the title of the page. When he whistles it comes flying, he stands on it like
- * on a surfboard, and when he hops off it goes back up there by itself. The carrot can also
- * be on his back: he swings it off for a ride, and may sling it onto his back again after it.
+ * is no room for it on his back next to the quiver, a giant carrot at Easter, or a broom on
+ * Halloween. It waits for him on the title of the page. When he whistles it comes flying, he
+ * stands on it like on a surfboard, or sits on the broom, and when he hops off it goes back up
+ * there by itself. The carrot and the broom can also be on his back: he swings it off for a
+ * ride, and may sling it onto his back again after it.
  */
 
+import { BROOM } from './danBroom.ts';
 import { CARROT } from './danEggs.ts';
 import { BARREL } from './danLooks.ts';
 import { during, smooth } from './drawing.ts';
 import type { Point } from './fireworks.ts';
 
 /**
- * From its middle to either end, and up to where his feet are when he stands on it. A
- * carrot is thinner in front, so its tip is a bit up then.
+ * From its middle to either end, and up to where he stands or sits on it. A carrot is thinner
+ * in front, so its tip is a bit up then. It `hovers` this far above the ground for him to get on.
  */
 const SHAPES = {
-  launcher: { half: BARREL / 2, thick: 5.6, tilt: 0 },
-  carrot: { half: CARROT / 2, thick: 6.5, tilt: 0.11 },
+  launcher: { half: BARREL / 2, thick: 5.6, tilt: 0, hovers: 9 },
+  carrot: { half: CARROT / 2, thick: 6.5, tilt: 0.11, hovers: 9 },
+  broom: { half: BROOM / 2, thick: 2, tilt: 0.05, hovers: 23 },
 };
-/** How far above the ground it stops for him to get on. */
-export const HOVERS = 9;
 /** The tip of a carrot is this deep in the ground, and it takes so long to wiggle itself free. */
 const DEEP = 11;
 const PULLS_S = 0.45;
@@ -34,8 +35,9 @@ export interface Home extends Point {
 }
 
 export interface Board {
-  /** How far his feet are above its middle. */
+  /** How far his feet are above its middle, or his seat, and how far that is above the ground at first. */
   readonly thick: number;
+  readonly hovers: number;
   /** The middle of its lower end, like when he has put it down: see `drawLeft`. */
   readonly at: Readonly<
     Point & { size: number; turn: number; lean: number; power: number; clock: number }
@@ -80,7 +82,7 @@ const FLAT = Math.PI / 2;
 export function createBoard(kind: Ride): Board {
   /** It goes into the ground with its tip first, and doesn't stand on its flames. */
   const digs = kind === 'carrot';
-  const { half, thick, tilt: tipUp } = SHAPES[kind];
+  const { half, thick, hovers, tilt: tipUp } = SHAPES[kind];
   const level = FLAT - tipUp;
   const at = { x: 0, y: 0, size: 1, turn: 1, lean: 0, power: 0, clock: 0 };
   const blows = { x: 0, y: 1 };
@@ -156,12 +158,13 @@ export function createBoard(kind: Ride): Board {
   /** While it turns around next to him, its ends stay out of the ground that he stands on. */
   function lift(him: Point & { size: number }, part = 1): void {
     const lowest = middle.y + Math.abs(Math.cos(at.lean)) * half * at.size;
-    const deep = Math.max(0, lowest - (him.y + HOVERS * him.size));
+    const deep = Math.max(0, lowest - (him.y + hovers * him.size));
     if (deep > 0) place({ x: middle.x, y: middle.y - deep * part }, at.lean);
   }
 
   return {
     thick,
+    hovers,
     at,
     blows,
     get out() {

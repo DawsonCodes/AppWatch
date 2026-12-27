@@ -47,6 +47,7 @@ import { grow, randomFor } from '../lib/seasonal/grass.ts';
 import { hatchEgg, ON_LOGO, perchOnLogo } from '../lib/seasonal/hatching.ts';
 import { pathOf } from '../lib/seasonal/shapes.ts';
 import type { Garden, HuntProps } from './Nest.tsx';
+import '../styles/nests.css';
 import '../styles/eggs.css';
 
 const EGG_PATH = pathOf(EGG);
