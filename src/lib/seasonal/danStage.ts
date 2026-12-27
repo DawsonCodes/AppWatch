@@ -276,7 +276,6 @@ interface Surroundings {
   findBats: () => BatScene | null;
   /** Whether it is dark where the visitor is. */
   findNight: () => boolean;
-  findMoon: () => boolean;
   findTips: () => readonly Tip[];
   /** What there is to do for him in the egg hunt, while there is one. */
   findGarden: () => Omit<Meadow, 'nests'> | null;
@@ -311,7 +310,6 @@ export function createDanScene(
     findLeaves,
     findBats,
     findNight,
-    findMoon,
     findTips,
     findGarden,
     findPumpkins,
@@ -1268,7 +1266,6 @@ export function createDanScene(
       findTarget: day.shoots && show && !show.spelling ? findTarget : null,
       quiet: !day.shoots,
       night: findNight(),
-      moon: findMoon(),
       cold: day.snow === true,
       errand: telling?.errand ?? null,
       // Nobody would see it while the page is dark for the number.

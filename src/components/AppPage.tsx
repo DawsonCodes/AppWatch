@@ -412,7 +412,7 @@ export function AppPage({
                 {listingLabel(l)}
                 {l.currentVersion ? (
                   <span class="platform-tabs__version mono">
-                    {displayVersion(l.currentVersion)}
+                    {displayVersion(l.currentVersion, l.previousVersion)}
                   </span>
                 ) : l.platform === 'google' ? (
                   <span class="platform-tabs__version">By device</span>

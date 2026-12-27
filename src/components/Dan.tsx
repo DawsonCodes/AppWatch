@@ -24,8 +24,6 @@ interface DanProps {
   bats: RefObject<BatScene>;
   /** It is dark where the visitor is. */
   night: boolean;
-  /** Whether the moon is out. */
-  moon: RefObject<boolean>;
   /** What he can point out, and what he has to say right away. */
   tips: readonly Tip[];
   news: Tip | null;
@@ -44,7 +42,7 @@ interface DanProps {
  * screen readers and the keyboard leave him out. Only his speech bubble can be pressed.
  */
 export function Dan(props: DanProps) {
-  const { visit, theme, show, snow, leaves, bats, night, moon, tips, news, scene, onCrown } = props;
+  const { visit, theme, show, snow, leaves, bats, night, tips, news, scene, onCrown } = props;
   const { garden, pumpkins } = props;
   const stageRef = useRef<HTMLDivElement>(null);
   const danRef = useRef<HTMLCanvasElement>(null);
@@ -72,7 +70,6 @@ export function Dan(props: DanProps) {
             findLeaves: () => leaves.current,
             findBats: () => bats.current,
             findNight: () => known.current.night,
-            findMoon: () => moon.current === true,
             findTips: () => known.current.tips,
             findGarden: () => known.current.garden,
             findPumpkins: () => known.current.pumpkins,
@@ -80,7 +77,7 @@ export function Dan(props: DanProps) {
           },
         );
       },
-      [visit, show, snow, leaves, bats, moon, onCrown],
+      [visit, show, snow, leaves, bats, onCrown],
     ),
   );
   useEffect(() => scene.current?.refreshTheme(), [scene, theme]);

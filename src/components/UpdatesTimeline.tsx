@@ -1,9 +1,9 @@
-import { useContext, useMemo } from 'preact/hooks';
+import { useMemo } from 'preact/hooks';
 import type { TimelineEvent } from '../lib/timeline.ts';
 import { groupByDay } from '../lib/timeline.ts';
 import { isDateOnly } from '../lib/format.ts';
 import { appHref } from '../lib/route.ts';
-import { displayPair, shortVersion, ShortVersionsContext } from '../lib/versionDisplay.ts';
+import { useDisplayVersion } from '../lib/versionDisplay.ts';
 import { PREVIEW_NOTES } from '../shared/historyFiles.ts';
 import { truncate } from '../shared/text.ts';
 import { AppIcon } from './AppIcon.tsx';
@@ -48,7 +48,7 @@ export function UpdatesTimeline({
   onClearFilters,
   filtered,
 }: UpdatesTimelineProps) {
-  const short = useContext(ShortVersionsContext);
+  const displayVersion = useDisplayVersion();
   const days = useMemo(() => groupByDay(events.slice(0, limit), now), [events, limit, now]);
 
   if (events.length === 0) {
@@ -108,18 +108,14 @@ export function UpdatesTimeline({
                         {event.previousVersion && event.version ? (
                           <>
                             <span class="mono release__old" title={event.previousVersion}>
-                              {displayPair(event.previousVersion, event.version, short).from}
+                              {displayVersion(event.previousVersion, event.version)}
                             </span>
                             <ArrowRightIcon size={12} />
                           </>
                         ) : null}
                         {event.version ? (
                           <span class="version-chip" title={event.version}>
-                            {event.previousVersion
-                              ? displayPair(event.previousVersion, event.version, short).to
-                              : short
-                                ? shortVersion(event.version)
-                                : event.version}
+                            {displayVersion(event.version, event.previousVersion)}
                           </span>
                         ) : named.title ? (
                           <span class="release__title">

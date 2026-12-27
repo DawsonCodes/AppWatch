@@ -100,7 +100,8 @@ The theme menu also has **Short version numbers** (on by default): lists show an
 of each version, trimmed from the real number — tags, long build numbers and trailing zeros are
 dropped (`26.19.0+rc3-2026…` → `26.19`, `156.0.8078.74` → `156`, `0.745.0.7451137` → `0.745`). A build
 number stays when nothing else ever changes (`6.0.261207`). Nothing is invented, an update never
-reads "156 → 156", the full number shows on hover, and app pages always show the full version. Switch
+reads "156 → 156" and a card never keeps its number after one (the full one is there instead), the full
+number shows on hover, and app pages always show the full version. Switch
 it off to see raw versions everywhere.
 
 ## Fall
@@ -132,7 +133,7 @@ the logo.
   and lets bats out. Press it again, and it makes another face.
 - The bats keep away from the pointer. They never take a click, pause in hidden tabs, and start switched
   off under `prefers-reduced-motion`, together with the pumpkins.
-- At night the moon is full, and stays up until the morning.
+- At night the moon is always full, and orange.
 
 ## Winter
 
@@ -216,12 +217,10 @@ a second tier, and with 30 a third.
 ## At night
 
 From 9 in the evening until 6 in the morning, by the clock of the visitor's device, it is night on the page,
-and Dan is ready for it (see below). Every now and then there is a surprise: the moon rises across from the
-title, with a few stars around it, stays for a minute or two and goes down again. Nobody knows when. It may
-come out right away, but mostly takes some minutes, up to nine, and it comes back later. It is as full as
-the real one is that night. That is worked out in the browser, so nothing is asked for or sent anywhere. For
-visitors south of the equator it is the other way around, like in their sky. The moon goes along with Dan:
-without him, there is none.
+and Dan is ready for it (see below). The moon rises across from the title, with a few stars around it, and
+stays up until the morning. It is as full as the real one is that night. That is worked out from the date in
+the browser, so nothing is asked for or sent anywhere. For visitors south of the equator it is the other way
+around, like in their sky. The moon goes along with Dan: without him, there is none.
 
 ## Dan, the sidekick
 
@@ -290,8 +289,7 @@ On the page:
 - At night he has a lantern in his hand, and its light on him and on what he stands on. It hangs from its
   handle, so it sways as he walks, and he likes to swing it back and forth. When he sits down or needs his
   hands he puts it down next to him, and picks it up again to go on. He yawns, rubs his eyes, looks at the
-  stars through his spyglass, and at the moon as soon as he can when it comes out. He falls asleep sooner,
-  too.
+  moon and the stars through his spyglass, and falls asleep sooner.
 - In between he sits down, reads the newspaper, looks through a magnifying glass, juggles, plays with a
   yo-yo, takes pictures, drinks something, dances, does jumping jacks, slides and does flips. He dozes
   off when nobody moves the mouse or scrolls for a while.

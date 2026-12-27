@@ -253,7 +253,6 @@ export function App() {
 
   const today = useSeason(visitOn);
   const night = useSeason(isNight);
-  const moon = useRef(false);
   const { snow: snowSeason, leaves: leafSeason, logo: hatOfToday } = DAYS[today];
   const newYear = today === 'new-year';
   const valentinesDay = today === 'valentines';
@@ -1042,7 +1041,13 @@ export function App() {
       ) : null}
       {pumpkinsOn ? <Pumpkins apps={nestKeys} bats={batScene} onChange={setPumpkins} /> : null}
       <Safe>
-        {dan && night ? <Moon out={moon} haunted={visit === 'halloween'} /> : null}
+        {dan ? (
+          <Moon
+            up={night}
+            haunted={visit === 'halloween'}
+            aside={appPage ? null : yearPage ? 'higher' : seeYear !== null ? 'left' : null}
+          />
+        ) : null}
         {snowSeason ? (
           <Snow on={snow} theme={theme} fireworks={newYear} show={show} scene={snowScene} />
         ) : null}
@@ -1387,7 +1392,6 @@ export function App() {
               <Dan
                 visit={visit}
                 night={night}
-                moon={moon}
                 theme={theme}
                 show={show}
                 snow={snowScene}

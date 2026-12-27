@@ -50,6 +50,9 @@ function AppCardImpl({ group, watched, newIds, now, hint, onToggleWatch }: AppCa
       <ul class="card__stores">
         {group.listings.map((listing) => {
           const isNew = newIds.has(listing.id);
+          const version =
+            listing.currentVersion &&
+            displayVersion(listing.currentVersion, listing.previousVersion);
           // Games have no version numbers; their row names the latest update.
           const updateTitle = namesUpdates(listing)
             ? splitUpdateTitle(listing.releaseNotes).title
@@ -60,11 +63,11 @@ function AppCardImpl({ group, watched, newIds, now, hint, onToggleWatch }: AppCa
                 <span class={`dot dot--${listing.platform}`} aria-hidden="true" />
                 {listingLabel(listing)}
               </span>
-              {listing.currentVersion ? (
+              {version ? (
                 <Rolling
-                  class="store-row__version mono"
-                  title={listing.currentVersion}
-                  text={displayVersion(listing.currentVersion)}
+                  class={`store-row__version mono${version.length > 12 ? ' is-long' : ''}`}
+                  title={listing.currentVersion!}
+                  text={version}
                 />
               ) : updateTitle ? (
                 <span class="store-row__version store-row__update" title={updateTitle}>

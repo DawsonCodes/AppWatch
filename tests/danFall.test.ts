@@ -246,22 +246,6 @@ describe('Dan at night', () => {
     expect(night.asleep).toBeLessThan(12 * 200 * 0.3);
   });
 
-  it('has a look at the moon as soon as he can when it comes out', () => {
-    for (let seed = 1; seed <= 8; seed++) {
-      const { dan, world, run } = atNight(seed);
-      run(20 + seed);
-      world.moon = true;
-      let looks = -1;
-      let time = 0;
-      run(75, () => {
-        time += TICK;
-        if (looks < 0 && dan.doing === 'stargaze') looks = time;
-      });
-      expect(looks, `${seed}`).toBeGreaterThanOrEqual(0);
-      expect(looks, `${seed}`).toBeLessThan(40);
-    }
-  });
-
   it('swings his lantern back and forth, and never lets go of it for that', () => {
     let [times, widest] = [0, 0];
     for (let seed = 1; seed <= 6; seed++) {

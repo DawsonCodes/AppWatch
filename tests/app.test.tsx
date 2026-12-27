@@ -550,6 +550,21 @@ describe('a year in updates', () => {
     expect(root.querySelectorAll('.calendar [data-day]')).toHaveLength(365);
   });
 
+  it('is not behind the moon', async () => {
+    localStorage.setItem('appwatch:dan:v1', '1');
+    const place = async (month: number, hash: string) => {
+      vi.setSystemTime(new Date(2026, month - 1, 8, 23));
+      render(null, root);
+      await start(hash);
+      return $('.moon')!.getAttribute('class');
+    };
+    expect(await place(12, '')).toBe('moon moon--left');
+    expect(await place(12, '#/updates')).toBe('moon moon--left');
+    expect(await place(12, '#/updates/2026')).toBe('moon moon--higher');
+    expect(await place(12, '#/chatgpt')).toBe('moon');
+    expect(await place(11, '')).toBe('moon');
+  });
+
   it('has a link around the end of every year, and only then', async () => {
     /** With all apps, and with the updates. */
     const links = async (...date: [year: number, month: number, day: number]) => {
@@ -794,10 +809,6 @@ describe('Dan', () => {
 
   it('comes with the moon at night, and only then', async () => {
     const moon = () => $('.moon');
-    // Nobody waits minutes for it here: it comes out as soon as it can, and that is now.
-    const { setTimeout: later } = globalThis;
-    vi.spyOn(Math, 'random').mockReturnValue(0);
-    vi.stubGlobal('setTimeout', (then: () => void, ms = 0) => later(then, ms === 5000 ? 0 : ms));
     const startAt = async (hour: number) => {
       vi.setSystemTime(new Date(2027, 5, 18, hour, 30));
       render(null, root);
@@ -827,7 +838,6 @@ describe('Dan', () => {
     expect(moon()!.getAttribute('aria-hidden')).toBe('true');
     await flip();
     expect(moon()).toBeNull();
-    vi.restoreAllMocks();
   });
 });
 

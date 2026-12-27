@@ -138,7 +138,7 @@ function onStage(tips: readonly Tip[], page = PAGE, around: Partial<Surroundings
     {
       ...{ visit: 'everyday', findShow: nobody, findSnow: nobody, findGarden: nobody },
       ...{ findBats: nobody, findPumpkins: nobody },
-      ...{ findLeaves: nobody, findNight: () => false, findMoon: () => false, onCrown: nobody },
+      ...{ findLeaves: nobody, findNight: () => false, onCrown: nobody },
       findTips: () => tips,
       ...around,
     },
