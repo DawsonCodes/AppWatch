@@ -1,19 +1,19 @@
 {
   "schemaVersion": 2,
-  "trainedAt": "2026-12-27T05:46:32.627Z",
+  "trainedAt": "2026-12-27T13:19:06.309Z",
   "effects": {
-    "base": 0.192,
+    "base": 0.182,
     "calendar": 0.654,
-    "working": 0.46,
+    "working": 0.458,
     "weekday": 0.652,
-    "nextDay": -0.158,
-    "secondDay": 0.1,
+    "nextDay": -0.153,
+    "secondDay": 0.105,
     "waited": 0.112,
-    "christmas": -0.496,
-    "newYear": -0.974,
-    "holiday": -0.631,
-    "independence": -0.438,
-    "follows": 2.034
+    "christmas": -0.632,
+    "newYear": -0.972,
+    "holiday": -0.628,
+    "independence": -0.435,
+    "follows": 1.988
   },
   "weekdays": {
     "apple": [
@@ -267,7 +267,7 @@
     "apple:1633234600": {
       "replay": {
         "results": "111",
-        "medianErrorDays": 7
+        "medianErrorDays": 8
       },
       "live": {
         "forecasts": 1,
@@ -552,7 +552,7 @@
     },
     "apple:454638411": {
       "replay": {
-        "results": "11001110111",
+        "results": "11001110101",
         "medianErrorDays": 2
       },
       "live": {
@@ -805,7 +805,7 @@
     },
     "apple:874139669": {
       "replay": {
-        "results": "10110110011111011101",
+        "results": "10110110011101011101",
         "medianErrorDays": 1.5
       },
       "live": {
@@ -863,7 +863,7 @@
         {
           "id": "google:ch.protonmail.android",
           "lift": [
-            1.158,
+            1.159,
             0
           ]
         }
@@ -1332,7 +1332,7 @@
     "google:com.opera.gx": {
       "replay": {
         "results": "100",
-        "medianErrorDays": 17
+        "medianErrorDays": 18
       },
       "live": {
         "forecasts": 1,
@@ -1562,7 +1562,7 @@
     },
     "google:notion.id": {
       "replay": {
-        "results": "11000111101010",
+        "results": "11000111111010",
         "medianErrorDays": 1.5
       },
       "live": {
@@ -1640,7 +1640,7 @@
     "mac:homebrew:blender": {
       "replay": {
         "results": "11010011110110101111",
-        "medianErrorDays": 10.5
+        "medianErrorDays": 11
       },
       "live": {
         "forecasts": 4,
@@ -1661,8 +1661,8 @@
     },
     "mac:homebrew:canva": {
       "replay": {
-        "results": "10011000010010101001",
-        "medianErrorDays": 10.5
+        "results": "00011000011010101001",
+        "medianErrorDays": 11
       },
       "live": {
         "forecasts": 3,
@@ -1887,7 +1887,7 @@
     },
     "mac:homebrew:proton-mail": {
       "replay": {
-        "results": "10111101000100111111",
+        "results": "10011101000100111111",
         "medianErrorDays": 17
       },
       "live": {
@@ -1951,7 +1951,7 @@
         {
           "id": "windows:winget:Spotify.Spotify",
           "lift": [
-            0.984,
+            0.985,
             0
           ]
         }
@@ -1980,7 +1980,7 @@
     "mac:homebrew:tor-browser": {
       "replay": {
         "results": "11111111101111111111",
-        "medianErrorDays": 7
+        "medianErrorDays": 4.5
       },
       "live": {
         "forecasts": 3,
@@ -2046,7 +2046,7 @@
     "mac:minecraft-java": {
       "replay": {
         "results": "11100100110110110001",
-        "medianErrorDays": 32
+        "medianErrorDays": 31.5
       },
       "live": {
         "forecasts": 2,
@@ -2091,14 +2091,14 @@
     },
     "mac:steam:570": {
       "replay": {
-        "results": "01110111001100101111",
+        "results": "01110111001100101101",
         "medianErrorDays": 10.5
       }
     },
     "windows:minecraft-java": {
       "replay": {
         "results": "11100100110110110001",
-        "medianErrorDays": 32
+        "medianErrorDays": 31.5
       },
       "live": {
         "forecasts": 2,
@@ -2247,7 +2247,7 @@
     },
     "windows:steam:570": {
       "replay": {
-        "results": "01110111001100101111",
+        "results": "01110111001100101101",
         "medianErrorDays": 10.5
       },
       "live": {
@@ -2294,7 +2294,7 @@
         {
           "id": "mac:homebrew:bitwarden",
           "lift": [
-            1.323,
+            1.324,
             0
           ]
         }
@@ -2336,7 +2336,7 @@
         {
           "id": "mac:homebrew:canva",
           "lift": [
-            1.452,
+            1.423,
             0
           ]
         }
@@ -2410,7 +2410,7 @@
     "windows:winget:GodotEngine.GodotEngine": {
       "replay": {
         "results": "00101111111110",
-        "medianErrorDays": 25
+        "medianErrorDays": 24.5
       },
       "live": {
         "forecasts": 1,
@@ -2479,7 +2479,7 @@
           "id": "mac:homebrew:microsoft-teams",
           "lift": [
             0,
-            0.903
+            0.905
           ]
         }
       ],
@@ -2509,7 +2509,7 @@
         {
           "id": "mac:homebrew:notion",
           "lift": [
-            0.757,
+            0.76,
             0
           ]
         }
@@ -2573,7 +2573,7 @@
         {
           "id": "mac:homebrew:proton-mail",
           "lift": [
-            1.002,
+            0.987,
             0
           ]
         }
@@ -2593,7 +2593,7 @@
         {
           "id": "mac:homebrew:slack",
           "lift": [
-            1.043,
+            1.044,
             0
           ]
         }
@@ -2646,7 +2646,7 @@
         {
           "id": "mac:homebrew:tor-browser",
           "lift": [
-            1.42,
+            1.421,
             1.178
           ]
         }
@@ -2680,7 +2680,7 @@
     },
     "windows:winget:Vivaldi.Vivaldi": {
       "replay": {
-        "results": "11110110111011100011",
+        "results": "11111110111011100011",
         "medianErrorDays": 1
       },
       "live": {
@@ -2691,7 +2691,7 @@
     },
     "windows:winget:Zen-Team.Zen-Browser": {
       "replay": {
-        "results": "10111101111001011011",
+        "results": "10111101111001011001",
         "medianErrorDays": 2
       },
       "live": {
@@ -2714,7 +2714,7 @@
   },
   "replay": {
     "forecasts": 7608,
-    "hits": 5463,
+    "hits": 5466,
     "medianErrorDays": 2
   },
   "live": {
