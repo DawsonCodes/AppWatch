@@ -1059,6 +1059,54 @@ describe('Halloween', () => {
   });
 });
 
+describe('Thanksgiving', () => {
+  const button = () => $('.season-toggle');
+  const startIn = async (zone: string, day: number) => {
+    vi.stubEnv('TZ', zone);
+    vi.setSystemTime(new Date(2027, 10, day, 12));
+    render(null, root);
+    await start('');
+  };
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('has a turkey for a button, on that day in the US', async () => {
+    localStorage.setItem('appwatch:dan:v1', '1');
+    localStorage.setItem('appwatch:leaves:v1', '1');
+    for (const [zone, day] of [
+      ['America/Chicago', 24],
+      ['America/Chicago', 26],
+      ['Europe/Paris', 25],
+    ] as const) {
+      await startIn(zone, day);
+      expect(button()!.getAttribute('aria-label')).toBe('Leaves');
+    }
+    await startIn('America/Chicago', 25);
+    expect(button()!.getAttribute('aria-label')).toBe('Thanksgiving');
+    // Off for reduced motion, until someone asks for it. The leaves go along with it.
+    expect(button()!.getAttribute('aria-pressed')).toBe('false');
+    expect($('.leaves.is-on')).toBeNull();
+    act(() => button()!.click());
+    await settle();
+    expect(button()!.getAttribute('aria-pressed')).toBe('true');
+    expect($('.leaves.is-on')).not.toBeNull();
+    // It is remembered.
+    await startIn('America/Chicago', 25);
+    expect(button()!.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('is a day in the fall like any other without Dan, whose turkey it is', async () => {
+    localStorage.setItem('appwatch:dan:v1', '0');
+    localStorage.setItem('appwatch:leaves:v1', '1');
+    await startIn('America/Chicago', 25);
+    expect(button()!.getAttribute('aria-label')).toBe('Leaves');
+    expect(button()!.getAttribute('aria-pressed')).toBe('true');
+    expect($('.leaves.is-on')).not.toBeNull();
+    act(() => button()!.click());
+    await settle();
+    expect($('.leaves.is-on')).toBeNull();
+  });
+});
+
 describe('the egg hunt at Easter', () => {
   const button = () => $('.season-toggle');
   const eggs = () => [...root.querySelectorAll<HTMLElement>('.nest .egg')];

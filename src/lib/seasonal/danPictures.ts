@@ -549,7 +549,7 @@ export function cakePicture(candles: number): Picture {
 const LEAF: Picture = {
   name: 'leaf',
   suits: 'royg',
-  on: ['fall', 'halloween'],
+  on: ['fall', 'halloween', 'thanksgiving'],
   best: ['fall'],
   rows: [
     '.....X.....',
@@ -566,9 +566,52 @@ const LEAF: Picture = {
   ],
 };
 
+const TURKEY: Picture = {
+  name: 'turkey',
+  suits: 'rom',
+  on: ['thanksgiving'],
+  best: ['thanksgiving'],
+  rows: [
+    '..X.yXy.X..',
+    '.XyXyXyXyX.',
+    'XyXyXyXyXyX',
+    'yXyXmmmXyXy',
+    'XyXmkmkmXyX',
+    'yXymmymmyXy',
+    '.XymrmmmyX.',
+    '..mmrmmmm..',
+    '..mmmmmmm..',
+    '...mmmmm...',
+    '....y.y....',
+    '...yy.yy...',
+  ],
+};
+
+/** None of the colors is orange, but from far enough away two of them are. */
+const PIE: Picture = {
+  name: 'pie',
+  suits: 'or',
+  on: ['thanksgiving'],
+  best: ['thanksgiving'],
+  rows: [
+    '.....w.....',
+    '....www....',
+    '...wwwww...',
+    '..gwwwwwg..',
+    'XyXyXyXyXmm',
+    'yXyXyXyXymm',
+    '.yXyXyXyXmm',
+    '.XyXyXyXymm',
+    '..mmmmmmmmm',
+    '..mmmmmmmm.',
+  ],
+};
+
 /** What he may paint on this day. AppWatch is that old. */
 export const picturesFor = (visit: Visit, years: number): Picture[] =>
-  [...PICTURES, cakePicture(years), LEAF].filter(({ on }) => !on || on.includes(visit));
+  [...PICTURES, cakePicture(years), LEAF, TURKEY, PIE].filter(
+    ({ on }) => !on || on.includes(visit),
+  );
 
 /** Whether a picture looks good in that color. */
 export const suits = (picture: Picture, color: PaintColor): boolean =>

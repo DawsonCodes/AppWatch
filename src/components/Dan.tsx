@@ -48,6 +48,7 @@ export function Dan(props: DanProps) {
   const danRef = useRef<HTMLCanvasElement>(null);
   const leftRef = useRef<HTMLCanvasElement>(null);
   const cakeRef = useRef<HTMLCanvasElement>(null);
+  const birdRef = useRef<HTMLCanvasElement>(null);
   const skyRef = useRef<HTMLCanvasElement>(null);
   const bubbleRef = useRef<HTMLAnchorElement>(null);
   const known = useRef({ night, tips, garden, pumpkins });
@@ -60,9 +61,10 @@ export function Dan(props: DanProps) {
       ({ createDanScene }) => {
         const [stage, canvas, left] = [stageRef.current, danRef.current, leftRef.current];
         const [sky, cake, bubble] = [skyRef.current, cakeRef.current, bubbleRef.current];
-        if (!stage || !canvas || !left || !sky || !cake || !bubble) return null;
+        const bird = birdRef.current;
+        if (!stage || !canvas || !left || !sky || !cake || !bird || !bubble) return null;
         return createDanScene(
-          { stage, canvas, left, sky, cake, bubble },
+          { stage, canvas, left, sky, cake, bird, bubble },
           {
             visit,
             findShow: () => show.current,
@@ -88,6 +90,7 @@ export function Dan(props: DanProps) {
       <canvas ref={skyRef} class="dan-sky" />
       <canvas ref={leftRef} class="dan dan--launcher" hidden />
       <canvas ref={cakeRef} class="dan dan--cake" hidden />
+      <canvas ref={birdRef} class="dan dan--turkey" hidden />
       <canvas ref={danRef} class="dan" hidden />
       <a ref={bubbleRef} class="dan-says" tabIndex={-1}>
         <span class="dan-says__text" />

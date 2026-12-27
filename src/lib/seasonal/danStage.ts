@@ -8,7 +8,7 @@ import { isGliding } from '../glide.ts';
 import { PAINT_COLORS } from '../paintColors.ts';
 import type { PaintColor } from '../paintColors.ts';
 import type { Tip } from '../tips.ts';
-import { birthdayTip, createMemory, URGENT } from '../tips.ts';
+import { birthdayTip, createMemory, turkeyTip, URGENT } from '../tips.ts';
 import { createDan, POINTS_FROM, REACH, TALL, wallAt } from './dan.ts';
 import type {
   Errand,
@@ -40,6 +40,7 @@ import { isOpen, thingsOn } from './onScreen.ts';
 import type { Area } from './onScreen.ts';
 import { ageOf } from './season.ts';
 import type { SnowScene } from './snow.ts';
+import type { Turkey } from './turkey.ts';
 
 /** What he can walk on. */
 interface Place {
@@ -77,7 +78,7 @@ const SIZE = 0.94;
 const PHONE_SIZE = 0.8;
 const FOOTER_SIZE = 1.4;
 /** Hats that are higher than the others, by so much. */
-const HIGHER: { [hat in Outfit['hat']]?: number } = { ears: 14, witch: 20 };
+const HIGHER: { [hat in Outfit['hat']]?: number } = { ears: 14, witch: 20, turkey: 11 };
 const PHONE = 600;
 /** He keeps this far from the ends of a floor, but never further than this much of it. */
 const TOES = 11;
@@ -265,6 +266,8 @@ interface Props {
   cake: HTMLCanvasElement;
   /** Covers the visible part of the page, for the rockets that he has just fired. */
   sky: HTMLCanvasElement;
+  /** For the turkey of Thanksgiving, behind him. */
+  bird: HTMLCanvasElement;
   /** What he says. */
   bubble: HTMLAnchorElement;
 }
@@ -303,7 +306,7 @@ interface Size {
 
 /** Bring him to life. */
 export function createDanScene(
-  { stage, canvas, left, cake, sky, bubble }: Props,
+  { stage, canvas, left, cake, bird, sky, bubble }: Props,
   {
     visit,
     findShow,
@@ -319,11 +322,11 @@ export function createDanScene(
 ): DanScene | null {
   const day = DAYS[visit];
   const page = stage.parentElement;
-  const [ctx, leftCtx, cakeCtx, skyCtx] = [canvas, left, cake, sky].map((one) =>
+  const [ctx, leftCtx, cakeCtx, birdCtx, skyCtx] = [canvas, left, cake, bird, sky].map((one) =>
     one.getContext('2d'),
   );
   const ruler = document.createElement('canvas').getContext('2d');
-  if (!ctx || !leftCtx || !cakeCtx || !skyCtx || !ruler || !page) return null;
+  if (!ctx || !leftCtx || !cakeCtx || !birdCtx || !skyCtx || !ruler || !page) return null;
   let frame = 0;
   let last = 0;
   let pixels = false;
@@ -360,6 +363,10 @@ export function createDanScene(
   let wall: HTMLCanvasElement | null = null;
   let pick: { color: PaintColor; time: number } | null = null;
   const paper = createPaper();
+  /** It is a download of its own: on any other day nobody needs it. */
+  let turkey: Turkey | null = null;
+  /** Which part of the sky has feathers or corn on it, in px of its canvas. */
+  let littered: Area | null = null;
   /** On AppWatch's birthday: where a cake has room, as long as nothing has changed. */
   const age = day.cake ? ageOf(new Date()) : 0;
   let tables: { floors: readonly Floor[]; all: Table[] } | null = null;
@@ -1224,11 +1231,16 @@ export function createDanScene(
   }
 
   /** Make every pixel either solid or empty, without soft edges. */
-  function harden(target: CanvasRenderingContext2D): void {
-    const { width, height } = target.canvas;
-    const image = target.getImageData(0, 0, width, height);
+  function harden(
+    target: CanvasRenderingContext2D,
+    { left, right, top, bottom }: Area = {
+      ...{ left: 0, right: target.canvas.width },
+      ...{ top: 0, bottom: target.canvas.height },
+    },
+  ): void {
+    const image = target.getImageData(left, top, right - left, bottom - top);
     for (let i = 3; i < image.data.length; i += 4) image.data[i] = image.data[i]! > 95 ? 255 : 0;
-    target.putImageData(image, 0, 0);
+    target.putImageData(image, left, top);
   }
 
   /** Draw something of this size at this spot on the page, or hide its canvas. */
@@ -1259,6 +1271,42 @@ export function createDanScene(
     if (pixels) harden(target);
   }
 
+  function drawTurkey(one: Turkey): void {
+    const seen = one.doing === 'away' || one.doing === 'held' ? null : one;
+    paint(birdCtx!, sheetFor(Math.ceil(one.size * 5) / 5, one.reach), seen, () =>
+      one.draw(birdCtx!),
+    );
+    // Its feathers can be anywhere, so they are on the canvas that covers all that we see.
+    if (!one.litters && !littered) return;
+    const ratio = pixels ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    const [width, height] = [sky.clientWidth, sky.clientHeight].map((long) =>
+      Math.round(long * ratio),
+    ) as [number, number];
+    if (sky.width !== width || sky.height !== height) {
+      Object.assign(sky, { width, height });
+      littered = null;
+    }
+    skyCtx!.setTransform(1, 0, 0, 1, 0, 0);
+    if (littered) {
+      const { left, top, right, bottom } = littered;
+      skyCtx!.clearRect(left, top, right - left, bottom - top);
+    }
+    const around = one.litterBox;
+    littered = around && {
+      left: Math.max(0, Math.floor((around.left + origin.x) * ratio)),
+      right: Math.min(width, Math.ceil((around.right + origin.x) * ratio)),
+      top: Math.max(0, Math.floor((around.top + origin.y) * ratio)),
+      bottom: Math.min(height, Math.ceil((around.bottom + origin.y) * ratio)),
+    };
+    if (!littered || littered.right <= littered.left || littered.bottom <= littered.top) {
+      littered = null;
+      return;
+    }
+    skyCtx!.setTransform(ratio, 0, 0, ratio, origin.x * ratio, origin.y * ratio);
+    one.drawLitter(skyCtx!);
+    if (pixels) harden(skyCtx!, littered);
+  }
+
   function draw(): void {
     const around = dan.left?.smokes ? WIDE_SHEET : LEFT;
     const outfit = dressedFor(visit, findNight(), dan.costume);
@@ -1266,6 +1314,7 @@ export function createDanScene(
     // Of a few sizes only, so that it isn't made anew all the time while he grows.
     const treat = dan.cake;
     paint(cakeCtx!, sheetFor(treat?.size ?? 1, AROUND_CAKE), treat, () => dan.drawCake(cakeCtx!));
+    if (turkey) drawTurkey(turkey);
     const sheet = dan.scattered ? WIDE_SHEET : sheetFor(Math.ceil(dan.size * 5) / 5);
     paint(ctx!, sheet, dan.doing === 'away' ? null : dan, () => {
       dan.draw(ctx!, outfit, pixels);
@@ -1335,6 +1384,7 @@ export function createDanScene(
       ...{ scrolling, shuffling, studio },
       garden: garden && { ...garden, nests },
       patch: patch && { pumpkins: gourds, light: patch.light },
+      turkey,
       ...(age > 0 && {
         findTables,
         waits: isNumberNext(show, time),
@@ -1344,6 +1394,10 @@ export function createDanScene(
           ? { x: pointer.x - origin.x, y: pointer.y - origin.y }
           : null,
     });
+    turkey?.step(seconds, {
+      ...{ floors, view: viewed(), scrolling },
+      dan: dan.doing === 'away' ? null : dan,
+    });
     // Some bats fly along with him on his broom.
     const flies = dan.pose.astride > 0.5;
     bats?.escort(
@@ -1351,7 +1405,8 @@ export function createDanScene(
     );
     if (nests.length > 0) rustle(before);
     if (day.leaves) scuff(before);
-    if (dan.cake?.floor) announce();
+    if (dan.cake?.floor) announce(birthdayTip(age));
+    if (dan.doing === 'pant') announce(turkeyTip(new Date().getFullYear()));
     // Nobody listens while the number is in the sky, and he doesn't talk while he paints.
     stepTips(time, seconds, (show ?? bats)?.spelling || pick !== null || dan.busy);
     stepPaper(time, seconds);
@@ -1360,12 +1415,12 @@ export function createDanScene(
     drawBubble();
   }
 
-  /** Whose cake is this? He says that once. */
+  /** Whose cake is this, or whose turkey? He says that once. */
   let announced = false;
-  function announce(): void {
+  function announce(tip: Tip): void {
     if (announced) return;
     announced = true;
-    say(birthdayTip(age));
+    say(tip);
   }
 
   /** As soon as he can. */
@@ -1402,6 +1457,14 @@ export function createDanScene(
     paper.splash({ x: at - corner.x, y: colors.y - corner.y }, pick.color, 9);
   };
   page.addEventListener('click', onPick, quietly);
+  /** While the mouse is on it, the page has this attribute, for another cursor. */
+  function pointAt(name: string, isOn: (event: MouseEvent) => boolean): void {
+    const root = document.documentElement;
+    const onHover = (event: PointerEvent) =>
+      root.toggleAttribute(name, event.pointerType === 'mouse' && isOn(event));
+    window.addEventListener('pointermove', onHover, quietly);
+    listening.signal.addEventListener('abort', () => root.removeAttribute(name));
+  }
   if (age > 0) {
     const isOnCake = ({ clientX: x, clientY: y }: MouseEvent) => {
       if (!dan.cake) return false;
@@ -1411,11 +1474,19 @@ export function createDanScene(
     };
     // Someone presses it: its candles go on again.
     page.addEventListener('click', (event) => isOnCake(event) && dan.lightCake(), quietly);
-    const root = document.documentElement;
-    const onHover = (event: PointerEvent) =>
-      root.toggleAttribute('data-cake', event.pointerType === 'mouse' && isOnCake(event));
-    window.addEventListener('pointermove', onHover, quietly);
-    listening.signal.addEventListener('abort', () => root.removeAttribute('data-cake'));
+    pointAt('data-cake', isOnCake);
+  }
+  if (day.feast) {
+    void import('./turkey.ts')
+      .then(({ createTurkey }) => {
+        if (!listening.signal.aborted) turkey = createTurkey();
+      })
+      .catch(() => undefined);
+    const isOnTurkey = ({ clientX, clientY }: MouseEvent) =>
+      !!turkey?.isAt({ x: clientX - origin.x, y: clientY - origin.y }) && isOpen(clientX, clientY);
+    // Someone presses it: up it goes, and some of its feathers come down.
+    page.addEventListener('click', (event) => isOnTurkey(event) && turkey!.startle(), quietly);
+    pointAt('data-turkey', isOnTurkey);
   }
   const onStill = ({ target, animationName }: AnimationEvent) => {
     if (animationName === 'grass-rustles') {
@@ -1469,6 +1540,11 @@ export function createDanScene(
       bubble.classList.remove('is-on');
       cancelAnimationFrame(frame);
       listening.abort();
+      // On another day nobody draws there, so nobody would wipe it away either.
+      if (turkey) {
+        bird.hidden = true;
+        sky.width = 0;
+      }
       sizes.disconnect();
       contents.disconnect();
       findSnow()?.yard?.balls.all.forEach((ball) => findSnow()?.yard?.balls.leave(ball));

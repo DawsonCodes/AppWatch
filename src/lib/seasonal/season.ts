@@ -2,8 +2,8 @@
  * Seasonal touches, by the visitor's own clock and time zone: falling leaves from the
  * first day of the fall, bats and pumpkins on Halloween, snow through December and January,
  * a Santa hat on the logo in December, hearts on Valentine's Day, hidden eggs at Easter,
- * balloons on AppWatch's birthday, and fireworks on New Year's Day and, in the United States,
- * on the Fourth of July.
+ * balloons on AppWatch's birthday, fireworks on New Year's Day, and in the United States also
+ * on the Fourth of July, and a turkey on Thanksgiving.
  * They start and end at midnight; outside its season each doesn't exist at all.
  * Dan is here every day, and joins in.
  */
@@ -17,6 +17,7 @@ import type { Visit } from './danLooks.ts';
 export const SNOW_PREF_KEY = 'appwatch:snow:v1';
 export const LEAVES_PREF_KEY = 'appwatch:leaves:v1';
 export const HALLOWEEN_PREF_KEY = 'appwatch:halloween:v1';
+export const THANKSGIVING_PREF_KEY = 'appwatch:thanksgiving:v1';
 export const HEARTS_PREF_KEY = 'appwatch:hearts:v1';
 export const EGGS_PREF_KEY = 'appwatch:eggs:v1';
 export const FIREWORKS_PREF_KEY = 'appwatch:fireworks:v1';
@@ -29,7 +30,9 @@ const MARCH = 2;
 const JULY = 6;
 const SEPTEMBER = 8;
 const OCTOBER = 9;
+const NOVEMBER = 10;
 const DECEMBER = 11;
+const THURSDAY = 4;
 /** The fall starts on this day of September, or a day later in some years. */
 const EQUINOX = 22;
 /** AppWatch was made on July 14 of this year. */
@@ -128,6 +131,12 @@ export function isFourthOfJuly(now: Date): boolean {
   return now.getMonth() === JULY && now.getDate() === 4 && isInUnitedStates();
 }
 
+/** The fourth Thursday of November, in the United States. */
+export function isThanksgiving(now: Date): boolean {
+  if (now.getMonth() !== NOVEMBER || now.getDay() !== THURSDAY) return false;
+  return Math.ceil(now.getDate() / 7) === 4 && isInUnitedStates();
+}
+
 /** How old AppWatch is after its birthday this year. */
 export function ageOf(now: Date): number {
   return now.getFullYear() - MADE_IN;
@@ -147,6 +156,7 @@ export function visitOn(now: Date): Visit {
   if (isEaster(now)) return 'easter';
   if (isFourthOfJuly(now)) return 'fourth-of-july';
   if (isHalloween(now)) return 'halloween';
+  if (isThanksgiving(now)) return 'thanksgiving';
   if (isFallSeason(now)) return 'fall';
   return isBirthday(now) ? 'birthday' : 'everyday';
 }
@@ -189,8 +199,8 @@ export function useSeason<T extends boolean | string>(find: (now: Date) => T): T
 }
 
 /**
- * Snow, leaves, bats, hearts, balloons, fireworks and Dan are on by default, except for people who
- * ask their system for reduced motion. Either way, a choice made with the button is remembered.
+ * Snow, leaves, bats, the turkey, hearts, balloons, fireworks and Dan are on by default, except for
+ * people who ask their system for reduced motion. Either way, a choice made with the button is remembered.
  */
 export function initialEffect(prefKey: string): boolean {
   const saved = readPref(prefKey);

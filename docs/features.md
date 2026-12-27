@@ -135,6 +135,19 @@ the logo.
   off under `prefers-reduced-motion`, together with the pumpkins.
 - At night the moon is always full, and orange.
 
+## Thanksgiving
+
+On the fourth Thursday of November, a turkey lives on the page while the leaves go on falling. Like the
+Fourth of July it is only there in the United States and its territories, which the visitor's time zone
+tells. A turkey button takes the leaf's place in the header for the day, and Dan puts a turkey hat on the
+logo.
+
+- The turkey struts, pecks, spreads its tail, gobbles, and flutters from one card to another. Press it, and
+  it flies up and loses a few feathers.
+- It belongs to Dan (see below). Turning him off sends it away, too, and brings the leaf button back.
+- It never takes a click meant for something on the page, and starts switched off under
+  `prefers-reduced-motion`.
+
 ## Winter
 
 From December 1 until midnight on February 1, in the visitor's own time zone, snow falls behind the
@@ -286,6 +299,14 @@ On the page:
   and sometimes changes in a puff of smoke. He lights the pumpkins with a match, one after the other, and
   the bats that come out make him jump. He pulls a sheet over his head and shouts, tosses candy out of a
   bucket into his mouth (the last one hits his nose), and screams when a spider comes down next to him.
+- On Thanksgiving he runs after the turkey, which lets him get close and is gone again. He dives for it,
+  lands on his belly, spits out a feather and asks whether you can catch it. Often it turns around, and he
+  is the one who runs. He
+  gets it in the end with a bag of corn: he digs out two handfuls, throws the whole bag after them, and
+  sneaks up while it eats. Then he holds it in his arms, ties a blue ribbon around its neck and lets it go,
+  and it follows him around. In between he sprays a tower of whipped cream on a piece of pie and gets most
+  of it in his face, throws a football up and spikes it, and struts like a turkey until the real one
+  answers.
 - At night he has a lantern in his hand, and its light on him and on what he stands on. It hangs from its
   handle, so it sways as he walks, and he likes to swing it back and forth. When he sits down or needs his
   hands he puts it down next to him, and picks it up again to go on. He yawns, rubs his eyes, looks at the
@@ -298,7 +319,8 @@ On the page:
   boots and a flat cap. In winter he has boots and a scarf that blows in the wind, with a
   Santa hat until New Year's Day and a knitted hat after that. On Valentine's Day he has a headband
   with two hearts on springs, at Easter a hat with bunny ears, on the Fourth of July a striped top hat,
-  and on AppWatch's birthday a party hat. On Halloween it depends on his costume.
+  and on AppWatch's birthday a party hat. On Halloween it depends on his costume, and on Thanksgiving it is
+  a turkey.
 - When the logo gets a hat, he is the one who puts it on, right after he has arrived or once the number
   of the day is gone. Without him, it is there right away.
 - In the snow he leaves footprints. He builds snowmen, gives them a hat, and puts their nose, eyes and
@@ -309,12 +331,14 @@ On the page:
 - His code is loaded once the page is ready, and he takes it easy in a hidden tab and while he sleeps.
 
 Some of it he only does on certain days, and never on any other. Turning off the snow, the leaves, the
-hearts, the egg hunt, the fireworks, the balloons or Halloween makes it an ordinary day for him, too.
+hearts, the egg hunt, the fireworks, the balloons, Halloween or Thanksgiving makes it an ordinary day for
+him, too.
 
 | When                                 | What he only does then                                                                                                                                                                                                                                                                           |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Fall, September 22 to November 30    | Rakes up the leaves and jumps into the pile, steps on the rake, throws leaves and kicks them up, plays peekaboo behind one, paints a maple leaf                                                                                                                                                  |
 | Halloween, October 31                | All of that, and wears a costume, changes it in a puff of smoke, puts a witch's hat on the logo, flies on a broom with bats behind him, lights pumpkins, plays ghost, tosses candy into his mouth, gets a fright from a spider, has a pumpkin for a lantern at night, paints a pumpkin and a bat |
+| Thanksgiving, in the United States   | All that he does in the fall, and chases the turkey, dives for it, runs away from it, catches his breath, throws corn to it out of a bag, sneaks up and hugs it, eats a pie, throws a football, plays turkey, puts a turkey hat on the logo, paints a turkey and a pie                           |
 | At night, 9 to 6                     | Carries a lantern and swings it, wears a nightcap unless the day has a hat of its own, yawns, looks through his spyglass                                                                                                                                                                         |
 | While it snows, December and January | Builds snowmen, gives them a hat and mends them, throws snowballs, leaves footprints, blows on his cold hands, catches flakes with his mouth, drinks something hot, paints a snowman                                                                                                             |
 | December                             | Puts a Santa hat on the logo, paints a Christmas tree                                                                                                                                                                                                                                            |
@@ -357,8 +381,8 @@ once, so nothing has to wait for an animation, gets stuck because of one, or is 
   popping in later.
 - The theme switch reveals the new theme in a circle from the theme button. Watching an app makes the
   star turn, with a few sparks, and the season button does what is on it: the snowflake turns, the
-  leaf floats down, the heart beats, the firework bursts, the balloon bobs up and down and the pumpkin
-  hops.
+  leaf floats down, the heart beats, the firework bursts, the balloon bobs up and down, the
+  pumpkin hops and the turkey struts.
 - In MS Paint everything moves in a few big steps, like a cartoon with too few pictures.
 - Everything becomes an instant change under `prefers-reduced-motion`.
 

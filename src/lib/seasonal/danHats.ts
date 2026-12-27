@@ -15,6 +15,7 @@ import { around, disc, SAGS, shine, solid, spaced, TURNS, WHOLE } from './hatPar
 import { fillHeart } from './hearts.ts';
 import { EAR_COLORS, LOGO_EARS } from './logoHats.ts';
 import { trace } from './shapes.ts';
+import { BANDS, featherShape, fromTheSides, TURKEY_HAT } from './turkeyTail.ts';
 
 // ---------------------------------------------------------------- Fur
 
@@ -622,6 +623,92 @@ function drawFloppyHat(ctx: Ctx, flop: number, turn: number, night: boolean): vo
   solid(ctx, cuff, STRIPE, '#b3c0dd', 1.1);
 }
 
+/** Brown, with the face of a turkey, and its tail behind that. */
+function drawTurkeyHat(ctx: Ctx, turn: number, bob: number): void {
+  const { color, shade, beak, beakShade, red, redShade, tail, half, high, eyes } = TURKEY_HAT;
+  // The wheel is at the back of his head, and we see less of it from the side.
+  const behind = around(Math.PI, turn).side;
+  ctx.save();
+  ctx.translate(behind * 5.2, -tail.up);
+  ctx.rotate(0.3 * behind);
+  ctx.scale(tail.size * (1 - 0.34 * Math.abs(behind)), tail.size);
+  for (const step of fromTheSides(tail.count)) {
+    ctx.save();
+    // They open up a bit more when he comes down.
+    ctx.rotate((step * 2 * tail.spread * (1 - 0.5 * bob)) / (tail.count - 1));
+    for (const { color: band, long, wide } of BANDS) {
+      trace(ctx, featherShape(long, wide));
+      ctx.fillStyle = band;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+  const shape = { half, high, top: 0 };
+  solid(
+    ctx,
+    () => dome(ctx, shape),
+    color,
+    shade,
+    1.6,
+    () => {
+      shine(ctx, -4, -6.6, 2.2, 0.6);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = shade;
+      ctx.beginPath();
+      ctx.moveTo(-half, -0.6);
+      ctx.quadraticCurveTo(0, 2 * SAGS - 0.6, half, -0.6);
+      ctx.stroke();
+    },
+  );
+  // What hangs down over its beak, and its beak.
+  const nose = around(0, turn);
+  const [x, y] = [nose.side * (half + 0.6), nose.near * SAGS - 4.4];
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const lobe = (dx: number, long: number, wide: number) => {
+    for (const [paint, more] of [
+      [redShade, 1],
+      [red, 0],
+    ] as const) {
+      ctx.strokeStyle = paint;
+      ctx.lineWidth = wide + more;
+      ctx.beginPath();
+      ctx.moveTo(x + dx, y + 1.4);
+      ctx.lineTo(x + dx + 1.4 * bob, y + 1.4 + long);
+      ctx.stroke();
+    }
+  };
+  lobe(-1.1 * nose.near, 3.4, 1.9);
+  lobe(1.1 * nose.near, 2.6, 1.9);
+  for (const angle of [-0.44, 0.44]) {
+    const { side, near } = around(angle, turn);
+    if (near < 0.1) continue;
+    const [atX, atY] = [side * half * 0.86, near * SAGS - eyes.up];
+    for (const [paint, r, dx] of [
+      [shade, eyes.r + 0.45, 0],
+      ['#ffffff', eyes.r, 0],
+      ['#23272e', 1.25, 0.7 * turn],
+    ] as const) {
+      ctx.fillStyle = paint;
+      ctx.beginPath();
+      ctx.ellipse(atX + dx, atY + (dx === 0 ? 0 : 0.2), r * (0.4 + 0.6 * near), r, 0, 0, WHOLE);
+      ctx.fill();
+    }
+  }
+  ctx.fillStyle = beak;
+  ctx.strokeStyle = beakShade;
+  ctx.lineWidth = 0.9;
+  ctx.beginPath();
+  const [wide, out] = [2.7 * (0.35 + 0.65 * nose.near), 3.4 * nose.side];
+  ctx.moveTo(x - wide, y - 0.6);
+  ctx.quadraticCurveTo(x + out * 0.4, y - 2.2, x + wide, y - 0.6);
+  ctx.quadraticCurveTo(x + out + 0.5, y + 1, x + out, y + 2.9);
+  ctx.quadraticCurveTo(x + out * 0.4 - 0.5, y + 1.4, x - wide, y - 0.6);
+  ctx.fill();
+  ctx.stroke();
+}
+
 /**
  * Around the middle of its brim. The tip of a Santa hat hangs over to one side:
  * all the way to the left at -1, straight up at 0, and all the way to the right at 1.
@@ -642,6 +729,7 @@ export function drawHat(ctx: Ctx, outfit: Outfit, flop: number, worn?: number, b
   else if (outfit.hat === 'knit') drawKnitHat(ctx, outfit, flop, turn, bob);
   else if (outfit.hat === 'party') drawPartyHat(ctx, outfit, flop, turn, worn ?? 0, bob);
   else if (outfit.hat === 'witch') drawWitchHat(ctx, flop, turn);
+  else if (outfit.hat === 'turkey') drawTurkeyHat(ctx, turn, bob);
   else if (outfit.hat === 'vampire') drawVampireHat(ctx, turn);
   else if (outfit.hat === 'pumpkin') drawPumpkinHat(ctx, flop, turn, bob);
   else if (outfit.hat === 'pirate') drawPirateHat(ctx, flop, turn);
@@ -705,8 +793,9 @@ export function drawLogoHat(ctx: Ctx, outfit: Outfit, flop: number, part: number
   // The tip of a Santa hat hangs over to the right there, and that of a wizard, too.
   const [santa, witch] = [outfit.hat === 'santa', outfit.hat === 'witch'];
   const leans = mix(flop, santa || witch ? 1 : 0, part);
-  // The buckle of that one ends up in the middle.
-  const turn = witch ? Math.max(-1, Math.min(1, -1.6 * leans)) * (1 - part) : undefined;
+  // The buckle of that one ends up in the middle, and so does the face of a turkey.
+  const faces = witch || outfit.hat === 'turkey';
+  const turn = faces ? Math.max(-1, Math.min(1, -1.6 * leans)) * (1 - part) : undefined;
   drawHat(ctx, outfit, leans, turn);
 }
 
@@ -725,4 +814,5 @@ const GIVES = {
   vampire: 0.14,
   pumpkin: 0.16,
   pirate: 0.18,
+  turkey: 0.3,
 };

@@ -8,6 +8,7 @@ import {
   createMemory,
   listTips,
   SAID_KEY,
+  turkeyTip,
   URGENT,
   watchTip,
   yearTips,
@@ -48,6 +49,16 @@ describe('what Dan says about his cake', () => {
     expect(first.at).toBe('.dan--cake');
     expect(first.href).toBeUndefined();
     expect(first.worth).toBe(URGENT);
+  });
+});
+
+describe('what Dan says about his turkey', () => {
+  it('is the same every year, but once in each of them', () => {
+    const [first, next] = [turkeyTip(2027), turkeyTip(2028)];
+    expect(first.text).toBe('Happy Thanksgiving! Can you catch my turkey?');
+    expect(next).toEqual({ ...first, id: next.id });
+    expect(next.id).not.toBe(first.id);
+    expect(first.href).toBeUndefined();
   });
 });
 

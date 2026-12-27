@@ -29,6 +29,30 @@ export interface Line {
   points: number[][];
 }
 
+/** What a browser doesn't draw, but throws. After that he would stand still for good. */
+function expectRound(kind: string, radii: number[], numbers: number[]): void {
+  if (radii.some((radius) => !(radius >= 0)) || !numbers.every(Number.isFinite)) {
+    throw new RangeError(`${kind}(${numbers.join(', ')})`);
+  }
+}
+const gradient = () => ({
+  addColorStop(at: number) {
+    if (!(at >= 0 && at <= 1)) throw new RangeError(`addColorStop(${at})`);
+  },
+});
+export const STRICT = {
+  arc: (...at: number[]) => expectRound('arc', [at[2]!], at.slice(0, 5)),
+  ellipse: (...at: number[]) => expectRound('ellipse', [at[2]!, at[3]!], at.slice(0, 7)),
+  createRadialGradient(...at: number[]) {
+    expectRound('createRadialGradient', [at[2]!, at[5]!], at);
+    return gradient();
+  },
+  createLinearGradient(...at: number[]) {
+    expectRound('createLinearGradient', [], at);
+    return gradient();
+  },
+};
+
 /** The lines that something is drawn with, in their order. */
 export function linesOf(draw: (ctx: CanvasRenderingContext2D) => void): Line[] {
   const lines: Line[] = [];
@@ -43,8 +67,7 @@ export function linesOf(draw: (ctx: CanvasRenderingContext2D) => void): Line[] {
     lineTo: (...at: number[]) => points.push(at),
     quadraticCurveTo: (...at: number[]) => points.push(at),
     bezierCurveTo: (...at: number[]) => points.push(at),
-    createRadialGradient: () => ({ addColorStop: () => undefined }),
-    createLinearGradient: () => ({ addColorStop: () => undefined }),
+    ...STRICT,
     stroke: () =>
       lines.push({ color: ctx.strokeStyle as string, solid: ctx.globalAlpha as number, points }),
   };

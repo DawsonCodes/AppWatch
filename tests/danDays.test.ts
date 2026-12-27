@@ -8,11 +8,14 @@ import { EGG_LOOKS } from '../src/lib/seasonal/eggs.ts';
 import { createLitter, makeLeaf } from '../src/lib/seasonal/leafLitter.ts';
 import { createSnowballs } from '../src/lib/seasonal/snowballs.ts';
 import { createSnowPile } from '../src/lib/seasonal/snowPile.ts';
-import { cards, onDuty, search, steadyRandom, TICK, title } from './danWorld.ts';
+import { createTurkey } from '../src/lib/seasonal/turkey.ts';
+import type { Turkey } from '../src/lib/seasonal/turkey.ts';
+import { cards, drawn, linesOf, onDuty, search, steadyRandom, TICK, title } from './danWorld.ts';
 
 const VISITS = Object.keys(DAYS) as Visit[];
 const SNOW: Visit[] = ['new-year', 'december', 'winter'];
-const FALL: Visit[] = ['fall', 'halloween'];
+const FALL: Visit[] = ['fall', 'halloween', 'thanksgiving'];
+const FEAST: Visit[] = ['thanksgiving'];
 
 /** What he only does on some days. He does everything else on every day. */
 const ONLY_ON: Partial<Record<Doing, Visit[]>> = {
@@ -21,7 +24,7 @@ const ONLY_ON: Partial<Record<Doing, Visit[]>> = {
   /** Blowing on his cold hands. */
   warm: SNOW,
   /** The hat on the logo. */
-  crown: ['december', 'easter', 'fourth-of-july', 'birthday', 'halloween'],
+  crown: ['december', 'easter', 'fourth-of-july', 'birthday', 'halloween', 'thanksgiving'],
   aim: ['new-year', 'valentines', 'fourth-of-july', 'birthday'],
   kiss: ['valentines'],
   // The cake.
@@ -38,6 +41,10 @@ const ONLY_ON: Partial<Record<Doing, Visit[]>> = {
   // The leaves: he rakes them up, may step on the rake, jumps into the pile, and throws some.
   ...{ rake: FALL, admire: FALL, clonk: FALL, ready: FALL, dash: FALL },
   ...{ buried: FALL, shake: FALL, toss: FALL, peekaboo: FALL },
+  // The turkey, his bag of corn, and what else is on that day.
+  ...{ chase: FEAST, pounce: FEAST, flee: FEAST, pant: FEAST },
+  ...{ feed: FEAST, sneak: FEAST, hug: FEAST },
+  ...{ pie: FEAST, football: FEAST, gobble: FEAST },
 };
 /** And only at night, on any of them. */
 const AT_NIGHT: Doing[] = ['yawn', 'stargaze', 'swing'];
@@ -105,10 +112,28 @@ function onDay(visit: Visit, seed: number, night = false) {
     const light = (id: string) => void (pumpkins[Number(id)]!.lit = true);
     world.patch = { pumpkins, light };
   }
+  if (day.feast) {
+    const turkey = createTurkey(steadyRandom(seed + 120));
+    world.turkey = turkey;
+    steps.push(() => {
+      const him = guy.dan.doing === 'away' ? null : guy.dan;
+      turkey.step(TICK, { floors, view: world.view, dan: him });
+    });
+  }
+  let frames = 0;
   const run = (seconds: number, each: () => void) =>
     guy.run(seconds, () => {
       for (const step of steps) step();
       each();
+      // Whatever he does, a browser has to be able to draw it.
+      if (++frames % 5) return;
+      drawn(guy.dan, dressedFor(visit, night, guy.dan.costume));
+      linesOf((ctx) => {
+        guy.dan.drawLeft(ctx, OUTFITS[visit]);
+        if (guy.dan.cake) guy.dan.drawCake(ctx);
+        world.turkey?.draw(ctx);
+        if (world.turkey) (world.turkey as Turkey).drawLitter(ctx);
+      });
     });
   return { ...guy, run };
 }
@@ -158,7 +183,7 @@ describe('What Dan does on which day', () => {
 
   it('is dressed for it, and paints what suits it', () => {
     for (const visit of VISITS) {
-      const [{ snow, eggs, cake, bow, leaves, spooks, rides }, { scarf, hat, mount }] = [
+      const [{ snow, eggs, cake, bow, leaves, spooks, feast, rides }, { scarf, hat, mount }] = [
         DAYS[visit],
         OUTFITS[visit],
       ];
@@ -168,7 +193,8 @@ describe('What Dan does on which day', () => {
       expect(mount, visit).toBe(rides === 'launcher' ? undefined : rides);
       expect(hat === 'party', visit).toBe(cake === true);
       expect(hat === 'hearts', visit).toBe(bow === true);
-      expect(hat === 'flat', visit).toBe(leaves === true && !spooks);
+      expect(hat === 'flat', visit).toBe(leaves === true && !spooks && !feast);
+      expect(hat === 'turkey', visit).toBe(feast === true);
       expect(hat === 'witch', visit).toBe(spooks === true);
       const names = picturesFor(visit, 1).map(({ name }) => name);
       expect(names.includes('snowman'), visit).toBe(snow === true);
@@ -179,6 +205,9 @@ describe('What Dan does on which day', () => {
       expect(names.includes('cake'), visit).toBe(cake === true);
       for (const name of ['pumpkin', 'bat']) {
         expect(names.includes(name), `${name}, ${visit}`).toBe(spooks === true);
+      }
+      for (const name of ['turkey', 'pie']) {
+        expect(names.includes(name), `${name}, ${visit}`).toBe(feast === true);
       }
       expect(names.includes('leaf'), visit).toBe(leaves === true);
     }

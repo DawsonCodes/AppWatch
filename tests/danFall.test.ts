@@ -2,10 +2,21 @@ import { describe, expect, it } from 'vitest';
 import type { Dan, Doing, World } from '../src/lib/seasonal/dan.ts';
 import { ARM, dressedFor, SHRUG } from '../src/lib/seasonal/danLooks.ts';
 import type { Visit } from '../src/lib/seasonal/danLooks.ts';
+import { drawLight } from '../src/lib/seasonal/danNight.ts';
 import { higherHand, STROKE_S, strokeAt } from '../src/lib/seasonal/danRake.ts';
 import { createLitter, makeLeaf } from '../src/lib/seasonal/leafLitter.ts';
 import type { Litter } from '../src/lib/seasonal/leafLitter.ts';
-import { armsOf, cards, drawn, onDuty, search, steadyRandom, TICK, title } from './danWorld.ts';
+import {
+  armsOf,
+  cards,
+  drawn,
+  linesOf,
+  onDuty,
+  search,
+  steadyRandom,
+  TICK,
+  title,
+} from './danWorld.ts';
 
 const [LEFT, TOP, WIDTH] = [238, 190, 522];
 
@@ -244,6 +255,19 @@ describe('Dan at night', () => {
     expect(night.asleep).toBeGreaterThan(day.asleep * 1.5);
     // But there is more to him than that.
     expect(night.asleep).toBeLessThan(12 * 200 * 0.3);
+  });
+
+  it('leaves its light behind when he runs off without it', () => {
+    const around = { room: 79, below: 29, ground: 1 };
+    for (const x of [-400, -120, -80, 0, 80, 120, 400]) {
+      for (const y of [-60, -20, 60, 200]) {
+        const lamp = { x, y, swing: 0, tilt: 0, lies: 0 };
+        expect(
+          () => linesOf((ctx) => drawLight(ctx, lamp, 3, 1, around)),
+          `${x}, ${y}`,
+        ).not.toThrow();
+      }
+    }
   });
 
   it('swings his lantern back and forth, and never lets go of it for that', () => {

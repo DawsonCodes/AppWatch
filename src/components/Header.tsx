@@ -14,6 +14,7 @@ import {
   PaletteIcon,
   PumpkinIcon,
   SnowflakeIcon,
+  TurkeyIcon,
 } from './Icons.tsx';
 import type { LogoHat } from './Icons.tsx';
 import { Rolling } from './Rolling.tsx';
@@ -22,6 +23,7 @@ const SEASON_ICONS = {
   snow: SnowflakeIcon,
   leaves: LeafIcon,
   pumpkins: PumpkinIcon,
+  turkey: TurkeyIcon,
   hearts: HeartIcon,
   eggs: EggIcon,
   balloons: BalloonIcon,

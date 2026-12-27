@@ -45,6 +45,15 @@ What changed in each version of AppWatch, newest first. The format follows
 - **Dan dresses up.** On Halloween he is a wizard, a vampire, a skeleton or a pirate, and he may change
   into something else in a puff of smoke. He lights pumpkins, plays ghost under a sheet, tosses candy
   into his mouth, and doesn't care much for spiders. In the MS Paint theme he paints a pumpkin and a bat.
+- **Thanksgiving.** On the fourth Thursday of November, in the United States, a turkey lives on the page.
+  It struts from card to card, pecks, spreads its tail and gobbles. Press it, and it flutters up. A turkey
+  button in the header turns the day off and on.
+- **Dan chases the turkey.** He runs after it across the whole page and dives for it, and gets nothing but
+  a mouthful of feathers. Often it has had enough of that, and chases him.
+- **Dan has a bag of corn.** He throws two handfuls to the turkey, and then the whole bag. While it eats he
+  sneaks up, picks it up, and lets it go with a blue ribbon around its neck. From then on it follows him.
+  He also eats a pie with far too much whipped cream, throws a football, and plays turkey himself. He
+  wears a hat like one, and puts another on the logo.
 - **Night.** From 9 in the evening until 6 in the morning, by your own clock, Dan has a lantern. It sways
   from his hand and lights him up, he swings it back and forth, and puts it down where he needs his hands.
   He wears a nightcap, yawns, looks at the stars through his spyglass, and dozes off sooner.

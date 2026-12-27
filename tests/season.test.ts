@@ -17,6 +17,7 @@ import {
   isNewYearsDay,
   isNight,
   isSnowSeason,
+  isThanksgiving,
   isValentinesDay,
   msUntilChange,
   partOfFall,
@@ -96,6 +97,34 @@ describe('snow season', () => {
         for (const now of [new Date(year, 9, 30, 23, 59, 59), new Date(year, 10, 1)]) {
           expect([isHalloween(now), visitOn(now)]).toEqual([false, 'fall']);
         }
+      }
+    }
+  });
+
+  it('is Thanksgiving on the fourth Thursday of November, every year, and only in the US', () => {
+    const days = { 2026: 26, 2027: 25, 2028: 23, 2029: 22, 2030: 28, 2100: 25 };
+    for (const [year, day] of Object.entries(days).map((both) => both.map(Number))) {
+      for (const zone of ['America/New_York', 'America/Los_Angeles', 'Pacific/Honolulu']) {
+        process.env.TZ = zone;
+        for (const now of [new Date(year!, 10, day), new Date(year!, 10, day, 23, 59, 59)]) {
+          expect([isThanksgiving(now), visitOn(now)]).toEqual([true, 'thanksgiving']);
+          expect(isFallSeason(now)).toBe(true);
+        }
+        const around = [new Date(year!, 10, day! - 1, 23, 59, 59), new Date(year!, 10, day! + 1)];
+        for (const now of [
+          ...around,
+          new Date(year!, 10, day! - 7),
+          new Date(year!, 10, day! + 7),
+        ]) {
+          expect(isThanksgiving(now)).toBe(false);
+        }
+        for (const now of around) expect(visitOn(now)).toBe('fall');
+      }
+      // Canada has another one, and everyone else goes on with the fall.
+      for (const zone of ['America/Toronto', 'Europe/London', 'Asia/Tokyo', 'UTC']) {
+        process.env.TZ = zone;
+        const now = new Date(year!, 10, day, 12);
+        expect([isThanksgiving(now), visitOn(now)]).toEqual([false, 'fall']);
       }
     }
   });
@@ -283,7 +312,9 @@ describe('snow season', () => {
         expect(days.get('valentines')).toEqual(['2/14']);
         expect(days.get('birthday')).toEqual(['7/14']);
         expect(days.get('halloween')).toEqual(['10/31']);
-        expect(days.get('fall')).toHaveLength(69);
+        const inUS = zone === 'America/New_York';
+        expect(days.get('fall')).toHaveLength(inUS ? 68 : 69);
+        expect(days.get('thanksgiving')?.length).toBe(inUS ? 1 : undefined);
         expect([days.get('fall')!.at(0), days.get('fall')!.at(-1)]).toEqual(['9/22', '11/30']);
         expect(days.get('fourth-of-july')).toEqual(
           zone === 'America/New_York' ? ['7/4'] : undefined,

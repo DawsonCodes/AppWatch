@@ -4,6 +4,13 @@ import type { ComponentChild } from 'preact';
 import { EAR_COLORS, LOGO_EARS, ON_LOGO } from '../lib/seasonal/logoHats.ts';
 import type { LogoHatKind } from '../lib/seasonal/logoHats.ts';
 import { pathOf } from '../lib/seasonal/shapes.ts';
+import {
+  BANDS,
+  domeShape,
+  featherShape,
+  fromTheSides,
+  TURKEY_HAT,
+} from '../lib/seasonal/turkeyTail.ts';
 
 interface IconProps {
   size?: number;
@@ -115,6 +122,25 @@ export function PumpkinIcon({ size, class: c }: IconProps) {
       <path d="M12 7.2c1-.7 2.2-1 3.6-1 3.8 0 6.4 3.1 6.4 7.2 0 4.3-2.7 7.6-6.3 7.6-1.4 0-2.6-.3-3.7-.9-1.1.6-2.3.9-3.7.9C4.7 21 2 17.7 2 13.4 2 9.3 4.6 6.2 8.4 6.2c1.4 0 2.6.3 3.6 1Z" />
       <path d="M12 7c0-1.8-.4-3-1.7-4.2L13.2 2" />
       <path d="m6.7 12.8 1.7-2.3 1.7 2.3ZM13.9 12.8l1.7-2.3 1.7 2.3ZM6.7 15.9l1.9 1.1 1.7-1 1.7 1 1.7-1 1.7 1 1.9-1.1" />
+    </svg>
+  );
+}
+
+/** Its tail behind it, like a wheel. */
+export function TurkeyIcon({ size, class: c }: IconProps) {
+  return (
+    <svg {...base(size, c)}>
+      <path
+        d="M8 17 3.2 15.2M8.2 14.5 4.3 9.5M10 12.5 8.7 4.8M14 12.5l1.3-7.7M15.8 14.5l3.9-5M16 17l4.8-1.8"
+        stroke-width="3.7"
+        opacity="0.5"
+      />
+      <path
+        d="M12 7.3a3 3 0 0 0-3 3c0 1.9-2.3 3.3-2.3 6.2 0 3.1 2.3 5 5.3 5s5.3-1.9 5.3-5c0-2.9-2.3-4.3-2.3-6.2a3 3 0 0 0-3-3Zm-1.4 4.2h2.8L12 14.3ZM10.3 9.5h1v1h-1Zm2.4 0h1v1h-1Z"
+        fill="currentColor"
+        fill-rule="evenodd"
+        stroke="none"
+      />
     </svg>
   );
 }
@@ -400,6 +426,55 @@ function WitchHat() {
   );
 }
 
+/** For Thanksgiving: with the face of a turkey, and its tail behind that. */
+function TurkeyHat() {
+  const { color, shade, beak, beakShade, red, redShade, tail, half, high, eyes } = TURKEY_HAT;
+  return (
+    <>
+      <g transform={`translate(0 ${-tail.up}) scale(${tail.size})`}>
+        {fromTheSides(tail.count).map((step) => {
+          const angle = (step * 2 * tail.spread * 180) / Math.PI / (tail.count - 1);
+          return (
+            <g key={step} transform={`rotate(${angle.toFixed(1)})`}>
+              {BANDS.map((band) => (
+                <path
+                  key={band.color}
+                  d={pathOf(featherShape(band.long, band.wide))}
+                  fill={band.color}
+                />
+              ))}
+            </g>
+          );
+        })}
+      </g>
+      <path d={pathOf(domeShape(half, high))} fill={shade} />
+      <path
+        d={pathOf(domeShape(half - 0.9, high - 0.8))}
+        fill={color}
+        transform="translate(-.4 -.5)"
+      />
+      <g stroke-linecap="round" stroke-width="1.900">
+        <path d="M-1.100-1.800V1.600M1.100-1.800V.8" stroke={redShade} stroke-width="2.900" />
+        <path d="M-1.100-1.800V1.600M1.100-1.800V.8" stroke={red} />
+      </g>
+      {[-1, 1].map((side) => (
+        <g key={side} transform={`translate(${side * eyes.aside} ${1.1 - eyes.up})`}>
+          <circle r={eyes.r + 0.45} fill={shade} />
+          <circle r={eyes.r} fill="#fff" />
+          <circle r="1.250" cy=".2" fill="#23272e" />
+        </g>
+      ))}
+      <path
+        d="M-2.700-3.800Q0-5.400 2.700-3.800 .5-2.200 0-.3-.5-2.200-2.700-3.800Z"
+        fill={beak}
+        stroke={beakShade}
+        stroke-width=".9"
+        stroke-linejoin="round"
+      />
+    </>
+  );
+}
+
 /** For Easter. The logo's ring hides their roots. */
 function BunnyEars({ fresh }: { fresh: boolean }) {
   const { fur, edge, inside } = EAR_COLORS;
@@ -439,6 +514,8 @@ function HatOnLogo({ kind, fresh }: LogoHat) {
           <TopHat />
         ) : kind === 'witch' ? (
           <WitchHat />
+        ) : kind === 'turkey' ? (
+          <TurkeyHat />
         ) : (
           <BunnyEars fresh={fresh} />
         )}
