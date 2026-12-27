@@ -55,6 +55,8 @@ What changed in each version of AppWatch, newest first. The format follows
 - **Dan paints in MS Paint.** He walks on the colors at the bottom of the page, dips his brush into one
   and paints a small picture on the wall: a cat, a boat, a cactus and many more. Press a color, and he
   paints something with that one.
+- **Cars**, a new category with the apps of 43 car makers: Tesla, Ford, Chevrolet, Toyota, Honda, BMW,
+  Ferrari and many more. Starlink is new under Travel. That makes 146 apps and games, and 349 listings.
 
 ### Changed
 

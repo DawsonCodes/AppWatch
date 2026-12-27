@@ -40,14 +40,6 @@
   left: auto;
 }
 
-/* Next to the colors of this theme, or on top of them where there is no room for that. */
-@media (max-width: 639px) {
-  [data-theme='ms-paint'] .nest--pumpkins.nest--footer {
-    right: max(var(--gutter), (100% - 330px) / 2);
-    bottom: 38px;
-  }
-}
-
 /* Its lower end is where it stands, and one of its units is --size px. */
 .pumpkin {
   position: absolute;
@@ -59,11 +51,11 @@
   pointer-events: auto;
 }
 
-/* It can be pressed a bit around it. */
+/* It can be pressed a bit around it, but not above it, where there may be a button that is close. */
 .pumpkin::before {
   content: '';
   position: absolute;
-  inset: -6px -6px -8px;
+  inset: 0 -6px -8px;
 }
 
 .pumpkin__body {

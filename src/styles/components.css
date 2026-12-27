@@ -685,7 +685,7 @@
 
 .tabs--chips .tabs__item {
   height: 34px;
-  padding: 0 12px;
+  padding: 0 11px;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--surface);
@@ -708,9 +708,12 @@
 }
 
 /* Just enough for one row, instead of one chip left over on a second. */
-@media (min-width: 1160px) and (max-width: 1259px) {
+@media (min-width: 1160px) and (max-width: 1269px) {
+  .tabs--chips {
+    gap: 4px;
+  }
   .tabs--chips .tabs__item {
-    padding: 0 10px;
+    padding: 0 8px;
   }
 }
 

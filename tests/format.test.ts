@@ -19,10 +19,11 @@ describe('relativeTime', () => {
   });
 
   it('counts days by the calendar, and says "last" about nothing but yesterday', () => {
-    // Local times, so this holds in every time zone.
-    const now = new Date(2026, 11, 24, 9);
+    // Local times, so this holds in every time zone. Not on the hour, because noon in Greenwich
+    // stands for a date without a time.
+    const now = new Date(2026, 11, 24, 9, 1);
     const ago = (...date: [number, number, number, number]) =>
-      relativeTime(new Date(...date).toISOString(), now);
+      relativeTime(new Date(...date, 1).toISOString(), now);
     expect(ago(2026, 11, 24, 7)).toBe('2 hours ago');
     expect(ago(2026, 11, 23, 8)).toBe('yesterday');
     expect(ago(2026, 11, 22, 10)).toBe('2 days ago'); // 47 hours

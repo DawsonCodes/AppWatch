@@ -23,8 +23,8 @@
 
 ## What it does
 
-AppWatch follows 102 apps and games across 261 listings: 81 on the App Store, 78 on Google Play, 56
-on Windows and 46 on Mac. It checks them several times a day and keeps a record of every release.
+AppWatch follows 146 apps and games across 349 listings: 125 on the App Store, 122 on Google Play,
+56 on Windows and 46 on Mac. It checks them several times a day and keeps a record of every release.
 
 - **One card per app** with the current version on each platform, and a page per app with release
   notes, version history and store details.
