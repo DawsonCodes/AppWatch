@@ -65,6 +65,10 @@
   color: var(--leaf);
 }
 
+[data-theme='ms-paint'] .site-header .season-toggle--pumpkins.is-on {
+  color: var(--pumpkin);
+}
+
 [data-theme='ms-paint'] .site-header .season-toggle--hearts.is-on {
   color: var(--heart);
 }

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { createBoard, HOVERS, type Home, type Ride } from '../src/lib/seasonal/danBoard.ts';
+import { createBoard, type Home, type Ride } from '../src/lib/seasonal/danBoard.ts';
+import { BROOM } from '../src/lib/seasonal/danBroom.ts';
 import { CARROT } from '../src/lib/seasonal/danEggs.ts';
 import { BARREL } from '../src/lib/seasonal/danLooks.ts';
 
 const VIEW = { top: 0, bottom: 800 };
 const TICK = 1 / 60;
-const LONG: Record<Ride, number> = { launcher: BARREL, carrot: CARROT };
+const LONG: Record<Ride, number> = { launcher: BARREL, carrot: CARROT, broom: BROOM };
 
 /** Its two ends: the lower one when it stands, and the other. */
 function endsOf(kind: Ride, { x, y, lean, size }: ReturnType<typeof createBoard>['at']) {
@@ -16,7 +17,7 @@ function endsOf(kind: Ride, { x, y, lean, size }: ReturnType<typeof createBoard>
   ] as const;
 }
 
-describe.each(['launcher', 'carrot'] as const)('The %s that Dan rides on', (kind) => {
+describe.each(['launcher', 'carrot', 'broom'] as const)('The %s that Dan rides on', (kind) => {
   const home = (): Home => ({ x: 100, y: 130, size: 0.94, press: () => {} });
 
   it.each([1, -1])('comes to him wherever he is, and turns around above the ground (%i)', (way) => {
@@ -27,7 +28,7 @@ describe.each(['launcher', 'carrot'] as const)('The %s that Dan rides on', (kind
     ]) {
       const board = createBoard(kind);
       const size = 0.94;
-      const him = { x: x + way * 20, y: floor - HOVERS * size, size };
+      const him = { x: x + way * 20, y: floor - board.hovers * size, size };
       for (let i = 0; i < 30; i++) board.step(TICK, home(), him, VIEW);
       board.come(way, him, VIEW);
       let [time, last, quickest] = [0, { ...board.at }, 0];

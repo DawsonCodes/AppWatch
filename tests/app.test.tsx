@@ -926,6 +926,7 @@ describe('the button for the season', () => {
       [3, 28],
       [7, 4],
       [7, 14],
+      [10, 31],
       [12, 14],
     ] as const;
     // Someone in the US: elsewhere, there is nothing special about the Fourth of July.
@@ -935,13 +936,14 @@ describe('the button for the season', () => {
       await startOn(month, day);
       hats.add(hat());
     }
-    expect(hats.size).toBe(4);
+    expect(hats.size).toBe(5);
     expect(hats).not.toContain(null);
     const others = [
       [1, 14],
       [2, 14],
       [3, 30],
       [7, 5],
+      [10, 30],
       [11, 30],
     ] as const;
     for (const [month, day] of others) {
@@ -963,6 +965,75 @@ describe('the button for the season', () => {
       expect(hat()).not.toBeNull();
     }
     vi.unstubAllEnvs();
+  });
+});
+
+describe('Halloween', () => {
+  const button = () => $('.season-toggle');
+  const pumpkins = () => [...root.querySelectorAll<HTMLButtonElement>('.pumpkin')];
+  const startOn = async (month: number, day: number, hash = '') => {
+    vi.setSystemTime(new Date(2027, month - 1, day, 12));
+    render(null, root);
+    await start(hash);
+    for (let i = 0; i < 20 && pumpkins().length === 0; i++) await settle();
+  };
+  const press = async (element: HTMLElement) => {
+    act(() => element.click());
+    await settle();
+  };
+
+  it('is on October 31, with a pumpkin for a button', async () => {
+    for (const [month, day] of [
+      [10, 30],
+      [11, 1],
+    ] as const) {
+      await startOn(month, day);
+      expect(button()!.getAttribute('aria-label')).toBe('Leaves');
+      expect([$('.bats'), $('.pumpkin')]).toEqual([null, null]);
+    }
+    await startOn(10, 31);
+    expect(button()!.getAttribute('aria-label')).toBe('Halloween');
+    // Off for reduced motion, until someone asks for it. The leaves are as they were yesterday.
+    localStorage.setItem('appwatch:leaves:v1', '1');
+    await startOn(10, 31);
+    expect(button()!.getAttribute('aria-pressed')).toBe('false');
+    expect([$('.bats.is-on'), $('.leaves.is-on'), $('.pumpkin')]).toEqual([null, null, null]);
+    await press(button()!);
+    for (let i = 0; i < 20 && pumpkins().length === 0; i++) await settle();
+    expect(button()!.getAttribute('aria-pressed')).toBe('true');
+    expect($('.bats.is-on')!.getAttribute('aria-hidden')).toBe('true');
+    expect($('.leaves.is-on')).not.toBeNull();
+    expect(pumpkins().length).toBeGreaterThan(3);
+    await press(button()!);
+    expect([$('.bats.is-on'), $('.leaves.is-on'), $('.pumpkin')]).toEqual([null, null, null]);
+    // It is remembered.
+    await press(button()!);
+    await startOn(10, 31);
+    expect(button()!.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('has pumpkins that light up when they are pressed, and stay lit on every page', async () => {
+    localStorage.setItem('appwatch:halloween:v1', '1');
+    await startOn(10, 31);
+    const names = () => pumpkins().map((one) => one.getAttribute('aria-label'));
+    expect(new Set(names())).toEqual(new Set(['Light the pumpkin']));
+    const id = '[data-pumpkin="search#0"]';
+    const face = () => $(`${id} .pumpkin__face`)!.getAttribute('d');
+    const before = face();
+    await press($(id)!);
+    expect($(id)!.classList).toContain('is-lit');
+    expect($(id)!.getAttribute('aria-label')).toBe('Give the pumpkin another face');
+    expect(face()).toBe(before);
+    expect(pumpkins().filter((one) => one.classList.contains('is-lit'))).toHaveLength(1);
+    await press($(id)!);
+    expect(face()).not.toBe(before);
+    // They are in nobody's way: what they stand on still works.
+    for (const one of pumpkins()) expect(one.closest('a')).toBeNull();
+    location.hash = '#/chatgpt';
+    await settle();
+    location.hash = '';
+    await settle();
+    expect($(id)!.classList).toContain('is-lit');
   });
 });
 

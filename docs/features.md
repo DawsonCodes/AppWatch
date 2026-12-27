@@ -118,6 +118,22 @@ in the browser.
 - They never take a click meant for something on the page, pause in hidden tabs, and start switched off
   under `prefers-reduced-motion`.
 
+## Halloween
+
+On October 31, in the visitor's own time zone, bats flutter around behind the page while the leaves go on
+falling. A pumpkin button takes the leaf's place in the header for the day, and Dan puts a witch's hat on
+the logo.
+
+- When the page opens for the first time that day, a swarm of bats flies in from below and forms the word
+  BOO! in front of it. Eyes open in both of the O's and look around, and then the bats burst apart. That
+  happens once per visit.
+- Pumpkins stand on some of the cards, on the search box, on an app's page and in a group at the bottom of
+  the page. Everyone has them in other places. Press one, with the mouse or the keyboard, and it lights up
+  and lets bats out. Press it again, and it makes another face.
+- The bats keep away from the pointer. They never take a click, pause in hidden tabs, and start switched
+  off under `prefers-reduced-motion`, together with the pumpkins.
+- At night the moon is full, and stays up until the morning.
+
 ## Winter
 
 From December 1 until midnight on February 1, in the visitor's own time zone, snow falls behind the
@@ -265,6 +281,12 @@ On the page:
   arms up. For a while nothing is left of him but a rustle. Then he peeks out, throws leaves around, hops
   out and shakes the rest off. Sometimes he throws the rake down first and forgets where it is. He also
   throws a handful into the air, plays peekaboo behind a big leaf, and kicks them up as he walks.
+- On Halloween he has a broom on his back. He swings it off, sits down on it and flies, with his cape and
+  a trail of stars behind him, and bats that come along. He slings it back on when he gets there, or
+  whistles for it later. He comes as a wizard, a vampire, a skeleton or a pirate, which is up to chance,
+  and sometimes changes in a puff of smoke. He lights the pumpkins with a match, one after the other, and
+  the bats that come out make him jump. He pulls a sheet over his head and shouts, tosses candy out of a
+  bucket into his mouth (the last one hits his nose), and screams when a spider comes down next to him.
 - At night he has a lantern in his hand, and its light on him and on what he stands on. It hangs from its
   handle, so it sways as he walks, and he likes to swing it back and forth. When he sits down or needs his
   hands he puts it down next to him, and picks it up again to go on. He yawns, rubs his eyes, looks at the
@@ -278,7 +300,7 @@ On the page:
   boots and a flat cap. In winter he has boots and a scarf that blows in the wind, with a
   Santa hat until New Year's Day and a knitted hat after that. On Valentine's Day he has a headband
   with two hearts on springs, at Easter a hat with bunny ears, on the Fourth of July a striped top hat,
-  and on AppWatch's birthday a party hat.
+  and on AppWatch's birthday a party hat. On Halloween it depends on his costume.
 - When the logo gets a hat, he is the one who puts it on, right after he has arrived or once the number
   of the day is gone. Without him, it is there right away.
 - In the snow he leaves footprints. He builds snowmen, gives them a hat, and puts their nose, eyes and
@@ -289,19 +311,20 @@ On the page:
 - His code is loaded once the page is ready, and he takes it easy in a hidden tab and while he sleeps.
 
 Some of it he only does on certain days, and never on any other. Turning off the snow, the leaves, the
-hearts, the egg hunt, the fireworks or the balloons makes it an ordinary day for him, too.
+hearts, the egg hunt, the fireworks, the balloons or Halloween makes it an ordinary day for him, too.
 
-| When                                 | What he only does then                                                                                                                                                                                                         |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Fall, September 22 to November 30    | Rakes up the leaves and jumps into the pile, steps on the rake, throws leaves and kicks them up, plays peekaboo behind one, paints a maple leaf                                                                                |
-| At night, 9 to 6                     | Carries a lantern and swings it, wears a nightcap unless the day has a hat of its own, yawns, looks through his spyglass                                                                                                       |
-| While it snows, December and January | Builds snowmen, gives them a hat and mends them, throws snowballs, leaves footprints, blows on his cold hands, catches flakes with his mouth, drinks something hot, paints a snowman                                           |
-| December                             | Puts a Santa hat on the logo, paints a Christmas tree                                                                                                                                                                          |
-| New Year's Day                       | Fires fireworks                                                                                                                                                                                                                |
-| Valentine's Day                      | Shoots hearts with his bow, blows kisses, rides on his launcher                                                                                                                                                                |
-| Easter, Saturday to Monday           | Puts bunny ears on the logo, carries a carrot and rides on it, paints and hides eggs, catches the ones you find, watches the last one hatch, hops like a bunny, nibbles on a chocolate one, paints an egg, a bunny and a chick |
-| Fourth of July, in the US            | Puts a top hat on the logo, fires fireworks                                                                                                                                                                                    |
-| AppWatch's birthday, July 14         | Puts a party hat on the logo, brings a cake, makes a wish, blows out the candles, eats a piece, fires confetti, paints a cake                                                                                                  |
+| When                                 | What he only does then                                                                                                                                                                                                                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Fall, September 22 to November 30    | Rakes up the leaves and jumps into the pile, steps on the rake, throws leaves and kicks them up, plays peekaboo behind one, paints a maple leaf                                                                                                                                                  |
+| Halloween, October 31                | All of that, and wears a costume, changes it in a puff of smoke, puts a witch's hat on the logo, flies on a broom with bats behind him, lights pumpkins, plays ghost, tosses candy into his mouth, gets a fright from a spider, has a pumpkin for a lantern at night, paints a pumpkin and a bat |
+| At night, 9 to 6                     | Carries a lantern and swings it, wears a nightcap unless the day has a hat of its own, yawns, looks through his spyglass                                                                                                                                                                         |
+| While it snows, December and January | Builds snowmen, gives them a hat and mends them, throws snowballs, leaves footprints, blows on his cold hands, catches flakes with his mouth, drinks something hot, paints a snowman                                                                                                             |
+| December                             | Puts a Santa hat on the logo, paints a Christmas tree                                                                                                                                                                                                                                            |
+| New Year's Day                       | Fires fireworks                                                                                                                                                                                                                                                                                  |
+| Valentine's Day                      | Shoots hearts with his bow, blows kisses, rides on his launcher                                                                                                                                                                                                                                  |
+| Easter, Saturday to Monday           | Puts bunny ears on the logo, carries a carrot and rides on it, paints and hides eggs, catches the ones you find, watches the last one hatch, hops like a bunny, nibbles on a chocolate one, paints an egg, a bunny and a chick                                                                   |
+| Fourth of July, in the US            | Puts a top hat on the logo, fires fireworks                                                                                                                                                                                                                                                      |
+| AppWatch's birthday, July 14         | Puts a party hat on the logo, brings a cake, makes a wish, blows out the candles, eats a piece, fires confetti, paints a cake                                                                                                                                                                    |
 
 The paintings are for the MS Paint theme, and so is everything he paints on the wall on other days.
 
@@ -336,7 +359,8 @@ once, so nothing has to wait for an animation, gets stuck because of one, or is 
   popping in later.
 - The theme switch reveals the new theme in a circle from the theme button. Watching an app makes the
   star turn, with a few sparks, and the season button does what is on it: the snowflake turns, the
-  leaf floats down, the heart beats, the firework bursts and the balloon bobs up and down.
+  leaf floats down, the heart beats, the firework bursts, the balloon bobs up and down and the pumpkin
+  hops.
 - In MS Paint everything moves in a few big steps, like a cartoon with too few pictures.
 - Everything becomes an instant change under `prefers-reduced-motion`.
 

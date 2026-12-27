@@ -472,8 +472,8 @@ describe('Dan', () => {
       });
     }
     // Kisses are for Valentine's Day, there is cake on a birthday, eggs and bunnies are for
-    // Easter and leaves for the fall. He is only tired at night, and he only shows off where he
-    // is big.
+    // Easter, leaves for the fall and spiders for Halloween. He is only tired at night, and he
+    // only shows off where he is big.
     const others = [
       ...([
         'kiss',
@@ -481,6 +481,10 @@ describe('Dan', () => {
         'dye',
         'nibble',
         'peekaboo',
+        'haunt',
+        'treat',
+        'spider',
+        'disguise',
         'yawn',
         'stargaze',
         'swing',

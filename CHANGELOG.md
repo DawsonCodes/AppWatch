@@ -34,12 +34,24 @@ What changed in each version of AppWatch, newest first. The format follows
   peeks out with one of them on his cap. Sometimes he steps on his rake first. He also throws leaves into
   the air, hides behind a big one, and kicks them up when he walks through them. For all that he has a
   checked shirt, boots and a flat cap.
+- **Halloween.** On October 31, bats flutter around behind the page. The first time you open it that day,
+  a whole swarm of them comes in and spells BOO!, with eyes in the letters. Pumpkins stand on the cards,
+  on the search box and at the bottom of the page, on other cards for everyone. Press one to light it, and
+  bats come out of it. Press it again, and it makes another face. A pumpkin button in the header turns all
+  of it off and on, and the logo wears a witch's hat, which Dan puts there.
+- **Dan flies on a broom.** On Halloween he has it on his back. He swings it off, sits down on it and
+  flies off, with his cape and some stars behind him and a few bats that follow. When it isn't with him,
+  he whistles and it comes.
+- **Dan dresses up.** On Halloween he is a wizard, a vampire, a skeleton or a pirate, and he may change
+  into something else in a puff of smoke. He lights pumpkins, plays ghost under a sheet, tosses candy
+  into his mouth, and doesn't care much for spiders. In the MS Paint theme he paints a pumpkin and a bat.
 - **Night.** From 9 in the evening until 6 in the morning, by your own clock, Dan has a lantern. It sways
   from his hand and lights him up, he swings it back and forth, and puts it down where he needs his hands.
   He wears a nightcap, yawns, looks at the stars through his spyglass, and dozes off sooner.
 - **A moon for the lucky ones.** Now and then at night the moon rises across from the title, stays for a
   minute or two and goes down again. Nobody knows when. It is as full as the real one is that night, and
-  the other way around south of the equator. Dan wants to see it, too.
+  the other way around south of the equator. Dan wants to see it, too. Only on Halloween it is up all
+  night, and full.
 - **Dan paints in MS Paint.** He walks on the colors at the bottom of the page, dips his brush into one
   and paints a small picture on the wall: a cat, a boat, a cactus and many more. Press a color, and he
   paints something with that one.

@@ -10,6 +10,7 @@ import { drawFist, HAT_Y, INK, SKIN, SKIN_SHADE } from './danLooks.ts';
 import type { Pose } from './danLooks.ts';
 import { drawSpyglass, spyglassAt, SWINGING_S, swinging } from './danNight.ts';
 import { drawBrush } from './danPaint.ts';
+import { SPOOKS } from './danSpooks.ts';
 import { circle, smooth } from './drawing.ts';
 import type { EggLook } from './eggs.ts';
 import type { Point } from './fireworks.ts';
@@ -48,9 +49,14 @@ export type Play =
   | 'yawn'
   | 'stargaze'
   /** His lantern, back and forth. */
-  | 'swing';
+  | 'swing'
+  /** On Halloween (see danSpooks.ts): a ghost, candy, a spider, and another costume. */
+  | 'haunt'
+  | 'treat'
+  | 'spider'
+  | 'disguise';
 
-type Hands = [Point | null, Point | null];
+export type Hands = [Point | null, Point | null];
 type Face = Pick<
   Pose,
   | 'look'
@@ -72,11 +78,13 @@ interface Now {
   egg: EggLook;
 }
 
-interface Game {
+export interface Game {
   /** How long he does it, at least and at most. */
   seconds: [least: number, most: number];
   /** He can do it sitting, too. */
   seated?: true;
+  /** What is drawn isn't in his hands, but somewhere around him. */
+  around?: true;
   /** `left` is how much longer he goes on. */
   hands(time: number, left: number, now: Now): Hands;
   face(time: number, now: Now): Partial<Face>;
@@ -713,6 +721,7 @@ function gazing(time: number): [raised: number, up: number] {
 }
 
 export const GAMES: Record<Play, Game> = {
+  ...SPOOKS,
   sit: {
     seconds: [3, 6],
     seated: true,

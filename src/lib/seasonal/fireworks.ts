@@ -14,7 +14,7 @@
  */
 
 import { steepness } from './aim.ts';
-import { digitsOf } from './digits.ts';
+import { digitsOf, isFirstShowing } from './digits.ts';
 import type { NumberBox } from './digits.ts';
 import type { Cupid } from './hearts.ts';
 import {
@@ -892,22 +892,6 @@ function digitShapes(number: number, width: number, height: number, font: string
     }
     return points;
   });
-}
-
-const SHOWN_KEY = 'appwatch:fireworks-shown:v1';
-let lastShown = '';
-
-/** Whether this visit hasn't had this number yet. Reloading doesn't bring it back. */
-export function isFirstShowing(number: string): boolean {
-  if (lastShown === number) return false;
-  lastShown = number;
-  try {
-    if (sessionStorage.getItem(SHOWN_KEY) === number) return false;
-    sessionStorage.setItem(SHOWN_KEY, number);
-  } catch {
-    // Without storage, it shows again after a reload.
-  }
-  return true;
 }
 
 /** What is in the sky on that day, and how it starts there. */

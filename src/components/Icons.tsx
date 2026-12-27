@@ -109,6 +109,16 @@ export function EggIcon({ size, class: c }: IconProps) {
   );
 }
 
+export function PumpkinIcon({ size, class: c }: IconProps) {
+  return (
+    <svg {...base(size, c)}>
+      <path d="M12 7.2c1-.7 2.2-1 3.6-1 3.8 0 6.4 3.1 6.4 7.2 0 4.3-2.7 7.6-6.3 7.6-1.4 0-2.6-.3-3.7-.9-1.1.6-2.3.9-3.7.9C4.7 21 2 17.7 2 13.4 2 9.3 4.6 6.2 8.4 6.2c1.4 0 2.6.3 3.6 1Z" />
+      <path d="M12 7c0-1.8-.4-3-1.7-4.2L13.2 2" />
+      <path d="m6.7 12.8 1.7-2.3 1.7 2.3ZM13.9 12.8l1.7-2.3 1.7 2.3ZM6.7 15.9l1.9 1.1 1.7-1 1.7 1 1.7-1 1.7 1 1.9-1.1" />
+    </svg>
+  );
+}
+
 export function BalloonIcon({ size, class: c }: IconProps) {
   return (
     <svg {...base(size, c)}>
@@ -358,6 +368,38 @@ function TopHat() {
   );
 }
 
+/** For Halloween: that of a witch, whose tip hangs over. */
+function WitchHat() {
+  return (
+    <>
+      <path d="M-17.2 1.7C-11-3.6 11-3.6 17.2 1.7 11.5 3.3-11.5 3.3-17.2 1.7Z" fill="#35206a" />
+      <path d="M-17 1.3C-11.5-3.5 9.5-3.5 15.8 1.1 10.5 2.2-11.5 2.3-17 1.300Z" fill="#5b3aa6" />
+      <path
+        d="M-9 1C-8.9-.1-8.8-3.5-8.2-5.8-7.6-8-6.5-10.3-5.4-12.4-4.3-14.5-3.1-16.5-1.6-18.1 0-19.7 1.9-21.3 3.9-21.9 5.9-22.6 9.4-22.1 10.4-22.100A1.2 1.2 0 0 1 10.6-19.900C10-19.4 7.8-18 7-17 6.2-16 6-15 5.9-13.8 5.7-12.6 5.8-11.3 6.1-9.9 6.4-8.5 7.2-6.9 7.7-5.4 8.2-3.9 8.8-1.7 9-1Q0 2.4-9 1Z"
+        fill="#35206a"
+      />
+      <path
+        d="M-8.4.9C-8.3-.2-8.2-3.6-7.6-5.8-7-8-5.9-10.2-4.8-12.3-3.7-14.3-2.5-16.3-1-17.8.5-19.4 2.3-20.8 4.2-21.4 6.1-22.1 9.4-21.5 10.5-21.5 8.5-20.6 5.7-19.7 4.6-18.5 3.7-17.5 3.5-16.3 3.3-15.1 3.1-13.8 3.2-12.4 3.5-10.9 3.8-9.5 4.6-7.8 5-6.3 5.5-4.8 6.2-2.6 6.4-1.800Q0 2-8.4.9Z"
+        fill="#5b3aa6"
+      />
+      <path
+        d="M-4-8.800Q-2.3-13.6.4-17.7"
+        fill="none"
+        stroke="#8463cf"
+        stroke-width="1.4"
+        stroke-linecap="round"
+      />
+      <path d="M-8.7-4.500Q0-1.9 8.1-4.300L9-1Q0 2.4-9 1Z" fill="#ff8d2e" />
+      <path
+        d="M-2.3-3.200H2.300V1.100H-2.300Z"
+        fill="#bf5a10"
+        stroke="#ffd968"
+        stroke-width="1.3"
+      />
+    </>
+  );
+}
+
 /** For Easter. The logo's ring hides their roots. */
 function BunnyEars({ fresh }: { fresh: boolean }) {
   const { fur, edge, inside } = EAR_COLORS;
@@ -395,6 +437,8 @@ function HatOnLogo({ kind, fresh }: LogoHat) {
           <PartyHat />
         ) : kind === 'top' ? (
           <TopHat />
+        ) : kind === 'witch' ? (
+          <WitchHat />
         ) : (
           <BunnyEars fresh={fresh} />
         )}

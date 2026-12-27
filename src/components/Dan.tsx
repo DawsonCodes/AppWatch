@@ -1,6 +1,7 @@
 import type { RefObject } from 'preact';
 import { useCallback, useEffect, useRef } from 'preact/hooks';
 import type { ThemeId } from '../lib/theme.ts';
+import type { BatScene } from '../lib/seasonal/bats.ts';
 import type { FireworksScene } from '../lib/seasonal/fireworks.ts';
 import type { Visit } from '../lib/seasonal/danLooks.ts';
 import type { DanScene } from '../lib/seasonal/danStage.ts';
@@ -8,7 +9,7 @@ import type { LeafScene } from '../lib/seasonal/leaves.ts';
 import type { SnowScene } from '../lib/seasonal/snow.ts';
 import { useScene } from '../lib/seasonal/useScene.ts';
 import type { Tip } from '../lib/tips.ts';
-import type { Garden } from './Nest.tsx';
+import type { Garden, PumpkinPatch } from './Nest.tsx';
 
 const download = () => import('../lib/seasonal/danStage.ts');
 
@@ -19,6 +20,8 @@ interface DanProps {
   show: RefObject<FireworksScene>;
   snow: RefObject<SnowScene>;
   leaves: RefObject<LeafScene>;
+  /** They fly after him on Halloween. */
+  bats: RefObject<BatScene>;
   /** It is dark where the visitor is. */
   night: boolean;
   /** Whether the moon is out. */
@@ -28,6 +31,8 @@ interface DanProps {
   news: Tip | null;
   /** The egg hunt, while there is one. */
   garden: Garden | null;
+  /** And the pumpkins that he can light. */
+  pumpkins: PumpkinPatch | null;
   /** For whoever has to know where he is. */
   scene: RefObject<DanScene>;
   /** He has put the hat on the logo. */
@@ -39,16 +44,16 @@ interface DanProps {
  * screen readers and the keyboard leave him out. Only his speech bubble can be pressed.
  */
 export function Dan(props: DanProps) {
-  const { visit, theme, show, snow, leaves, night, moon, tips, news, garden, scene, onCrown } =
-    props;
+  const { visit, theme, show, snow, leaves, bats, night, moon, tips, news, scene, onCrown } = props;
+  const { garden, pumpkins } = props;
   const stageRef = useRef<HTMLDivElement>(null);
   const danRef = useRef<HTMLCanvasElement>(null);
   const leftRef = useRef<HTMLCanvasElement>(null);
   const cakeRef = useRef<HTMLCanvasElement>(null);
   const skyRef = useRef<HTMLCanvasElement>(null);
   const bubbleRef = useRef<HTMLAnchorElement>(null);
-  const known = useRef({ night, tips, garden });
-  known.current = { night, tips, garden };
+  const known = useRef({ night, tips, garden, pumpkins });
+  known.current = { night, tips, garden, pumpkins };
 
   useScene(
     scene,
@@ -65,15 +70,17 @@ export function Dan(props: DanProps) {
             findShow: () => show.current,
             findSnow: () => snow.current,
             findLeaves: () => leaves.current,
+            findBats: () => bats.current,
             findNight: () => known.current.night,
             findMoon: () => moon.current === true,
             findTips: () => known.current.tips,
             findGarden: () => known.current.garden,
+            findPumpkins: () => known.current.pumpkins,
             onCrown,
           },
         );
       },
-      [visit, show, snow, leaves, moon, onCrown],
+      [visit, show, snow, leaves, bats, moon, onCrown],
     ),
   );
   useEffect(() => scene.current?.refreshTheme(), [scene, theme]);

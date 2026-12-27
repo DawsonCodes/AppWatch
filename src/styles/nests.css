@@ -1,0 +1,72 @@
+/* ==========================================================================
+   What is on top of cards and boxes on some days: grass with eggs in it at
+   Easter (eggs.css), and pumpkins on Halloween (pumpkins.css).
+   ========================================================================== */
+
+/* What it is on. */
+.app-page .section,
+.site-footer {
+  position: relative;
+}
+
+/* On top of something that would cut it off. */
+.nest-ledge {
+  position: relative;
+  height: 0;
+}
+
+.nest {
+  position: absolute;
+  z-index: 1;
+  bottom: 100%;
+  display: block;
+  outline: none;
+  pointer-events: none;
+}
+
+.nest--footer {
+  right: max(var(--gutter), (100% - var(--page-max)) / 2);
+  bottom: 0;
+}
+
+[data-theme='ms-paint'] .nest:focus-visible {
+  outline: none;
+}
+
+/* The field is not in use when someone is at something on top of it. */
+.search:has(.nest:focus-within) {
+  border-color: var(--border-strong);
+  box-shadow: none;
+}
+
+[data-theme='ms-paint'] .search:has(.nest:focus-within) {
+  box-shadow: var(--bevel-sunken);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nest:not(.nest--pumpkins),
+  .pumpkin {
+    transform-origin: 50% 100%;
+    animation: nest-grows 520ms ease-out calc(var(--late) * 500ms) backwards;
+  }
+
+  [data-theme='ms-paint'] :is(.nest, .pumpkin) {
+    animation-timing-function: steps(5, end);
+  }
+}
+
+@keyframes nest-grows {
+  from {
+    transform: scale(0.7, 0);
+  }
+
+  60% {
+    transform: scale(1.04, 1.14);
+  }
+}
+
+@media print {
+  .nest {
+    display: none;
+  }
+}

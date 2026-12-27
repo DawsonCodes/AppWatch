@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Doing, Meadow, Nest } from '../src/lib/seasonal/dan.ts';
 import { CARROT, drawBunny, drawPainted, paintingTime } from '../src/lib/seasonal/danEggs.ts';
-import { ARM, carrotAt, OUTFITS, SHRUG } from '../src/lib/seasonal/danLooks.ts';
+import { ARM, mountAt, OUTFITS, SHRUG } from '../src/lib/seasonal/danLooks.ts';
 import { isPlay } from '../src/lib/seasonal/danPlays.ts';
 import { EGG_LOOKS } from '../src/lib/seasonal/eggs.ts';
 import { armsOf, cards, drawn, IN_THE_AIR, onDuty, search, TICK, title } from './danWorld.ts';
@@ -160,7 +160,7 @@ describe('Dan at Easter', () => {
     let steps = 0;
     /** Where its leaves are, and how far its tip is off the ground. */
     const placeOf = ({ pose, size, x, y }: ReturnType<typeof onDuty>['dan']) => {
-      const at = carrotAt(pose);
+      const at = mountAt(pose, 'carrot');
       const low = Math.max(at.y, at.y - Math.cos(at.lean) * CARROT * at.long);
       return { x: x + at.x * size, y: y + at.y * size, low, lean: at.lean };
     };

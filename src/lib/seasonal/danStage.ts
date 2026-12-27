@@ -13,6 +13,7 @@ import { createDan, POINTS_FROM, REACH, TALL, wallAt } from './dan.ts';
 import type {
   Errand,
   Floor,
+  Gourd,
   Meadow,
   Nest,
   Stretch,
@@ -22,9 +23,10 @@ import type {
   World,
   Yard,
 } from './dan.ts';
+import type { BatScene } from './bats.ts';
 import { DAYS } from './danDays.ts';
 import { dressedFor, OUTFITS } from './danLooks.ts';
-import type { Visit } from './danLooks.ts';
+import type { Outfit, Visit } from './danLooks.ts';
 import { createPaper } from './danPaint.ts';
 import { picturesFor } from './danPictures.ts';
 import type { Landing, Perch } from './eggFlight.ts';
@@ -73,6 +75,8 @@ const PANELS = '.card, .section, .forecast, .timeline__list, .since, .site-heade
 const SIZE = 0.94;
 const PHONE_SIZE = 0.8;
 const FOOTER_SIZE = 1.4;
+/** Hats that are higher than the others, by so much. */
+const HIGHER: { [hat in Outfit['hat']]?: number } = { ears: 14, witch: 20 };
 const PHONE = 600;
 /** He keeps this far from the ends of a floor, but never further than this much of it. */
 const TOES = 11;
@@ -269,12 +273,15 @@ interface Surroundings {
   findShow: () => FireworksScene | null;
   findSnow: () => SnowScene | null;
   findLeaves: () => LeafScene | null;
+  findBats: () => BatScene | null;
   /** Whether it is dark where the visitor is. */
   findNight: () => boolean;
   findMoon: () => boolean;
   findTips: () => readonly Tip[];
   /** What there is to do for him in the egg hunt, while there is one. */
   findGarden: () => Omit<Meadow, 'nests'> | null;
+  /** The pumpkins of Halloween, for him to light them. */
+  findPumpkins: () => { light(id: string): void } | null;
   /** He has put the hat on the logo. */
   onCrown: () => void;
 }
@@ -302,10 +309,12 @@ export function createDanScene(
     findShow,
     findSnow,
     findLeaves,
+    findBats,
     findNight,
     findMoon,
     findTips,
     findGarden,
+    findPumpkins,
     onCrown,
   }: Surroundings,
 ): DanScene | null {
@@ -350,14 +359,15 @@ export function createDanScene(
   /** On AppWatch's birthday: where a cake has room, as long as nothing has changed. */
   const age = day.cake ? ageOf(new Date()) : 0;
   let tables: { floors: readonly Floor[]; all: Table[] } | null = null;
-  /** The grass of the egg hunt that he can walk through. */
+  /** The grass of the egg hunt that he can walk through, and the pumpkins of Halloween. */
   let nests: (Nest & { element: HTMLElement })[] = [];
+  let gourds: Gourd[] = [];
   /** Since when he waits for the sky, and since when that is there. */
   const began = performance.now();
   let skyAt: number | null = null;
 
-  /** What he says is above his hat, and that one may have the ears of a bunny. */
-  const hatted = OUTFITS[visit].hat === 'ears' ? TALL + 14 : TALL;
+  /** What he says is above his hat, and that one may have the ears of a bunny, or be a witch's. */
+  const hatted = TALL + (HIGHER[OUTFITS[visit].hat] ?? 0);
   const dan = createDan(
     (from, to, seconds, size) => findShow()?.shoot(onScreen(from), onScreen(to), seconds, size),
     Math.random,
@@ -536,6 +546,7 @@ export function createDanScene(
     const leaves = day.leaves && findLeaves()?.yard;
     if (leaves) leavesOn(leaves);
     nests = day.eggs && findGarden() ? findNests() : [];
+    gourds = day.spooks && findPumpkins() ? findGourds() : [];
     // Scrolled away.
     if (telling && !aimAt(telling)) drop();
 
@@ -674,6 +685,24 @@ export function createDanScene(
     }
   }
 
+  /** What he could stand on there. If whoever has just jumped on it has pushed it down, it is lower. */
+  const floorUnder = (x: number, bottom: number) =>
+    floors.find(
+      (one) => one.left < x && one.right > x && Math.abs(one.row.heightAt(x) - bottom) < 6,
+    );
+
+  /** Where a pumpkin stands on something that he can stand on, too (see Stand in Pumpkins.tsx). */
+  const findGourds = (): Gourd[] =>
+    [...page!.querySelectorAll<HTMLElement>('.pumpkin')].flatMap((element) => {
+      const { left, right, bottom } = boxOf(element);
+      const x = (left + right) / 2;
+      const floor = floorUnder(x, bottom);
+      if (!floor) return [];
+      const size = Number(element.style.getPropertyValue('--size')) || 1;
+      const { pumpkin: id = '' } = element.dataset;
+      return { ...{ id, x, floor, size }, lit: element.classList.contains('is-lit') };
+    });
+
   /** Where grass grows on something that he can stand on (see Tuft in EggHunt.tsx). */
   function findNests(): typeof nests {
     return [...page!.querySelectorAll<HTMLElement>('.nest')].flatMap((element) => {
@@ -681,10 +710,7 @@ export function createDanScene(
       const { place = '', egg = '' } = element.dataset;
       const [inside = 0, deep = 0, angle = 0] = egg.split(' ').map(Number);
       const x = left + inside;
-      // Where it is right now, as whoever has just jumped on it has pushed it down.
-      const isUnder = (one: Floor) =>
-        one.left < x && one.right > x && Math.abs(one.row.heightAt(x) - bottom) < 6;
-      const floor = floors.find(isUnder);
+      const floor = floorUnder(x, bottom);
       if (!floor) return [];
       const free = !element.querySelector('.egg');
       return { ...{ place, x, deep, floor, element, free }, angle: (angle * Math.PI) / 180 };
@@ -1189,13 +1215,14 @@ export function createDanScene(
 
   function draw(): void {
     const around = dan.left?.smokes ? WIDE_SHEET : LEFT;
-    paint(leftCtx!, around, dan.left, () => dan.drawLeft(leftCtx!, dressedFor(visit, findNight())));
+    const outfit = dressedFor(visit, findNight(), dan.costume);
+    paint(leftCtx!, around, dan.left, () => dan.drawLeft(leftCtx!, outfit));
     // Of a few sizes only, so that it isn't made anew all the time while he grows.
     const treat = dan.cake;
     paint(cakeCtx!, sheetFor(treat?.size ?? 1, AROUND_CAKE), treat, () => dan.drawCake(cakeCtx!));
     const sheet = dan.scattered ? WIDE_SHEET : sheetFor(Math.ceil(dan.size * 5) / 5);
     paint(ctx!, sheet, dan.doing === 'away' ? null : dan, () => {
-      dan.draw(ctx!, dressedFor(visit, findNight()), pixels);
+      dan.draw(ctx!, outfit, pixels);
       const leaves = day.leaves && dan.scattered && findLeaves();
       const { x, y } = (leaves && leaves.yard) || origin;
       if (!leaves) return;
@@ -1204,8 +1231,8 @@ export function createDanScene(
     });
   }
 
-  /** Whether everyone still waits for the number, or looks at it. */
-  function isNumberNext(show: FireworksScene | null, time: number): boolean {
+  /** Whether everyone still waits for the number or the word, or looks at it. */
+  function isNumberNext(show: Pick<FireworksScene, 'spelling'> | null, time: number): boolean {
     if (!show) return time - began < SKY_MS;
     skyAt ??= time;
     return show.spelling || time - skyAt < NUMBER_MS;
@@ -1229,6 +1256,8 @@ export function createDanScene(
       lookedAt = time;
     }
     const show = findShow();
+    const bats = day.spooks ? findBats() : null;
+    const patch = day.spooks ? findPumpkins() : null;
     // His rockets start in front of the page, where he is.
     if (show) show.near = skyCtx!;
     const garden = day.eggs ? findGarden() : null;
@@ -1243,9 +1272,13 @@ export function createDanScene(
       cold: day.snow === true,
       errand: telling?.errand ?? null,
       // Nobody would see it while the page is dark for the number.
-      crown: day.shoots && isNumberNext(show, time) ? null : findCrown(),
+      crown:
+        (day.shoots || day.spooks) && isNumberNext(day.spooks ? bats : show, time)
+          ? null
+          : findCrown(),
       ...{ scrolling, shuffling, studio },
       garden: garden && { ...garden, nests },
+      patch: patch && { pumpkins: gourds, light: patch.light },
       ...(age > 0 && {
         findTables,
         waits: isNumberNext(show, time),
@@ -1255,11 +1288,16 @@ export function createDanScene(
           ? { x: pointer.x - left, y: pointer.y - top }
           : null,
     });
+    // Some bats fly along with him on his broom.
+    const flies = dan.pose.astride > 0.5;
+    bats?.escort(
+      flies ? { ...onScreen({ x: dan.x, y: dan.y - 40 * dan.size }), way: dan.facing } : null,
+    );
     if (nests.length > 0) rustle(before);
     if (day.leaves) scuff(before);
     if (dan.cake?.floor) announce();
     // Nobody listens while the number is in the sky, and he doesn't talk while he paints.
-    stepTips(time, seconds, show?.spelling || pick !== null || dan.busy);
+    stepTips(time, seconds, (show ?? bats)?.spelling || pick !== null || dan.busy);
     stepPaper(time, seconds);
     movePieces(seconds);
     draw();
@@ -1371,6 +1409,7 @@ export function createDanScene(
     destroy() {
       const show = findShow();
       if (show?.near === skyCtx) show.near = null;
+      findBats()?.escort(null);
       bubble.classList.remove('is-on');
       cancelAnimationFrame(frame);
       listening.abort();

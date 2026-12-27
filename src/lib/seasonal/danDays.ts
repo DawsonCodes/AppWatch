@@ -24,6 +24,8 @@ export interface Day {
   eggs?: true;
   /** He brings a cake, blows out its candles, and has a piece of it. */
   cake?: true;
+  /** He is dressed up, lights pumpkins, plays a ghost, and has a spider come down to him. */
+  spooks?: true;
 }
 
 export const DAYS: Record<Visit, Day> = {
@@ -35,5 +37,6 @@ export const DAYS: Record<Visit, Day> = {
   'fourth-of-july': { shoots: true, logo: 'top' },
   birthday: { shoots: true, cake: true, logo: 'party' },
   fall: { leaves: true },
+  halloween: { leaves: true, spooks: true, rides: 'broom', logo: 'witch' },
   everyday: {},
 };

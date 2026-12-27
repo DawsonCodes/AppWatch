@@ -1,0 +1,272 @@
+/* ==========================================================================
+   The pumpkins of Halloween, on top of cards and boxes (see Pumpkins.tsx).
+   Only loaded on that day.
+   ========================================================================== */
+
+:root {
+  --pumpkin-stem: #6f9440;
+  --pumpkin-cut: #3b1705;
+  --pumpkin-rim: #ffb765;
+  --pumpkin-light: #ffe27a;
+  --pumpkin-edge: #a53f04;
+  --pumpkin-glow: radial-gradient(closest-side, rgb(255 168 50 / 50%), rgb(255 130 30 / 0%));
+}
+
+[data-theme='light'] {
+  --pumpkin-glow: radial-gradient(closest-side, rgb(255 166 40 / 55%), rgb(255 150 40 / 0%));
+}
+
+[data-theme='ms-paint'] {
+  --pumpkin-stem: #008000;
+  --pumpkin-cut: #000000;
+  --pumpkin-rim: transparent;
+  --pumpkin-light: #ffff00;
+  --pumpkin-edge: transparent;
+  --pumpkin-glow: none;
+}
+
+/* Their light may go past the edge of a small window, but the page doesn't get any wider. */
+.layout {
+  overflow-x: clip;
+}
+
+/* All the way across, so that every pumpkin finds its place on it. */
+.nest--pumpkins {
+  left: 0;
+  right: 0;
+}
+
+.nest--pumpkins.nest--footer {
+  left: auto;
+}
+
+/* Next to the colors of this theme, or on top of them where there is no room for that. */
+@media (max-width: 639px) {
+  [data-theme='ms-paint'] .nest--pumpkins.nest--footer {
+    right: max(var(--gutter), (100% - 330px) / 2);
+    bottom: 38px;
+  }
+}
+
+/* Its lower end is where it stands, and one of its units is --size px. */
+.pumpkin {
+  position: absolute;
+  bottom: 0;
+  width: calc(var(--size) * 26px);
+  height: calc(var(--size) * 24px);
+  margin-left: calc(var(--size) * -13px);
+  border-radius: 10px;
+  pointer-events: auto;
+}
+
+/* It can be pressed a bit around it. */
+.pumpkin::before {
+  content: '';
+  position: absolute;
+  inset: -6px -6px -8px;
+}
+
+.pumpkin__body {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--size) * 30px);
+  margin-left: calc(var(--size) * -15px);
+  transform-origin: 50% 100%;
+}
+
+.pumpkin__picture {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  transform: translateY(calc(var(--size) * 1px)) rotate(var(--lean));
+  transform-origin: 50% 96%;
+}
+
+.pumpkin__stem {
+  fill: var(--pumpkin-stem);
+}
+
+.pumpkin__vine {
+  fill: none;
+  stroke: var(--pumpkin-stem);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.pumpkin__shine {
+  fill: none;
+  stroke: #ffc386;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.pumpkin__rim {
+  fill: var(--pumpkin-rim);
+}
+
+.pumpkin__face {
+  fill: var(--pumpkin-cut);
+  transition: fill 260ms ease-out;
+}
+
+.pumpkin.is-lit .pumpkin__face {
+  fill: var(--pumpkin-light);
+}
+
+.pumpkin.is-lit .pumpkin__rim {
+  fill: var(--pumpkin-edge);
+}
+
+/* Around its face, and a bit on what it stands on. */
+.pumpkin__glow {
+  position: absolute;
+  bottom: calc(var(--size) * -15px);
+  left: calc(50% - var(--size) * 30px);
+  width: calc(var(--size) * 60px);
+  height: calc(var(--size) * 50px);
+  background: var(--pumpkin-glow);
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+  pointer-events: none;
+}
+
+.pumpkin.is-lit .pumpkin__glow {
+  opacity: 1;
+}
+
+[data-theme='ms-paint'] .pumpkin__picture {
+  shape-rendering: crispedges;
+  transform: translateY(calc(var(--size) * 1px));
+}
+
+@media (hover: hover) {
+  .pumpkin:hover .pumpkin__picture {
+    transform: translateY(calc(var(--size) * 1px)) rotate(calc(var(--lean) * -0.6)) scale(1.06);
+  }
+}
+
+.pumpkin:active .pumpkin__picture {
+  transform: translateY(calc(var(--size) * 1px)) scale(1.05, 0.9);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pumpkin__picture {
+    transition: transform 200ms var(--spring);
+  }
+
+  /* It is a new one with every face. */
+  .pumpkin.is-lit .pumpkin__body {
+    animation: pumpkin-wobbles 620ms ease-out;
+  }
+
+  /* There is a candle in it. */
+  .pumpkin.is-lit .pumpkin__face {
+    animation: pumpkin-flickers 2.7s linear calc(var(--late) * -2.7s) infinite;
+  }
+
+  .pumpkin.is-lit .pumpkin__glow {
+    animation: pumpkin-glows 2.7s linear calc(var(--late) * -2.7s) infinite;
+  }
+
+  [data-theme='ms-paint'] .pumpkin.is-lit .pumpkin__body {
+    animation-timing-function: steps(3, end);
+  }
+
+  [data-theme='ms-paint'] .pumpkin.is-lit .pumpkin__face {
+    animation: none;
+  }
+}
+
+@keyframes pumpkin-wobbles {
+  0% {
+    transform: scale(1.16, 0.74);
+  }
+
+  22% {
+    transform: translateY(-20%) scale(0.92, 1.12) rotate(-7deg);
+  }
+
+  46% {
+    transform: scale(1.08, 0.9) rotate(5deg);
+  }
+
+  66% {
+    transform: translateY(-4%) rotate(-3deg);
+  }
+
+  84% {
+    transform: rotate(1.5deg);
+  }
+}
+
+@keyframes pumpkin-flickers {
+  0%,
+  100% {
+    fill: #ffe27a;
+  }
+
+  13% {
+    fill: #ffcf55;
+  }
+
+  21% {
+    fill: #ffe688;
+  }
+
+  44% {
+    fill: #ffd862;
+  }
+
+  52% {
+    fill: #ffc044;
+  }
+
+  60% {
+    fill: #ffe27a;
+  }
+
+  79% {
+    fill: #ffec9c;
+  }
+
+  87% {
+    fill: #ffd15a;
+  }
+}
+
+@keyframes pumpkin-glows {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+
+  13% {
+    opacity: 0.78;
+  }
+
+  21% {
+    opacity: 1;
+  }
+
+  44% {
+    opacity: 0.86;
+  }
+
+  52% {
+    opacity: 0.68;
+  }
+
+  60% {
+    opacity: 0.95;
+  }
+
+  79% {
+    opacity: 1;
+  }
+
+  87% {
+    opacity: 0.8;
+  }
+}

@@ -16,6 +16,7 @@
  */
 .snow,
 .leaves,
+.bats,
 .fireworks {
   position: fixed;
   inset: 0;
@@ -31,6 +32,7 @@
 
 .snow.is-on,
 .leaves.is-on,
+.bats.is-on,
 .fireworks.is-on {
   opacity: 1;
 }
@@ -40,9 +42,19 @@
   z-index: 60;
 }
 
+/* What bats do in front of the page: spell a word, fly out of a pumpkin, and after Dan. */
+.bats--front {
+  z-index: 60;
+}
+
+.bats[hidden] {
+  display: none;
+}
+
 .moon + .layout,
 .snow + .layout,
 .leaves + .layout,
+.bats + .layout,
 .fireworks + .layout {
   z-index: 1;
 }
@@ -85,6 +97,19 @@
 
 .moon g g {
   filter: none;
+}
+
+/* Orange, on Halloween. */
+.moon--haunted {
+  --moon: #ffb04d;
+  --moon-spot: #ef9233;
+  --moon-glow: drop-shadow(0 0 11px rgb(255 150 50 / 40%));
+}
+
+[data-theme='ms-paint'] .moon--haunted {
+  --moon: #ff8000;
+  --moon-spot: #c06000;
+  --moon-glow: none;
 }
 
 .moon__star {
@@ -311,6 +336,15 @@
   fill: color-mix(in srgb, currentColor 30%, transparent);
 }
 
+.season-toggle--pumpkins.is-on,
+.season-toggle--pumpkins.is-on:hover {
+  color: var(--pumpkin);
+}
+
+.season-toggle--pumpkins.is-on svg path:first-child {
+  fill: color-mix(in srgb, currentColor 30%, transparent);
+}
+
 .season-toggle--hearts.is-on,
 .season-toggle--hearts.is-on:hover {
   color: var(--heart);
@@ -359,6 +393,7 @@
 @media print {
   .snow,
   .leaves,
+  .bats,
   .fireworks,
   .dan-stage {
     display: none;

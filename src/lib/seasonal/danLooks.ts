@@ -6,6 +6,16 @@
 import type { Occasion, Point } from './fireworks.ts';
 import type { BowPose } from './danBow.ts';
 import { drawBow, drawHeldArrow, drawQuiver, pullOf, quiverEnds, stowing } from './danBow.ts';
+import { BROOM, drawBroom } from './danBroom.ts';
+import {
+  drawBone,
+  drawCape,
+  drawClasp,
+  drawFangs,
+  drawPatch,
+  drawRibs,
+  drawStripes,
+} from './danCostumes.ts';
 import { CARROT, drawCarrot } from './danEggs.ts';
 import { drawHat } from './danHats.ts';
 import type { Step } from './danSteps.ts';
@@ -32,7 +42,7 @@ export interface Pose {
   sling: number;
   /** 1 when he has put it down, and where that is from where he stands. */
   apart: number;
-  /** How that leans, and flies, when it is the carrot: see `carrotAt`. */
+  /** How that leans, and flies, when it is what he rides on: see `mountAt`. */
   standLean: number;
   standPower: number;
   standX: number;
@@ -53,8 +63,9 @@ export interface Pose {
   /** His knees bent, and his legs pulled up. */
   crouch: number;
   tuck: number;
-  /** Sitting on the edge of something, and his legs apart. */
+  /** Sitting on the edge of something, or on a broom, and his legs apart. */
   sit: number;
+  astride: number;
   spread: number;
   /** How far he is off the ground, and turned head over heels, in radians. */
   hop: number;
@@ -134,21 +145,37 @@ export interface Outfit {
   tube: string;
   stripes: string;
   rim: string;
-  hat: 'top' | 'santa' | 'knit' | 'cap' | 'hearts' | 'party' | 'ears' | 'flat' | 'nightcap';
+  hat: EverydayHat | HalloweenHat;
   /** The lines on his shirt, if it is checked. */
   checks?: string;
   /** For winter: its colour, and that of its ends. */
   scarf: { wool: string; shade: string } | null;
   strap: string;
-  /** He rides on a carrot, and has no launcher. */
-  carrot?: true;
+  /** He rides on this, and has no launcher. */
+  mount?: Mount;
+  /** It hangs down behind him. Some have a collar that stands up. */
+  cape?: { outside: string; lining: string; shade: string; collar?: true };
+  /** What is on his clothes: stripes all around his shirt, or his bones. */
+  bands?: string;
+  bones?: string;
+  /** What is in his face: the long teeth of a vampire, or something over one of his eyes. */
+  fangs?: true;
+  patch?: string;
 }
+
+type EverydayHat =
+  'top' | 'santa' | 'knit' | 'cap' | 'hearts' | 'party' | 'ears' | 'flat' | 'nightcap';
+type HalloweenHat = 'witch' | 'vampire' | 'pumpkin' | 'pirate';
+/** What he can have on his back, and ride on. */
+export type Mount = 'carrot' | 'broom';
 
 /**
  * What Dan is here for: to fire, to put a hat on the logo and play in the snow,
- * just to play in it, to hide eggs, to rake up leaves, or on any other day of the year.
+ * just to play in it, to hide eggs, to rake up leaves, to play a ghost, or on any other day of
+ * the year.
  */
-export type Visit = Occasion | 'birthday' | 'december' | 'winter' | 'easter' | 'fall' | 'everyday';
+export type Visit =
+  Occasion | 'birthday' | 'december' | 'winter' | 'easter' | 'fall' | 'halloween' | 'everyday';
 
 const WINTER: Outfit = {
   shirt: '#7a4bd0',
@@ -162,6 +189,41 @@ const WINTER: Outfit = {
   scarf: { wool: '#2fae85', shade: '#1f8463' },
   strap: '#d8a566',
 };
+
+/** Without a launcher, but its colors are there to be complete. */
+const DRESSED_UP = {
+  ...{ tube: '#ff8d2e', stripes: '#fff1df', rim: '#8f431b' },
+  ...{ scarf: null, strap: '#c98d4e', mount: 'broom' as const },
+};
+
+/** What he can be on Halloween. The logo gets the hat of the first one. */
+export const COSTUMES: readonly [Outfit, ...Outfit[]] = [
+  {
+    ...DRESSED_UP,
+    ...{ hat: 'witch', shirt: '#7a55cf', pants: '#3f3560', shoes: '#ff9b45' },
+    shade: { shirt: '#54379a', pants: '#292143', shoes: '#b05f1c' },
+    cape: { outside: '#4a2f8f', lining: '#e07a2a', shade: '#2c1a5c' },
+  },
+  {
+    ...DRESSED_UP,
+    ...{ hat: 'vampire', shirt: '#f1edf4', pants: '#38344a', shoes: '#5a5470' },
+    shade: { shirt: '#b3a9c0', pants: '#211e2f', shoes: '#33304a' },
+    ...{ strap: '#8b5a3a', fangs: true },
+    cape: { outside: '#2f2a40', lining: '#c4223a', shade: '#17141f', collar: true },
+  },
+  {
+    ...DRESSED_UP,
+    ...{ hat: 'pumpkin', shirt: '#363b4b', pants: '#363b4b', shoes: '#363b4b' },
+    shade: { shirt: '#1f222d', pants: '#1f222d', shoes: '#1f222d' },
+    bones: '#f3efe2',
+  },
+  {
+    ...DRESSED_UP,
+    ...{ hat: 'pirate', shirt: '#f4efe4', pants: '#4a3f63', shoes: '#8a5a33' },
+    shade: { shirt: '#b5aa95', pants: '#2e2742', shoes: '#573719' },
+    ...{ bands: '#d43f4c', patch: '#211c2c' },
+  },
+];
 
 export const OUTFITS: Record<Visit, Outfit> = {
   'new-year': WINTER,
@@ -190,8 +252,9 @@ export const OUTFITS: Record<Visit, Outfit> = {
     hat: 'ears',
     scarf: null,
     strap: '#c98d4e',
-    carrot: true,
+    mount: 'carrot',
   },
+  halloween: COSTUMES[0],
   fall: {
     shirt: '#3f9c66',
     pants: '#4b4038',
@@ -248,9 +311,12 @@ const AT_NIGHT: Partial<Record<Visit, Outfit>> = {
   fall: { ...OUTFITS.fall, hat: 'nightcap' },
 };
 
-/** At night he has his nightcap on, unless it is a special day or too cold for that. */
-export const dressedFor = (visit: Visit, night: boolean): Outfit =>
-  (night && AT_NIGHT[visit]) || OUTFITS[visit];
+/**
+ * At night he has his nightcap on, unless it is a special day or too cold for that. On Halloween
+ * it depends on which `costume` he is in.
+ */
+export const dressedFor = (visit: Visit, night: boolean, costume = 0): Outfit =>
+  visit === 'halloween' ? COSTUMES[costume]! : (night && AT_NIGHT[visit]) || OUTFITS[visit];
 
 export const SKIN = '#e5b083';
 export const SKIN_SHADE = '#b47d55';
@@ -295,18 +361,22 @@ export function launcherAt(
 }
 
 /**
- * The carrot hangs on his back with its tip down: where its leaves are, how much it leans, and
- * how far it goes across his back when he is turned to us.
+ * What he rides on hangs on his back with its tip down: where its leaves or its bristles are, how
+ * much it leans, and how far it goes across his back when he is turned to us.
  */
-const WORN = { x: -24.5, y: -71.5, slant: 0.29, across: 10 };
+const WORN = {
+  carrot: { x: -24.5, y: -71.5, slant: 0.29, across: 10, long: CARROT },
+  broom: { x: -24.5, y: -77, slant: 0.27, across: 11, long: BROOM },
+};
 /** Where the strap is on it, from its leaves. */
 const STRAPPED = [9, 40] as const;
 
 /**
- * Where the carrot is, from where he stands: its leaves, which way its tip points (up at 0), and
+ * Where that is, from where he stands: its leaves, which way its tip points (up at 0), and
  * how `long` it looks. In between his back and where it is without him when `apart` is.
  */
-export function carrotAt(pose: Pose): Point & { lean: number; long: number } {
+export function mountAt(pose: Pose, mount: Mount): Point & { lean: number; long: number } {
+  const worn = WORN[mount];
   const { turn, apart, hips, fold } = pose;
   const angle = leaning(pose);
   const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
@@ -314,10 +384,10 @@ export function carrotAt(pose: Pose): Point & { lean: number; long: number } {
   const side = Math.max(-1, Math.min(1, 4 * turn)) * (1 - 3.1 * fold);
   const across = (1 - Math.abs(turn)) * side;
   // It swings away from him.
-  const slant = WORN.slant - 0.45 * pose.swing;
+  const slant = worn.slant - 0.45 * pose.swing;
   const [aside, down] = [Math.sin(slant) * turn + 0.42 * across, Math.cos(slant)];
-  const x = WORN.x * turn - WORN.across * across + 7 * fold;
-  const y = WORN.y + pose.bounce - HIPS;
+  const x = worn.x * turn - worn.across * across + 7 * fold;
+  const y = worn.y + pose.bounce - HIPS;
   const hangs = Math.atan2(aside, -down) + angle;
   const over = pose.standLean - hangs;
   const at = {
@@ -327,16 +397,16 @@ export function carrotAt(pose: Pose): Point & { lean: number; long: number } {
     long: mix(Math.hypot(aside, down), 1, apart),
   };
   // When he sits or bends his knees its tip touches the ground, and pushes it up.
-  const tip = at.y - Math.cos(at.lean) * CARROT * at.long;
+  const tip = at.y - Math.cos(at.lean) * worn.long * at.long;
   const deep = 1.5 * Math.log1p(Math.exp((tip + 2.5) / 1.5));
   return { ...at, y: at.y - deep * Math.min(1, 5 * (1 - apart)) };
 }
 
 /** How much lower than standing straight his body is. */
 export function dropOf(pose: Pose): number {
-  const { crouch, stride, walking, clock, sink, sit, hop, buried } = pose;
+  const { crouch, stride, walking, clock, sink, sit, astride, hop, buried } = pose;
   const bob = bobOf(stride, walking) + Math.sin(clock * 2.4) * 0.4;
-  return crouch * 7 - bob + sink + sit * SEAT - hop + buried;
+  return crouch * 7 - bob + sink + sit * SEAT + astride * SADDLE - hop + buried;
 }
 
 /** How far a bow in that hand may point up without its lower end touching the ground. */
@@ -359,6 +429,9 @@ const HIP = 3.3;
 /** How much lower he is when he sits, and how far his feet hang down then. */
 const SEAT = 23;
 const DANGLE = 17;
+/** The same on his broom, and how far behind him his feet are there: he pulls them up. */
+const SADDLE = 24.4;
+const TRAILS = { down: 16.5, front: -4, back: -8.5 };
 /** What he turns around in a flip. */
 const MIDDLE = -40;
 
@@ -388,12 +461,22 @@ export function stanceOf(pose: Pose, front: boolean): Step & { x: number } {
 
 /** Where a foot is, how far it is off the ground, and its angle: above 0 its toes are up. */
 export function footOf(pose: Pose, front: boolean): { x: number; raised: number; pitch: number } {
-  const { tuck, turn, perch, climbed, sit, clock } = pose;
+  const { tuck, turn, perch, climbed, sit, astride, clock } = pose;
   const step = stanceOf(pose, front);
   // Sitting down, he swings his legs.
   const dangle = Math.sin(clock * 2.7 + (front ? 0 : 2)) * sit;
   const climbs = 0.5 + 0.5 * Math.sin(climbed + (front ? 0 : Math.PI));
   const [slip, lift] = front ? [pose.frontSlip, pose.frontLift] : [pose.backSlip, pose.backLift];
+  if (astride > 0) {
+    const free = footOf({ ...pose, astride: 0 }, front);
+    const swings = Math.sin(clock * 5.2 + (front ? 0 : 1.3));
+    const back = (front ? TRAILS.front : TRAILS.back) + 1.4 * swings;
+    return {
+      x: mix(free.x, back * turn + (front ? 1 : -1) * 4 * (1 - Math.abs(turn)), astride),
+      raised: mix(free.raised, 0.9 * swings - TRAILS.down, astride),
+      pitch: mix(free.pitch, -0.62, astride),
+    };
+  }
   return {
     x: mix(step.x + slip, 7 * turn, perch) + dangle * 1.6,
     raised:
@@ -513,6 +596,7 @@ export function drawMan(
   {
     soles = [null, null],
     behind: beyondHim,
+    between,
     carries,
     hangs: hanging,
     grips = [null, null],
@@ -523,6 +607,8 @@ export function drawMan(
     /** Draws what he has over his shoulder, what is in his hands, and who sits on his hat. */
     behind?: () => void;
     carries?: () => void;
+    /** Draws what he sits on: between his legs. */
+    between?: () => void;
     /** Draws what hangs from his other hand, in front of that arm. */
     hangs?: () => void;
     /** What his far hand and the other one are around. */
@@ -539,7 +625,7 @@ export function drawMan(
   const upright = Math.PI / 2;
   // It stands on its back end when he has put it down.
   const onBack = sling * (1 - apart);
-  const pack = outfit.carrot ? carrotAt(pose) : null;
+  const pack = outfit.mount ? mountAt(pose, outfit.mount) : null;
   const angle = mix(lift, upright, apart) + pose.swing * onBack;
   const [ahead, high] = [Math.cos(angle) * turn, Math.sin(angle)];
   const end = {
@@ -738,7 +824,7 @@ export function drawMan(
 
   beyondHim?.();
   const alone = apart > 0.002;
-  /** The strap of the carrot is around him until he takes that off. */
+  /** The strap of what he rides on is around him until he takes that off. */
   const tight = pack ? Math.max(0, 1 - apart / 0.4) : 1;
   const strapOn = (inFront: boolean) => {
     if (tight === 0) return;
@@ -786,6 +872,11 @@ export function drawMan(
     if (stowed!.hung) drawIt();
     ctx.restore();
   }
+  if (outfit.cape) {
+    lean();
+    drawCape(ctx, outfit.cape, pose);
+    ctx.restore();
+  }
   const hips = HIPS + drop;
   // From the side, the leg and the arm that are further away are in the shade.
   const shaded = Math.abs(turn);
@@ -796,6 +887,7 @@ export function drawMan(
     ctx.restore();
   };
   for (const front of [false, true]) {
+    if (front) between?.();
     const foot = footOf(pose, front);
     const sole = (front ? pose.frontFoot : pose.backFoot) - foot.raised;
     // Turned to us, his legs are next to each other.
@@ -817,6 +909,11 @@ export function drawMan(
     if (front) limb(ctx, outfit.shade.shoes, 6.8, heel, toes);
     limb(ctx, outfit.shoes, 5.8, heel, toes);
     if (!front) inShade(0.5, outfit.shade.shoes, 5.9, heel, toes);
+    if (outfit.bones) {
+      drawBone(ctx, outfit.bones, hip, knee);
+      drawBone(ctx, outfit.bones, knee, ankle);
+      if (!front) inShade(0.45, outfit.shade.pants, 6.6, hip, knee, ankle);
+    }
     const paint = soles[front ? 0 : 1];
     if (paint) limb(ctx, paint, 1.7, part(HEEL - 1, -2.3), part(TOES + 1, -2.3));
   }
@@ -883,6 +980,8 @@ export function drawMan(
   limb(ctx, SKIN_SHADE, 6.4, [0, -48], [0, -58]);
   limb(ctx, outfit.shirt, 15, [0, -33], [0, -45]);
   if (outfit.checks) drawChecks(ctx, outfit.checks, turn);
+  if (outfit.bands) drawStripes(ctx, outfit.bands);
+  if (outfit.bones) drawRibs(ctx, outfit.bones, turn);
   if (!behind && !pack) launcher();
   if (pack || !alone || bow) strapOn(true);
   // Seen from the front, his scarf hangs down behind his arms.
@@ -894,7 +993,8 @@ export function drawMan(
     circle(ctx, ...hand, 3.3);
   }
 
-  drawFace(ctx, pose);
+  drawFace(ctx, pose, outfit);
+  if (outfit.cape) drawClasp(ctx, outfit.cape, turn);
   if (outfit.scarf) {
     limb(ctx, outfit.scarf.shade, 6, [-6, -52.9], [6, -52.9]);
     limb(ctx, outfit.scarf.wool, 5, [-6, -53.5], [6, -53.5]);
@@ -1079,15 +1179,21 @@ function drawChecks(ctx: CanvasRenderingContext2D, color: string, turn: number):
 }
 
 /** The lines around a sleeve. */
-function drawCuffs(ctx: CanvasRenderingContext2D, color: string, from: Spot, to: Spot): void {
+function drawCuffs(
+  ctx: CanvasRenderingContext2D,
+  color: string,
+  from: Spot,
+  to: Spot,
+  wide: number,
+): void {
   const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
   const long = Math.hypot(dx, dy) || 1;
   const [acrossX, acrossY] = [(-dy / long) * 2.6, (dx / long) * 2.6];
   ctx.save();
-  ctx.globalAlpha *= 0.6;
+  ctx.globalAlpha *= wide > 2 ? 1 : 0.6;
   ctx.strokeStyle = color;
   ctx.lineCap = 'butt';
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = wide;
   for (const part of [0.3, 0.72]) {
     const [x, y] = [from[0] + dx * part, from[1] + dy * part];
     ctx.beginPath();
@@ -1101,7 +1207,7 @@ function drawCuffs(ctx: CanvasRenderingContext2D, color: string, from: Spot, to:
 /** A sleeve. The shade along it starts below his shoulder, where it comes out of his shirt. */
 function drawArm(
   ctx: CanvasRenderingContext2D,
-  { shirt, shade, checks }: Outfit,
+  { shirt, shade, checks, bands, bones }: Outfit,
   shoulder: [number, number],
   elbow: [number, number],
   hand: [number, number],
@@ -1109,9 +1215,15 @@ function drawArm(
   const from = (axis: 0 | 1) => mix(shoulder[axis], elbow[axis], 0.45);
   limb(ctx, shade.shirt, 7, [from(0), from(1)], elbow, hand);
   limb(ctx, shirt, 5.5, shoulder, elbow, hand);
-  if (!checks) return;
-  drawCuffs(ctx, checks, shoulder, elbow);
-  drawCuffs(ctx, checks, elbow, hand);
+  if (bones) {
+    drawBone(ctx, bones, shoulder, elbow);
+    drawBone(ctx, bones, elbow, hand);
+  }
+  const lines = checks ?? bands;
+  if (!lines) return;
+  const wide = bands ? 2.1 : 1.5;
+  drawCuffs(ctx, lines, shoulder, elbow, wide);
+  drawCuffs(ctx, lines, elbow, hand, wide);
 }
 
 /** It never goes all the way up or into his chest, however hard it is blown there. */
@@ -1159,7 +1271,11 @@ const HEAD = { y: -67, wide: 11.4, high: 12.6 };
 const HIGHEST_BROW = 1.7;
 
 /** His face is turned the way he goes, but towards us while he waves. */
-function drawFace(ctx: CanvasRenderingContext2D, pose: Pose): void {
+function drawFace(
+  ctx: CanvasRenderingContext2D,
+  pose: Pose,
+  { patch, fangs }: Pick<Outfit, 'patch' | 'fangs'>,
+): void {
   const turned = pose.turn * (1 - pose.wave);
   ctx.fillStyle = SKIN;
   ctx.beginPath();
@@ -1168,7 +1284,8 @@ function drawFace(ctx: CanvasRenderingContext2D, pose: Pose): void {
   drawHair(ctx, turned);
   if (pose.puff > 0.03) drawCheeks(ctx, pose.puff, turned);
   for (const side of [-1, 1]) drawEye(ctx, pose, side, turned);
-  drawMouth(ctx, pose, 2.6 * turned);
+  if (patch) drawPatch(ctx, patch, turned, HEAD.y);
+  drawMouth(ctx, pose, 2.6 * turned, fangs);
 }
 
 /** They stick out at the sides of his head, the most where we can see all of one. */
@@ -1280,7 +1397,7 @@ function drawEye(ctx: CanvasRenderingContext2D, pose: Pose, side: number, turned
   ctx.restore();
 }
 
-function drawMouth(ctx: CanvasRenderingContext2D, pose: Pose, x: number): void {
+function drawMouth(ctx: CanvasRenderingContext2D, pose: Pose, x: number, fangs = false): void {
   const { open, wide, smile } = pose;
   const half = 3.9 * wide;
   // Shocked, it is a bit lower: his eyes are wide open then.
@@ -1300,6 +1417,7 @@ function drawMouth(ctx: CanvasRenderingContext2D, pose: Pose, x: number): void {
   ctx.lineWidth = 1.1;
   ctx.lineJoin = 'round';
   ctx.stroke();
+  if (fangs) drawFangs(ctx, x, corners + upper / 2 + 0.2, half);
   if (pose.teeth < 0.05) return;
   // They come out from under his upper lip, in the middle of it.
   ctx.fillStyle = '#ffffff';
@@ -1316,14 +1434,15 @@ function drawMouth(ctx: CanvasRenderingContext2D, pose: Pose, x: number): void {
 /**
  * The launcher when he has left it somewhere: around the middle of its lower
  * end, just as he puts it down. `turn` is the side its strap hangs on, and
- * `power` is above 0 when it flies. A carrot has its leaves there, and its tip ahead.
+ * `power` is above 0 when it flies. A carrot has its leaves there, a broom its bristles, and its
+ * tip is ahead.
  */
 export function drawLeft(
   ctx: CanvasRenderingContext2D,
   outfit: Outfit,
   { turn, power, lean, clock }: { turn: number; power: number; lean: number; clock: number },
 ): void {
-  if (outfit.carrot) return drawPack(ctx, outfit, { lean, power, clock, long: 1, loose: 1 });
+  if (outfit.mount) return drawPack(ctx, outfit, { lean, power, clock, long: 1, loose: 1 });
   ctx.save();
   ctx.rotate(lean);
   // They blow down when it leans a little, and straight out of it when it lies flat.
@@ -1348,8 +1467,8 @@ export function drawLeft(
 }
 
 /**
- * The carrot with its strap, from its leaves: its tip is where it `lean`s to. The strap hangs
- * down behind it when he doesn't wear it: that is how `loose` it is.
+ * What he rides on with its strap, from its leaves: its tip is where it `lean`s to. The strap
+ * hangs down behind it when he doesn't wear it: that is how `loose` it is.
  */
 function drawPack(
   ctx: CanvasRenderingContext2D,
@@ -1385,9 +1504,11 @@ function drawPack(
   ctx.save();
   ctx.rotate(lean);
   ctx.scale(1, long);
-  ctx.translate(0, -CARROT);
+  const flies = { lean, power, clock };
+  ctx.translate(0, outfit.mount === 'broom' ? -BROOM : -CARROT);
   ctx.rotate(Math.PI / 2);
-  drawCarrot(ctx, outfit, { lean, power, clock });
+  if (outfit.mount === 'broom') drawBroom(ctx, flies);
+  else drawCarrot(ctx, outfit, flies);
   ctx.restore();
 }
 
