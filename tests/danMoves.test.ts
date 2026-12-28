@@ -15,7 +15,17 @@ import {
   SKIN,
   SKIN_SHADE,
 } from '../src/lib/seasonal/danLooks.ts';
-import { armsOf, drawn, isArm, linesOf, onDuty, SIZE, steadyRandom, TICK } from './danWorld.ts';
+import {
+  armsOf,
+  drawn,
+  fingersOf,
+  isArm,
+  linesOf,
+  onDuty,
+  SIZE,
+  steadyRandom,
+  TICK,
+} from './danWorld.ts';
 
 describe('How Dan looks and moves', () => {
   it('has the launcher bounce on his back, more when he runs, but not into him', () => {
@@ -165,11 +175,7 @@ describe('How Dan looks and moves', () => {
         doing = dan.doing;
         // Turned to us, so that none of them is behind him, and with both where they belong.
         if (Math.abs(dan.pose.turn) > 0.3 || since < 0.7) return;
-        const fingers = drawn(dan).filter(({ color, points }) => {
-          const [from] = points as [number, number][];
-          return color === SKIN && points.length < 4 && Math.hypot(...from!) < 3.6;
-        });
-        fewest.set(doing, Math.min(fewest.get(doing) ?? Infinity, fingers.length));
+        fewest.set(doing, Math.min(fewest.get(doing) ?? Infinity, fingersOf(dan)));
       });
     }
     for (const doing of [

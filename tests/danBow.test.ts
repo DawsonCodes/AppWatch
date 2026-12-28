@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createFireworks } from '../src/lib/seasonal/fireworks.ts';
 import type { Doing, Gear } from '../src/lib/seasonal/dan.ts';
-import { quiverEnds, restingBow, STEEPEST } from '../src/lib/seasonal/danBow.ts';
+import {
+  gripOnArrow,
+  quiverEnds,
+  restingBow,
+  STEEPEST,
+  stowing,
+} from '../src/lib/seasonal/danBow.ts';
 import { ARM, BARREL, OUTFITS, SHRUG } from '../src/lib/seasonal/danLooks.ts';
 import { isPlay } from '../src/lib/seasonal/danPlays.ts';
 import { FEELS } from '../src/lib/seasonal/ground.ts';
@@ -9,6 +15,7 @@ import {
   armsOf,
   cards,
   drawn,
+  fingersOf,
   floorOf,
   onDuty,
   search,
@@ -66,6 +73,48 @@ describe('Dan with his bow', () => {
     }
     expect(arrows).toBeGreaterThan(15);
     expect(quivers).toBeGreaterThan(200);
+  });
+
+  it('has fingers around the bow, the arrow and the string, and for a kiss', () => {
+    const seen = { 'takes it': 0, 'nocks it': 0, 'lets go': 0, kiss: 0 };
+    for (const seed of [11, 12, 13]) {
+      const { dan, run } = onValentinesDay(seed);
+      let since = 0;
+      let doing: Doing = 'away';
+      run(90, () => {
+        since = dan.doing === doing ? since + TICK : 0;
+        doing = dan.doing;
+        const { arrow, strung, stow, firm } = dan.pose.bow!;
+        if (since < 0.7 || (doing !== 'kiss' && (doing !== 'aim' || stow > 0.01))) return;
+        const step =
+          doing === 'kiss' ? doing : strung ? 'nocks it' : arrow > 0.5 ? 'takes it' : 'lets go';
+        seen[step]++;
+        // From the middle of each hand, four fingers and a thumb.
+        expect(fingersOf(dan, OUTFITS.valentines), step).toBeGreaterThanOrEqual(10);
+        if (strung) expect(firm).toBeGreaterThan(0.95);
+      });
+    }
+    for (const times of Object.values(seen)) expect(times).toBeGreaterThan(60);
+  });
+
+  it('holds it by its grip, and the string across his fingers', () => {
+    const across = (angle: number, other: number) => Math.abs(Math.sin(angle - other));
+    for (const turn of [-1, 1]) {
+      for (const tilt of [-0.5, 0.2, STEEPEST]) {
+        const { bow, grip } = stowing([20 * turn, -45], { stow: 0, tilt }, turn);
+        const aims = Math.atan2(bow.ahead[1], bow.ahead[0]);
+        expect(grip.firm).toBe(1);
+        expect(across(grip.angle, aims)).toBeCloseTo(1);
+        // His fingers go around the front of it, from where he is.
+        const over = [-Math.sin(grip.angle) * grip.side, Math.cos(grip.angle) * grip.side];
+        expect(over[0]! * bow.ahead[0] + over[1]! * bow.ahead[1]).toBeCloseTo(1);
+        const pose = { ...restingBow(), firm: 1 };
+        expect(across(gripOnArrow(tilt, turn, { ...pose, hooks: 0 }).angle, aims)).toBeCloseTo(0);
+        expect(across(gripOnArrow(tilt, turn, { ...pose, hooks: 1 }).angle, aims)).toBeCloseTo(1);
+      }
+      // On his back it is out of his hand.
+      expect(stowing([20 * turn, -45], { stow: 1, tilt: 0 }, turn).grip.firm).toBe(0);
+    }
   });
 
   it('sends each one off from between his hands, exactly where it points', () => {

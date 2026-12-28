@@ -229,6 +229,42 @@ describe('Dan on AppWatch’s birthday', () => {
     expect(leaps).toBeGreaterThan(5);
   });
 
+  it('is never in the way when he flies, climbs or jumps from one row to another', () => {
+    // As on a phone: there isn't much room next to it.
+    const rows = () =>
+      [130, 240, 400, 570, 740].map((y, row) =>
+        floorOf([[16, row === 0 ? 200 : 374, y, 374]], FEELS.solid, 1),
+      );
+    const ways = new Map<Doing, number>();
+    for (const [seed, candles] of [
+      ...[1, 2, 5, 13].map((one) => [one, 1] as const),
+      ...[2, 6, 22].map((one) => [one, 12] as const),
+      ...[2, 3, 5].map((one) => [one, 40] as const),
+    ]) {
+      const { dan, run } = onBirthday(seed, candles, rows());
+      /** Where he was before, and how close he has got since then. */
+      let from: Floor | null = null;
+      let gap = Infinity;
+      run(100, () => {
+        const { cake, doing, floor } = dan;
+        if (!cake?.floor) return;
+        const up = (cake.y - dan.y) / cake.size;
+        // From his feet to the top of his head.
+        const isBeside = up < cake.high && up > -84;
+        if (isBeside && ['fly', 'jump', 'hang', 'hoist', 'climb'].includes(doing)) {
+          gap = Math.min(gap, Math.abs(dan.x - cake.x) / cake.size - cake.wide);
+          ways.set(doing, (ways.get(doing) ?? 0) + 1);
+        }
+        if (!floor) return;
+        // Jumping over it on the same row is something else.
+        if (floor !== from) expect(gap, `${seed} ${candles}`).toBeGreaterThan(14);
+        [from, gap] = [floor, Infinity];
+      });
+    }
+    expect(ways.get('fly')).toBeGreaterThan(100);
+    expect(ways.get('jump')).toBeGreaterThan(100);
+  });
+
   it('takes care of the candles first, and only then of the logo', () => {
     const { dan, world, run } = onBirthday(11);
     const put = () => (world.crown = null);

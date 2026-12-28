@@ -5,7 +5,15 @@
 
 import type { Occasion, Point } from './fireworks.ts';
 import type { BowPose } from './danBow.ts';
-import { drawBow, drawHeldArrow, drawQuiver, pullOf, quiverEnds, stowing } from './danBow.ts';
+import {
+  drawBow,
+  drawHeldArrow,
+  drawQuiver,
+  gripOnArrow,
+  pullOf,
+  quiverEnds,
+  stowing,
+} from './danBow.ts';
 import { BROOM, drawBroom } from './danBroom.ts';
 import {
   drawBone,
@@ -1030,13 +1038,21 @@ export function drawMan(
     drawFist(ctx, hand, tube, 0, closes(farHeld, tube));
     drawFist(ctx, hand, edge, leaning(pose), closes(reach * (1 - pose.gripA), edge));
     if (farGrip) drawFist(ctx, hand, farGrip, leaning(pose), closes(pose.gripA, farGrip));
+    if (bare[0] === 'fist') {
+      drawFist(ctx, hand, fistOf(elbow, hand, 1), 0, closes(pose.gripA, tube));
+    }
+    if (bow) {
+      const onArrow = gripOnArrow(bow.strung ? tilt : bow.arrowTilt, turn, bow);
+      drawFist(ctx, hand, onArrow, 0, bow.firm);
+    }
     const { finger } = pose;
     const busy = Math.max(
       bare[0] === null ? pose.gripA : 0,
       closes(farHeld, tube),
+      bow?.firm ?? 0,
+      bare[0] === 'fist' ? closes(pose.gripA, tube) : 0,
       reach,
       waves,
-      fold,
       finger,
     );
     drawLooseHand(ctx, points(elbow, hand, pose.gripA, bare[0]), hand, thumbs(1), 1 - busy);
@@ -1062,8 +1078,7 @@ export function drawMan(
   farArmIs(false);
   if (bow?.behind) {
     if (!bow.inside) arrow();
-    ctx.fillStyle = SKIN;
-    circle(ctx, ...hand, 3.3);
+    farHand();
   }
 
   drawFace(ctx, pose, outfit);
@@ -1151,11 +1166,15 @@ export function drawMan(
   circle(ctx, ...trigger, 3.4);
   drawFist(ctx, trigger, tube, 0, closes(nearHeld, tube));
   if (nearGrip) drawFist(ctx, trigger, nearGrip, leaning(pose), closes(pose.gripB, nearGrip));
+  const onBow = stowed ? stowed.grip.firm! : 0;
+  if (stowed) drawFist(ctx, trigger, stowed.grip, 0, onBow);
+  const nearFist = bare[1] === 'fist' ? closes(pose.gripB, tube) : 0;
+  drawFist(ctx, trigger, fistOf(bent, trigger, -1), 0, nearFist);
   const busyNear = Math.max(
     bare[1] === null ? pose.gripB : 0,
     closes(nearHeld, tube),
-    fold,
-    stowed ? 1 : 0,
+    nearFist,
+    onBow,
   );
   drawLooseHand(ctx, points(bent, trigger, pose.gripB, bare[1]), trigger, thumbs(-1), 1 - busyNear);
   if (clasped > 0) drawClasped(ctx, spot(hand, trigger, 0.5), turn < 0 ? -1 : 1, clasped);
@@ -1179,7 +1198,13 @@ export interface Grip {
 }
 
 /** An empty hand that he keeps somewhere: his fingers go on along his arm, or at this angle. */
-export type Bare = 'along' | number | null;
+export type Bare = 'along' | 'fist' | number | null;
+
+/** A fist at the end of his arm, with his thumb on that side of it (1 is the right). */
+function fistOf(elbow: Spot, hand: Spot, thumb: number): Grip {
+  const along = Math.atan2(hand[1] - elbow[1], hand[0] - elbow[0]);
+  return { angle: along + (thumb * Math.PI) / 2, side: thumb, thick: 0.6 };
+}
 
 /** His fingers are around it, next to each other, with his thumb ahead of them. */
 export function drawFist(
