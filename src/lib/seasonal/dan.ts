@@ -971,6 +971,8 @@ const BARE_HANDS: Partial<Record<Doing, (since: number, turn: number) => readonl
 const WIDE_ARMS = 34;
 /** And that far, when he points his launcher there. */
 const WITH_LAUNCHER = 62;
+/** So far behind him the launcher swings on his back. */
+const SWINGS_BACK = 36;
 /** Over the cake: from where to where, how close he may be for that, and how high above it. */
 const LEAPS_FROM = 24;
 const LEAPS_NEAR = 14;
@@ -6117,6 +6119,17 @@ export function createDan(
     return { hips: over, bend: -0.022 * over };
   }
 
+  /**
+   * How far he can turn his back to the cake as he walks away from it: with what he has on it he
+   * would sweep it off its plate. 1 is all the way.
+   */
+  function roomBehind(): number {
+    const treat = doing === 'walk' && here && baked ? cakeOn(here) : null;
+    if (!treat || (x - treat.x) * facing <= 0) return 1;
+    const gap = Math.abs(x - treat.x) / size - baked!.wide;
+    return Math.min(1, Math.max(0.3, gap / SWINGS_BACK));
+  }
+
   /** Bring how he looks closer to what he is doing. */
   function adjust(seconds: number): void {
     // Towards us when he leans on something, or hangs in front of it. Half, when he rides.
@@ -6132,7 +6145,7 @@ export function createDan(
       ((doing === 'hang' || doing === 'hoist') && !hold.side);
     const riding = sits ? SITS_TURNED : RIDES_TURNED;
     const aside = inFront ? 0.25 : doing === 'ride' && since > CROUCH_S ? riding : 0;
-    const side = aside > 0 ? Math.PI / 2 - aside * facing : facing > 0 ? 0 : Math.PI;
+    const side = aside > 0 ? Math.PI / 2 - aside * facing : Math.acos(facing * roomBehind());
     // The launcher has to come off his shoulder before he can turn around with it.
     if (pose.shoulder < 0.05 || pose.sling > 0.95 || pose.apart > 0.95) {
       const left = side - yaw;

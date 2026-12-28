@@ -173,8 +173,16 @@ describe('Dan on AppWatch’s birthday', () => {
       const { dan, run } = onBirthday(11, candles);
       const { list, note } = listOf();
       let cheers = 0;
+      let steps = 0;
       run(45, () => {
         note(dan.doing);
+        if (dan.cake && list.at(-2) === 'cheer' && dan.doing === 'walk') {
+          // The launcher on his back would hit it, so he doesn't turn around right away.
+          const away = Math.sign(dan.x - dan.cake.x);
+          const gap = (Math.abs(dan.x - dan.cake.x) - dan.cake.wide) / dan.cake.size;
+          expect(dan.pose.turn * away * 36).toBeLessThan(gap + 4);
+          steps++;
+        }
         if (list.filter((doing) => doing === 'cheer').length === 1 && dan.doing === 'cheer') {
           cheers += TICK;
         }
@@ -182,6 +190,7 @@ describe('Dan on AppWatch’s birthday', () => {
       expect(list[list.indexOf('cheer') - 1]).toBe('blow');
       // Nothing else comes to his mind before he is done.
       expect(cheers).toBeGreaterThan(1.9);
+      expect(steps).toBeGreaterThan(10);
       expect(list.indexOf('dance')).toBeGreaterThan(list.indexOf('cheer'));
     }
   });
