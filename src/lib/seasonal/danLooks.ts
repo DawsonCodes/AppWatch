@@ -599,7 +599,7 @@ const TOES = 4.6;
 
 /** How many straight bits the strap is drawn with. */
 const STRAP_PARTS = 26;
-const BUCKLE_AT = 0.5;
+const BUCKLE_AT = 0.6;
 const BUCKLE = '#fff2c9';
 
 /** How long his arms are, and how much further he gets with his shoulders. */
@@ -626,6 +626,10 @@ export function drawMan(
     carries,
     hangs: hanging,
     grips = [null, null],
+    under = false,
+    past = 0,
+    clasped = 0,
+    bare = [null, null],
     rider,
     mouth,
   }: {
@@ -640,6 +644,14 @@ export function drawMan(
     hangs?: () => void;
     /** What his far hand and the other one are around. */
     grips?: readonly [Grip | null, Grip | null];
+    /** His far hand is behind what he carries. */
+    under?: boolean;
+    /** How much his far arm is behind him, whatever it does there: 1 is all of it. */
+    past?: number;
+    /** How much his hands are folded. */
+    clasped?: number;
+    /** What is empty of his far and his near hand, although he keeps it somewhere. */
+    bare?: readonly [Bare, Bare];
     rider?: () => void;
     /** Draws what he has in his mouth. */
     mouth?: () => void;
@@ -812,6 +824,11 @@ export function drawMan(
   const farHangs = hangs * (1 - reach) * (1 - pose.gripA) * (1 - waves);
   const nearHangs = hangs * (1 - pose.gripB);
   const seen = (hanging: number) => mix(ARM, HANGING, hanging);
+  // His fingers are around the launcher, around the brim of his hat, or just there.
+  const clasps = pack || bow ? 0 : (1 - free) * (1 - flail) * (1 - fold);
+  const tube = { angle: Math.atan2(-high, ahead), side: turn < 0 ? 1 : -1, thick: 6 };
+  const farHeld = clasps * (1 - reach) * (1 - waves) * (1 - pose.gripA);
+  const nearHeld = clasps * (1 - pose.gripB);
   // The bow points where the string is pulled from. Hanging down, it stays clear of the ground.
   const tilt = !bow
     ? 0
@@ -990,7 +1007,7 @@ export function drawMan(
     elbow = spot(elbow, spot(farArm, straight, part), bow.back * pose.gripA);
   }
   // Just hanging there, this arm is on the other side of him.
-  const beyond = sideways * farHangs;
+  const beyond = Math.max(sideways * farHangs, past);
   const farArmIs = (behindHim: boolean) => {
     const seenThere = behindHim ? 1 : 1 - beyond;
     if (seenThere === 0 || (behindHim && beyond === 0)) return;
@@ -998,9 +1015,36 @@ export function drawMan(
     ctx.globalAlpha *= seenThere;
     drawArm(ctx, outfit, farArm, elbow, hand);
     inShade(0.5 * beyond, outfit.shade.shirt, 5.6, farArm, elbow, hand);
+    farHand();
+    ctx.restore();
+  };
+  const [farGrip, nearGrip] = grips;
+  const closes = (part: number, { firm = 1 }: Grip) =>
+    firm * smooth(Math.min(1, Math.max(0, (part - 0.68) / 0.28)));
+  /** Where his thumb is: ahead of him, or on the inside when he is turned to us. */
+  const thumbs = (inside: number) => mix(inside, turn < 0 ? -1 : 1, sideways);
+  const farHand = () => {
     ctx.fillStyle = SKIN;
     circle(ctx, ...hand, 3.3);
-    ctx.restore();
+    const edge = { angle: hat.angle + (turn < 0 ? Math.PI : 0), side: tube.side };
+    drawFist(ctx, hand, tube, 0, closes(farHeld, tube));
+    drawFist(ctx, hand, edge, leaning(pose), closes(reach * (1 - pose.gripA), edge));
+    if (farGrip) drawFist(ctx, hand, farGrip, leaning(pose), closes(pose.gripA, farGrip));
+    const { finger } = pose;
+    const busy = Math.max(
+      bare[0] === null ? pose.gripA : 0,
+      closes(farHeld, tube),
+      reach,
+      waves,
+      fold,
+      finger,
+    );
+    drawLooseHand(ctx, points(elbow, hand, pose.gripA, bare[0]), hand, thumbs(1), 1 - busy);
+  };
+  /** Which way an empty hand points: like his forearm, or down along his leg. */
+  const points = (from: Spot, at: Spot, held: number, to: Bare) => {
+    const along = Math.atan2(at[1] - from[1], at[0] - from[0]) - Math.PI / 2;
+    return typeof to === 'number' ? mix(along, to - leaning(pose), held) : along;
   };
 
   lean();
@@ -1084,9 +1128,9 @@ export function drawMan(
   }
   lean();
 
-  const points = Math.atan2(hand[0] - elbow[0], elbow[1] - hand[1]) * (1 - pose.hushed);
+  const aims = Math.atan2(hand[0] - elbow[0], elbow[1] - hand[1]) * (1 - pose.hushed);
   const long = 7.5 * pose.finger;
-  const tip: Spot = [hand[0] + Math.sin(points) * long, hand[1] - Math.cos(points) * long];
+  const tip: Spot = [hand[0] + Math.sin(aims) * long, hand[1] - Math.cos(aims) * long];
   if (pose.finger > 0.05) {
     // In front of his face, it needs an edge to be seen.
     ctx.save();
@@ -1097,20 +1141,24 @@ export function drawMan(
     circle(ctx, ...hand, 4);
     ctx.restore();
   }
-  const [farGrip, nearGrip] = grips;
-  const closes = (part: number, { firm = 1 }: Grip) =>
-    firm * smooth(Math.min(1, Math.max(0, (part - 0.68) / 0.28)));
-  ctx.fillStyle = SKIN;
-  circle(ctx, ...trigger, 3.4);
-  if (nearGrip) drawFist(ctx, trigger, nearGrip, leaning(pose), closes(pose.gripB, nearGrip));
-  if (!bow?.behind && beyond < 1) {
+  if (!under && !bow?.behind && beyond < 1) {
     ctx.save();
     ctx.globalAlpha *= 1 - beyond;
-    ctx.fillStyle = SKIN;
-    circle(ctx, ...hand, 3.3);
-    if (farGrip) drawFist(ctx, hand, farGrip, leaning(pose), closes(pose.gripA, farGrip));
+    farHand();
     ctx.restore();
   }
+  ctx.fillStyle = SKIN;
+  circle(ctx, ...trigger, 3.4);
+  drawFist(ctx, trigger, tube, 0, closes(nearHeld, tube));
+  if (nearGrip) drawFist(ctx, trigger, nearGrip, leaning(pose), closes(pose.gripB, nearGrip));
+  const busyNear = Math.max(
+    bare[1] === null ? pose.gripB : 0,
+    closes(nearHeld, tube),
+    fold,
+    stowed ? 1 : 0,
+  );
+  drawLooseHand(ctx, points(bent, trigger, pose.gripB, bare[1]), trigger, thumbs(-1), 1 - busyNear);
+  if (clasped > 0) drawClasped(ctx, spot(hand, trigger, 0.5), turn < 0 ? -1 : 1, clasped);
   if (raising > 0.3) {
     drawOpenHand(ctx, hand, Math.PI - forearm + (pose.swings - pose.wrist) * 0.5, raising);
   }
@@ -1129,6 +1177,9 @@ export interface Grip {
   thick?: number;
   firm?: number;
 }
+
+/** An empty hand that he keeps somewhere: his fingers go on along his arm, or at this angle. */
+export type Bare = 'along' | number | null;
 
 /** His fingers are around it, next to each other, with his thumb ahead of them. */
 export function drawFist(
@@ -1162,6 +1213,69 @@ export function drawFist(
     limb(ctx, SKIN, 1.8, ...spots);
   }
   limb(ctx, SKIN, 2.1, ...thumb);
+  ctx.restore();
+}
+
+/**
+ * A hand with nothing in it: his fingers next to each other and bent a bit, with his thumb to one
+ * side (-1 is the left). At an `angle` of 0 they point down.
+ */
+function drawLooseHand(
+  ctx: CanvasRenderingContext2D,
+  angle: number,
+  at: Spot,
+  thumb: number,
+  much: number,
+): void {
+  if (much < 0.05) return;
+  ctx.save();
+  ctx.translate(...(at as [number, number]));
+  ctx.rotate(angle);
+  const curls = 1.5 * thumb;
+  const fingers = [-2.3, -0.8, 0.75, 2.2].map((aside, index): Spot[] => {
+    const long = [4.9, 5.9, 6, 5][index]! * much;
+    return [
+      [aside, 0.6],
+      [aside * 0.94 + curls * 0.25 * much, long * 0.62],
+      [aside * 0.82 + curls * much, long],
+    ];
+  });
+  for (const spots of fingers) limb(ctx, SKIN_SHADE, 2.5, ...spots);
+  for (const spots of fingers) limb(ctx, SKIN, 1.75, ...spots);
+  const points: Spot[] = [
+    [2 * thumb, -0.6],
+    [mix(2, 4, much) * thumb, mix(-0.6, 2.9, much)],
+  ];
+  limb(ctx, SKIN_SHADE, 2.7, ...points);
+  limb(ctx, SKIN, 2.1, ...points);
+  ctx.fillStyle = SKIN;
+  circle(ctx, 0, -0.2, 3);
+  ctx.restore();
+}
+
+/** Both of his hands folded, from the side: the fingers of one between those of the other. */
+function drawClasped(ctx: CanvasRenderingContext2D, at: Spot, ahead: number, closed: number): void {
+  ctx.save();
+  ctx.translate(...(at as [number, number]));
+  ctx.scale(ahead * closed, closed);
+  ctx.rotate(-0.35);
+  const rows = [-3.1, -1.05, 1, 3];
+  // The fingertips of his other hand, from behind.
+  for (const y of rows) limb(ctx, SKIN_SHADE, 2.5, [2.6, y - 0.7], [5, y - 1]);
+  for (const y of rows) limb(ctx, SKIN, 1.7, [2.6, y - 0.7], [5, y - 1]);
+  limb(ctx, SKIN_SHADE, 7.4, [-1.4, -0.4], [-1.2, 0.7]);
+  limb(ctx, SKIN, 6.6, [-1.4, -0.4], [-1.2, 0.7]);
+  for (const y of rows) {
+    const across: Spot[] = [
+      [-0.6, y + 0.3],
+      [3.6, y + 0.1],
+    ];
+    limb(ctx, SKIN_SHADE, 2.6, ...across);
+    limb(ctx, SKIN, 1.8, ...across);
+  }
+  // One thumb over the other.
+  limb(ctx, SKIN_SHADE, 2.8, [-1.6, -3.6], [2.7, -5]);
+  limb(ctx, SKIN, 2.1, [-1.6, -3.6], [2.7, -5]);
   ctx.restore();
 }
 

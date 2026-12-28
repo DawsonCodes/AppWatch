@@ -128,7 +128,8 @@ describe('How Dan looks and moves', () => {
             color === SKIN && Math.hypot(...(from as [number, number])) < 3 && to!.length === 2
           );
         });
-        expect(fingers).toHaveLength(5);
+        // And as many on the other one, that hangs there.
+        expect(fingers).toHaveLength(10);
         return;
       }
       if (seen.length > 50) {
@@ -150,6 +151,35 @@ describe('How Dan looks and moves', () => {
     // Next to his face, or high up.
     expect(Math.max(...heights)).toBeGreaterThan(-66);
     expect(Math.min(...heights)).toBeLessThan(-72);
+  });
+
+  it('has fingers on both hands, whatever he does with them', () => {
+    const fewest = new Map<Doing, number>();
+    for (const seed of [3, 12, 41, 42]) {
+      const { dan, world, run } = onDuty(seed);
+      Object.assign(world, { findTarget: null, quiet: true });
+      let since = 0;
+      let doing: Doing = 'away';
+      run(200, () => {
+        since = dan.doing === doing ? since + TICK : 0;
+        doing = dan.doing;
+        // Turned to us, so that none of them is behind him, and with both where they belong.
+        if (Math.abs(dan.pose.turn) > 0.3 || since < 0.7) return;
+        const fingers = drawn(dan).filter(({ color, points }) => {
+          const [from] = points as [number, number][];
+          return color === SKIN && points.length < 4 && Math.hypot(...from!) < 3.6;
+        });
+        fewest.set(doing, Math.min(fewest.get(doing) ?? Infinity, fingers.length));
+      });
+    }
+    for (const doing of [
+      ...(['walk', 'look', 'jump', 'hoist', 'wave', 'greet', 'sit'] as const),
+      ...(['juggle', 'yoyo', 'jacks', 'magnify'] as const),
+    ]) {
+      expect(fewest.get(doing), doing).toBeGreaterThanOrEqual(10);
+    }
+    // With one hand he points at the sky.
+    expect(fewest.get('dance')).toBeGreaterThanOrEqual(5);
   });
 
   it('turns to us before he waves, with the launcher on his back', () => {

@@ -22,6 +22,21 @@ Workflows:
   the deploy job as an artifact). Commits made with `GITHUB_TOKEN` cannot re-trigger workflows, so
   the checker → deploy chain is loop-safe by construction.
 
+## When a store can't be read
+
+A store that changes something can stop the checker from reading it. The site keeps the last versions it
+knows, so that is easy to miss. That's why every check ends with a look at the stores
+(`scripts/warn-about-stores.ts`):
+
+- When more than half of a store's listings couldn't be read for **3 days**, GitHub opens an issue. It says
+  which store it is, since when, and with which errors, and it is assigned to the owner of the repository.
+- Once the store can be read again, the issue gets a comment and closes by itself.
+- There is one issue per store and outage. Closing it earlier means "I know": there is no new one until
+  the store has worked again in between.
+
+Single listings that fail don't count, because those are usually gone from their store. When every check
+fails, the run itself fails, and GitHub sends its usual mail about that.
+
 ## Troubleshooting
 
 | Symptom                                        | Likely cause / fix                                                                                                                         |
@@ -31,5 +46,6 @@ Workflows:
 | Site loads but shows "No app data yet"         | The checker hasn't run since setup — run **Actions → Check app updates** manually.                                                         |
 | Checker fails with "Every check failed"        | Runner couldn't reach the stores (outage or rate limiting) — rerun later; nothing was overwritten.                                         |
 | One app shows "Check failed"                   | Usually a temporary store error, a removed listing, or a Play page-format change. The card keeps the last good data.                       |
+| An issue says that a store can't be read       | The store changed its page or feed, or blocks the runner. The errors in the issue say which; fix its file in `scripts/lib/providers`.      |
 | Deploy succeeds but assets 404                 | The site must be served from `/AppWatch/` — don't change `base` in `vite.config.ts` unless the repo name changes.                          |
 | `npm run check:updates` locally returns errors | Some networks/proxies block store endpoints; the GitHub Actions runner is the reference environment.                                       |

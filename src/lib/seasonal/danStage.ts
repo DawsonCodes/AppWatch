@@ -1315,6 +1315,9 @@ export function createDanScene(
     const treat = dan.cake;
     paint(cakeCtx!, sheetFor(treat?.size ?? 1, AROUND_CAKE), treat, () => dan.drawCake(cakeCtx!));
     if (turkey) drawTurkey(turkey);
+    if (stage.classList.contains('is-above') !== dan.reachesUp) {
+      stage.classList.toggle('is-above', dan.reachesUp);
+    }
     const sheet = dan.scattered ? WIDE_SHEET : sheetFor(Math.ceil(dan.size * 5) / 5);
     paint(ctx!, sheet, dan.doing === 'away' ? null : dan, () => {
       dan.draw(ctx!, outfit, pixels);

@@ -168,6 +168,75 @@ describe('Dan on AppWatch’s birthday', () => {
     for (const [doing, long] of longest) expect(long, doing).toBeLessThan(ARM + SHRUG + 1);
   });
 
+  it('cheers when the last one is out, and dances next to it', () => {
+    for (const candles of [1, 12]) {
+      const { dan, run } = onBirthday(11, candles);
+      const { list, note } = listOf();
+      let cheers = 0;
+      run(45, () => {
+        note(dan.doing);
+        if (list.filter((doing) => doing === 'cheer').length === 1 && dan.doing === 'cheer') {
+          cheers += TICK;
+        }
+      });
+      expect(list[list.indexOf('cheer') - 1]).toBe('blow');
+      // Nothing else comes to his mind before he is done.
+      expect(cheers).toBeGreaterThan(1.9);
+      expect(list.indexOf('dance')).toBeGreaterThan(list.indexOf('cheer'));
+    }
+  });
+
+  it('never gets into it: he stops in front of it, or jumps over it and goes on', () => {
+    /** It is all alone with him, or there is a whole page. */
+    const alone = () => [floorOf([[20, 420, 330, 420]], FEELS.solid, 1)];
+    let leaps = 0;
+    for (const floors of [home, alone]) {
+      for (const [seed, candles] of [
+        [2, 1],
+        [3, 12],
+        [2, 40],
+      ] as const) {
+        const { dan, run } = onBirthday(seed, candles, floors());
+        let side = 0;
+        run(150, () => {
+          const { cake } = dan;
+          if (!cake?.floor) return;
+          const from = (x: number) => (Math.abs(x - cake.x) - cake.wide) / cake.size;
+          if (dan.hat.state === 'lying' && Math.abs(dan.hat.y - cake.y) < 14) {
+            expect(from(dan.hat.x)).toBeGreaterThan(20);
+          }
+          const before = side;
+          side = dan.doing === 'jump' || dan.floor === cake.floor ? Math.sign(dan.x - cake.x) : 0;
+          if (dan.doing !== 'jump') {
+            if (side !== 0) expect(from(dan.x), dan.doing).toBeGreaterThan(8);
+          } else if (before !== 0 && side !== before && dan.y <= cake.y) {
+            leaps++;
+            // Above the flames.
+            expect(cake.y - dan.y).toBeGreaterThan(cake.high + 5);
+          }
+        });
+      }
+    }
+    expect(leaps).toBeGreaterThan(5);
+  });
+
+  it('takes care of the candles first, and only then of the logo', () => {
+    const { dan, world, run } = onBirthday(11);
+    const put = () => (world.crown = null);
+    world.crown = { x: 40, y: 60, size: 1, angle: -0.3, hat: OUTFITS.birthday, put };
+    const { list, note } = listOf();
+    run(60, () => {
+      note(dan.doing);
+      if (dan.doing === 'crown') expect(dan.reachesUp).toBe(true);
+      if (dan.doing === 'blow' || dan.doing === 'wish') expect(dan.reachesUp).toBe(false);
+    });
+    expect(list).toContain('crown');
+    expect(list.indexOf('crown')).toBeGreaterThan(list.indexOf('cheer'));
+    expect(world.crown).toBeNull();
+    // Back where he belongs.
+    expect(dan.reachesUp).toBe(false);
+  });
+
   it('is fooled by its trick candles three times, and then they may burn', () => {
     const { dan, run } = onBirthday(11);
     let [outs, wishes, burning, since] = [0, 0, -1, 0];
