@@ -5060,6 +5060,12 @@
     ],
     "mac:homebrew:perplexity": [
       {
+        "version": "26.51.2",
+        "releaseDate": "2026-12-28T17:13:11.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-28T18:59:51.615Z"
+      },
+      {
         "version": "26.51.1",
         "releaseDate": "2026-12-23T22:52:41.000Z",
         "releaseNotes": null,
@@ -6249,6 +6255,12 @@
       }
     ],
     "google:com.instagram.barcelona": [
+      {
+        "version": "460.0.0.49.74",
+        "releaseDate": "2026-12-21T17:24:27.000Z",
+        "releaseNotes": "We’ve fixed bugs and improved performance. To experience the newest features and improvements, download the latest version of the app.",
+        "detectedAt": "2026-12-28T18:59:51.615Z"
+      },
       {
         "version": "459.0.0.50.69",
         "releaseDate": "2026-12-14T19:16:16.000Z",
@@ -53156,6 +53168,12 @@
       }
     ],
     "apple:1542743354": [
+      {
+        "version": "22.0.0",
+        "releaseDate": "2026-12-28T15:38:16.000Z",
+        "releaseNotes": "Look forward to new features and improvements, such as:\n• Integration of the new Porsche Dashcam: setup, live view, and recordings directly in the app\n• New service widget: appointments, service intervals, and recalls at a glance\n• Expansion of the Porsche Turbo Charging Planner: select charging stops by amenities such as restaurant, café, or restroom and prioritize them in route planning\n• New \"Disconnect communication\" feature to protect the 12V battery during extended periods of inactivity\n• New \"Makala Bronze\" theme: design the app to match the theme in your vehicle\nWe are continuously working on improvements and new developments and hope you enjoy using the My Porsche App as your digital companion.\nPlease note that the app's range of functions may vary depending on model, model year, and country availability.",
+        "detectedAt": "2026-12-28T18:59:51.615Z"
+      },
       {
         "version": "21.2.0",
         "releaseDate": "2026-11-30T06:57:32.000Z",

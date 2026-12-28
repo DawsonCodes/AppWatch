@@ -1,37 +1,37 @@
 {
   "schemaVersion": 2,
-  "trainedAt": "2026-12-27T23:54:24.485Z",
+  "trainedAt": "2026-12-28T19:03:37.352Z",
   "effects": {
-    "base": 0.183,
-    "calendar": 0.654,
-    "working": 0.458,
-    "weekday": 0.651,
-    "nextDay": -0.153,
-    "secondDay": 0.105,
-    "waited": 0.113,
-    "christmas": -0.633,
-    "newYear": -0.936,
-    "holiday": -0.627,
-    "independence": -0.435,
+    "base": 0.174,
+    "calendar": 0.653,
+    "working": 0.456,
+    "weekday": 0.652,
+    "nextDay": -0.151,
+    "secondDay": 0.108,
+    "waited": 0.112,
+    "christmas": -0.695,
+    "newYear": -0.911,
+    "holiday": -0.624,
+    "independence": -0.433,
     "follows": 1.988
   },
   "weekdays": {
     "apple": [
-      0.612,
-      2.082,
-      0.93,
-      1.418,
-      1.021,
-      0.625,
+      0.611,
+      2.086,
+      0.929,
+      1.417,
+      1.02,
+      0.624,
       0.312
     ],
     "google": [
       0.24,
-      1.535,
-      1.478,
-      1.181,
-      1.068,
-      1.282,
+      1.54,
+      1.477,
+      1.18,
+      1.067,
+      1.281,
       0.215
     ],
     "winget": [
@@ -45,7 +45,7 @@
     ],
     "homebrew": [
       0.174,
-      1.155,
+      1.157,
       1.697,
       1.556,
       1.469,
@@ -92,13 +92,13 @@
     ],
     "google": [
       1,
-      0.495,
-      0.316,
-      0.228,
-      0.162,
-      0.121,
-      0.078,
-      0.031,
+      0.496,
+      0.317,
+      0.229,
+      0.163,
+      0.122,
+      0.079,
+      0.032,
       0.016
     ],
     "winget": [
@@ -117,7 +117,7 @@
       1,
       0.055,
       0.023,
-      0.02
+      0.019
     ],
     "steam": [
       1,
@@ -134,11 +134,11 @@
     0.0453,
     0.031,
     0.0334,
-    0.0451,
-    0.0399,
-    0.0474,
+    0.045,
+    0.0398,
+    0.0475,
     0.0577,
-    0.0653,
+    0.0655,
     0.0747,
     0.0791,
     0.0402,
@@ -146,7 +146,7 @@
     0.0704,
     0.0405,
     0.0385,
-    0.0461,
+    0.046,
     0.0262,
     0.0304,
     0.0232,
@@ -552,7 +552,7 @@
     },
     "apple:454638411": {
       "replay": {
-        "results": "11001110111",
+        "results": "11001110101",
         "medianErrorDays": 2
       },
       "live": {
@@ -805,7 +805,7 @@
     },
     "apple:874139669": {
       "replay": {
-        "results": "10110110011111011101",
+        "results": "10110110011101011101",
         "medianErrorDays": 1.5
       },
       "live": {
@@ -1221,12 +1221,12 @@
     },
     "google:com.instagram.barcelona": {
       "replay": {
-        "results": "110111101",
+        "results": "1101111011",
         "medianErrorDays": 0
       },
       "live": {
-        "forecasts": 6,
-        "hits": 5,
+        "forecasts": 7,
+        "hits": 6,
         "medianErrorDays": 3
       }
     },
@@ -1562,7 +1562,7 @@
     },
     "google:notion.id": {
       "replay": {
-        "results": "11000111101010",
+        "results": "11000111111010",
         "medianErrorDays": 1.5
       },
       "live": {
@@ -1661,8 +1661,8 @@
     },
     "mac:homebrew:canva": {
       "replay": {
-        "results": "10011000010010101001",
-        "medianErrorDays": 11
+        "results": "00011000011010101001",
+        "medianErrorDays": 10.5
       },
       "live": {
         "forecasts": 3,
@@ -1672,7 +1672,7 @@
     },
     "mac:homebrew:chatgpt": {
       "replay": {
-        "results": "11111011011011111111",
+        "results": "11111011111011111111",
         "medianErrorDays": 0
       },
       "live": {
@@ -1876,13 +1876,13 @@
     },
     "mac:homebrew:perplexity": {
       "replay": {
-        "results": "00111110111101001",
+        "results": "001111101111010010",
         "medianErrorDays": 4
       },
       "live": {
-        "forecasts": 5,
-        "hits": 3,
-        "medianErrorDays": 4
+        "forecasts": 6,
+        "hits": 4,
+        "medianErrorDays": 3.5
       }
     },
     "mac:homebrew:proton-mail": {
@@ -1951,7 +1951,7 @@
         {
           "id": "windows:winget:Spotify.Spotify",
           "lift": [
-            0.985,
+            0.987,
             0
           ]
         }
@@ -1980,7 +1980,7 @@
     "mac:homebrew:tor-browser": {
       "replay": {
         "results": "11111111101111111111",
-        "medianErrorDays": 7
+        "medianErrorDays": 4.5
       },
       "live": {
         "forecasts": 3,
@@ -2154,7 +2154,7 @@
     "windows:steam:1086940": {
       "replay": {
         "results": "11101110011000110000",
-        "medianErrorDays": 6
+        "medianErrorDays": 6.5
       }
     },
     "windows:steam:1091500": {
@@ -2294,7 +2294,7 @@
         {
           "id": "mac:homebrew:bitwarden",
           "lift": [
-            1.324,
+            1.325,
             0
           ]
         }
@@ -2336,7 +2336,7 @@
         {
           "id": "mac:homebrew:canva",
           "lift": [
-            1.423,
+            1.425,
             0
           ]
         }
@@ -2479,7 +2479,7 @@
           "id": "mac:homebrew:microsoft-teams",
           "lift": [
             0,
-            0.905
+            0.907
           ]
         }
       ],
@@ -2509,7 +2509,7 @@
         {
           "id": "mac:homebrew:notion",
           "lift": [
-            0.76,
+            0.762,
             0
           ]
         }
@@ -2573,7 +2573,7 @@
         {
           "id": "mac:homebrew:proton-mail",
           "lift": [
-            0.987,
+            0.988,
             0
           ]
         }
@@ -2593,7 +2593,7 @@
         {
           "id": "mac:homebrew:slack",
           "lift": [
-            1.044,
+            1.046,
             0
           ]
         }
@@ -2675,7 +2675,7 @@
     "windows:winget:VideoLAN.VLC": {
       "replay": {
         "results": "111",
-        "medianErrorDays": 161
+        "medianErrorDays": 164
       }
     },
     "windows:winget:Vivaldi.Vivaldi": {
@@ -2713,13 +2713,13 @@
     }
   },
   "replay": {
-    "forecasts": 7609,
-    "hits": 5467,
+    "forecasts": 7611,
+    "hits": 5472,
     "medianErrorDays": 2
   },
   "live": {
-    "forecasts": 1610,
-    "hits": 1215,
+    "forecasts": 1612,
+    "hits": 1217,
     "medianErrorDays": 1
   }
 }
