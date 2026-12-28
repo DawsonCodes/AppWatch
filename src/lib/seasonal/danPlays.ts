@@ -39,6 +39,8 @@ export type Play =
   | 'flex'
   /** Blowing us two, on Valentine's Day. */
   | 'kiss'
+  /** Both arms up, when all of the candles are out. */
+  | 'cheer'
   /** A piece of the birthday cake. */
   | 'eat'
   /** At Easter: painting the egg that he is about to hide, and a bunny of chocolate. */
@@ -175,7 +177,7 @@ const enjoying = (time: number) => {
 
 /** The phone goes up, and these are the moments it flashes. */
 const PICTURES = [1.9, 2.8];
-const holdingUp = (time: number) => rise(time, 0.9, 1.4) - rise(time, 3.4, 3.8);
+export const holdingUp = (time: number) => rise(time, 0.9, 1.4) - rise(time, 3.4, 3.8);
 const flashOf = (time: number) =>
   Math.max(...PICTURES.map((at) => (time < at ? 0 : Math.exp((at - time) * 8))));
 
@@ -330,6 +332,14 @@ export function flexed(time: number): { hands: [Point, Point]; bent: number; pum
       wide,
     );
   return { hands: [hand(-1), hand(1)], bent: 0.3 * pumps + 0.75 * wide, pump: pumps };
+}
+
+/** Up they go, as high as he can, and he almost jumps. */
+const CHEERS_S = 0.56;
+export function cheered(time: number): { hands: [Point, Point]; bent: number } {
+  const up = 0.5 - 0.5 * Math.cos((time / CHEERS_S) * Math.PI * 2);
+  const hand = (side: number) => mix({ x: side * 14, y: -60 }, { x: side * 17, y: -77.5 }, up);
+  return { hands: [hand(-1), hand(1)], bent: 0.75 - 1.15 * up };
 }
 
 /** A bite of cake: his fork takes it from the plate and to his mouth, and then he chews. */
@@ -666,11 +676,19 @@ function drawNewspaper(
 /** A kiss on one hand, which he holds out, and then blows it away. After that the same with both. */
 const KISS_S = 2.2;
 const OFF_S = 1.2;
+/** Where that hand is, with his fingertips on his lips, and then held out. */
+const AT_LIPS = { x: 5.4, y: -51.6 };
 const PALM = { x: 16.5, y: -50.5 };
 const kissing = (time: number) => {
   const now = Math.min(time, 2 * KISS_S - 0.001) % KISS_S;
   return { now, both: time >= KISS_S, out: rise(now, 0.72, 1.05), over: now > 1.9 };
 };
+/** Which way his fingers point then: up to his lips, and out to the side with what is on them. */
+export function kissingHands(time: number): { near: number; far: number } {
+  const { out } = kissing(time);
+  const near = (Math.PI - 0.7) * (1 - out) + (1.5 * Math.PI - 0.25) * out;
+  return { near, far: -near };
+}
 /** What flies off each hand: when, how big it gets, and how far to the side. */
 const KISSES = [
   [0, 9.5, 1],
@@ -833,6 +851,7 @@ export const GAMES: Record<Play, Game> = {
       const flash = flashOf(time);
       // Two fingers up.
       const long = 6.5 * holdingUp(time);
+      drawFist(ctx, [free.x, free.y], { angle: -0.1, side: 1, thick: 0.5 }, 0, rise(long, 1, 4));
       if (long > 0.1) {
         ctx.strokeStyle = SKIN;
         ctx.lineWidth = 2;
@@ -859,6 +878,7 @@ export const GAMES: Record<Play, Game> = {
       ctx.beginPath();
       ctx.arc(0, 1.6, 1.9, 0, Math.PI * 2);
       ctx.stroke();
+      drawFingers(ctx, 4.6, 3, 1, 1);
       ctx.fillStyle = '#dfe7f1';
       circle(ctx, -2, -4.6, 1);
       if (flash > 0.05) {
@@ -971,6 +991,8 @@ export const GAMES: Record<Play, Game> = {
       ctx.moveTo(0, 0);
       ctx.lineTo((glass.x - hand.x) * 0.5, (glass.y - hand.y) * 0.5);
       ctx.stroke();
+      const handle = Math.atan2(glass.y - hand.y, glass.x - hand.x);
+      drawFist(ctx, [0, 0], { angle: handle, side: 1, thick: 3 }, 0, 1);
       ctx.translate(glass.x - hand.x, glass.y - hand.y);
       ctx.fillStyle = up > 0.6 ? '#e8f3ff' : 'rgba(190, 220, 255, 0.45)';
       circle(ctx, 0, 0, 6.6);
@@ -1093,12 +1115,19 @@ export const GAMES: Record<Play, Game> = {
       ctx.globalAlpha = 1;
     },
   },
+  cheer: {
+    seconds: [3 * CHEERS_S + 0.3, 3 * CHEERS_S + 0.3],
+    hands: (time) => cheered(time).hands,
+    face: () => ({ gaze: 0.5, eyes: 0.5, brows: 0.9, open: 0.8, wide: 1.2, smile: 1.25 }),
+  },
   kiss: {
     seconds: [2 * KISS_S + 0.5, 2 * KISS_S + 0.5],
     hands: (time) => {
       const { both, out, over } = kissing(time);
       const hand = (side: number) =>
-        over ? null : mix({ x: side * 3.4, y: -55.6 }, { x: side * PALM.x, y: PALM.y }, out);
+        over
+          ? null
+          : mix({ x: side * AT_LIPS.x, y: AT_LIPS.y }, { x: side * PALM.x, y: PALM.y }, out);
       return [both ? hand(-1) : null, hand(1)];
     },
     face: (time) => {
@@ -1167,8 +1196,8 @@ export const GAMES: Record<Play, Game> = {
       ctx.translate(plate.x - 3, plate.y - 2.4);
       ctx.scale(grown, grown);
       drawPiece(ctx, 1 - (bite + rise(now, 0.4, 0.55)) / BITES);
-      ctx.fillStyle = SKIN;
-      circle(ctx, 3, 2.6, 3.3);
+      // From below, with his fingers over its edge.
+      drawFist(ctx, [3, 2.7], { angle: 0, side: -1, thick: 1.6 }, 0, 1);
       ctx.restore();
       ctx.save();
       ctx.translate(hand.x, hand.y);
@@ -1177,7 +1206,7 @@ export const GAMES: Record<Play, Game> = {
       ctx.lineWidth = 1.3;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(2.5, 1);
+      ctx.moveTo(-FORK.x * 0.62, -FORK.y * 0.62);
       ctx.lineTo(FORK.x * 0.62, FORK.y * 0.62);
       for (const side of [-1.1, 0, 1.1]) {
         ctx.moveTo(FORK.x * 0.62, FORK.y * 0.62);
@@ -1192,8 +1221,7 @@ export const GAMES: Record<Play, Game> = {
         ctx.fillStyle = '#ff8fc0';
         circle(ctx, FORK.x * 0.95, FORK.y - 2, 1.4);
       }
-      ctx.fillStyle = SKIN;
-      circle(ctx, 0, 0, 3.4);
+      drawFist(ctx, [0, 0], { angle: Math.atan2(FORK.y, FORK.x), side: 1, thick: 1.4 }, 0, 1);
       ctx.restore();
     },
   },
@@ -1238,8 +1266,8 @@ export const GAMES: Record<Play, Game> = {
       const reach = mix(BRUSH, { x: 4, y: 13 }, shows);
       const tip = { x: near.x - reach.x, y: near.y - reach.y };
       drawBrush(ctx, near, tip, time < 0.6 ? null : color, grown);
-      ctx.fillStyle = SKIN;
-      circle(ctx, near.x, near.y, 3.4 * grown);
+      const handle = { angle: Math.atan2(-reach.y, -reach.x), side: -1 };
+      drawFist(ctx, [near.x, near.y], handle, 0, grown);
       if (shows < 0.9) return;
       for (const [aside, up, late] of [
         [-13, 2, 0],

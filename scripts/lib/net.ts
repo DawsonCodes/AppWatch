@@ -95,6 +95,10 @@ export interface FetchJsonOptions {
   fetchFn?: typeof fetch;
   /** Extra request headers (e.g. an API token or version header). */
   headers?: Record<string, string>;
+  /** GET unless it says something else. */
+  method?: 'GET' | 'POST' | 'PATCH';
+  /** Sent as JSON. */
+  body?: unknown;
 }
 
 /** An HTTP error with its status, so callers can tell "not found" from an outage. */
@@ -108,19 +112,20 @@ export class HttpError extends Error {
   }
 }
 
-/** GET something and `read` it. The time limit covers both, so a stalled download ends too. */
+/** Ask for something and `read` it. The time limit covers both, so a stalled download ends too. */
 async function request<T>(
   url: string,
   accept: string,
   options: FetchJsonOptions,
   read: (response: Response) => Promise<T>,
 ): Promise<T> {
-  const { timeoutMs = 15_000, fetchFn = fetch, headers = {} } = options;
+  const { timeoutMs = 15_000, fetchFn = fetch, headers = {}, method = 'GET', body } = options;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetchFn(url, {
       headers: { 'user-agent': USER_AGENT, accept, ...headers },
+      ...(method === 'GET' ? {} : { method, body: JSON.stringify(body) }),
       signal: controller.signal,
       redirect: 'follow',
     });
@@ -130,7 +135,7 @@ async function request<T>(
     return await read(response);
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') {
-      throw new TimeoutError(`GET ${new URL(url).host}`, timeoutMs);
+      throw new TimeoutError(`${method} ${new URL(url).host}`, timeoutMs);
     }
     throw error;
   } finally {
@@ -138,7 +143,7 @@ async function request<T>(
   }
 }
 
-/** GET a URL and parse the response as JSON, with a hard timeout and UA header. */
+/** Ask for a URL (GET, unless told otherwise) and parse the response as JSON, with a hard timeout and UA header. */
 export async function fetchJson(url: string, options: FetchJsonOptions = {}): Promise<unknown> {
   return request<unknown>(url, options.headers?.accept ?? 'application/json', options, (response) =>
     response.json(),

@@ -57,6 +57,12 @@ function pieHands(time: number): Hands {
   return [holds, between(between(rests, sprays, can), other, up)];
 }
 
+/** Whether his other hand has neither the can nor the plate in it. */
+export function handFreeFromPie(time: number): boolean {
+  const { can, up } = pieAt(time);
+  return can <= 0.3 && up <= 0.3;
+}
+
 const PIE = { crust: '#e0a55c', shade: '#a86a2c', filling: '#d8722a', light: '#ec9147' };
 const CREAM = { color: '#fffaf0', shade: '#d9cdbb' };
 

@@ -203,6 +203,11 @@
   pointer-events: none;
 }
 
+/* While he puts a hat on the logo, he is in front of the header. */
+.dan-stage.is-above {
+  z-index: 41;
+}
+
 .dan {
   position: absolute;
   top: 0;

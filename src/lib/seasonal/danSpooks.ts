@@ -6,6 +6,7 @@
 
 import type { Game, Hands } from './danPlays.ts';
 import { drawFist } from './danLooks.ts';
+import type { Grip } from './danLooks.ts';
 import { circle, during, limb, mix, traceSparkle } from './drawing.ts';
 import type { Spot } from './drawing.ts';
 import type { Point } from './fireworks.ts';
@@ -731,11 +732,19 @@ export function kindlingHands(time: number, ahead: number, up: number): Hands {
   ];
 }
 
+/** Which way it goes from his hand: up at first, and then ahead, into the pumpkin. */
+const matchPoints = (time: number) => mix(-0.95, 0.12, holdsMatch(time));
+
+/** His fingers around its end. */
+export function gripOnMatch(way: number, time: number): Grip {
+  const angle = matchPoints(time);
+  return { angle: way < 0 ? Math.PI - angle : angle, side: way, thick: 1.9 };
+}
+
 /** `way` is where he bends to. It burns from its end, until the pumpkin does. */
 export function drawMatch(ctx: Ctx, hand: Point, way: number, time: number): void {
   if (time < 0.12 || time > LIT_AT + 0.1) return;
-  const down = holdsMatch(time);
-  const angle = mix(-0.95, 0.12, down);
+  const angle = matchPoints(time);
   const tip = {
     x: hand.x + way * Math.cos(angle) * MATCH,
     y: hand.y + Math.sin(angle) * MATCH,

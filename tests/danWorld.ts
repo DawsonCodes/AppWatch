@@ -6,7 +6,7 @@ import { createDan, wallAt } from '../src/lib/seasonal/dan.ts';
 import type { Dan, Doing, Floor, Gear, Studio, World } from '../src/lib/seasonal/dan.ts';
 import { wallsOf } from '../src/lib/seasonal/danStage.ts';
 import type { Box } from '../src/lib/seasonal/danStage.ts';
-import { OUTFITS } from '../src/lib/seasonal/danLooks.ts';
+import { OUTFITS, SKIN } from '../src/lib/seasonal/danLooks.ts';
 import type { Outfit, Visit } from '../src/lib/seasonal/danLooks.ts';
 import { createPaper } from '../src/lib/seasonal/danPaint.ts';
 import { picturesFor } from '../src/lib/seasonal/danPictures.ts';
@@ -237,3 +237,12 @@ export function onDuty(seed = 11, floors: readonly Floor[] = home(), gear: Gear 
 }
 
 export const IN_THE_AIR: Doing[] = ['jump', 'climb', 'hang', 'hoist', 'fall', 'fly', 'ride'];
+
+/** How many fingers he has, thumbs too: short lines from the middle of a hand. */
+export const fingersIn = (lines: Line[]): number =>
+  lines.filter(({ color, points }) => {
+    const [from] = points as [number, number][];
+    return color === SKIN && points.length < 4 && Math.hypot(...from!) < 3.6;
+  }).length;
+export const fingersOf = (dan: Dan, outfit = OUTFITS.december): number =>
+  fingersIn(drawn(dan, outfit));

@@ -10,7 +10,17 @@ import { createSnowballs } from '../src/lib/seasonal/snowballs.ts';
 import { createSnowPile } from '../src/lib/seasonal/snowPile.ts';
 import { createTurkey } from '../src/lib/seasonal/turkey.ts';
 import type { Turkey } from '../src/lib/seasonal/turkey.ts';
-import { cards, drawn, linesOf, onDuty, search, steadyRandom, TICK, title } from './danWorld.ts';
+import {
+  cards,
+  drawn,
+  fingersIn,
+  linesOf,
+  onDuty,
+  search,
+  steadyRandom,
+  TICK,
+  title,
+} from './danWorld.ts';
 
 const VISITS = Object.keys(DAYS) as Visit[];
 const SNOW: Visit[] = ['new-year', 'december', 'winter'];
@@ -48,6 +58,13 @@ const ONLY_ON: Partial<Record<Doing, Visit[]>> = {
 };
 /** And only at night, on any of them. */
 const AT_NIGHT: Doing[] = ['yawn', 'stargaze', 'swing'];
+/** The pictures of these have hands of their own, or he points with one of his. */
+const OWN_HANDS: Doing[] = [
+  ...(['read', 'photo', 'haunt', 'pie', 'drink', 'nibble', 'dye', 'wish', 'marvel'] as const),
+  ...(['dance', 'hush'] as const),
+];
+/** How often he was drawn with a hand that has no fingers, in all of these tests. */
+const hands = new Map<Doing, { all: number; round: number }>();
 
 /** The home page on one of those days, with everything that it has then. */
 function onDay(visit: Visit, seed: number, night = false) {
@@ -127,7 +144,12 @@ function onDay(visit: Visit, seed: number, night = false) {
       each();
       // Whatever he does, a browser has to be able to draw it.
       if (++frames % 5) return;
-      drawn(guy.dan, dressedFor(visit, night, guy.dan.costume));
+      const lines = drawn(guy.dan, dressedFor(visit, night, guy.dan.costume));
+      const { doing } = guy.dan;
+      const times = hands.get(doing) ?? { all: 0, round: 0 };
+      times.all++;
+      if (fingersIn(lines) < 10) times.round++;
+      hands.set(doing, times);
       linesOf((ctx) => {
         guy.dan.drawLeft(ctx, OUTFITS[visit]);
         if (guy.dan.cake) guy.dan.drawCake(ctx);
@@ -178,6 +200,15 @@ describe('What Dan does on which day', () => {
         days.some((visit) => seen.get(visit)!.has(doing)),
         doing,
       ).toBe(true);
+    }
+  });
+
+  it('has fingers on both hands, whatever he does', () => {
+    expect(hands.size).toBeGreaterThan(60);
+    for (const [doing, { all, round }] of hands) {
+      if (doing === 'away' || OWN_HANDS.includes(doing)) continue;
+      // Not for a moment, on their way from one thing to another.
+      expect(round / all, doing).toBeLessThan(0.15);
     }
   });
 

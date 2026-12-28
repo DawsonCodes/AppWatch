@@ -4,7 +4,17 @@ import { CARROT, drawBunny, drawPainted, paintingTime } from '../src/lib/seasona
 import { ARM, mountAt, OUTFITS, SHRUG } from '../src/lib/seasonal/danLooks.ts';
 import { isPlay } from '../src/lib/seasonal/danPlays.ts';
 import { EGG_LOOKS } from '../src/lib/seasonal/eggs.ts';
-import { armsOf, cards, drawn, IN_THE_AIR, onDuty, search, TICK, title } from './danWorld.ts';
+import {
+  armsOf,
+  cards,
+  drawn,
+  fingersOf,
+  IN_THE_AIR,
+  onDuty,
+  search,
+  TICK,
+  title,
+} from './danWorld.ts';
 
 /** The letter that his carrot is in, and the height of the title. */
 const SHELF = 102;
@@ -335,7 +345,15 @@ describe('An egg that someone has found', () => {
       garden.basket = [EGG_LOOKS[3]!];
       run(0.5);
       expect(dan.doing).toBe('catch');
-      run(3);
+      // Both of his hands are under it, and have fingers.
+      expect(fingersOf(dan, OUTFITS.easter)).toBeGreaterThan(9);
+      // Then it goes around his hip and behind his back, without his elbows flying up.
+      run(3, () => {
+        if (dan.doing !== 'catch') return;
+        for (const [shoulder, elbow] of armsOf(drawn(dan, OUTFITS.easter), OUTFITS.easter)) {
+          expect(elbow![1]! - shoulder![1]!).toBeGreaterThan(-2);
+        }
+      });
       expect(dan.doing).not.toBe('catch');
     }
   });

@@ -373,6 +373,25 @@ describe('The hat on the logo', () => {
     }
   });
 
+  it('is put there from in front of the header', () => {
+    let [above, crowns] = [0, 0];
+    const onCrown = () => {
+      crowns++;
+      document.querySelector('.logo')!.innerHTML = '<i class="logo__hat"></i>';
+    };
+    const { run } = onStage([], HEADER, { visit: 'birthday', onCrown });
+    const isAbove = () => document.querySelector('.dan-stage')!.classList.contains('is-above');
+    run(40, () => {
+      if (isAbove()) above += TICK;
+      return false;
+    });
+    expect(crowns).toBe(1);
+    // For the hat, and not for longer than that.
+    expect(above).toBeGreaterThan(0.8);
+    expect(above).toBeLessThan(4);
+    expect(isAbove()).toBe(false);
+  });
+
   it('waits until the number is no longer in the sky', () => {
     const show = {
       shoot: vi.fn(),

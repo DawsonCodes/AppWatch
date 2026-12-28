@@ -6,6 +6,7 @@
  * stands, and as if he was turned to the right.
  */
 
+import type { Grip } from './danLooks.ts';
 import { smooth } from './drawing.ts';
 import { ARROW, drawArrow, drawFeathers, fillHeart } from './hearts.ts';
 
@@ -26,6 +27,9 @@ export interface BowPose {
   /** That arrow is still in the quiver, or his hand behind his head. */
   inside: boolean;
   behind: boolean;
+  /** How far his fingers are closed around the end of the arrow, and hooked over the string. */
+  firm: number;
+  hooks: number;
   /** His elbow is up, to get to the arrows on his back. */
   over: number;
   /** His elbow is straight behind the arrow, or where that was until he has let go of it. */
@@ -36,7 +40,7 @@ export interface BowPose {
 
 export const restingBow = (): BowPose => ({
   ...{ stow: 1, tilt: CARRIED, pull: 0, twang: 0, strung: false, arrow: 0, arrowTilt: 0 },
-  ...{ inside: false, behind: false, over: 0, back: 0, next: 1 },
+  ...{ inside: false, behind: false, firm: 0, hooks: 0, over: 0, back: 0, next: 1 },
 });
 
 type Spot = readonly [x: number, y: number];
@@ -170,6 +174,8 @@ export interface Shot {
   holds: boolean;
   inside: boolean;
   behind: boolean;
+  firm: number;
+  hooks: number;
   over: number;
   back: number;
 }
@@ -193,6 +199,8 @@ export function shotAt(time: number, angle: number, again: boolean): Shot {
     holds: time >= GRABS_S,
     inside: time < OUT_S,
     behind: time < IN_FRONT_S,
+    firm: rise(time, GRABS_S - 0.12, PULLS_S),
+    hooks: rise(time, IN_FRONT_S - 0.04, NOCKS_S),
     over: 1 - rise(time, IN_FRONT_S - 0.18, IN_FRONT_S + 0.04),
     back: strung ? rise(time, NOCKS_S - 0.1, DRAWN_S - 0.2) : again ? 1 - rise(time, 0.02, 0.2) : 0,
   };
@@ -203,7 +211,7 @@ export function letGoAt(time: number, angle: number): Shot {
   const [x, y] = along(FROM_STRING, Math.min(time, FROM_STRING[1]![0]));
   return {
     ...{ hand: [x, y], bow: drawnAt(angle), arrowTilt: 0, tilt: angle, strung: false },
-    ...{ holds: false, inside: false, behind: true, over: 0, back: 1 },
+    ...{ holds: false, inside: false, behind: true, firm: 0, hooks: 1, over: 0, back: 1 },
   };
 }
 
@@ -260,7 +268,7 @@ export function stowing(
   hand: Spot,
   { stow, tilt }: Pick<BowPose, 'stow' | 'tilt'>,
   turn: number,
-): { bow: Frame; hand: Spot; hung: boolean } {
+): { bow: Frame; hand: Spot; grip: Grip; hung: boolean } {
   const [held, hung] = [heldFrame(hand, tilt, turn), hungFrame(turn)];
   const part = smooth(Math.min(1, stow / LETS_GO));
   const out: Spot = [hung.at[0] - 13 * turn + 6 * Math.sqrt(1 - turn ** 2), -34];
@@ -268,15 +276,27 @@ export function stowing(
     held.at[axis] * (1 - part) ** 2 + 2 * out[axis] * part * (1 - part) + hung.at[axis] * part ** 2;
   const at: Spot = [way(0), way(1)];
   const back = smooth(Math.min(1, Math.max(0, (stow - LETS_GO) / (1 - LETS_GO))));
+  const ahead = between(held.ahead, hung.ahead, part);
+  const up = between(held.up, hung.up, part);
+  // The back of his hand is towards him, and his fingers go around the front of it.
+  const faces = up[0] * ahead[1] - up[1] * ahead[0];
   return {
-    bow: {
-      at,
-      ahead: between(held.ahead, hung.ahead, part),
-      up: between(held.up, hung.up, part),
-    },
+    bow: { at, ahead, up },
     hand: between(at, hand, back),
+    grip: {
+      angle: Math.atan2(up[1], up[0]),
+      side: Math.max(-1, Math.min(1, 3 * faces)),
+      ...{ thick: 4, firm: 1 - back },
+    },
     hung: part > PASSES,
   };
+}
+
+/** His fingers around the end of the arrow, from above, or hooked over the string next to it. */
+export function gripOnArrow(tilt: number, turn: number, { firm, hooks }: BowPose): Grip {
+  const way = turn < 0 ? -1 : 1;
+  const angle = Math.atan2(-Math.sin(tilt), Math.cos(tilt) * way) - (way * hooks * Math.PI) / 2;
+  return { angle, side: way, thick: 1.4, firm };
 }
 
 /** `nock` is where he holds the string, if he does. */

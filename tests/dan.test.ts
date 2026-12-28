@@ -477,6 +477,7 @@ describe('Dan', () => {
     const others = [
       ...([
         'kiss',
+        'cheer',
         'eat',
         'dye',
         'nibble',

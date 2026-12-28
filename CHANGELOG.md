@@ -11,9 +11,10 @@ What changed in each version of AppWatch, newest first. The format follows
 - **AppWatch has a birthday.** On July 14 of every year, balloons gather into how old it gets, starting
   with a 1 in 2027. After that they float up behind the page all day, and pop when you click on them. A
   balloon button in the header turns them off and on, and the logo wears a party hat.
-- **Dan brings a cake**, with one candle for every year. He flies in with it, puts it down, makes a wish
-  and blows the candles out. They are trick candles, so they go on again. Press the cake to light them
-  yourself. What comes out of his launcher that day is confetti.
+- **Dan brings a cake**, with one candle for every year. He flies in with it, puts it down, makes a wish,
+  blows the candles out and cheers. They are trick candles, so they go on again. Press the cake to light
+  them yourself. When it is in his way he jumps over it, or flies around it. What comes out of his
+  launcher that day is confetti.
 - **An egg hunt at Easter.** From the Saturday before it to the Monday after it, grass and flowers grow on
   the cards, and twelve eggs are hidden all over the site, in other places for everyone. Press one to
   collect it. An egg button in the header counts them, and turns the hunt off and on. Out of the last egg
@@ -65,6 +66,9 @@ What changed in each version of AppWatch, newest first. The format follows
   paints something with that one.
 - **Cars**, a new category with the apps of 43 car makers: Tesla, Ford, Chevrolet, Toyota, Honda, BMW,
   Ferrari and many more. Starlink is new under Travel. That makes 146 apps and games, and 349 listings.
+- **A warning when a store can't be read.** When most listings of a store couldn't be read for three days,
+  GitHub opens an issue with the errors, and closes it once the store works again. Until now nobody would
+  have noticed, because the site goes on showing the last versions that it knows.
 
 ### Changed
 
@@ -74,6 +78,9 @@ What changed in each version of AppWatch, newest first. The format follows
   behind him with bent elbows. He has hips now, so he stands on two legs next to each other, and stretches
   them at every step. The arm and the leg on his far side are in the shade, so you can see which is which.
   When he sits, his hands rest on his thighs.
+- **Dan has real hands.** They have fingers and a thumb whether he holds something or not: around his
+  launcher, his bow, a hat, a brush, an egg or the edge that he hangs from, on the string and on the
+  arrow, and open when he runs, juggles, dances or sits.
 - **A better wave.** He waves with an open hand, from his elbow, and looks at you.
 - **Dan grows and shrinks smoothly.** At the bottom of the page he is bigger. He gets there bit by bit on
   his way down, and back again on his way up, instead of all at once.

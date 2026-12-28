@@ -214,13 +214,17 @@ AppWatch was made on July 14, 2026. On that day of every year there is a party, 
 page opens, balloons come up from below it and form how old AppWatch gets: a 1 in 2027, and one more
 each year. A few of them pop, and the others fly off. That happens once per visit. After it, balloons
 float up behind the page for the rest of the day, with some confetti in between. Click on one and it
-pops. A balloon button takes the snowflake's place in the header, and the logo wears a party hat.
+pops. A balloon button takes the snowflake's place in the header, and the logo wears a party hat, which
+Dan puts there once the candles are out.
 
 After the number, Dan comes down with a cake that has one candle for every year. With 10 of them it gets
 a second tier, and with 30 a third.
 
 - He puts it down where it doesn't cover anything, tells whose birthday it is, shuts his eyes and makes
-  a wish: another update. Then he blows out the candles, as many at a time as he has breath for.
+  a wish: another update. Then he blows out the candles, as many at a time as he has breath for, throws
+  his arms up and dances.
+- From then on the cake is in his way now and then. He jumps over it, candles and all, and goes on with
+  what he was up to. When he flies, he goes around it. He never walks, slides or plays in front of it.
 - They are trick candles, so they go on again. After the third time he lets them burn. Click on the cake
   to light them, and he has another go.
 - When something moves on the page, the cake wobbles, or falls down to what is below it. Where there is
@@ -274,8 +278,8 @@ On the page:
   cat, a boat, a cactus or one of about twenty others. Press a color, and he paints something with that
   one. After a minute and a half a picture crumbles, to make room for the next.
 - On Valentine's Day he has a bow instead. He reaches over his shoulder for an arrow, puts it on the
-  string, pulls it back, shuts one eye and lets go. It flies off behind the page and bursts into a
-  heart. Now and then he blows a kiss, too.
+  string, pulls it back with his fingers, shuts one eye and lets go. It flies off behind the page and
+  bursts into a heart. Now and then he blows a kiss, too.
 - With the arrows on his back there is no room for the launcher that day, so it waits on the title of
   the page. When he wants to go somewhere he whistles, it comes flying, and he rides on it like on a
   surfboard. After that it goes back up by itself. When he needs both hands, to climb for example, he
