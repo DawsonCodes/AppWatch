@@ -193,6 +193,13 @@
     ],
     "windows:winget:OpenAI.ChatGPT": [
       {
+        "version": "26.1218.14179.0",
+        "releaseDate": "2026-12-28T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-29T02:57:12.703Z",
+        "url": null
+      },
+      {
         "version": "26.1218.6710.0",
         "releaseDate": "2026-12-23T12:00:00.000Z",
         "releaseNotes": null,
@@ -411,6 +418,12 @@
       }
     ],
     "mac:homebrew:chatgpt": [
+      {
+        "version": "26.1218.102019",
+        "releaseDate": "2026-12-28T20:06:34.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-29T02:57:12.703Z"
+      },
       {
         "version": "26.1218.51550",
         "releaseDate": "2026-12-23T04:48:52.000Z",
@@ -52672,6 +52685,12 @@
       }
     ],
     "apple:582007913": [
+      {
+        "version": "4.64.2",
+        "releaseDate": "2026-12-29T00:04:11.000Z",
+        "releaseNotes": "Tesla Arcade Gamepad Controller\nTesla 2026 Passport and Recharged\nLog in, search and play select streaming media sources\nCybercab support",
+        "detectedAt": "2026-12-29T02:57:12.703Z"
+      },
       {
         "version": "4.64.1",
         "releaseDate": "2026-12-22T07:46:09.000Z",
