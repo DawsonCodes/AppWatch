@@ -1563,6 +1563,12 @@
     ],
     "google:com.anthropic.claude": [
       {
+        "version": "1.261228.19",
+        "releaseDate": "2026-12-29T05:10:33.000Z",
+        "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
+        "detectedAt": "2026-12-29T21:12:25.482Z"
+      },
+      {
         "version": "1.261225.19",
         "releaseDate": "2026-12-26T05:08:23.000Z",
         "releaseNotes": "Squashed some bugs and improved the overall experience. Yours, Claude",
@@ -1888,6 +1894,13 @@
       }
     ],
     "windows:winget:Anthropic.Claude": [
+      {
+        "version": "19.56994.1",
+        "releaseDate": "2026-12-22T12:00:00.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-29T21:12:25.482Z",
+        "url": null
+      },
       {
         "version": "19.39161.7",
         "releaseDate": "2026-12-21T12:00:00.000Z",
@@ -14579,6 +14592,12 @@
     ],
     "google:com.roblox.client": [
       {
+        "version": null,
+        "releaseDate": "2026-12-21T19:16:40.000Z",
+        "releaseNotes": "To make Roblox work better for you, we deliver updates regularly. These updates include bug fixes and improvements for speed and reliability.",
+        "detectedAt": "2026-12-29T21:12:25.482Z"
+      },
+      {
         "version": "2.750.2046",
         "releaseDate": "2026-12-12T16:48:44.000Z",
         "releaseNotes": "To make Roblox work better for you, we deliver updates regularly. These updates include bug fixes and improvements for speed and reliability.",
@@ -16083,6 +16102,12 @@
       }
     ],
     "mac:homebrew:roblox": [
+      {
+        "version": "0.751.0.7511608",
+        "releaseDate": "2026-12-29T13:03:15.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-29T21:12:25.482Z"
+      },
       {
         "version": "0.751.0.7511605",
         "releaseDate": "2026-12-25T02:13:35.000Z",
@@ -57870,6 +57895,12 @@
       }
     ],
     "google:com.uavforecast": [
+      {
+        "version": "2.19.8",
+        "releaseDate": "2026-12-25T15:30:07.000Z",
+        "releaseNotes": "Minor bug fixes and improvements.",
+        "detectedAt": "2026-12-29T21:12:25.482Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-13T19:12:34.000Z",
