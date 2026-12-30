@@ -161,6 +161,22 @@ export const turkeyTip = (year: number): Tip => ({
   worth: URGENT,
 });
 
+/** On April Fools' Day, as soon as he is there. The page may just have fallen over. */
+export const foolsTip = (year: number): Tip => ({
+  id: `april-fools|${year}`,
+  text: 'April Fools! I haven’t touched anything. Really.',
+  at: '.dan',
+  worth: URGENT,
+});
+
+/** And later, about the eyes. */
+export const eyesTip = (year: number): Tip => ({
+  id: `eyes|${year}`,
+  text: 'Do you also feel like someone is watching us?',
+  at: '.card .googly, .app-hero .googly',
+  worth: 12,
+});
+
 /** At the bottom of every page in the MS Paint theme. */
 export const PAINT_TIP: Tip = {
   id: 'hint|paint',

@@ -7,6 +7,7 @@ import {
   FIREWORKS_PREF_KEY,
   HEARTS_PREF_KEY,
   initialEffect,
+  isAprilFools,
   isBirthday,
   isEaster,
   isFallSeason,
@@ -97,6 +98,24 @@ describe('snow season', () => {
         for (const now of [new Date(year, 9, 30, 23, 59, 59), new Date(year, 10, 1)]) {
           expect([isHalloween(now), visitOn(now)]).toEqual([false, 'fall']);
         }
+      }
+    }
+  });
+
+  it('is April Fools’ Day on April 1, everywhere, and Easter as well now and then', () => {
+    for (const zone of ['America/Los_Angeles', 'Europe/London', 'Asia/Kolkata']) {
+      process.env.TZ = zone;
+      for (const year of [2027, 2028, 2030, 2100]) {
+        for (const now of [new Date(year, 3, 1), new Date(year, 3, 1, 23, 59, 59)]) {
+          expect([isAprilFools(now), visitOn(now)]).toEqual([true, 'april-fools']);
+        }
+        for (const now of [new Date(year, 2, 31, 23, 59, 59), new Date(year, 3, 2)]) {
+          expect([isAprilFools(now), visitOn(now)]).toEqual([false, 'everyday']);
+        }
+      }
+      for (const year of [2029, 2040]) {
+        const now = new Date(year, 3, 1, 12);
+        expect([isAprilFools(now), isEaster(now), visitOn(now)]).toEqual([true, true, 'easter']);
       }
     }
   });
@@ -312,6 +331,9 @@ describe('snow season', () => {
         expect(days.get('valentines')).toEqual(['2/14']);
         expect(days.get('birthday')).toEqual(['7/14']);
         expect(days.get('halloween')).toEqual(['10/31']);
+        // Dan is a bunny when Easter is on that day, too.
+        const taken = days.get('easter')!.includes('4/1');
+        expect(days.get('april-fools')).toEqual(taken ? undefined : ['4/1']);
         const inUS = zone === 'America/New_York';
         expect(days.get('fall')).toHaveLength(inUS ? 68 : 69);
         expect(days.get('thanksgiving')?.length).toBe(inUS ? 1 : undefined);

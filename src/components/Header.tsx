@@ -1,5 +1,6 @@
 import type { ComponentChild } from 'preact';
 import { seasonPop } from '../lib/motion.ts';
+import type { SeasonIcon } from '../lib/motion.ts';
 import type { ThemeId } from '../lib/theme.ts';
 import { THEMES } from '../lib/theme.ts';
 import { Dropdown } from './Dropdown.tsx';
@@ -8,6 +9,7 @@ import {
   EggIcon,
   FireworkIcon,
   GitHubIcon,
+  GooglyIcon,
   HeartIcon,
   LeafIcon,
   LogoIcon,
@@ -19,19 +21,20 @@ import {
 import type { LogoHat } from './Icons.tsx';
 import { Rolling } from './Rolling.tsx';
 
-const SEASON_ICONS = {
+const SEASON_ICONS: Record<SeasonIcon, typeof SnowflakeIcon> = {
   snow: SnowflakeIcon,
   leaves: LeafIcon,
   pumpkins: PumpkinIcon,
   turkey: TurkeyIcon,
   hearts: HeartIcon,
   eggs: EggIcon,
+  pranks: GooglyIcon,
   balloons: BalloonIcon,
   fireworks: FireworkIcon,
 };
 
 export interface SeasonToggle {
-  icon: keyof typeof SEASON_ICONS;
+  icon: SeasonIcon;
   label: string;
   /** How many of them someone has found, if that is counted. */
   count?: { found: number; total: number } | null;

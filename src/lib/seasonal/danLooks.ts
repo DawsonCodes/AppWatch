@@ -28,6 +28,7 @@ import { CARROT, drawCarrot } from './danEggs.ts';
 import { drawHat } from './danHats.ts';
 import type { Step } from './danSteps.ts';
 import { armOf, bobOf, HANGING, stepOf } from './danSteps.ts';
+import type { Spin } from './beanie.ts';
 import { circle, limb, mix, smooth } from './drawing.ts';
 import type { Spot } from './drawing.ts';
 
@@ -78,8 +79,9 @@ export interface Pose {
   /** How far he is off the ground, and turned head over heels, in radians. */
   hop: number;
   flip: number;
-  /** He lies flat on his belly. */
+  /** He lies flat on his belly, or sits on the ground with his legs out ahead of him. */
   flat: number;
+  floored: number;
   /** How hard the launcher on his back pushes him up. */
   jet: number;
   /** Leaning forward (or back, below 0), in radians, and his arm waving about to keep his balance. */
@@ -155,7 +157,7 @@ export interface Outfit {
   tube: string;
   stripes: string;
   rim: string;
-  hat: EverydayHat | HalloweenHat | 'turkey';
+  hat: EverydayHat | HalloweenHat | 'turkey' | 'beanie';
   /** The lines on his shirt, if it is checked. */
   checks?: string;
   /** For winter: its colour, and that of its ends. */
@@ -180,9 +182,9 @@ type HalloweenHat = 'witch' | 'vampire' | 'pumpkin' | 'pirate';
 export type Mount = 'carrot' | 'broom';
 
 /**
- * What Dan is here for: to fire, to put a hat on the logo and play in the snow,
- * just to play in it, to hide eggs, to rake up leaves, to play a ghost, to catch a turkey, or on
- * any other day of the year.
+ * What Dan is here for: to fire, to put a hat on the logo and play in the snow, just to play in
+ * it, to hide eggs, to play tricks on us, to rake up leaves, to play a ghost, to catch a turkey,
+ * or on any other day of the year.
  */
 export type Visit =
   | Occasion
@@ -190,6 +192,7 @@ export type Visit =
   | 'december'
   | 'winter'
   | 'easter'
+  | 'april-fools'
   | 'fall'
   | 'halloween'
   | 'thanksgiving'
@@ -271,6 +274,19 @@ export const OUTFITS: Record<Visit, Outfit> = {
     scarf: null,
     strap: '#c98d4e',
     mount: 'carrot',
+  },
+  'april-fools': {
+    shirt: '#ffc93c',
+    pants: '#6a4bc4',
+    shoes: '#3aa76d',
+    shade: { shirt: '#c98f16', pants: '#48308f', shoes: '#24704a' },
+    bands: '#e8503f',
+    tube: '#3b82f6',
+    stripes: '#ffe28a',
+    rim: '#c02f45',
+    hat: 'beanie',
+    scarf: null,
+    strap: '#c98d4e',
   },
   halloween: COSTUMES[0],
   fall: {
@@ -435,9 +451,10 @@ export function mountAt(pose: Pose, mount: Mount): Point & { lean: number; long:
 
 /** How much lower than standing straight his body is. */
 export function dropOf(pose: Pose): number {
-  const { crouch, stride, walking, clock, sink, sit, astride, hop, buried } = pose;
+  const { crouch, stride, walking, clock, sink, sit, astride, hop, buried, floored } = pose;
   const bob = bobOf(stride, walking) + Math.sin(clock * 2.4) * 0.4;
-  return crouch * 7 - bob + sink + sit * SEAT + astride * SADDLE - hop + buried;
+  const seated = sit * SEAT + astride * SADDLE + floored * GROUND_SEAT;
+  return crouch * 7 - bob + sink + seated - hop + buried;
 }
 
 /** How far a bow in that hand may point up without its lower end touching the ground. */
@@ -460,7 +477,10 @@ const HIP = 3.3;
 /** How much lower he is when he sits, and how far his feet hang down then. */
 const SEAT = 23;
 const DANGLE = 17;
-/** The same on his broom, and how far behind him his feet are there: he pulls them up. */
+/** The same on the ground, and how far ahead of him his heels are there. */
+const GROUND_SEAT = 23.2;
+const LEGS_OUT = 19.5;
+/** On his broom, and how far behind him his feet are there: he pulls them up. */
 const SADDLE = 24.4;
 const TRAILS = { down: 16.5, front: -4, back: -8.5 };
 /** What he turns around in a flip. */
@@ -495,7 +515,7 @@ export function stanceOf(pose: Pose, front: boolean): Step & { x: number } {
 
 /** Where a foot is, how far it is off the ground, and its angle: above 0 its toes are up. */
 export function footOf(pose: Pose, front: boolean): { x: number; raised: number; pitch: number } {
-  const { tuck, turn, perch, climbed, sit, astride, clock } = pose;
+  const { tuck, turn, perch, climbed, sit, astride, clock, floored } = pose;
   const step = stanceOf(pose, front);
   // Sitting down, he swings his legs.
   const dangle = Math.sin(clock * 2.7 + (front ? 0 : 2)) * sit;
@@ -511,7 +531,7 @@ export function footOf(pose: Pose, front: boolean): { x: number; raised: number;
       pitch: mix(free.pitch, -0.62, astride),
     };
   }
-  return {
+  const free = {
     x: mix(step.x + slip, 7 * turn, perch) + dangle * 1.6,
     raised:
       mix(step.raised + lift + tuck * (front ? 11 : 5), 3 + 11 * climbs, perch) +
@@ -524,6 +544,14 @@ export function footOf(pose: Pose, front: boolean): { x: number; raised: number;
       0,
       Math.max(perch, sit),
     ),
+  };
+  if (floored === 0) return free;
+  // His toes are up then.
+  const out = LEGS_OUT * turn + (front ? 1 : -1) * (1.2 + 5 * (1 - Math.abs(turn)));
+  return {
+    x: mix(free.x, out, floored),
+    raised: free.raised,
+    pitch: mix(free.pitch, 1.2, floored),
   };
 }
 
@@ -626,7 +654,7 @@ export function drawMan(
   ctx: CanvasRenderingContext2D,
   outfit: Outfit,
   pose: Pose,
-  hat: Point & { angle: number; flop: number; bob: number; worn: boolean },
+  hat: Point & { angle: number; flop: number; bob: number; worn: boolean; spin?: Spin },
   {
     soles = [null, null],
     behind: beyondHim,
@@ -640,6 +668,7 @@ export function drawMan(
     bare = [null, null],
     rider,
     mouth,
+    barrel,
   }: {
     /** The paint under the foot in front, and under the other one. */
     soles?: readonly [string | null, string | null];
@@ -661,8 +690,10 @@ export function drawMan(
     /** What is empty of his far and his near hand, although he keeps it somewhere. */
     bare?: readonly [Bare, Bare];
     rider?: () => void;
-    /** Draws what he has in his mouth. */
+    /** Draws what he has in his mouth, or on his nose. */
     mouth?: () => void;
+    /** Draws what comes out of the launcher: from its end, which points that way. */
+    barrel?: (angle: number) => void;
   } = {},
 ): void {
   const { turn, walking, shoulder, sling, wave, reach, flail, fold, clock, bow } = pose;
@@ -679,21 +710,24 @@ export function drawMan(
   const [ahead, high] = [Math.cos(angle) * turn, Math.sin(angle)];
   const end = {
     x: mix(back.x * turn, pose.standX, apart),
-    y: mix(back.y, pose.standY - drop, apart) + pose.bounce * onBack,
+    // On the ground its lower end is in his way.
+    y: mix(back.y, pose.standY - drop, apart) + (pose.bounce - 9 * pose.floored) * onBack,
   };
   /** A spot on the launcher: this far from its back end, and this far below its middle. */
   const on = (along: number, below: number): [number, number] => [
     end.x + ahead * along + high * below * turn,
     end.y - high * along + Math.cos(angle) * below,
   ];
-  const launcher = () =>
-    drawLauncher(
-      ctx,
-      outfit,
-      on(0, 0),
-      on(BARREL, 0),
-      Math.sqrt(1 - turn ** 2) * Math.abs(Math.cos(angle)),
-    );
+  const launcher = () => {
+    const [from, to] = [on(0, 0), on(BARREL, 0)];
+    const open = Math.sqrt(1 - turn ** 2) * Math.abs(Math.cos(angle));
+    drawLauncher(ctx, outfit, from, to, open);
+    if (!barrel) return;
+    ctx.save();
+    ctx.translate(...to);
+    barrel(Math.atan2(to[1] - from[1], to[0] - from[0]));
+    ctx.restore();
+  };
   // Wherever his body is, his hands stay on what he holds.
   const holds = (x: number, y: number): [number, number] => {
     const [dx, dy] = [x - pose.hips, y - drop - HIPS];
@@ -1132,7 +1166,7 @@ export function drawMan(
   ctx.translate(hat.x, hat.y);
   ctx.rotate(hat.angle);
   // It turns to us along with his face.
-  drawHat(ctx, outfit, hat.flop, hat.worn ? turn * (1 - wave) : undefined, hat.bob);
+  drawHat(ctx, outfit, hat.flop, hat.worn ? turn * (1 - wave) : undefined, hat.bob, hat.spin);
   rider?.();
   ctx.restore();
   if (!hat.worn) {

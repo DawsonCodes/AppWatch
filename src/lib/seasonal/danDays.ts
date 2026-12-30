@@ -28,6 +28,8 @@ export interface Day {
   spooks?: true;
   /** There is a turkey, and he is after it. He also has a pie and a football. */
   feast?: true;
+  /** He is up to something: he flies with his hat, and his launcher only has a flag in it. */
+  pranks?: true;
 }
 
 export const DAYS: Record<Visit, Day> = {
@@ -36,6 +38,7 @@ export const DAYS: Record<Visit, Day> = {
   winter: { snow: true },
   valentines: { shoots: true, bow: true, rides: 'launcher' },
   easter: { eggs: true, rides: 'carrot', logo: 'ears' },
+  'april-fools': { pranks: true, logo: 'beanie' },
   'fourth-of-july': { shoots: true, logo: 'top' },
   birthday: { shoots: true, cake: true, logo: 'party' },
   fall: { leaves: true },

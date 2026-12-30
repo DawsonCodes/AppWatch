@@ -6,6 +6,8 @@ import {
   appTips,
   birthdayTip,
   createMemory,
+  eyesTip,
+  foolsTip,
   listTips,
   SAID_KEY,
   turkeyTip,
@@ -59,6 +61,19 @@ describe('what Dan says about his turkey', () => {
     expect(next).toEqual({ ...first, id: next.id });
     expect(next.id).not.toBe(first.id);
     expect(first.href).toBeUndefined();
+  });
+});
+
+describe('what Dan says on April Fools’ Day', () => {
+  it('is about his pranks and the eyes, once in each year', () => {
+    for (const tip of [foolsTip, eyesTip]) {
+      const [first, next] = [tip(2027), tip(2028)];
+      expect(first.text.length).toBeLessThan(50);
+      expect(next).toEqual({ ...first, id: next.id });
+      expect(next.id).not.toBe(first.id);
+      expect(first.href).toBeUndefined();
+    }
+    expect(foolsTip(2027).id).not.toBe(eyesTip(2027).id);
   });
 });
 

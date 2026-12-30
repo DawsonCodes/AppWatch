@@ -6,6 +6,7 @@ import { inRows, wallsOf } from '../src/lib/seasonal/danStage.ts';
 import type { Box } from '../src/lib/seasonal/danStage.ts';
 import { OUTFITS } from '../src/lib/seasonal/danLooks.ts';
 import { GAMES } from '../src/lib/seasonal/danPlays.ts';
+import { PRANKS } from '../src/lib/seasonal/danPranks.ts';
 import { atRest, FEELS } from '../src/lib/seasonal/ground.ts';
 import { cards, floorOf, home, IN_THE_AIR, onDuty, SIZE, steadyRandom, TICK } from './danWorld.ts';
 import type { Shape } from './danWorld.ts';
@@ -472,8 +473,8 @@ describe('Dan', () => {
       });
     }
     // Kisses are for Valentine's Day, there is cake on a birthday, eggs and bunnies are for
-    // Easter, leaves for the fall, spiders for Halloween and pies for Thanksgiving. He is only
-    // tired at night, and he only shows off where he is big.
+    // Easter, pranks for April Fools' Day, leaves for the fall, spiders for Halloween and pies for
+    // Thanksgiving. He is only tired at night, and he only shows off where he is big.
     const others = [
       ...([
         'kiss',
@@ -492,6 +493,7 @@ describe('Dan', () => {
         'flex',
       ] as const),
       ...(['pie', 'football', 'gobble'] as const),
+      ...(Object.keys(PRANKS) as Doing[]),
     ];
     const plays = (Object.keys(GAMES) as Doing[]).filter(
       (play) => !others.some((it) => it === play),

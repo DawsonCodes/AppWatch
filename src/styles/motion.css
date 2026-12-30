@@ -83,6 +83,23 @@
   }
 }
 
+/* Each half turn is a bit slower than the one before. */
+@keyframes propeller {
+  0%,
+  7%,
+  15%,
+  25%,
+  100% {
+    transform: none;
+  }
+
+  3.5%,
+  11%,
+  20% {
+    transform: scaleX(-1);
+  }
+}
+
 @keyframes ear-lands {
   0% {
     transform: none;
@@ -349,6 +366,13 @@ html[data-vt='theme'] .dropdown__menu {
   transform-box: view-box;
   transform-origin: 0 0;
   animation: hat-lands 600ms ease-out backwards;
+}
+
+/* It turns around its post, which makes it look shorter: a few times, and then it has a rest. */
+.logo__blades {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: propeller 9s linear 2s infinite;
 }
 
 /* Around its root, which stays behind the ring. */

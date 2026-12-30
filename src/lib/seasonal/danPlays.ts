@@ -11,6 +11,7 @@ import type { Pose } from './danLooks.ts';
 import { drawSpyglass, spyglassAt, SWINGING_S, swinging } from './danNight.ts';
 import { drawBrush } from './danPaint.ts';
 import { FEASTS } from './danFeasts.ts';
+import { PRANKS } from './danPranks.ts';
 import { SPOOKS } from './danSpooks.ts';
 import { circle, smooth } from './drawing.ts';
 import type { EggLook } from './eggs.ts';
@@ -61,7 +62,16 @@ export type Play =
   /** On Thanksgiving (see danFeasts.ts): pie, a football, and playing turkey. */
   | 'pie'
   | 'football'
-  | 'gobble';
+  | 'gobble'
+  /**
+   * On April Fools' Day (see danPranks.ts): a can with something else in it, glasses with a nose,
+   * a cushion that makes a noise, a pie to throw, and a banana.
+   */
+  | 'nuts'
+  | 'disguised'
+  | 'cushion'
+  | 'creampie'
+  | 'banana';
 
 export type Hands = [Point | null, Point | null];
 export type Face = Pick<
@@ -746,6 +756,7 @@ function gazing(time: number): [raised: number, up: number] {
 export const GAMES: Record<Play, Game> = {
   ...SPOOKS,
   ...FEASTS,
+  ...PRANKS,
   sit: {
     seconds: [3, 6],
     seated: true,

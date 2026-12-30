@@ -181,6 +181,23 @@ little ones. That happens once per visit. After it, single hearts go off now and
 for the rest of the day. A heart button takes the snowflake's place in the header, and Dan has a bow
 (see below).
 
+## April Fools' Day
+
+On April 1, in the visitor's own time zone, nothing on the page behaves. A button with two googly eyes in
+the header turns that off and on, and the choice is remembered in the browser. What the page is there for
+stays out of it: versions, dates and release notes are the same as on any other day.
+
+- Every app icon has two googly eyes, stuck on a bit differently for every app. They follow the pointer or
+  a finger, and watch Dan when it doesn't move. When the page scrolls they are shaken, and wobble.
+- When the page opens for the first time that day, it creaks, falls over and hangs upside down. Then it
+  swings the right way up again. A key, a press or a scroll does that at once. It happens once a year.
+- Dan plays tricks on everyone, and most of all on himself (see below). He puts a propeller hat on the
+  logo.
+- When Easter is on April 1, as in 2029, Dan is the Easter bunny and the eggs are there. The eyes and the
+  page that falls over come on top of that.
+- None of it takes a click meant for something on the page. Under `prefers-reduced-motion` it starts
+  switched off. The page never falls over then, and eyes that someone turns on hold still.
+
 ## Easter
 
 From the Saturday before Easter to the Monday after it there is an egg hunt, for everyone. The date is
@@ -289,6 +306,13 @@ On the page:
   sends it away instead. Then it waits with its tip in the title of the page, and pulls itself out when he
   whistles. He also hops along like a bunny, over the eggs, and bites the ears off a chocolate one. In
   the MS Paint theme he paints eggs, a bunny and a chick on the wall.
+- On April Fools' Day he has a propeller on his hat. He holds on to the brim, it starts to whirl, and off
+  he goes. Where he lands on a title, a few letters around him turn upside down, and flip back later. He
+  opens a can of nuts and a snake jumps out, sits down on a whoopee cushion and looks around
+  for who that was, puts on glasses with a big nose and a mustache and looks around as if nobody knew him, and shoots a
+  flag that says BANG! He eats a banana, throws the peel over his shoulder, walks back and slips on it, and
+  the peel lands on his hat. When nobody has done anything for a few seconds, he throws a cream pie at the
+  screen, once per visit. It runs down the glass and is gone soon, or at the first press, key or scroll.
 - He carries the launcher in his hands or on his back by its strap, or leaves it standing somewhere
   while he climbs around. To get it back he walks over to it, or whistles and it flies to him.
 - The launcher is his jetpack, too: he flies to places that he can't climb to.
@@ -322,7 +346,8 @@ On the page:
 - He wears a cap most of the year, and a striped nightcap at night. In the fall he has a checked shirt,
   boots and a flat cap. In winter he has boots and a scarf that blows in the wind, with a
   Santa hat until New Year's Day and a knitted hat after that. On Valentine's Day he has a headband
-  with two hearts on springs, at Easter a hat with bunny ears, on the Fourth of July a striped top hat,
+  with two hearts on springs, on April Fools' Day a cap in four colors with a propeller, at Easter a hat
+  with bunny ears, on the Fourth of July a striped top hat,
   and on AppWatch's birthday a party hat. On Halloween it depends on his costume, and on Thanksgiving it is
   a turkey.
 - When the logo gets a hat, he is the one who puts it on, right after he has arrived or once the number
@@ -335,8 +360,8 @@ On the page:
 - His code is loaded once the page is ready, and he takes it easy in a hidden tab and while he sleeps.
 
 Some of it he only does on certain days, and never on any other. Turning off the snow, the leaves, the
-hearts, the egg hunt, the fireworks, the balloons, Halloween or Thanksgiving makes it an ordinary day for
-him, too.
+hearts, the pranks, the egg hunt, the fireworks, the balloons, Halloween or Thanksgiving makes it an
+ordinary day for him, too.
 
 | When                                 | What he only does then                                                                                                                                                                                                                                                                           |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -348,6 +373,7 @@ him, too.
 | December                             | Puts a Santa hat on the logo, paints a Christmas tree                                                                                                                                                                                                                                            |
 | New Year's Day                       | Fires fireworks                                                                                                                                                                                                                                                                                  |
 | Valentine's Day                      | Shoots hearts with his bow, blows kisses, rides on his launcher                                                                                                                                                                                                                                  |
+| April Fools' Day, April 1            | Puts a propeller hat on the logo and flies with his own, turns letters upside down, opens a can with a snake in it, sits on a whoopee cushion, wears a disguise, shoots a flag, slips on a banana peel, throws a pie at the screen, paints a disguise and a banana                               |
 | Easter, Saturday to Monday           | Puts bunny ears on the logo, carries a carrot and rides on it, paints and hides eggs, catches the ones you find, watches the last one hatch, hops like a bunny, nibbles on a chocolate one, paints an egg, a bunny and a chick                                                                   |
 | Fourth of July, in the US            | Puts a top hat on the logo, fires fireworks                                                                                                                                                                                                                                                      |
 | AppWatch's birthday, July 14         | Puts a party hat on the logo, brings a cake, makes a wish, blows out the candles, eats a piece, fires confetti, paints a cake                                                                                                                                                                    |
