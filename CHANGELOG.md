@@ -4,7 +4,11 @@ What changed in each version of AppWatch, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## Unreleased
+## 3.0.0 - 2026-12-30
+
+Something to see all year round: leaves in the fall, an egg hunt at Easter, pranks on April 1, a turkey on
+Thanksgiving, bats on Halloween, and a birthday for AppWatch itself. Dan has better hats, real hands and a
+better walk for all of them. The apps of 43 car makers are new, too.
 
 ### Added
 
@@ -93,11 +97,15 @@ What changed in each version of AppWatch, newest first. The format follows
   launcher, his bow, a hat, a brush, an egg or the edge that he hangs from, on the string and on the
   arrow, and open when he runs, juggles, dances or sits.
 - **A better wave.** He waves with an open hand, from his elbow, and looks at you.
+- **A better throw.** He winds up and throws his snowballs overhand, with the arm that is closer to you.
+  Before, his hand went across his face and through his launcher.
 - **Dan grows and shrinks smoothly.** At the bottom of the page he is bigger. He gets there bit by bit on
   his way down, and back again on his way up, instead of all at once.
 - The MS Paint theme fills the whole page: the bar at its lower end is gone, and the colors have moved
   down.
 - New apps are on the site a few minutes after they are added, instead of after the next scheduled check.
+- Long names, like ARK: Survival Ascended and My Mitsubishi Connect, take two lines on a card instead of
+  being cut off.
 - Tests don't run on GitHub anymore. `npm run verify` runs them all before something is merged.
 - When the last check was more than 24 hours ago, the page also says that this is a long time.
 
