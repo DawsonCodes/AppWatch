@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "trainedAt": "2026-12-29T21:16:10.819Z",
+  "trainedAt": "2026-12-30T02:44:50.365Z",
   "effects": {
     "base": 0.173,
     "calendar": 0.651,
@@ -9,8 +9,8 @@
     "nextDay": -0.151,
     "secondDay": 0.104,
     "waited": 0.111,
-    "christmas": -0.697,
-    "newYear": -0.84,
+    "christmas": -0.702,
+    "newYear": -0.794,
     "holiday": -0.622,
     "independence": -0.432,
     "follows": 2.006
@@ -36,20 +36,20 @@
     ],
     "winget": [
       0.15,
-      1.01,
-      1.386,
-      1.378,
-      1.829,
-      1.01,
-      0.238
+      1.009,
+      1.389,
+      1.377,
+      1.828,
+      1.009,
+      0.237
     ],
     "homebrew": [
-      0.174,
+      0.173,
       1.158,
-      1.698,
-      1.555,
+      1.7,
+      1.554,
       1.468,
-      0.772,
+      0.771,
       0.176
     ],
     "steam": [
@@ -103,14 +103,14 @@
     ],
     "winget": [
       1,
-      0.382,
-      0.221,
-      0.186,
-      0.147,
-      0.103,
-      0.069,
+      0.38,
+      0.22,
+      0.185,
+      0.146,
+      0.102,
+      0.068,
       0.059,
-      0.025,
+      0.024,
       0.01
     ],
     "homebrew": [
@@ -131,7 +131,7 @@
     0.0226,
     0.0202,
     0.0332,
-    0.0453,
+    0.0452,
     0.031,
     0.0335,
     0.0451,
@@ -143,7 +143,7 @@
     0.0791,
     0.0403,
     0.0531,
-    0.0703,
+    0.0704,
     0.0404,
     0.0386,
     0.046,
@@ -151,7 +151,7 @@
     0.0304,
     0.0232,
     0.0156,
-    0.021
+    0.0209
   ],
   "listings": {
     "apple:1050023752": {
@@ -1683,12 +1683,12 @@
     },
     "mac:homebrew:claude": {
       "replay": {
-        "results": "11011111011111111111",
+        "results": "10111110111111111111",
         "medianErrorDays": 0
       },
       "live": {
         "forecasts": 20,
-        "hits": 18,
+        "hits": 17,
         "medianErrorDays": 1
       }
     },
@@ -2023,7 +2023,7 @@
     },
     "mac:homebrew:zen": {
       "replay": {
-        "results": "01111011110011011011",
+        "results": "01111011110011011001",
         "medianErrorDays": 2
       },
       "live": {
@@ -2621,13 +2621,13 @@
     },
     "windows:winget:Telegram.TelegramDesktop": {
       "replay": {
-        "results": "01100001011111010110",
+        "results": "11000010111110101101",
         "medianErrorDays": 3
       },
       "live": {
-        "forecasts": 12,
-        "hits": 10,
-        "medianErrorDays": 1.5
+        "forecasts": 13,
+        "hits": 11,
+        "medianErrorDays": 2
       }
     },
     "windows:winget:TheBrowserCompany.Arc": {
@@ -2713,12 +2713,12 @@
     }
   },
   "replay": {
-    "forecasts": 7620,
-    "hits": 5481,
+    "forecasts": 7622,
+    "hits": 5483,
     "medianErrorDays": 2
   },
   "live": {
-    "forecasts": 1617,
+    "forecasts": 1618,
     "hits": 1218,
     "medianErrorDays": 1
   }
