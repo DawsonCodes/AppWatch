@@ -65,7 +65,10 @@ export function usePranks({ on, ready, page, dan }: Pranks): {
         const now = new Date();
         if (!mayFallOver(now) || !page.current) return;
         await isSeen();
-        if (!gone && page.current) await code.fallOver(page.current, now.getFullYear());
+        if (gone || !page.current) return;
+        // The day may have begun, or the pranks been turned on, while the page was already open.
+        setFalls(true);
+        await code.fallOver(page.current, now.getFullYear());
       })
       // Nobody misses them.
       .catch(() => undefined)

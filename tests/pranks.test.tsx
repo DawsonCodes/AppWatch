@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { render } from 'preact';
+import { useRef } from 'preact/hooks';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { eyesFor } from '../src/components/GooglyEyes.tsx';
 import { Letters } from '../src/components/Letters.tsx';
+import { usePranks } from '../src/components/Pranks.tsx';
 import { fallOver, mayFallOver } from '../src/lib/seasonal/fallOver.ts';
 import type { Pupil } from '../src/lib/seasonal/googly.ts';
 import { createStare, lookAt, stepPupil } from '../src/lib/seasonal/googly.ts';
@@ -121,6 +123,37 @@ describe('The page that falls over', () => {
     expect(mayFallOver(new Date(2028, 3, 1))).toBe(true);
     moves(true);
     expect(mayFallOver(new Date(2028, 3, 1))).toBe(false);
+  });
+
+  it('also does that when the day begins while it is open, and Dan is away meanwhile', async () => {
+    moves(false);
+    vi.useFakeTimers({ now: new Date(2027, 3, 1, 0, 0, 5), toFake: ['Date'] });
+    vi.stubGlobal('IntersectionObserver', function () {
+      return { observe() {}, unobserve() {}, disconnect() {} };
+    });
+    const made: { onfinish: (() => void) | null }[] = [];
+    HTMLElement.prototype.animate = vi.fn(() => {
+      const one = { onfinish: null, cancel: () => undefined };
+      made.push(one);
+      return one as never;
+    });
+    const seen: boolean[] = [];
+    function Page({ on }: { on: boolean }) {
+      const page = useRef<HTMLDivElement>(null);
+      const { upright } = usePranks({ on, ready: true, page, dan: useRef(null) });
+      seen.push(upright);
+      return <div ref={page} />;
+    }
+    const root = document.body.appendChild(document.createElement('div'));
+    act(() => render(<Page on={false} />, root));
+    expect(seen).toEqual([true]);
+    act(() => render(<Page on />, root));
+    await vi.waitFor(() => expect(made).toHaveLength(1), 5000);
+    await vi.waitFor(() => expect(seen.at(-1)).toBe(false));
+    made[0]!.onfinish!();
+    await vi.waitFor(() => expect(seen.at(-1)).toBe(true));
+    act(() => render(null, root));
+    vi.useRealTimers();
   });
 
   it('is the right way up at once when someone does something', async () => {
