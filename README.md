@@ -48,11 +48,15 @@ AppWatch follows 146 apps and games across 349 listings: 125 on the App Store, 1
 
 No accounts, ads, cookies or tracking.
 
-|                   App page                    |                            Updates                            |
-| :-------------------------------------------: | :-----------------------------------------------------------: |
-|  ![An app's page](docs/images/app-page.webp)  |       ![The Updates timeline](docs/images/updates.webp)       |
-|                 **MS Paint**                  |                          **Winter**                           |
-| ![The MS Paint theme](docs/images/paint.webp) | ![Dan next to a snowman in the snow](docs/images/winter.webp) |
+|                                          App page                                          |                                  Updates                                  |
+| :----------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------: |
+|                        ![An app's page](docs/images/app-page.webp)                         |             ![The Updates timeline](docs/images/updates.webp)             |
+|                                         **Winter**                                         |                                **Easter**                                 |
+|            ![Dan dances next to a snowman in the snow](docs/images/winter.webp)            | ![Dan as the Easter bunny, next to a hidden egg](docs/images/easter.webp) |
+|                                  **AppWatch's birthday**                                   |                                 **Fall**                                  |
+|     ![Dan makes a wish in front of a cake with one candle](docs/images/birthday.webp)      |    ![Dan in a pile of leaves that he raked up](docs/images/fall.webp)     |
+|                                       **Halloween**                                        |                               **MS Paint**                                |
+| ![Dan on a broom on a night with a full moon, bats behind him](docs/images/halloween.webp) |    ![The Cars category in the MS Paint theme](docs/images/paint.webp)     |
 
 ## How it works
 

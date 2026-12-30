@@ -92,12 +92,13 @@ describe('Dan in the snow', () => {
         if (now < flying) landed++;
         if (now < flying && balls.heads.length < snowmen) hits++;
         [flying, snowmen] = [now, balls.heads.length];
-        // It stays in his hand until he lets go of it.
+        // It stays on the tips of his fingers until he lets go of it, and never covers his eyes.
         for (const ball of balls.all) {
           if (!ball.kept || dan.doing !== 'throw') continue;
-          const { holdAX, holdAY } = dan.pose;
-          const hand = { x: dan.x + holdAX * dan.size - 238, y: dan.y + holdAY * dan.size - 190 };
-          expect(Math.hypot(ball.x - hand.x, ball.y - hand.y)).toBeLessThan(3);
+          const { holdBX, holdBY } = dan.pose;
+          const hand = { x: dan.x + holdBX * dan.size - 238, y: dan.y + holdBY * dan.size - 190 };
+          expect(Math.hypot(ball.x - hand.x, ball.y - hand.y)).toBeLessThan(7);
+          expect(Math.abs(holdBX) > 12 || holdBY > -52 || holdBY < -72).toBe(true);
         }
       });
       expect(shots).toEqual([]);

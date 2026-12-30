@@ -825,8 +825,27 @@ const DRESS_S = 1;
 const SCOOP_S = 0.6;
 const THROW_S = 0.85;
 const LET_GO = 0.66;
+/** Down, back and up behind his head by then, and this is when he lowers that arm again. */
+const WOUND_UP = 0.42;
+const SWUNG = 0.86;
+/** From the middle of his hand to the middle of the ball. */
+const FINGERTIPS = 5;
 const THROW_SPEED = 430;
 const BALL_GRAVITY = 900;
+/** Where the hand is that picks up a handful of snow, after that much of the time. */
+const scoopedAt = (part: number) => {
+  const rises = smooth(Math.max(0, part - BEND_S / SCOOP_S) / (1 - BEND_S / SCOOP_S));
+  return { ahead: GRABS_AT - rises, up: 3 + 33 * rises, holds: rises };
+};
+/** The same as it throws that: below his shoulder to behind his head, over that, and down again. */
+const swungAt = (part: number) => {
+  const back = smooth(Math.min(1, part / WOUND_UP));
+  const over = smooth(Math.min(1, Math.max(0, part - WOUND_UP - 0.03) / (SWUNG - WOUND_UP - 0.05)));
+  // In degrees, with 0 ahead of him and 90 above his head.
+  const angle = ((-45 - 165 * back - 212 * over) / 180) * Math.PI;
+  const far = 20 + 7 * back;
+  return { ahead: far * Math.cos(angle), up: 50 + far * Math.sin(angle), holds: 1 };
+};
 /** How far next to what he points at he stands, and how high his shoulders are. */
 export const POINTS_FROM = 64;
 const SHOULDERS = 48;
@@ -5803,41 +5822,27 @@ export function createDan(
     begin('dress', DRESS_S);
   }
 
-  /** Where his hand is with the snowball: from the snow to behind his head, and forward. */
-  function ballInHand(): Point {
-    const spots: [part: number, ahead: number, up: number][] =
-      doing === 'scoop'
-        ? [
-            [0, GRABS_AT, 3],
-            [BEND_S / SCOOP_S, GRABS_AT, 3],
-            [1, 14, 36],
-          ]
-        : [
-            [0, 14, 36],
-            [0.36, -20, 54],
-            [0.48, -24, 58],
-            [LET_GO, 21, 61],
-          ];
-    const part = Math.min(since / lasts, spots.at(-1)![0]);
-    const next = Math.max(
-      1,
-      spots.findIndex(([at]) => at >= part),
-    );
-    const [from, to] = [spots[next - 1]!, spots[next]!];
-    const done = smooth((part - from[0]) / (to[0] - from[0]));
-    const between = (index: 1 | 2) => from[index] + (to[index] - from[index]) * done;
-    const [atX, up] = [x + facing * between(1) * size, between(2)];
-    // Down there, it is on the snow, and further up on him.
-    const snow = here?.row.heightAt(atX) ?? y;
-    const high = Math.min(1, up / 30);
-    return { x: atX, y: snow + (y - snow + dropOf(pose) * 0.5 * size) * high - up * size };
+  /** Where the hand is that throws: from the snow up to him, and around his shoulder. */
+  function throwingArm(): { hand: Point; ball: Point } {
+    const part = since / lasts;
+    const { ahead, up, holds } = doing === 'scoop' ? scoopedAt(part) : swungAt(part);
+    const at = (aside: number, above: number): Point => {
+      const atX = x + facing * aside * size;
+      // Down there, it is on the snow, and further up on him.
+      const snow = here?.row.heightAt(atX) ?? y;
+      const high = Math.min(1, Math.max(0, above / 30));
+      return { x: atX, y: snow + (y - snow + dropOf(pose) * 0.5 * size) * high - above * size };
+    };
+    // It is on the tips of his fingers, further away from his shoulder.
+    const out = (FINGERTIPS * holds) / Math.hypot(ahead, up - 50);
+    return { hand: at(ahead, up), ball: at(ahead * (1 + out), up + (up - 50) * out) };
   }
 
   /** Pick up a handful of snow. */
   function scoop(floor: Floor): void {
     const { yard } = floor;
     if (job?.kind !== 'throw' || !yard || (job.ball && !job.ball.kept)) return giveUp();
-    const at = ballInHand();
+    const { ball: at } = throwingArm();
     if (since > BEND_S) {
       if (!job.ball) {
         // It was still there when he came for it.
@@ -5857,8 +5862,8 @@ export function createDan(
       const { yard } = floor;
       const { ball, at, way } = job;
       if (!yard || !ball?.kept) return giveUp();
-      const hand = ballInHand();
-      yard.balls.carry(ball, hand.x - yard.x, hand.y - yard.y);
+      const held = throwingArm().ball;
+      yard.balls.carry(ball, held.x - yard.x, held.y - yard.y);
       if (since < lasts * LET_GO) return;
       if (at && yard.balls.all.includes(at)) {
         const seconds = Math.max(0.12, Math.abs(at.x - ball.x) / THROW_SPEED);
@@ -6535,8 +6540,9 @@ export function createDan(
       if (item) return [handOn(item), null];
       return [yard.balls.loose ? spotOf(yard, yard.balls.loose) : null, null];
     }
-    if (doing === 'scoop' || (doing === 'throw' && since < lasts * LET_GO)) {
-      return [ballInHand(), null];
+    // With the arm that is closer to us, which is in front of what is on his back.
+    if (doing === 'scoop' || (doing === 'throw' && since < lasts * SWUNG)) {
+      return [null, throwingArm().hand];
     }
     if (item) return [handOn(item), null];
     return [null, null];
@@ -6724,7 +6730,7 @@ export function createDan(
     else if (doing === 'stoop' || doing === 'scoop') lean = since < BEND_S ? 0.75 : 0.1;
     else if (doing === 'pick') lean = since < BEND_S ? 0.7 : 0;
     else if (doing === 'throw')
-      lean = since < lasts * 0.46 ? -0.16 : since < lasts * 0.8 ? 0.32 : 0;
+      lean = since < lasts * 0.44 ? -0.2 : since < lasts * 0.86 ? 0.34 : 0;
     else if (doing === 'lift') lean = 0.62 * (1 - smooth(Math.min(1, since / (lasts * 0.6))));
     else if (doing === 'dress') lean = item?.kind === 'hat' ? 0.22 : 0.4;
     else if (falling) lean = 0.25;

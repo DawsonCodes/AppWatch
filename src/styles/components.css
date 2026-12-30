@@ -1285,22 +1285,32 @@
   min-width: 0;
 }
 
+/* As high as the icon. A name that needs two lines pushes the developer out of view. */
 .card__title {
   display: flex;
   flex: 1;
-  flex-direction: column;
+  flex-flow: column wrap;
+  justify-content: center;
   gap: 4px;
   min-width: 0;
+  height: 48px;
+  overflow: hidden;
+}
+
+.card__title > * {
+  width: 100%;
 }
 
 .card__name {
+  display: -webkit-box;
   overflow: hidden;
   font-size: 15.5px;
   font-weight: 650;
   line-height: 1.25;
   letter-spacing: -0.01em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 /* The name's link covers the whole card. */
