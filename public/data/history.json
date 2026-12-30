@@ -14623,6 +14623,12 @@
     ],
     "google:com.roblox.client": [
       {
+        "version": "2.751.1608",
+        "releaseDate": "2026-12-29T15:53:10.000Z",
+        "releaseNotes": "To make Roblox work better for you, we deliver updates regularly. These updates include bug fixes and improvements for speed and reliability.",
+        "detectedAt": "2026-12-30T19:30:29.221Z"
+      },
+      {
         "version": null,
         "releaseDate": "2026-12-21T19:16:40.000Z",
         "releaseNotes": "To make Roblox work better for you, we deliver updates regularly. These updates include bug fixes and improvements for speed and reliability.",
@@ -26121,6 +26127,12 @@
       }
     ],
     "google:com.microsoft.office.outlook": [
+      {
+        "version": "5.2649.3",
+        "releaseDate": "2026-12-30T03:46:49.000Z",
+        "releaseNotes": "Copilot helps you prepare for your meeting in minutes by summarizing key documents, tasks, and past meetings.",
+        "detectedAt": "2026-12-30T19:30:29.221Z"
+      },
       {
         "version": "5.2649.2",
         "releaseDate": "2026-12-19T01:18:01.000Z",
@@ -45119,6 +45131,12 @@
       }
     ],
     "mac:homebrew:vivaldi": [
+      {
+        "version": "8.3.4191.69",
+        "releaseDate": "2026-12-30T14:00:44.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-30T19:30:29.221Z"
+      },
       {
         "version": "8.3.4191.64",
         "releaseDate": "2026-12-18T20:19:42.000Z",
