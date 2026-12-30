@@ -2793,6 +2793,12 @@
     ],
     "mac:homebrew:claude": [
       {
+        "version": "20.10192.1",
+        "releaseDate": "2026-12-30T02:06:18.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-30T11:52:11.535Z"
+      },
+      {
         "version": "20.10192.0",
         "releaseDate": "2026-12-29T22:45:41.000Z",
         "releaseNotes": null,
@@ -10380,6 +10386,12 @@
     "google:org.telegram.messenger": [
       {
         "version": null,
+        "releaseDate": "2026-12-28T15:50:36.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-30T11:52:11.535Z"
+      },
+      {
+        "version": null,
         "releaseDate": "2026-12-06T20:35:34.000Z",
         "releaseNotes": null,
         "detectedAt": "2026-12-07T15:19:46.729Z"
@@ -14506,6 +14518,12 @@
       }
     ],
     "apple:431946152": [
+      {
+        "version": "2.751.1608",
+        "releaseDate": "2026-12-30T01:57:23.000Z",
+        "releaseNotes": "To make Roblox work better for you, we deliver updates regularly. These updates include bug fixes and improvements for speed and reliability.",
+        "detectedAt": "2026-12-30T11:52:11.535Z"
+      },
       {
         "version": "2.751.1587",
         "releaseDate": "2026-12-16T17:00:11.000Z",
@@ -44708,6 +44726,13 @@
     ],
     "windows:winget:Vivaldi.Vivaldi": [
       {
+        "version": "8.3.4191.69",
+        "releaseDate": "2026-12-29T12:00:00.000Z",
+        "releaseNotes": "- [Chromium] Update to 156.0.8078.164 ESR\n- [DNT] Support Californian Global Privacy Control specification VB-132631",
+        "detectedAt": "2026-12-30T11:52:11.535Z",
+        "url": "https://update.vivaldi.com/update/1.0/relnotes/8.3.4191.69.html"
+      },
+      {
         "version": "8.3.4191.64",
         "releaseDate": "2026-12-18T12:00:00.000Z",
         "releaseNotes": "- [Address bar] Typed URL list in address field drop down not updated VB-132617\n- [Chromium] Update to 156.0.8078.161 ESR (includes security fixes from 159.0.8154.112/113)\n- [Linux][Deb] Store both signing keys in one keyring VB-134523\n- [Panels] Webpages in side panel can not upload files VB-133405\n- [UA] Disable Chrome version Spoofing due to various site compatibility issues",
@@ -44786,7 +44811,7 @@
       },
       {
         "version": "8.2.4133.96",
-        "releaseDate": "2026-10-29T12:00:00.000Z",
+        "releaseDate": "2026-11-01T12:44:19.000Z",
         "releaseNotes": "- [Chromium] Further update to 152.0.7977.170 ESR includes security fixes from 156.0.8078.73/74",
         "detectedAt": "2026-11-02T09:30:01.927Z",
         "url": "https://update.vivaldi.com/update/1.0/relnotes/8.2.4133.96.html"
@@ -54989,6 +55014,13 @@
     ],
     "windows:roblox-studio": [
       {
+        "version": "0.751.0.7511608",
+        "releaseDate": "2026-12-30T08:11:50.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-30T11:52:11.535Z",
+        "url": "https://create.roblox.com/docs/release-notes/release-notes-751"
+      },
+      {
         "version": "0.751.0.7511605",
         "releaseDate": "2026-12-25T08:11:58.000Z",
         "releaseNotes": null,
@@ -55263,6 +55295,12 @@
       }
     ],
     "mac:homebrew:robloxstudio": [
+      {
+        "version": "0.751.0.7511608",
+        "releaseDate": "2026-12-30T02:06:37.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2026-12-30T11:52:11.535Z"
+      },
       {
         "version": "0.751.0.7511605",
         "releaseDate": "2026-12-25T02:13:19.000Z",
