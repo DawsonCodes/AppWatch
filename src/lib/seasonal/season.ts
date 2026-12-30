@@ -1,7 +1,8 @@
 /**
  * Seasonal touches, by the visitor's own clock and time zone: falling leaves from the
  * first day of the fall, bats and pumpkins on Halloween, snow through December and January,
- * a Santa hat on the logo in December, hearts on Valentine's Day, hidden eggs at Easter,
+ * a Santa hat on the logo in December, hearts on Valentine's Day, pranks on April Fools' Day,
+ * hidden eggs at Easter,
  * balloons on AppWatch's birthday, fireworks on New Year's Day, and in the United States also
  * on the Fourth of July, and a turkey on Thanksgiving.
  * They start and end at midnight; outside its season each doesn't exist at all.
@@ -19,6 +20,7 @@ export const LEAVES_PREF_KEY = 'appwatch:leaves:v1';
 export const HALLOWEEN_PREF_KEY = 'appwatch:halloween:v1';
 export const THANKSGIVING_PREF_KEY = 'appwatch:thanksgiving:v1';
 export const HEARTS_PREF_KEY = 'appwatch:hearts:v1';
+export const PRANKS_PREF_KEY = 'appwatch:pranks:v1';
 export const EGGS_PREF_KEY = 'appwatch:eggs:v1';
 export const FIREWORKS_PREF_KEY = 'appwatch:fireworks:v1';
 export const BALLOONS_PREF_KEY = 'appwatch:balloons:v1';
@@ -27,6 +29,7 @@ export const DAN_PREF_KEY = 'appwatch:dan:v1';
 const JANUARY = 0;
 const FEBRUARY = 1;
 const MARCH = 2;
+const APRIL = 3;
 const JULY = 6;
 const SEPTEMBER = 8;
 const OCTOBER = 9;
@@ -74,6 +77,11 @@ export function isNewYearsDay(now: Date): boolean {
 
 export function isValentinesDay(now: Date): boolean {
   return now.getMonth() === FEBRUARY && now.getDate() === 14;
+}
+
+/** The first of April. It is Easter Sunday now and then, as in 2029. */
+export function isAprilFools(now: Date): boolean {
+  return now.getMonth() === APRIL && now.getDate() === 1;
 }
 
 /**
@@ -147,13 +155,17 @@ export function isBirthday(now: Date): boolean {
   return now.getMonth() === JULY && now.getDate() === 14 && ageOf(now) > 0;
 }
 
-/** What day it is for Dan. No two of them fall on the same date, apart from those with snow or leaves. */
+/**
+ * What day it is for Dan. Apart from those with snow or leaves, only Easter and April Fools' Day
+ * can fall on the same date. He is a bunny then, but there are still pranks.
+ */
 export function visitOn(now: Date): Visit {
   if (isNewYearsDay(now)) return 'new-year';
   if (isHatSeason(now)) return 'december';
   if (isSnowSeason(now)) return 'winter';
   if (isValentinesDay(now)) return 'valentines';
   if (isEaster(now)) return 'easter';
+  if (isAprilFools(now)) return 'april-fools';
   if (isFourthOfJuly(now)) return 'fourth-of-july';
   if (isHalloween(now)) return 'halloween';
   if (isThanksgiving(now)) return 'thanksgiving';
@@ -199,7 +211,7 @@ export function useSeason<T extends boolean | string>(find: (now: Date) => T): T
 }
 
 /**
- * Snow, leaves, bats, the turkey, hearts, balloons, fireworks and Dan are on by default, except for
+ * Snow, leaves, bats, the turkey, hearts, pranks, balloons, fireworks and Dan are on by default, except for
  * people who ask their system for reduced motion. Either way, a choice made with the button is remembered.
  */
 export function initialEffect(prefKey: string): boolean {

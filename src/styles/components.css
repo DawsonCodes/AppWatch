@@ -120,7 +120,7 @@
 }
 
 .moon__star {
-  fill: var(--star);
+  fill: var(--night-star);
   animation: star-twinkles 5.2s ease-in-out infinite;
 }
 
@@ -384,6 +384,11 @@
 .season-toggle--eggs.is-on,
 .season-toggle--eggs.is-on:hover {
   color: var(--egg);
+}
+
+.season-toggle--pranks.is-on,
+.season-toggle--pranks.is-on:hover {
+  color: var(--prank);
 }
 
 /* With how many have been found it is wider. */

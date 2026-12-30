@@ -607,9 +607,51 @@ const PIE: Picture = {
   ],
 };
 
+/** Nobody knows who that is. */
+const MASK: Picture = {
+  name: 'mask',
+  suits: 'rop',
+  on: ['april-fools'],
+  best: ['april-fools'],
+  rows: [
+    '.kkk...kkk.',
+    'kkkk...kkkk',
+    '...........',
+    '.kkkk.kkkk.',
+    'kwwwkkkwwwk',
+    'kwkwkXkwkwk',
+    'kwwwXXXwwwk',
+    '.kkXXXXXkk.',
+    '...XXXXX...',
+    '.kkkXXXkkk.',
+    'kkkkkkkkkkk',
+    'k..kk.kk..k',
+  ],
+};
+
+const BANANA: Picture = {
+  name: 'banana',
+  suits: 'yl',
+  on: ['april-fools'],
+  best: ['april-fools'],
+  rows: [
+    '........mm.',
+    '........mm.',
+    '.......XX..',
+    '.......XwX.',
+    '......XXwX.',
+    '......XXwX.',
+    '.....XXXwX.',
+    '....XXXwXX.',
+    '.mXXXXwXX..',
+    '.mXXXXXX...',
+    '...XXXX....',
+  ],
+};
+
 /** What he may paint on this day. AppWatch is that old. */
 export const picturesFor = (visit: Visit, years: number): Picture[] =>
-  [...PICTURES, cakePicture(years), LEAF, TURKEY, PIE].filter(
+  [...PICTURES, cakePicture(years), LEAF, TURKEY, PIE, MASK, BANANA].filter(
     ({ on }) => !on || on.includes(visit),
   );
 

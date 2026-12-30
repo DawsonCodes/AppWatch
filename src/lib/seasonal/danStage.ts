@@ -8,7 +8,7 @@ import { isGliding } from '../glide.ts';
 import { PAINT_COLORS } from '../paintColors.ts';
 import type { PaintColor } from '../paintColors.ts';
 import type { Tip } from '../tips.ts';
-import { birthdayTip, createMemory, turkeyTip, URGENT } from '../tips.ts';
+import { birthdayTip, createMemory, foolsTip, turkeyTip, URGENT } from '../tips.ts';
 import { createDan, POINTS_FROM, REACH, TALL, wallAt } from './dan.ts';
 import type {
   Errand,
@@ -36,11 +36,20 @@ import type { Feel, Give, Piece, Row } from './ground.ts';
 import { atRest, createRow, FEELS, nearestPiece } from './ground.ts';
 import type { LeafScene } from './leaves.ts';
 import { ON_LOGO } from './logoHats.ts';
+import { createLooseLetters } from './looseLetters.ts';
 import { isOpen, thingsOn } from './onScreen.ts';
 import type { Area } from './onScreen.ts';
 import { ageOf } from './season.ts';
 import type { SnowScene } from './snow.ts';
+import { createSplat } from './splat.ts';
+import type { Splat } from './splat.ts';
 import type { Turkey } from './turkey.ts';
+
+/** How far below the top of a letter's box its shape starts, and has its middle. */
+interface Shape {
+  above: number;
+  middle: number;
+}
 
 /** What he can walk on. */
 interface Place {
@@ -77,8 +86,10 @@ const PANELS = '.card, .section, .forecast, .timeline__list, .since, .site-heade
 const SIZE = 0.94;
 const PHONE_SIZE = 0.8;
 const FOOTER_SIZE = 1.4;
+/** How far above his feet his face is. */
+const HEAD_UP = 62;
 /** Hats that are higher than the others, by so much. */
-const HIGHER: { [hat in Outfit['hat']]?: number } = { ears: 14, witch: 20, turkey: 11 };
+const HIGHER: { [hat in Outfit['hat']]?: number } = { ears: 14, witch: 20, turkey: 11, beanie: 6 };
 const PHONE = 600;
 /** He keeps this far from the ends of a floor, but never further than this much of it. */
 const TOES = 11;
@@ -125,6 +136,10 @@ const AROUND_CAKE = { side: 56, up: 104, down: 8 };
 const FLUSH = 5;
 /** What he says about it is about this big. */
 const CAKE_BUBBLE = { width: 150, height: 36 };
+/** What nothing hits because it is behind the header. */
+const HEADER = 60;
+/** On April Fools' Day he has something to say as soon as he has been there for this long. */
+const SETTLED_MS = 3500;
 /** He comes in with it after the number. That begins this soon once the sky is there, or never. */
 const NUMBER_MS = 400;
 const SKY_MS = 8000;
@@ -253,6 +268,8 @@ export interface DanScene {
   catchEgg(from: Point): Landing | null;
   /** Something is about to hatch there, or has. Gives where it can sit on his head, if he is around. */
   watch(at: Point | null): Perch | null;
+  /** Where his head is on the screen, if he is there. */
+  where(): Point | null;
   destroy(): void;
 }
 
@@ -356,8 +373,7 @@ export function createDanScene(
   let shown: (Size & { errand: Errand; side: Side; closer: number }) | null = null;
   /** How far everything that he has touched has given way. */
   const gives = new Map<Element, Give>();
-  /** How far below the top of a letter's box its shape starts. */
-  let shapes = new WeakMap<Element, number>();
+  let shapes = new WeakMap<Element, Shape>();
   /** Where he paints in MS Paint, what is on the wall there, and the color that someone has picked. */
   let studio: Studio | null = null;
   let wall: HTMLCanvasElement | null = null;
@@ -397,7 +413,10 @@ export function createDanScene(
 
   /** Where an element is on the page when nothing pushes it down. */
   function boxOf(element: Element): Box {
-    const { left, right, top, bottom, width } = element.getBoundingClientRect();
+    const home = loose?.homeOf(element);
+    const { left, right, top, bottom, width } = home
+      ? { ...home, width: 0 }
+      : element.getBoundingClientRect();
     const give = gives.get(element);
     // Tipping over makes its box a little higher on both sides.
     const [down, tip] = give && width > 0 ? [give.offset, Math.abs(give.lean)] : [0, 0];
@@ -411,17 +430,58 @@ export function createDanScene(
   }
 
   function shapeOf(letter: Element): number {
-    let above = shapes.get(letter);
-    if (above === undefined) {
+    return shapeIn(letter).above;
+  }
+
+  function shapeIn(letter: Element): Shape {
+    let shape = shapes.get(letter);
+    if (shape === undefined) {
       const { fontWeight, fontSize, fontFamily } = getComputedStyle(letter);
       ruler!.font = `${fontWeight} ${fontSize} ${fontFamily}`;
       const size = ruler!.measureText(letter.textContent);
       const line = size.fontBoundingBoxAscent + size.fontBoundingBoxDescent;
       const height = (letter as HTMLElement).offsetHeight;
-      above = (height - line) / 2 + size.fontBoundingBoxAscent - size.actualBoundingBoxAscent;
-      shapes.set(letter, above);
+      const base = (height - line) / 2 + size.fontBoundingBoxAscent;
+      shape = {
+        above: base - size.actualBoundingBoxAscent,
+        middle: base + (size.actualBoundingBoxDescent - size.actualBoundingBoxAscent) / 2,
+      };
+      shapes.set(letter, shape);
     }
-    return above;
+    return shape;
+  }
+
+  /** Letters that turn over when he lands on their title, on April Fools' Day. */
+  const loose = day.pranks
+    ? createLooseLetters(
+        (letter) => shapeIn(letter).middle,
+        (letter) => {
+          const { left, right, top, bottom } = boxOf(letter);
+          return {
+            ...{ left: left + origin.x, right: right + origin.x },
+            ...{ top: top + origin.y, bottom: bottom + origin.y },
+          };
+        },
+      )
+    : null;
+  /** The pie that he has thrown at us. */
+  let splat: Splat | null = null;
+
+  /** It hits the glass next to him, where nothing of it is off the screen, and in front of all. */
+  function throwPie(at: Point, size: number): void {
+    const from = onScreen(at);
+    const [wide, high] = [window.innerWidth, window.innerHeight];
+    const radius = Math.min(125, wide * 0.24, high * 0.2);
+    const reach = 1.15 * radius;
+    const me = onScreen(dan);
+    const side = me.x < wide / 2 ? 1 : -1;
+    const far = Math.max(1.45, Math.random() * 2.2) * radius + 22 * size;
+    const to = {
+      x: Math.min(wide - reach, Math.max(reach, me.x + side * far)),
+      y: Math.min(high - reach, Math.max(reach + HEADER, me.y - radius * (0.2 + Math.random()))),
+    };
+    sky.style.zIndex = '1';
+    splat = createSplat(from, { to, size, radius });
   }
 
   const piece = ({ key, left, right, top }: Box): Piece => ({
@@ -1278,6 +1338,19 @@ export function createDanScene(
     );
     // Its feathers can be anywhere, so they are on the canvas that covers all that we see.
     if (!one.litters && !littered) return;
+    const around = one.litterBox;
+    const seenAt = around && {
+      ...{ left: around.left + origin.x, right: around.right + origin.x },
+      ...{ top: around.top + origin.y, bottom: around.bottom + origin.y },
+    };
+    drawOnSky(seenAt, () => {
+      skyCtx!.translate(origin.x, origin.y);
+      one.drawLitter(skyCtx!);
+    });
+  }
+
+  /** Something that can be anywhere on the screen, within this part of it, or nothing. */
+  function drawOnSky(around: Area | null, drawIt: () => void): void {
     const ratio = pixels ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     const [width, height] = [sky.clientWidth, sky.clientHeight].map((long) =>
       Math.round(long * ratio),
@@ -1291,19 +1364,18 @@ export function createDanScene(
       const { left, top, right, bottom } = littered;
       skyCtx!.clearRect(left, top, right - left, bottom - top);
     }
-    const around = one.litterBox;
     littered = around && {
-      left: Math.max(0, Math.floor((around.left + origin.x) * ratio)),
-      right: Math.min(width, Math.ceil((around.right + origin.x) * ratio)),
-      top: Math.max(0, Math.floor((around.top + origin.y) * ratio)),
-      bottom: Math.min(height, Math.ceil((around.bottom + origin.y) * ratio)),
+      left: Math.max(0, Math.floor(around.left * ratio)),
+      right: Math.min(width, Math.ceil(around.right * ratio)),
+      top: Math.max(0, Math.floor(around.top * ratio)),
+      bottom: Math.min(height, Math.ceil(around.bottom * ratio)),
     };
     if (!littered || littered.right <= littered.left || littered.bottom <= littered.top) {
       littered = null;
       return;
     }
-    skyCtx!.setTransform(ratio, 0, 0, ratio, origin.x * ratio, origin.y * ratio);
-    one.drawLitter(skyCtx!);
+    skyCtx!.setTransform(ratio, 0, 0, ratio, 0, 0);
+    drawIt();
     if (pixels) harden(skyCtx!, littered);
   }
 
@@ -1315,6 +1387,12 @@ export function createDanScene(
     const treat = dan.cake;
     paint(cakeCtx!, sheetFor(treat?.size ?? 1, AROUND_CAKE), treat, () => dan.drawCake(cakeCtx!));
     if (turkey) drawTurkey(turkey);
+    if (splat || (day.pranks && littered)) {
+      drawOnSky(splat?.box ?? null, () => splat!.draw(skyCtx!));
+      if (!splat?.box) splat = null;
+      sky.style.opacity = splat ? splat.opacity.toFixed(3) : '';
+      if (!splat) sky.style.zIndex = '';
+    }
     if (stage.classList.contains('is-above') !== dan.reachesUp) {
       stage.classList.toggle('is-above', dan.reachesUp);
     }
@@ -1392,6 +1470,10 @@ export function createDanScene(
         findTables,
         waits: isNumberNext(show, time),
       }),
+      ...(loose && {
+        turnOver: (letter: unknown) => loose.knock(letter as Element),
+        splat: throwPie,
+      }),
       pointer:
         pointer && time - pointer.time < POINTER_MS
           ? { x: pointer.x - origin.x, y: pointer.y - origin.y }
@@ -1406,6 +1488,14 @@ export function createDanScene(
     bats?.escort(
       flies ? { ...onScreen({ x: dan.x, y: dan.y - 40 * dan.size }), way: dan.facing } : null,
     );
+    if (day.pranks) {
+      loose!.step(seconds);
+      splat?.step(seconds);
+      if (resized) loose!.reset();
+      if (time - began > SETTLED_MS && dan.doing !== 'away') {
+        announce(foolsTip(new Date().getFullYear()));
+      }
+    }
     if (nests.length > 0) rustle(before);
     if (day.leaves) scuff(before);
     if (dan.cake?.floor) announce(birthdayTip(age));
@@ -1443,7 +1533,11 @@ export function createDanScene(
   };
   window.addEventListener('pointermove', onMove, quietly);
   for (const event of ['pointerdown', 'scroll', 'keydown']) {
-    window.addEventListener(event, () => (touchedAt = performance.now()), quietly);
+    const onTouch = () => {
+      touchedAt = performance.now();
+      splat?.wipe();
+    };
+    window.addEventListener(event, onTouch, quietly);
   }
   /** Someone presses one of the colors: it goes down, and he paints something with it. */
   const onPick = ({ target }: MouseEvent) => {
@@ -1536,6 +1630,8 @@ export function createDanScene(
     },
     catchEgg: (from) => inPage(dan.catchEgg(onStage(from))),
     watch: (at) => inPage(dan.watch(at && onStage(at))),
+    where: () =>
+      dan.doing === 'away' ? null : onScreen({ x: dan.x, y: dan.y - HEAD_UP * dan.size }),
     destroy() {
       const show = findShow();
       if (show?.near === skyCtx) show.near = null;
@@ -1548,6 +1644,11 @@ export function createDanScene(
         bird.hidden = true;
         sky.width = 0;
       }
+      if (day.pranks) {
+        sky.width = 0;
+        sky.style.zIndex = sky.style.opacity = '';
+      }
+      loose?.reset();
       sizes.disconnect();
       contents.disconnect();
       findSnow()?.yard?.balls.all.forEach((ball) => findSnow()?.yard?.balls.leave(ball));

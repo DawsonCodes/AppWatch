@@ -1,5 +1,6 @@
-import { useState } from 'preact/hooks';
+import { useContext, useState } from 'preact/hooks';
 import { iconSrc } from '../lib/icons.ts';
+import { EyesContext } from './Pranks.tsx';
 
 interface AppIconProps {
   name: string;
@@ -42,6 +43,7 @@ export function AppIcon({
   // Only used to re-render once the image settles; the sets are the truth.
   const [, setSettled] = useState<string | null>(null);
   const status = !src || failed.has(src) ? 'failed' : loaded.has(src) ? 'loaded' : 'loading';
+  const Eyes = useContext(EyesContext);
   const letter = name.trim().charAt(0).toUpperCase() || '?';
 
   const markLoaded = (img: HTMLImageElement) => {
@@ -84,6 +86,7 @@ export function AppIcon({
           }}
         />
       ) : null}
+      {Eyes ? <Eyes name={name} /> : null}
     </span>
   );
 }

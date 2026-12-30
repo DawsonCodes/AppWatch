@@ -76,10 +76,11 @@
   --moon-spot: #ddd0ac;
   --moon-dark: #1d2126;
   --moon-glow: drop-shadow(0 0 9px rgba(243, 226, 176, 0.32));
-  --star: #cfd6e2;
+  --night-star: #cfd6e2;
   --heart: #ff6b99;
   --balloon: #f57fd0;
   --egg: #ffc95c;
+  --prank: #ffd84d;
   --spark-1: #ffd466;
   --spark-2: #ff9a3c;
   --focus: #7cb6ff;
@@ -227,10 +228,11 @@
   --moon-spot: #e9c670;
   --moon-dark: #dde3ec;
   --moon-glow: drop-shadow(0 0 7px rgba(214, 168, 60, 0.35));
-  --star: #a9b6cb;
+  --night-star: #a9b6cb;
   --heart: #d61f5e;
   --balloon: #b81a90;
   --egg: #a55d00;
+  --prank: #8a6100;
   --spark-1: #ffb800;
   --spark-2: #ff7a1a;
   --focus: #0a63d8;
@@ -305,10 +307,11 @@
   --moon-spot: #e0d060;
   --moon-dark: #a0a0a0;
   --moon-glow: none;
-  --star: #ffffff;
+  --night-star: #ffffff;
   --heart: #c00000;
   --balloon: #a000a0;
   --egg: #7c4a00;
+  --prank: #6a4b00;
   --spark-1: #ffff00;
   --spark-2: #ff0000;
   --focus: #000080;

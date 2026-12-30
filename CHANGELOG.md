@@ -15,6 +15,17 @@ What changed in each version of AppWatch, newest first. The format follows
   blows the candles out and cheers. They are trick candles, so they go on again. Press the cake to light
   them yourself. When it is in his way he jumps over it, or flies around it. What comes out of his
   launcher that day is confetti.
+- **April Fools' Day.** On April 1 every app icon has googly eyes. They follow the mouse, or your finger,
+  wobble when you scroll, and watch Dan the rest of the time. The first time you open the page that day,
+  it creaks, falls over and hangs upside down for a moment. Whatever you press puts it right again. A
+  button with two eyes in the header turns all of it off and on. Versions, dates and release notes are
+  never part of a joke.
+- **Dan is a prankster.** On April 1 he flies with the propeller on his hat, and brings one just like it
+  for the logo. The letters of a title turn upside down when he lands on it. He opens a can of nuts that
+  has a snake in it, sits down on a whoopee cushion, and walks around with a big nose and a mustache as if
+  nobody knew him. He takes aim with his launcher, and out comes a flag that says BANG! He throws the peel
+  of his banana away and slips on it himself. And if you hold still for a while, he may throw a cream pie
+  right at your screen.
 - **An egg hunt at Easter.** From the Saturday before it to the Monday after it, grass and flowers grow on
   the cards, and twelve eggs are hidden all over the site, in other places for everyone. Press one to
   collect it. An egg button in the header counts them, and turns the hunt off and on. Out of the last egg

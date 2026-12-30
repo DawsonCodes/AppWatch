@@ -85,6 +85,10 @@
   color: var(--egg);
 }
 
+[data-theme='ms-paint'] .site-header .season-toggle--pranks.is-on {
+  color: var(--prank);
+}
+
 [data-theme='ms-paint'] .chip.is-on {
   background: #ffffff;
   color: #000080;

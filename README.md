@@ -38,13 +38,13 @@ AppWatch follows 146 apps and games across 349 listings: 125 on the App Store, 1
 - **Snow in winter**, which you can roll into snowballs and stack into a snowman, and **leaves in the
   fall**.
 - **Fireworks** on New Year's Day and, in the United States, on the Fourth of July. **Hearts** on
-  Valentine's Day, an **egg hunt** at Easter, **balloons** on July 14, AppWatch's birthday, **bats and
-  pumpkins** on Halloween, and a **turkey** on Thanksgiving in the United States.
+  Valentine's Day, **pranks** on April 1, an **egg hunt** at Easter, **balloons** on July 14, AppWatch's
+  birthday, **bats and pumpkins** on Halloween, and a **turkey** on Thanksgiving in the United States.
 - **Dan**, a little sidekick who climbs all over the page and points out what just got an update, the
-  apps you watch first. He builds snowmen, too, has a bow on Valentine's Day, hides eggs at Easter,
-  brings a cake on AppWatch's birthday, jumps into piles of leaves in the fall, flies on a broom on
-  Halloween, chases a turkey on Thanksgiving, and takes a lantern along at night. A switch in the theme
-  menu turns him off.
+  apps you watch first. He builds snowmen, too, has a bow on Valentine's Day, slips on a banana peel on
+  April 1, hides eggs at Easter, brings a cake on AppWatch's birthday, jumps into piles of leaves in the
+  fall, flies on a broom on Halloween, chases a turkey on Thanksgiving, and takes a lantern along at
+  night. A switch in the theme menu turns him off.
 
 No accounts, ads, cookies or tracking.
 

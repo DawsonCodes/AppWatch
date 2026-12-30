@@ -1,6 +1,8 @@
 /** Inline SVG icons. All are decorative; accessible names live on the controls that use them. */
 
 import type { ComponentChild } from 'preact';
+import { BEANIE } from '../lib/seasonal/beanie.ts';
+import { SAGS } from '../lib/seasonal/hatParts.ts';
 import { EAR_COLORS, LOGO_EARS, ON_LOGO } from '../lib/seasonal/logoHats.ts';
 import type { LogoHatKind } from '../lib/seasonal/logoHats.ts';
 import { pathOf } from '../lib/seasonal/shapes.ts';
@@ -112,6 +114,18 @@ export function EggIcon({ size, class: c }: IconProps) {
     <svg {...base(size, c)}>
       <path d="M12 2.4c3.9 0 7.3 5.6 7.3 10.9 0 4.9-3.2 8.3-7.3 8.3s-7.3-3.4-7.3-8.3C4.7 8 8.1 2.4 12 2.4Z" />
       <path d="m5.2 14.2 2.3-2.5 2.3 2.5 2.2-2.5 2.2 2.5 2.3-2.5 2.3 2.5" />
+    </svg>
+  );
+}
+
+/** Two eyes that don't quite look at the same thing. */
+export function GooglyIcon({ size, class: c }: IconProps) {
+  return (
+    <svg {...base(size, c)} stroke-width="1.7">
+      <circle cx="6.95" cy="12.6" r="5.9" />
+      <circle cx="17.9" cy="11.2" r="5.1" />
+      <circle cx="8.7" cy="14.4" r="2.3" fill="currentColor" stroke="none" />
+      <circle cx="16.4" cy="9.7" r="2" fill="currentColor" stroke="none" />
     </svg>
   );
 }
@@ -475,6 +489,63 @@ function TurkeyHat() {
   );
 }
 
+/** For April Fools' Day: in four colors, with a propeller that turns now and then. */
+function Beanie() {
+  const { half, high, panels, up, blade, blades, post, knob } = BEANIE;
+  const [red, yellow, blue, green] = panels;
+  const top = -high;
+  /** From the top down to its edge, that far to the side, or the other way around. */
+  const down = (x: number, low: number) => `C${0.6 * x} ${top} ${x} ${0.9 * top} ${x} ${low}`;
+  const edge = 1.7 * SAGS;
+  const inner = 0.707 * half;
+  const panel = (from: number, to: number) => {
+    const low = (x: number) => (Math.abs(x) === half ? 0 : x === 0 ? SAGS : 0.707 * SAGS);
+    const back = `C${to} ${0.9 * top} ${0.6 * to} ${top} 0 ${top}`;
+    return `M0 ${top}${down(from, low(from))}L${to} ${low(to)}${back}Z`;
+  };
+  return (
+    <>
+      <path d={`M0 ${top}V${top - up}`} stroke={post} stroke-width="1.7" />
+      {(
+        [
+          [-half, -inner, blue],
+          [-inner, 0, red],
+          [0, inner, yellow],
+          [inner, half, green],
+        ] as const
+      ).map(([from, to, [color, shade]]) => (
+        <path key={from} d={panel(from, to)} fill={color} stroke={shade} stroke-width=".6" />
+      ))}
+      <path
+        d={`M${-half} 0Q0 ${edge} ${half} 0`}
+        fill="none"
+        stroke="#1f2940"
+        stroke-width="1.6"
+        opacity=".25"
+      />
+      <path
+        d={`M${-0.66 * half} ${0.62 * top}Q${-0.5 * half} ${0.86 * top} ${-0.2 * half} ${0.9 * top}`}
+        fill="none"
+        stroke="#fff"
+        stroke-width="1.3"
+        stroke-linecap="round"
+        opacity=".45"
+      />
+      <g class="logo__propeller" transform={`translate(0 ${top - up})`}>
+        <g class="logo__blades" stroke-linecap="round">
+          {blades.map(([color, shade], index) => (
+            <g key={color} transform={index === 0 ? undefined : 'scale(-1 1)'}>
+              <path d={`M1.3 0H${blade}`} stroke={shade} stroke-width="3.1" />
+              <path d={`M1.3-.3H${blade}`} stroke={color} stroke-width="2" />
+            </g>
+          ))}
+        </g>
+        <circle r="1.7" cy="-.4" fill={knob} stroke="#2456b4" stroke-width=".5" />
+      </g>
+    </>
+  );
+}
+
 /** For Easter. The logo's ring hides their roots. */
 function BunnyEars({ fresh }: { fresh: boolean }) {
   const { fur, edge, inside } = EAR_COLORS;
@@ -516,6 +587,8 @@ function HatOnLogo({ kind, fresh }: LogoHat) {
           <WitchHat />
         ) : kind === 'turkey' ? (
           <TurkeyHat />
+        ) : kind === 'beanie' ? (
+          <Beanie />
         ) : (
           <BunnyEars fresh={fresh} />
         )}

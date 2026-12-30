@@ -1,0 +1,92 @@
+/* The eyes on the app icons on April Fools' Day. */
+
+.googly {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.googly__eye {
+  position: absolute;
+  margin: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #ffffff 40%, #dfe5ee 100%);
+  box-shadow:
+    0 0 0 1px rgba(20, 26, 38, 0.55),
+    0 1px 2px 0.5px rgba(0, 0, 0, 0.35);
+  translate: -50% -50%;
+  animation: eye-sticks 420ms ease-out backwards;
+}
+
+.googly__eye + .googly__eye {
+  animation-delay: 90ms;
+}
+
+/* As big as the way that the pupil can go from the middle: moving it by all of itself is the edge. */
+.googly__reach {
+  position: absolute;
+  inset: 38.5%;
+  transform: translate(8%, 86%);
+}
+
+.googly__pupil {
+  position: absolute;
+  inset: -58%;
+  border-radius: 50%;
+  background: #14181f;
+}
+
+.googly__pupil::after {
+  content: '';
+  position: absolute;
+  top: 16%;
+  left: 20%;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+[data-theme='ms-paint'] .googly__eye {
+  background: #ffffff;
+  box-shadow: 0 0 0 1px #000000;
+}
+
+[data-theme='ms-paint'] .googly__pupil {
+  background: #000000;
+}
+
+@keyframes eye-sticks {
+  0% {
+    scale: 0;
+  }
+
+  60% {
+    scale: 1.25;
+  }
+
+  80% {
+    scale: 0.92;
+  }
+}
+
+/* While the page falls over, nothing of it makes the window scroll. */
+.is-falling {
+  min-height: 100vh;
+  overflow: clip;
+}
+
+.is-falling > .layout {
+  will-change: rotate;
+}
+
+/* It waits above the page, and would come by. A key that leads to it ends the fall first. */
+.is-falling .skip-link {
+  opacity: 0;
+}
+
+@media print {
+  .googly {
+    display: none;
+  }
+}

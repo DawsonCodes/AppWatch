@@ -7,6 +7,8 @@
  */
 
 import { drawPirateHat, drawPumpkinHat, drawVampireHat, drawWitchHat } from './danCostumes.ts';
+import { drawBeanie } from './beanie.ts';
+import type { Spin } from './beanie.ts';
 import type { Outfit } from './danLooks.ts';
 import { circle, during, mix } from './drawing.ts';
 import type { Spot } from './drawing.ts';
@@ -713,9 +715,17 @@ function drawTurkeyHat(ctx: Ctx, turn: number, bob: number): void {
  * Around the middle of its brim. The tip of a Santa hat hangs over to one side:
  * all the way to the left at -1, straight up at 0, and all the way to the right at 1.
  * `worn` is where he is turned to with it on. Without him, its front is on the other
- * side of where a tip would be. `bob` pulls it up, or presses it down (below 0).
+ * side of where a tip would be. `bob` pulls it up, or presses it down (below 0), and `spin` is
+ * for one with a propeller.
  */
-export function drawHat(ctx: Ctx, outfit: Outfit, flop: number, worn?: number, bob = 0): void {
+export function drawHat(
+  ctx: Ctx,
+  outfit: Outfit,
+  flop: number,
+  worn?: number,
+  bob = 0,
+  spin: Spin = AT_REST,
+): void {
   const turn = worn ?? Math.max(-1, Math.min(1, -1.6 * flop));
   const gives = GIVES[outfit.hat] * bob;
   ctx.save();
@@ -730,12 +740,16 @@ export function drawHat(ctx: Ctx, outfit: Outfit, flop: number, worn?: number, b
   else if (outfit.hat === 'party') drawPartyHat(ctx, outfit, flop, turn, worn ?? 0, bob);
   else if (outfit.hat === 'witch') drawWitchHat(ctx, flop, turn);
   else if (outfit.hat === 'turkey') drawTurkeyHat(ctx, turn, bob);
+  else if (outfit.hat === 'beanie') drawBeanie(ctx, turn, bob, spin);
   else if (outfit.hat === 'vampire') drawVampireHat(ctx, turn);
   else if (outfit.hat === 'pumpkin') drawPumpkinHat(ctx, flop, turn, bob);
   else if (outfit.hat === 'pirate') drawPirateHat(ctx, flop, turn);
   else drawTopHat(ctx, outfit, turn);
   ctx.restore();
 }
+
+/** As it is on the logo. */
+const AT_REST: Spin = { angle: Math.PI / 2, blur: 0 };
 
 /** Without the hat that Dan has below them: on a band, which bends to its shape until it is on the logo. */
 function drawLogoEars(ctx: Ctx, flop: number, part: number): void {
@@ -815,4 +829,5 @@ const GIVES = {
   pumpkin: 0.16,
   pirate: 0.18,
   turkey: 0.3,
+  beanie: 0.24,
 };
