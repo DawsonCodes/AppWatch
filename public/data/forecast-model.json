@@ -1,16 +1,16 @@
 {
   "schemaVersion": 2,
-  "trainedAt": "2026-12-30T19:33:35.289Z",
+  "trainedAt": "2026-12-31T01:05:13.586Z",
   "effects": {
-    "base": 0.172,
-    "calendar": 0.648,
+    "base": 0.173,
+    "calendar": 0.649,
     "working": 0.459,
     "weekday": 0.646,
-    "nextDay": -0.151,
+    "nextDay": -0.152,
     "secondDay": 0.102,
     "waited": 0.111,
     "christmas": -0.874,
-    "newYear": -0.785,
+    "newYear": -0.771,
     "holiday": -0.618,
     "independence": -0.431,
     "follows": 2.006
@@ -26,12 +26,12 @@
       0.311
     ],
     "google": [
-      0.239,
-      1.551,
-      1.482,
-      1.174,
-      1.061,
-      1.281,
+      0.238,
+      1.549,
+      1.48,
+      1.179,
+      1.06,
+      1.28,
       0.213
     ],
     "winget": [
@@ -92,8 +92,8 @@
     ],
     "google": [
       1,
-      0.497,
-      0.317,
+      0.496,
+      0.316,
       0.229,
       0.164,
       0.122,
@@ -138,7 +138,7 @@
     0.0399,
     0.0478,
     0.0576,
-    0.0654,
+    0.0655,
     0.0745,
     0.079,
     0.0402,
@@ -913,12 +913,12 @@
     },
     "google:ai.x.grok": {
       "replay": {
-        "results": "00100111111111110111",
+        "results": "01001111111111101111",
         "medianErrorDays": 2
       },
       "live": {
-        "forecasts": 16,
-        "hits": 10,
+        "forecasts": 17,
+        "hits": 11,
         "medianErrorDays": 1
       }
     },
@@ -1640,7 +1640,7 @@
     "mac:homebrew:blender": {
       "replay": {
         "results": "11010011110110101111",
-        "medianErrorDays": 10.5
+        "medianErrorDays": 11
       },
       "live": {
         "forecasts": 4,
@@ -2294,7 +2294,7 @@
         {
           "id": "mac:homebrew:bitwarden",
           "lift": [
-            1.325,
+            1.326,
             0
           ]
         }
@@ -2336,7 +2336,7 @@
         {
           "id": "mac:homebrew:canva",
           "lift": [
-            1.426,
+            1.425,
             0
           ]
         }
@@ -2675,7 +2675,7 @@
     "windows:winget:VideoLAN.VLC": {
       "replay": {
         "results": "111",
-        "medianErrorDays": 164
+        "medianErrorDays": 161
       }
     },
     "windows:winget:Vivaldi.Vivaldi": {
@@ -2713,13 +2713,13 @@
     }
   },
   "replay": {
-    "forecasts": 7630,
-    "hits": 5487,
+    "forecasts": 7631,
+    "hits": 5489,
     "medianErrorDays": 2
   },
   "live": {
-    "forecasts": 1626,
-    "hits": 1218,
+    "forecasts": 1627,
+    "hits": 1219,
     "medianErrorDays": 1
   }
 }
