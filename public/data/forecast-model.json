@@ -1,17 +1,17 @@
 {
   "schemaVersion": 2,
-  "trainedAt": "2026-12-31T01:05:13.586Z",
+  "trainedAt": "2026-12-31T09:27:47.113Z",
   "effects": {
-    "base": 0.173,
-    "calendar": 0.649,
-    "working": 0.459,
-    "weekday": 0.646,
-    "nextDay": -0.152,
+    "base": 0.171,
+    "calendar": 0.646,
+    "working": 0.46,
+    "weekday": 0.643,
+    "nextDay": -0.153,
     "secondDay": 0.102,
-    "waited": 0.111,
-    "christmas": -0.874,
-    "newYear": -0.771,
-    "holiday": -0.618,
+    "waited": 0.11,
+    "christmas": -1,
+    "newYear": -0.969,
+    "holiday": -0.616,
     "independence": -0.431,
     "follows": 2.006
   },
@@ -27,11 +27,11 @@
     ],
     "google": [
       0.238,
-      1.549,
-      1.48,
-      1.179,
-      1.06,
-      1.28,
+      1.553,
+      1.478,
+      1.183,
+      1.058,
+      1.277,
       0.213
     ],
     "winget": [
@@ -54,11 +54,11 @@
     ],
     "steam": [
       0.135,
-      0.603,
-      1.456,
-      1.352,
-      2.829,
-      0.572,
+      0.602,
+      1.454,
+      1.361,
+      2.825,
+      0.571,
       0.052
     ],
     "feed": [
@@ -93,9 +93,9 @@
     "google": [
       1,
       0.496,
-      0.316,
+      0.317,
       0.229,
-      0.164,
+      0.163,
       0.122,
       0.079,
       0.033,
@@ -121,7 +121,7 @@
     ],
     "steam": [
       1,
-      0.049
+      0.048
     ],
     "feed": [
       1
@@ -130,28 +130,28 @@
   "hours": [
     0.0225,
     0.0203,
-    0.0332,
+    0.0333,
     0.0452,
-    0.031,
-    0.0336,
-    0.0451,
+    0.0309,
+    0.0335,
+    0.045,
     0.0399,
     0.0478,
-    0.0576,
+    0.0575,
     0.0655,
     0.0745,
     0.079,
     0.0402,
     0.053,
     0.0703,
-    0.0404,
+    0.0403,
     0.0385,
-    0.0461,
+    0.046,
     0.0264,
-    0.0305,
-    0.0232,
+    0.0304,
+    0.0233,
     0.0156,
-    0.0209
+    0.021
   ],
   "listings": {
     "apple:1050023752": {
@@ -310,7 +310,7 @@
     },
     "apple:284882215": {
       "replay": {
-        "results": "1101111100100",
+        "results": "1101111100101",
         "medianErrorDays": 1
       },
       "live": {
@@ -979,8 +979,8 @@
     },
     "google:com.anthropic.claude": {
       "replay": {
-        "results": "11111101011011101111",
-        "medianErrorDays": 0.5
+        "results": "11111010110111011111",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 20,
@@ -1243,13 +1243,13 @@
     },
     "google:com.microsoft.emmx": {
       "replay": {
-        "results": "111011111",
-        "medianErrorDays": 1
+        "results": "1110111111",
+        "medianErrorDays": 1.5
       },
       "live": {
-        "forecasts": 7,
-        "hits": 6,
-        "medianErrorDays": 3
+        "forecasts": 8,
+        "hits": 7,
+        "medianErrorDays": 2
       }
     },
     "google:com.microsoft.office.officehubrow": {
@@ -1332,7 +1332,7 @@
     "google:com.opera.gx": {
       "replay": {
         "results": "100",
-        "medianErrorDays": 17
+        "medianErrorDays": 18
       },
       "live": {
         "forecasts": 1,
@@ -1353,7 +1353,7 @@
     },
     "google:com.pinterest": {
       "replay": {
-        "results": "111011010010",
+        "results": "111011011010",
         "medianErrorDays": 0.5
       },
       "live": {
@@ -1640,7 +1640,7 @@
     "mac:homebrew:blender": {
       "replay": {
         "results": "11010011110110101111",
-        "medianErrorDays": 11
+        "medianErrorDays": 10.5
       },
       "live": {
         "forecasts": 4,
@@ -1799,7 +1799,7 @@
     },
     "mac:homebrew:google-gemini": {
       "replay": {
-        "results": "11001111010011110011",
+        "results": "11001111000011110011",
         "medianErrorDays": 3
       },
       "live": {
@@ -2091,7 +2091,7 @@
     },
     "mac:steam:570": {
       "replay": {
-        "results": "01110111001100101111",
+        "results": "01110111001100101101",
         "medianErrorDays": 10.5
       }
     },
@@ -2136,7 +2136,7 @@
     },
     "windows:roblox-studio": {
       "replay": {
-        "results": "11100101111010011111",
+        "results": "11100101111010011110",
         "medianErrorDays": 1
       },
       "live": {
@@ -2154,7 +2154,7 @@
     "windows:steam:1086940": {
       "replay": {
         "results": "11101110011000110000",
-        "medianErrorDays": 6
+        "medianErrorDays": 6.5
       }
     },
     "windows:steam:1091500": {
@@ -2225,12 +2225,12 @@
     },
     "windows:steam:2767030": {
       "replay": {
-        "results": "11111111111111111111",
+        "results": "11111111111111111110",
         "medianErrorDays": 1
       },
       "live": {
-        "forecasts": 8,
-        "hits": 8,
+        "forecasts": 9,
+        "hits": 9,
         "medianErrorDays": 0
       }
     },
@@ -2247,7 +2247,7 @@
     },
     "windows:steam:570": {
       "replay": {
-        "results": "01110111001100101111",
+        "results": "01110111001100101101",
         "medianErrorDays": 10.5
       },
       "live": {
@@ -2270,7 +2270,7 @@
     "windows:steam:730": {
       "replay": {
         "results": "10011011111101011110",
-        "medianErrorDays": 3
+        "medianErrorDays": 2.5
       },
       "live": {
         "forecasts": 6,
@@ -2294,7 +2294,7 @@
         {
           "id": "mac:homebrew:bitwarden",
           "lift": [
-            1.326,
+            1.325,
             0
           ]
         }
@@ -2336,7 +2336,7 @@
         {
           "id": "mac:homebrew:canva",
           "lift": [
-            1.425,
+            1.427,
             0
           ]
         }
@@ -2509,7 +2509,7 @@
         {
           "id": "mac:homebrew:notion",
           "lift": [
-            0.764,
+            0.765,
             0
           ]
         }
@@ -2675,7 +2675,7 @@
     "windows:winget:VideoLAN.VLC": {
       "replay": {
         "results": "111",
-        "medianErrorDays": 161
+        "medianErrorDays": 164
       }
     },
     "windows:winget:Vivaldi.Vivaldi": {
@@ -2691,7 +2691,7 @@
     },
     "windows:winget:Zen-Team.Zen-Browser": {
       "replay": {
-        "results": "10111101111001011011",
+        "results": "10111101111001011001",
         "medianErrorDays": 2
       },
       "live": {
@@ -2713,13 +2713,13 @@
     }
   },
   "replay": {
-    "forecasts": 7631,
-    "hits": 5489,
+    "forecasts": 7634,
+    "hits": 5486,
     "medianErrorDays": 2
   },
   "live": {
-    "forecasts": 1627,
-    "hits": 1219,
+    "forecasts": 1629,
+    "hits": 1221,
     "medianErrorDays": 1
   }
 }
