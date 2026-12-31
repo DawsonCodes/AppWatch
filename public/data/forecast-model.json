@@ -1,17 +1,17 @@
 {
   "schemaVersion": 2,
-  "trainedAt": "2026-12-31T17:58:13.435Z",
+  "trainedAt": "2026-12-31T23:39:35.420Z",
   "effects": {
     "base": 0.171,
-    "calendar": 0.646,
-    "working": 0.46,
+    "calendar": 0.647,
+    "working": 0.459,
     "weekday": 0.644,
     "nextDay": -0.153,
-    "secondDay": 0.102,
+    "secondDay": 0.104,
     "waited": 0.11,
-    "christmas": -1,
-    "newYear": -0.947,
-    "holiday": -0.616,
+    "christmas": -1.001,
+    "newYear": -0.921,
+    "holiday": -0.617,
     "independence": -0.431,
     "follows": 2.006
   },
@@ -27,11 +27,11 @@
     ],
     "google": [
       0.238,
-      1.553,
-      1.478,
-      1.183,
-      1.058,
-      1.277,
+      1.551,
+      1.476,
+      1.189,
+      1.057,
+      1.276,
       0.213
     ],
     "winget": [
@@ -46,10 +46,10 @@
     "homebrew": [
       0.173,
       1.157,
-      1.701,
-      1.556,
-      1.467,
-      0.771,
+      1.7,
+      1.555,
+      1.468,
+      0.77,
       0.176
     ],
     "steam": [
@@ -93,10 +93,10 @@
     "google": [
       1,
       0.496,
-      0.317,
-      0.229,
+      0.316,
+      0.228,
       0.163,
-      0.122,
+      0.121,
       0.079,
       0.033,
       0.016
@@ -136,20 +136,20 @@
     0.0335,
     0.045,
     0.0398,
-    0.0478,
-    0.0575,
-    0.0656,
+    0.0477,
+    0.0576,
+    0.0657,
     0.0745,
-    0.079,
+    0.0789,
     0.0402,
-    0.053,
+    0.0529,
     0.0703,
     0.0403,
     0.0385,
     0.046,
-    0.0264,
+    0.0263,
     0.0304,
-    0.0233,
+    0.0234,
     0.0156,
     0.021
   ],
@@ -925,7 +925,7 @@
     "google:ch.protonmail.android": {
       "replay": {
         "results": "101110111",
-        "medianErrorDays": 2
+        "medianErrorDays": 5
       },
       "live": {
         "forecasts": 7,
@@ -1441,12 +1441,12 @@
     },
     "google:com.twitter.android": {
       "replay": {
-        "results": "00111111111111111100",
+        "results": "01111111111111111001",
         "medianErrorDays": 1
       },
       "live": {
-        "forecasts": 17,
-        "hits": 15,
+        "forecasts": 18,
+        "hits": 16,
         "medianErrorDays": 1
       }
     },
@@ -1683,7 +1683,7 @@
     },
     "mac:homebrew:claude": {
       "replay": {
-        "results": "10111110111111111111",
+        "results": "01111101111111111111",
         "medianErrorDays": 0
       },
       "live": {
@@ -2270,7 +2270,7 @@
     "windows:steam:730": {
       "replay": {
         "results": "10011011111101011110",
-        "medianErrorDays": 2.5
+        "medianErrorDays": 3
       },
       "live": {
         "forecasts": 6,
@@ -2713,13 +2713,13 @@
     }
   },
   "replay": {
-    "forecasts": 7635,
-    "hits": 5487,
+    "forecasts": 7637,
+    "hits": 5489,
     "medianErrorDays": 2
   },
   "live": {
-    "forecasts": 1630,
-    "hits": 1221,
+    "forecasts": 1631,
+    "hits": 1222,
     "medianErrorDays": 1
   }
 }
