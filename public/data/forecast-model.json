@@ -1,16 +1,16 @@
 {
   "schemaVersion": 2,
-  "trainedAt": "2026-12-31T09:27:47.113Z",
+  "trainedAt": "2026-12-31T17:58:13.435Z",
   "effects": {
     "base": 0.171,
     "calendar": 0.646,
     "working": 0.46,
-    "weekday": 0.643,
+    "weekday": 0.644,
     "nextDay": -0.153,
     "secondDay": 0.102,
     "waited": 0.11,
     "christmas": -1,
-    "newYear": -0.969,
+    "newYear": -0.947,
     "holiday": -0.616,
     "independence": -0.431,
     "follows": 2.006
@@ -54,11 +54,11 @@
     ],
     "steam": [
       0.135,
-      0.602,
-      1.454,
-      1.361,
-      2.825,
-      0.571,
+      0.601,
+      1.452,
+      1.359,
+      2.831,
+      0.57,
       0.052
     ],
     "feed": [
@@ -121,7 +121,7 @@
     ],
     "steam": [
       1,
-      0.048
+      0.047
     ],
     "feed": [
       1
@@ -135,10 +135,10 @@
     0.0309,
     0.0335,
     0.045,
-    0.0399,
+    0.0398,
     0.0478,
     0.0575,
-    0.0655,
+    0.0656,
     0.0745,
     0.079,
     0.0402,
@@ -2203,13 +2203,13 @@
     },
     "windows:steam:2399830": {
       "replay": {
-        "results": "10011110111000111111",
+        "results": "00111101110001111111",
         "medianErrorDays": 23.5
       },
       "live": {
-        "forecasts": 4,
+        "forecasts": 5,
         "hits": 3,
-        "medianErrorDays": 27
+        "medianErrorDays": 25
       }
     },
     "windows:steam:252490": {
@@ -2713,12 +2713,12 @@
     }
   },
   "replay": {
-    "forecasts": 7634,
-    "hits": 5486,
+    "forecasts": 7635,
+    "hits": 5487,
     "medianErrorDays": 2
   },
   "live": {
-    "forecasts": 1629,
+    "forecasts": 1630,
     "hits": 1221,
     "medianErrorDays": 1
   }
