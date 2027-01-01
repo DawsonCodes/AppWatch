@@ -1,16 +1,16 @@
 {
   "schemaVersion": 2,
-  "trainedAt": "2027-01-01T16:44:58.935Z",
+  "trainedAt": "2027-01-01T23:39:00.139Z",
   "effects": {
     "base": 0.17,
     "calendar": 0.646,
     "working": 0.461,
     "weekday": 0.643,
-    "nextDay": -0.152,
+    "nextDay": -0.151,
     "secondDay": 0.104,
     "waited": 0.11,
     "christmas": -1.014,
-    "newYear": -1.012,
+    "newYear": -0.997,
     "holiday": -0.616,
     "independence": -0.431,
     "follows": 2.006
@@ -27,11 +27,11 @@
     ],
     "google": [
       0.238,
-      1.551,
-      1.476,
-      1.189,
-      1.057,
-      1.276,
+      1.55,
+      1.475,
+      1.188,
+      1.063,
+      1.275,
       0.213
     ],
     "winget": [
@@ -149,7 +149,7 @@
     0.046,
     0.0263,
     0.0304,
-    0.0234,
+    0.0235,
     0.0156,
     0.021
   ],
@@ -979,12 +979,12 @@
     },
     "google:com.anthropic.claude": {
       "replay": {
-        "results": "11111010110111011111",
-        "medianErrorDays": 1
+        "results": "11110101101110111111",
+        "medianErrorDays": 0.5
       },
       "live": {
         "forecasts": 20,
-        "hits": 17,
+        "hits": 18,
         "medianErrorDays": 1
       }
     },
@@ -2182,7 +2182,7 @@
     "windows:steam:1623730": {
       "replay": {
         "results": "11011100000011110101",
-        "medianErrorDays": 7
+        "medianErrorDays": 9.5
       },
       "live": {
         "forecasts": 3,
@@ -2431,7 +2431,7 @@
     },
     "windows:winget:Google.GeminiDesktop": {
       "replay": {
-        "results": "110011001110",
+        "results": "110011001111",
         "medianErrorDays": 2
       },
       "live": {
@@ -2681,7 +2681,7 @@
     "windows:winget:Vivaldi.Vivaldi": {
       "replay": {
         "results": "11111100110111000111",
-        "medianErrorDays": 1
+        "medianErrorDays": 1.5
       },
       "live": {
         "forecasts": 12,
@@ -2713,13 +2713,13 @@
     }
   },
   "replay": {
-    "forecasts": 7639,
-    "hits": 5492,
+    "forecasts": 7640,
+    "hits": 5494,
     "medianErrorDays": 2
   },
   "live": {
     "forecasts": 1633,
-    "hits": 1222,
+    "hits": 1223,
     "medianErrorDays": 1
   }
 }
