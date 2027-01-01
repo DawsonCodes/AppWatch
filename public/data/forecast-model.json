@@ -1,17 +1,17 @@
 {
   "schemaVersion": 2,
-  "trainedAt": "2027-01-01T06:55:41.217Z",
+  "trainedAt": "2027-01-01T16:44:58.935Z",
   "effects": {
-    "base": 0.171,
-    "calendar": 0.647,
-    "working": 0.46,
+    "base": 0.17,
+    "calendar": 0.646,
+    "working": 0.461,
     "weekday": 0.643,
     "nextDay": -0.152,
     "secondDay": 0.104,
     "waited": 0.11,
-    "christmas": -1.001,
-    "newYear": -0.884,
-    "holiday": -0.617,
+    "christmas": -1.014,
+    "newYear": -1.012,
+    "holiday": -0.616,
     "independence": -0.431,
     "follows": 2.006
   },
@@ -1332,7 +1332,7 @@
     "google:com.opera.gx": {
       "replay": {
         "results": "100",
-        "medianErrorDays": 17
+        "medianErrorDays": 18
       },
       "live": {
         "forecasts": 1,
@@ -1767,7 +1767,7 @@
     "mac:homebrew:gog-galaxy": {
       "replay": {
         "results": "11101111111111011110",
-        "medianErrorDays": 9
+        "medianErrorDays": 10
       },
       "live": {
         "forecasts": 1,
@@ -1799,7 +1799,7 @@
     },
     "mac:homebrew:google-gemini": {
       "replay": {
-        "results": "11001111000011110011",
+        "results": "11001111010011110011",
         "medianErrorDays": 3
       },
       "live": {
@@ -1888,7 +1888,7 @@
     "mac:homebrew:proton-mail": {
       "replay": {
         "results": "10011101000100111111",
-        "medianErrorDays": 17
+        "medianErrorDays": 17.5
       },
       "live": {
         "forecasts": 3,
@@ -2136,7 +2136,7 @@
     },
     "windows:roblox-studio": {
       "replay": {
-        "results": "11100101111010011111",
+        "results": "11100101111010011110",
         "medianErrorDays": 1
       },
       "live": {
@@ -2182,7 +2182,7 @@
     "windows:steam:1623730": {
       "replay": {
         "results": "11011100000011110101",
-        "medianErrorDays": 9.5
+        "medianErrorDays": 7
       },
       "live": {
         "forecasts": 3,
@@ -2270,7 +2270,7 @@
     "windows:steam:730": {
       "replay": {
         "results": "10011011111101011110",
-        "medianErrorDays": 3
+        "medianErrorDays": 2.5
       },
       "live": {
         "forecasts": 6,
@@ -2364,7 +2364,7 @@
     },
     "windows:winget:Dropbox.Dropbox": {
       "replay": {
-        "results": "11101011011010100001",
+        "results": "11101011011010110001",
         "medianErrorDays": 5.5
       },
       "live": {
@@ -2431,7 +2431,7 @@
     },
     "windows:winget:Google.GeminiDesktop": {
       "replay": {
-        "results": "110011001111",
+        "results": "110011001110",
         "medianErrorDays": 2
       },
       "live": {
@@ -2593,7 +2593,7 @@
         {
           "id": "mac:homebrew:slack",
           "lift": [
-            1.046,
+            1.047,
             0
           ]
         }
