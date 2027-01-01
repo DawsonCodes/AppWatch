@@ -10341,6 +10341,12 @@
     ],
     "apple:686449807": [
       {
+        "version": "13.6",
+        "releaseDate": "2026-12-31T10:50:22.000Z",
+        "releaseNotes": "Bug fixes, minor improvements, and more.",
+        "detectedAt": "2027-01-01T06:51:56.412Z"
+      },
+      {
         "version": "13.5.1",
         "releaseDate": "2026-12-14T12:45:34.000Z",
         "releaseNotes": "Bug fixes, minor improvements, and more.",
@@ -26085,6 +26091,12 @@
       }
     ],
     "apple:951937596": [
+      {
+        "version": "5.2649.1",
+        "releaseDate": "2026-12-31T13:52:53.000Z",
+        "releaseNotes": "This update includes performance improvements and bug fixes to make Outlook better for you.\n\nFeel free to send us any comments or questions by going to Settings > Help & Feedback – we’d love to hear from you.",
+        "detectedAt": "2027-01-01T06:51:56.412Z"
+      },
       {
         "version": "5.2649.0",
         "releaseDate": "2026-12-14T18:26:35.000Z",
