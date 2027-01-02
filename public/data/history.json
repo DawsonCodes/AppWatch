@@ -419,6 +419,12 @@
     ],
     "mac:homebrew:chatgpt": [
       {
+        "version": "26.1218.151242",
+        "releaseDate": "2027-01-02T02:02:04.000Z",
+        "releaseNotes": null,
+        "detectedAt": "2027-01-02T06:09:26.140Z"
+      },
+      {
         "version": "26.1218.102019",
         "releaseDate": "2026-12-28T20:06:34.000Z",
         "releaseNotes": null,
@@ -51444,6 +51450,12 @@
       }
     ],
     "google:com.squareup.cash": [
+      {
+        "version": null,
+        "releaseDate": "2027-01-01T21:55:38.000Z",
+        "releaseNotes": "Various bug fixes and improvements.",
+        "detectedAt": "2027-01-02T06:09:26.140Z"
+      },
       {
         "version": null,
         "releaseDate": "2026-12-11T22:00:53.000Z",

@@ -1,17 +1,17 @@
 {
   "schemaVersion": 2,
-  "trainedAt": "2027-01-01T23:39:00.139Z",
+  "trainedAt": "2027-01-02T06:12:32.023Z",
   "effects": {
     "base": 0.17,
-    "calendar": 0.646,
-    "working": 0.461,
-    "weekday": 0.643,
+    "calendar": 0.644,
+    "working": 0.463,
+    "weekday": 0.641,
     "nextDay": -0.151,
-    "secondDay": 0.104,
+    "secondDay": 0.103,
     "waited": 0.11,
-    "christmas": -1.014,
-    "newYear": -0.997,
-    "holiday": -0.616,
+    "christmas": -1.01,
+    "newYear": -0.965,
+    "holiday": -0.615,
     "independence": -0.431,
     "follows": 2.006
   },
@@ -26,13 +26,13 @@
       0.311
     ],
     "google": [
-      0.238,
-      1.55,
-      1.475,
-      1.188,
-      1.063,
-      1.275,
-      0.213
+      0.237,
+      1.549,
+      1.474,
+      1.186,
+      1.062,
+      1.28,
+      0.212
     ],
     "winget": [
       0.154,
@@ -49,7 +49,7 @@
       1.7,
       1.555,
       1.468,
-      0.77,
+      0.773,
       0.176
     ],
     "steam": [
@@ -92,7 +92,7 @@
     ],
     "google": [
       1,
-      0.496,
+      0.495,
       0.316,
       0.228,
       0.163,
@@ -131,23 +131,23 @@
     0.0225,
     0.0203,
     0.0333,
-    0.0453,
+    0.0452,
     0.0309,
     0.0335,
     0.0451,
     0.0398,
     0.0477,
     0.0576,
-    0.0657,
+    0.0656,
     0.0744,
     0.0789,
     0.0402,
-    0.0529,
+    0.053,
     0.0702,
     0.0403,
-    0.0385,
+    0.0384,
     0.046,
-    0.0263,
+    0.0265,
     0.0304,
     0.0235,
     0.0156,
@@ -925,7 +925,7 @@
     "google:ch.protonmail.android": {
       "replay": {
         "results": "101110111",
-        "medianErrorDays": 5
+        "medianErrorDays": 2
       },
       "live": {
         "forecasts": 7,
@@ -1419,11 +1419,11 @@
     },
     "google:com.squareup.cash": {
       "replay": {
-        "results": "01111110011",
+        "results": "011111100110",
         "medianErrorDays": 0
       },
       "live": {
-        "forecasts": 6,
+        "forecasts": 7,
         "hits": 4,
         "medianErrorDays": 0
       }
@@ -1672,12 +1672,12 @@
     },
     "mac:homebrew:chatgpt": {
       "replay": {
-        "results": "11110111110111111110",
+        "results": "11101111101111111101",
         "medianErrorDays": 0
       },
       "live": {
         "forecasts": 20,
-        "hits": 14,
+        "hits": 15,
         "medianErrorDays": 1
       }
     },
@@ -2322,8 +2322,8 @@
     },
     "windows:winget:Brave.Brave": {
       "replay": {
-        "results": "11101111111111111011",
-        "medianErrorDays": 0.5
+        "results": "11101111111111101011",
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 8,
@@ -2479,7 +2479,7 @@
           "id": "mac:homebrew:microsoft-teams",
           "lift": [
             0,
-            0.908
+            0.909
           ]
         }
       ],
@@ -2681,7 +2681,7 @@
     "windows:winget:Vivaldi.Vivaldi": {
       "replay": {
         "results": "11111100110111000111",
-        "medianErrorDays": 1.5
+        "medianErrorDays": 1
       },
       "live": {
         "forecasts": 12,
@@ -2713,13 +2713,13 @@
     }
   },
   "replay": {
-    "forecasts": 7640,
-    "hits": 5494,
+    "forecasts": 7642,
+    "hits": 5493,
     "medianErrorDays": 2
   },
   "live": {
-    "forecasts": 1633,
-    "hits": 1223,
+    "forecasts": 1634,
+    "hits": 1224,
     "medianErrorDays": 1
   }
 }
